@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # validate_repository.sh — REPORT-ONLY repository structure & naming checks.
 # Performs NO modifications and NO auto-fix. Exit non-zero if any issue found.
+#
+# The vendored DVD submodule (upstream/Damn-Vulnerable-Drone/**) is EXCLUDED from
+# project naming/markdown/empty-file checks — it is third-party code we do not
+# police. The submodule PIN (upstream/DVD_UPSTREAM_PIN.txt) and .gitmodules ARE
+# still checked (see the "Upstream submodule pin" section).
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -9,47 +14,62 @@ cd "$REPO_ROOT"
 issues=0
 hdr()  { printf '\n== %s ==\n' "$*"; }
 bad()  { printf '  [ISSUE] %s\n' "$*"; issues=$((issues+1)); }
+warn() { printf '  [WARN ] %s\n' "$*"; }
 good() { printf '  [ ok  ] %s\n' "$*"; }
+
+# ---- shared exclusion set -------------------------------------------------
+# Prune the vendored submodule tree and local/generated dirs. NOTE: this prunes
+# only 'upstream/Damn-Vulnerable-Drone' — 'upstream/DVD_UPSTREAM_PIN.txt' stays in scope.
+scan_files() {
+  find . \( -path './.git' -o -path './upstream/Damn-Vulnerable-Drone' \
+            -o -path './.venv' -o -path './artifacts' \
+            -o -path './stack_generator/generated' \) -prune -o -type f -print
+}
+scan_dirs() {
+  find . \( -path './.git' -o -path './upstream/Damn-Vulnerable-Drone' \
+            -o -path './.venv' -o -path './artifacts' \
+            -o -path './stack_generator/generated' \) -prune -o -type d -print
+}
 
 # 1. Zone.Identifier artifacts
 hdr "Windows Zone.Identifier artifacts"
-z="$(find . -type f -name '*:Zone.Identifier' -not -path './.git/*' || true)"
+z="$(scan_files | grep ':Zone.Identifier' || true)"
 if [ -n "$z" ]; then echo "$z" | while read -r f; do bad "Zone.Identifier: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
 # 2. Filenames with spaces
 hdr "Filenames containing spaces"
-s="$(find . -type f -name '* *' -not -path './.git/*' || true)"
+s="$(scan_files | grep ' ' || true)"
 if [ -n "$s" ]; then echo "$s" | while read -r f; do bad "space in name: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
 # 3. Non-ASCII / Hangul filenames
 hdr "Non-ASCII filenames"
-na="$(find . -type f -not -path './.git/*' | LC_ALL=C grep -P '[^\x00-\x7F]' || true)"
+na="$(scan_files | LC_ALL=C grep -P '[^\x00-\x7F]' || true)"
 if [ -n "$na" ]; then echo "$na" | while read -r f; do bad "non-ASCII name: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
 # 4. Forbidden version-ish tokens in FILE NAMES (not contents)
 hdr "Forbidden filename tokens (final/latest/copy/new/v2)"
-ft="$(find . -type f -not -path './.git/*' | grep -E '(_|-|\b)(final|latest|copy|new|v2)(\b|_|-|\.)' -i || true)"
+ft="$(scan_files | grep -E '(_|-|\b)(final|latest|copy|new|v2)(\b|_|-|\.)' -i || true)"
 if [ -n "$ft" ]; then echo "$ft" | while read -r f; do bad "suspect filename token: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
 # 5. Case-insensitive duplicate paths
 hdr "Case-only duplicate filenames"
-dup="$(find . -type f -not -path './.git/*' | tr 'A-Z' 'a-z' | sort | uniq -d || true)"
+dup="$(scan_files | tr 'A-Z' 'a-z' | sort | uniq -d || true)"
 if [ -n "$dup" ]; then echo "$dup" | while read -r f; do bad "case-collision: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
 # 6. Empty markdown files
 hdr "Empty markdown files"
-em="$(find . -type f -name '*.md' -empty -not -path './.git/*' || true)"
+em="$(scan_files | grep -E '\.md$' | while read -r f; do [ -s "$f" ] || echo "$f"; done || true)"
 if [ -n "$em" ]; then echo "$em" | while read -r f; do bad "empty markdown: $f"; done
   issues=$((issues+1)); else good "none"; fi
 
-# 7. Empty tracked directories (excluding .git)
+# 7. Empty directories (informational)
 hdr "Empty directories"
-ed="$(find . -type d -empty -not -path './.git/*' || true)"
+ed="$(scan_dirs | while read -r d; do [ -n "$(ls -A "$d" 2>/dev/null)" ] || echo "$d"; done || true)"
 if [ -n "$ed" ]; then echo "$ed" | while read -r d; do printf '  [note ] empty dir: %s\n' "$d"; done
   else good "none"; fi
 
@@ -98,10 +118,10 @@ for alias in mcp tools_server tool_server defender deception honeypot \
 done
 good "alias check complete"
 
-# 11. Broken relative markdown links (basic, same-dir/relative resolution)
+# 11. Broken relative markdown links (basic; excludes vendored submodule)
 hdr "Relative markdown links (basic existence check)"
 link_issues=0
-for md in $(find . -name '*.md' -not -path './.git/*'); do
+for md in $(scan_files | grep -E '\.md$'); do
   dir="$(dirname "$md")"
   links="$(grep -oE '\]\(([^)]+\.md)(#[^)]*)?\)' "$md" 2>/dev/null | sed -E 's/\]\(([^)#]+).*/\1/' || true)"
   [ -z "$links" ] && continue
@@ -122,10 +142,43 @@ for token in "10.20.0.1" "10.20.0.99" "10.20.0.250" "8443" "9443" "14550" "698";
   good "'$token' referenced in $n doc(s)"
 done
 
+# 13. Upstream submodule pin integrity (checked even though the tree is pruned)
+hdr "Upstream submodule pin"
+if [ -f .gitmodules ]; then good ".gitmodules present"; else bad ".gitmodules missing"; fi
+PIN="upstream/DVD_UPSTREAM_PIN.txt"
+if [ ! -f "$PIN" ]; then
+  bad "pin file missing: $PIN"
+else
+  good "pin file present: $PIN"
+  pin_url="$(grep -E '^url=' "$PIN" | head -n1 | cut -d= -f2- || true)"
+  pin_ref="$(grep -E '^ref=' "$PIN" | head -n1 | cut -d= -f2- || true)"
+  pin_res="$(grep -E '^resolved_commit=' "$PIN" | head -n1 | cut -d= -f2- || true)"
+  [ -n "$pin_url" ] && good "url= present" || bad "pin file missing 'url='"
+  [ -n "$pin_ref" ] && good "ref= present" || bad "pin file missing 'ref='"
+  [ -n "$pin_res" ] && good "resolved_commit= present" || bad "pin file missing 'resolved_commit='"
+  if [ -n "$pin_ref" ] && [ -n "$pin_res" ]; then
+    if [ "$pin_ref" = "$pin_res" ]; then good "ref == resolved_commit ($pin_ref)"
+    else bad "ref ($pin_ref) != resolved_commit ($pin_res)"; fi
+  fi
+  # Compare against the actual submodule HEAD when initialized.
+  if [ -e "upstream/Damn-Vulnerable-Drone/.git" ]; then
+    head_sha="$(git -C upstream/Damn-Vulnerable-Drone rev-parse HEAD 2>/dev/null || echo '?')"
+    if [ "$head_sha" = "?" ]; then
+      warn "submodule present but HEAD unreadable"
+    elif [ -n "$pin_res" ] && [ "$head_sha" != "$pin_res" ]; then
+      bad "submodule HEAD ($head_sha) != pin resolved_commit ($pin_res)"
+    else
+      good "submodule HEAD matches pin ($head_sha)"
+    fi
+  else
+    warn "submodule not initialized (upstream/Damn-Vulnerable-Drone) — BLOCKED until 'scripts/bootstrap_upstream.sh'"
+  fi
+fi
+
 # Summary
 hdr "Summary"
 if [ "$issues" -eq 0 ]; then
-  echo "  No blocking issues found (see [note] lines for informational items)."
+  echo "  No blocking issues found (see [note]/[WARN] lines for informational items)."
   exit 0
 else
   echo "  Found $issues issue category hit(s). Review [ISSUE] lines above."

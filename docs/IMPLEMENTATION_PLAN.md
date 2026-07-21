@@ -56,6 +56,10 @@
 
 ## A1 — Single DVD Mission Baseline
 
+- **상태(2026-07-21):** A1-L0 **PASS** (static: `compose config` ok, layout test 6/6, upstream clean);
+  A1-L1/L2/L3 **BLOCKED** (`-lite` images absent → heavy build/pull; GCS-lite X11 on headless WSL2).
+  상세: [`SINGLE_DVD_REPRODUCTION.md`](SINGLE_DVD_REPRODUCTION.md). 산출: `scripts/{run,stop,reset,inspect}_single_drone.sh`,
+  `tests/integration/test_single_dvd_layout.py`.
 - **의존성:** Foundation(구 Phase 0).
 - **목표:** DVD Lite 단일 Drone(FC–Companion–GCS) 재현 + Scripted Mission 변경 + 검증기 뼈대.
 - **관련 문서:** DVD_COMPONENT_MAP, DVD_NATIVE_ATTACK_SURFACE_MAPPING(T0), REPO_AUDIT.

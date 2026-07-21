@@ -1,7 +1,15 @@
 # Project Status
 
 ## Current phase
-Phase 0 — Repository & research-design consolidation (design-correction round complete)
+Track A1 — Single DVD Lite Reproduction (A1-L0 PASS; A1-L1/L2/L3 BLOCKED)
+
+## Track A1 status (2026-07-21)
+- Upstream cloned + pinned at `d757a31…` (submodule, ADR-0002); clean before/after.
+- **A1-L0 Static Reproduction: PASS** — `docker compose -f docker-compose-lite.yaml config` exit 0; services/ports/volumes/network(10.13.0.0/24)/fixed-IPs documented; static layout test 6/6. Upstream unmodified.
+- **A1-L1 Container Reproduction: BLOCKED** — `-lite` images absent locally; `up` needs heavy build (ArduPilot/ROS from ubuntu base) or multi-GB pull; not triggered. GCS-lite needs X11 (headless WSL2 blocker).
+- **A1-L2 / A1-L3: BLOCKED** — depend on L1.
+- Added wrappers: `run/stop/reset/inspect_single_drone.sh` (scoped to project `honeydrone-dvd-single`; never call upstream sudo/hwsim scripts) + `tests/integration/test_single_dvd_layout.py` + `docs/SINGLE_DVD_REPRODUCTION.md`.
+- Note: `validate_repository.sh` exits 1 on a false positive (upstream `webify_models_v2.py` `_v2` token); needs `upstream/` exclusion (deferred).
 
 ## Completed
 - Phase-0 audit; upstream DVD pinned `d757a31…`; host WSL2 (Docker/Python OK, `mac80211_hwsim` absent).

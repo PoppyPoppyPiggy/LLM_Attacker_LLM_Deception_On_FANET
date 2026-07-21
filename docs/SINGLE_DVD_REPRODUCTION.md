@@ -1,0 +1,171 @@
+# Single DVD Reproduction
+
+- Track: **A1 — Single DVD Lite Reproduction**
+- Document status: Active
+- Implementation status: **A1-L0 PASS; A1-L1/L2/L3 BLOCKED** (asset/network/display)
+- Last verified: 2026-07-21
+- Upstream modifications: **None**
+
+## Environment
+
+- Host: WSL2 (`6.6.87.2-microsoft-standard-WSL2`), **headless** (no X server).
+- Docker `29.5.1`, Docker Compose `v5.1.3` (v2 plugin).
+- Compose project name: `honeydrone-dvd-single`.
+
+## Pinned upstream
+
+- Submodule: `upstream/Damn-Vulnerable-Drone` (git submodule, ADR-0002).
+- Pinned SHA: `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (verified clean before and after).
+
+## Compose file
+
+`upstream/Damn-Vulnerable-Drone/docker-compose-lite.yaml` — used **externally**, never
+copied or modified. `docker compose config` validates with exit 0 and no warnings.
+
+## Services
+
+| Service | Image (`n1ckaleks/damn-vulnerable-drone-…`) | Build dockerfile | Fixed IP | Privileged | Notes |
+|---|---|---|---|---|---|
+| `flight-controller-lite` | `…-flight-controller-lite:latest` | `flight-controller/lite/Dockerfile` (FROM `ubuntu:22.04`) | `10.13.0.2` | yes | ArduPilot SITL; `ENTRYPOINT mgmt/init.sh`; `EXPOSE 5760 9003` |
+| `companion-computer-lite` | `…-companion-computer-lite:latest` | `companion-computer/lite/Dockerfile` (FROM `ubuntu:22.04`) | `10.13.0.3` | yes | `depends_on` FC; `CMD /start.sh`; `EXPOSE 3000 5000 22`; ROS 2 (`ROS_DOMAIN_ID=42`) |
+| `ground-control-station-lite` | `…-ground-control-station-lite:latest` | `ground-control-station/lite/Dockerfile` (FROM `ubuntu:24.04`) | `10.13.0.4` | yes | GUI; needs X11 `DISPLAY` + `/dev/dri` + `Xauthority`; `HEADLESS=0` |
+| `simulator-lite` | `…-simulator-lite:latest` | `simulator/lite/Dockerfile` (FROM `ubuntu:22.04`) | `10.13.0.5` | yes | mgmt UI `:8000`; mounts `/var/run/docker.sock` |
+
+## Ports
+
+- `flight-controller-lite`: `5760/tcp` (MAVLink), `9003/tcp` (SITL) — exposed, not host-published in lite.
+- `companion-computer-lite`: **`3000:3000`** (web) host-published; `5000`, `22` exposed.
+- `simulator-lite`: **`8000:8000`** (mgmt) host-published.
+- `ground-control-station-lite`: none published (GUI).
+
+## Volumes
+
+- `serial-uart-socket` → `/sockets` shared by **FC** and **companion** (Unix-socket UART link).
+- `ardupilot` (declared).
+
+## Networks
+
+- `simulator` — bridge, subnet **`10.13.0.0/24`**, `internal: false`, fixed IPv4 per service (above).
+
+## Startup procedure
+
+```bash
+# 1. (once, online) ensure upstream is present & pinned
+bash scripts/bootstrap_upstream.sh          # or: make bootstrap
+
+# 2. bring up the lite stack (scoped to project honeydrone-dvd-single)
+bash scripts/run_single_drone.sh            # all services
+#   headless: start only the non-GUI pair
+bash scripts/run_single_drone.sh flight-controller-lite companion-computer-lite
+```
+
+`run_single_drone.sh` validates docker, the submodule, the pinned SHA, and `compose config`
+before any `up`. It does **not** invoke upstream `start.sh` (which needs `sudo` and
+`mac80211_hwsim`).
+
+## Verification procedure
+
+```bash
+bash scripts/inspect_single_drone.sh        # ps + logs(tail 200) + network IPs + submodule integrity
+python3 tests/integration/test_single_dvd_layout.py   # static layout assertions (no containers)
+```
+
+## Minimal-execution service closure (source-read; not executed)
+
+Critical finding: `docker compose up` does **not** produce a HEARTBEAT on its own.
+The FC entrypoint only sets up the UART socket; **SITL is started on-demand by the
+simulator**, and **MAVLink routing is started on-demand by the companion**.
+
+| Service | Startup responsibility | Required dependencies | Needed for A1-L2 | Evidence path |
+|---|---|---|---|---|
+| `flight-controller-lite` | Hosts the ArduPilot build; entrypoint `mgmt/init.sh` sets up only the `socat` UART bridge (`/sockets/socket.sock`) + `tail -f`. **Does NOT auto-start SITL.** | `serial-uart-socket` volume | Yes (SITL host) | `flight-controller/init.sh`; `flight-controller/lite/Dockerfile` (`ENTRYPOINT mgmt/init.sh`) |
+| `simulator-lite` | Flask stage controller; via `/var/run/docker.sock` `container.exec_run` runs `Tools/autotest/sim_vehicle.py -v ArduCopter …` **inside the FC container** to start SITL — only when a **stage is triggered** (API/UI), not at boot. | `docker.sock`, FC container | Yes (**starts SITL**) | `simulator/mgmt/routes/stages.py:37-61` |
+| `companion-computer-lite` | `/start.sh` → `sshd` + `start-companion.sh`: `socat` connect to the UART socket (backgrounded, **non-fatal if absent**), Flask UI `:3000`, MAVROS on-demand; `mavlink-routerd` started **on-demand** via the telemetry API → UDP `14550`. | `serial-uart-socket`; FC socket; telemetry API trigger | Yes (routes MAVLink) | `companion-computer/start-companion.sh`; `interface/routes/telemetry.py:39-64`; `interface/app.py:297-327` |
+| `ground-control-station-lite` | QGC-style GUI viewer over X11; a MAVLink client only. | X11 `DISPLAY`/`/dev/dri` | **No** (external MAVLink client suffices) | `ground-control-station/lite/Dockerfile` |
+
+Closure notes:
+- **SITL is on-demand** (simulator stage trigger via docker.sock), so the minimal set for
+  A1-L2 is **FC + simulator + companion** — not FC + companion alone.
+- **Companion telemetry (`mavlink-routerd`) is on-demand** (companion API/UI action).
+- **Companion does not hard-exit** without the UART socket (socat is backgrounded).
+- **HEARTBEAT without GCS: yes** — once SITL + telemetry are up, connect an external MAVLink
+  client (e.g. `pymavlink`) to `tcp:10.13.0.3:5760` (companion router) or a UDP `:14550`
+  destination. GCS-lite is only a viewer.
+
+## A1-L0 result — Static Reproduction: **PASS**
+
+- `docker compose -f docker-compose-lite.yaml config` → exit 0, no warnings.
+- Services, images, ports, volumes, network subnet, fixed IPs documented and asserted by
+  `tests/integration/test_single_dvd_layout.py` (6/6 pass).
+- Upstream unchanged (clean at pinned SHA).
+
+## A1-L1 result — Container Reproduction: **BLOCKED**
+
+Cause (recorded, not worked around): the four `n1ckaleks/…-lite:latest` images are **absent
+locally** and no `ubuntu` base is cached. `docker compose up` would therefore **build** each
+image from `ubuntu:22.04/24.04` (full ArduPilot + ROS 2 builds via apt/git/pip — large,
+slow, network-dependent) or **pull** multi-GB images from Docker Hub. This heavy operation
+was not triggered in this session. Additionally, `ground-control-station-lite` requires X11
+(`DISPLAY`/`/dev/dri`), which a headless WSL2 host cannot satisfy.
+
+## A1-L2 result — Protocol Reproduction: **BLOCKED**
+
+Depends on L1 (no running FC/companion → no HEARTBEAT / FC–companion link to observe).
+
+## A1-L3 result — Mission State Reproduction: **BLOCKED**
+
+Depends on L1/L2. No mission-modification attempted (out of scope for A1).
+
+## Logs inspected
+
+None (no containers started this session).
+
+## Failures
+
+None in Track A1 artifacts. Note: `scripts/validate_repository.sh` now exits 1 due to a
+**false positive** — it scans the vendored submodule and flags upstream's
+`simulator/gzweb/webify_models_v2.py` for the `_v2` token. This is third-party code, not
+ours; the validator should exclude `upstream/` (deferred — that file is off-limits this task).
+
+## Workarounds
+
+None applied (per Track A1 rule: record cause, do not patch).
+
+## Upstream modifications
+
+**None.** `upstream/Damn-Vulnerable-Drone` remains clean at `d757a31…`.
+
+## Remaining blockers
+
+1. `-lite` images absent → first run needs a network pull or heavy build (user-initiated).
+2. GCS-lite needs X11 → headless WSL2 cannot run it; use an external MAVLink client for
+   GCS-side checks instead of `ground-control-station-lite`.
+3. On-demand startup: `compose up` does not yield a HEARTBEAT. A1-L2 also needs a
+   **simulator stage trigger** (starts SITL via docker.sock) and a **companion telemetry
+   enable** (starts `mavlink-routerd`). Minimal set = FC + simulator + companion.
+4. FANET remains a separate **Track C** blocker (`mac80211_hwsim`), unrelated to A1.
+
+(Resolved this round: the minimal-execution service closure is now determined — see the
+service-closure table above. `validate_repository.sh` now excludes the vendored submodule.)
+
+## Exact reproduction commands
+
+```bash
+# static (works now, offline)
+docker compose --project-name honeydrone-dvd-single \
+  -f upstream/Damn-Vulnerable-Drone/docker-compose-lite.yaml config
+python3 tests/integration/test_single_dvd_layout.py
+
+# preview only (no start)
+bash scripts/run_single_drone.sh --dry-run flight-controller-lite companion-computer-lite simulator-lite
+
+# container run (user-initiated; online; heavy first build/pull)
+# minimal set for HEARTBEAT = FC + simulator + companion (GCS omitted: X11)
+bash scripts/run_single_drone.sh flight-controller-lite companion-computer-lite simulator-lite
+#   then: trigger a simulator stage (starts SITL) + enable companion telemetry,
+#   then connect an external MAVLink client to tcp:10.13.0.3:5760 or udp :14550.
+bash scripts/inspect_single_drone.sh
+bash scripts/stop_single_drone.sh
+# destructive, explicit:
+bash scripts/reset_single_drone.sh --yes
+```
