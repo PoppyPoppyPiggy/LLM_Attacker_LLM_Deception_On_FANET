@@ -1,0 +1,35 @@
+# Secrets / local env (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# NOTE: do NOT ignore upstream/ — ADR-0002 tracks DVD as a pinned git submodule.
+# NOTE: do NOT ignore tests/fixtures/ or docs/schemas/ — those are tracked.
+
+# Windows/WSL download metadata (NTFS alternate data stream artifacts)
+*:Zone.Identifier
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Auto-generated stack artifacts (created in later phases)
+stack_generator/generated/
+
+# Runtime artifacts (created in later phases; keep the tree, ignore contents)
+artifacts/runs/
+artifacts/logs/
+artifacts/packets/
+artifacts/metrics/
+artifacts/figures/
+
+# Packet captures / logs
+*.pcap
+*.pcapng
+*.log
