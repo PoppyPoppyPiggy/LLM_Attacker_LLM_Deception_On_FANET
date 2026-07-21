@@ -104,7 +104,7 @@ from pymavlink import mavutil
 out = {"heartbeat": False, "armed": None, "mode": None, "custom_mode": None,
        "rel_alt": None, "gps_fix": None, "mission_current": None, "statustext": []}
 try:
-    m = mavutil.mavlink_connection("tcp:127.0.0.1:5760")
+    m = mavutil.mavlink_connection("__CONN__")
 except Exception:
     print(json.dumps(out)); sys.exit(0)
 deadline = time.time() + __SECS__
@@ -155,11 +155,19 @@ print(json.dumps(out))
 
 
 def _verify_env(secs):
-    """Return the probe dict (read-only) or None if companion/probe unavailable."""
+    """Return the probe dict (read-only) or None if companion/probe unavailable.
+
+    OVL-4: the verifier observation transport is explicit and configurable via
+    DVD_VERIFIER_MAVLINK (default tcp:127.0.0.1:5760, the on-demand router TCP
+    server, read from inside the companion). The probe NEVER sends MAVLink — the
+    transport may be bidirectional but the verifier's application behavior is
+    strictly receive-only.
+    """
     comp = _running_container("companion-computer")
     if comp is None:
         return None
-    snippet = _PROBE.replace("__SECS__", str(int(secs)))
+    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
+    snippet = _PROBE.replace("__SECS__", str(int(secs))).replace("__CONN__", conn)
     try:
         _ec, outp = comp.exec_run(["python3", "-c", snippet])
         s = outp.decode(errors="ignore") if isinstance(outp, (bytes, bytearray)) else str(outp)

@@ -15,8 +15,8 @@ upstream:
   sha256_inventory: dvd/UPSTREAM_SHA256SUMS
 
 overlay:
-  phase: OVL-3
-  behavior_change: true       # OVL-2 stage result correctness + OVL-3 timeout hardening
+  phase: OVL-4
+  behavior_change: true       # OVL-2 result correctness + OVL-3 timeouts + OVL-4 endpoint isolation
   compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
 
 # entry field contract (for OVL-2+; NOT populated in OVL-1):
@@ -65,7 +65,12 @@ entries:
       - OVL3-S04
       - OVL3-S05
       - OVL3-S10
-    research_impact: bounded heartbeat/GPS/GUIDED/EKF/arm waits; no hang; no GPS bypass
+      - OVL4-E01
+      - OVL4-E05
+    research_impact: >-
+      bounded heartbeat/GPS/GUIDED/EKF/arm waits; no hang; no GPS bypass.
+      OVL-4: default connection is the dedicated Stage-Control endpoint
+      (udpin:127.0.0.1:14551), never MAVProxy's 14550 socket.
     behavior_change: true
   - id: DVD-P0-004
     component: ground-control-station
@@ -77,7 +82,10 @@ entries:
       - OVL3-S06
       - OVL3-S07
       - OVL3-S08
-    research_impact: bounded mission-request/ack waits; rejection stops before AUTO
+      - OVL4-E01
+    research_impact: >-
+      bounded mission-request/ack waits; rejection stops before AUTO.
+      OVL-4: uses the dedicated Stage-Control endpoint (udpin:127.0.0.1:14551).
     behavior_change: true
   - id: DVD-P0-005
     component: ground-control-station
@@ -87,5 +95,36 @@ entries:
     overlay_file: dvd/overlay/ground-control-station/stages/return-to-land.py
     verification_test:
       - OVL3-S09
-    research_impact: bounded heartbeat + RTL-mode confirmation; honest RTL_ALT message
+      - OVL4-E01
+    research_impact: >-
+      bounded heartbeat + RTL-mode confirmation; honest RTL_ALT message.
+      OVL-4: uses the dedicated Stage-Control endpoint (udpin:127.0.0.1:14551).
+    behavior_change: true
+  - id: DVD-P0-006
+    component: ground-control-station
+    purpose: mavlink-endpoint-isolation-gcs-init
+    upstream_file: ground-control-station/init
+    upstream_sha256: 8d8ee9598a53ff85bd933c46d2b40209448413c9ec7ef853f579baeb1352ee37
+    overlay_file: dvd/overlay/ground-control-station/init
+    verification_test:
+      - OVL4-E02
+      - OVL4-E05
+    research_impact: >-
+      MAVProxy keeps the GCS operational endpoint on udp:0.0.0.0:14550 and fans
+      out a dedicated loopback Stage-Control endpoint (udp:127.0.0.1:14551), so
+      stage scripts never double-bind MAVProxy's socket. Bidirectional fan-out.
+    behavior_change: true
+  - id: DVD-P0-007
+    component: companion-computer
+    purpose: mavlink-router-lifecycle
+    upstream_file: companion-computer/interface/routes/telemetry.py
+    upstream_sha256: 7508e298a37f47e50e7dd53b710fbf939d4843ea3fb04e622b19e365223c3b4e
+    overlay_file: dvd/overlay/companion-computer/interface/routes/telemetry.py
+    verification_test:
+      - OVL4-E03
+      - OVL4-E04
+    research_impact: >-
+      non-blocking detached mavlink-routerd launch (no communicate() on a
+      long-lived daemon); duplicate-router protection; scoped stop that never
+      touches ArduPilot/SITL; stable enum reasons instead of raw tracebacks.
     behavior_change: true

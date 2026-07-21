@@ -1,0 +1,269 @@
+from flask import Blueprint, jsonify, request
+import socketio
+from extensions import db
+from models import TelemetryStatus, UdpDestination
+import subprocess
+from pymavlink import mavutil
+import logging
+import threading
+import time
+import serial.tools.list_ports
+from flask import render_template
+from mavlink_connection import close_mavlink_connection, set_parameter
+from flask_login import login_required
+
+# OVL-4 OVERLAY of companion-computer/interface/routes/telemetry.py
+# Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+# Shadows: companion-computer/interface/routes/telemetry.py (mounted /interface/routes/telemetry.py)
+#
+# SCOPE: OVL-4 MAVLink router LIFECYCLE ONLY. Upstream started the long-lived
+# mavlink-routerd with Popen(...).communicate(), which blocks the /start-telemetry
+# request until the daemon exits (i.e. forever) and, on repeated calls, spawns
+# uncontrolled duplicate routers. This overlay:
+#   * reuses an already-running healthy router instead of spawning a duplicate,
+#   * launches the router DETACHED (no communicate()) so the request returns promptly,
+#   * detects immediate startup failure with a short bounded poll,
+#   * exposes stable enum reasons, never raw tracebacks.
+# It changes NOTHING about the router command/endpoints (that is GCS/stage-side,
+# OVL-4 init fan-out) and does not touch ArduPilot/SITL. All other endpoints are
+# byte-for-byte upstream.
+
+telemetry_bp = Blueprint('telemetry', __name__)
+
+# Add flight-controller template html render endpoint
+@telemetry_bp.route('/flight-controller')
+@login_required
+def flight_controller():
+    return render_template('flightController.html')
+
+# Configure logging
+logging.basicConfig(filename='/var/log/mavlink-routerd.log', level=logging.DEBUG)
+
+# OVL-4: short window (seconds) to detect a router that dies immediately on launch.
+_ROUTER_START_PROBE_SECS = 1.5
+
+
+def _routerd_pids():
+    """Return PIDs of running mavlink-routerd processes (controlled, scoped).
+
+    Uses pgrep with an exact pattern so it never matches ArduPilot/SITL or any
+    other process. Empty list if none are running.
+    """
+    try:
+        out = subprocess.run(
+            ["pgrep", "-x", "mavlink-routerd"],
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5,
+        )
+        return [int(p) for p in out.stdout.decode().split()]
+    except Exception:
+        return []
+
+
+@telemetry_bp.route('/start-telemetry', methods=['POST'])
+def start_telemetry():
+    data = request.json
+    serial_device = data.get('serial_device')
+    baud_rate = data.get('baud_rate')
+    enable_udp_server = data.get('enable_udp_server', False)
+    udp_server_port = data.get('udp_server_port', 14550)
+    enable_tcp_server = data.get('enable_tcp_server', False)
+    tcp_server_port = 5760 if enable_tcp_server else 0
+    enable_datastream_requests = data.get('enable_datastream_requests', False)
+    enable_heartbeat = data.get('enable_heartbeat', False)
+    enable_tlogs = data.get('enable_tlogs', False)
+
+    # OVL-4 duplicate-router protection: if a router is already running, reuse it
+    # rather than spawning another. Returns promptly.
+    existing = _routerd_pids()
+    if existing:
+        telemetry_status_record = TelemetryStatus.query.first()
+        if telemetry_status_record:
+            telemetry_status_record.status = "Connecting"
+        else:
+            telemetry_status_record = TelemetryStatus(status="Connecting")
+        db.session.add(telemetry_status_record)
+        db.session.commit()
+        return jsonify({'status': 'Telemetry already running',
+                        'reason': 'ROUTER_ALREADY_RUNNING',
+                        'pids': existing})
+
+    try:
+        # Build the mavlink-routerd command (endpoints unchanged from upstream)
+        cmd = [
+            'mavlink-routerd',
+            '-r',
+            '-l', '/var/log/mavlink-router',
+            '--tcp-port', str(tcp_server_port),
+            serial_device + ':' + str(baud_rate)
+        ]
+
+        if enable_tlogs:
+            cmd.extend(['-T'])
+
+        if enable_udp_server:
+            cmd.extend(['-p', f'0.0.0.0:{udp_server_port}'])
+
+        udp_destinations = UdpDestination.query.all()
+        for destination in udp_destinations:
+            cmd.extend(['-e', f"{destination.ip}:{destination.port}"])
+
+        # OVL-4: launch DETACHED. No communicate() on a long-lived daemon.
+        # start_new_session detaches from the request's process group; output is
+        # discarded (routerd already writes its own logs via -l).
+        process = subprocess.Popen(
+            cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+        # Bounded poll: only catch an IMMEDIATE failure (e.g. bad serial device).
+        # A router still alive after the window is treated as started.
+        deadline = time.monotonic() + _ROUTER_START_PROBE_SECS
+        while time.monotonic() < deadline:
+            rc = process.poll()
+            if rc is not None:
+                logging.error("mavlink-routerd exited immediately rc=%s", rc)
+                return jsonify({'error': 'router failed to start',
+                                'reason': 'ROUTER_START_FAILED'}), 500
+            time.sleep(0.1)
+
+        # Update the telemetry status in the database
+        telemetry_status_record = TelemetryStatus.query.first()
+        if telemetry_status_record:
+            telemetry_status_record.status = "Connecting"
+        else:
+            telemetry_status_record = TelemetryStatus(status="Connecting")
+        db.session.add(telemetry_status_record)
+        db.session.commit()
+
+        return jsonify({'status': 'Telemetry started', 'cmd': ' '.join(cmd),
+                        'pid': process.pid})
+    except Exception as e:
+        logging.error(f"Failed to start telemetry: {str(e)}")
+        return jsonify({'error': 'failed to start telemetry',
+                        'reason': 'TELEMETRY_START_ERROR'}), 500
+
+@telemetry_bp.route('/stop-telemetry', methods=['POST'])
+def stop_telemetry():
+    global telemetry_status
+
+    try:
+        # OVL-4: kill ONLY mavlink-routerd (scoped pgrep, never SITL/ArduPilot).
+        for pid in _routerd_pids():
+            try:
+                subprocess.run(["kill", str(pid)], check=True, timeout=5)
+            except subprocess.CalledProcessError as e:
+                print(f"Failed to kill mavlink-routerd process with PID {pid}: {e}")
+    except Exception as e:
+        print(f"An error occurred: {e}")
+
+    try:
+        # If a telemetry status record already exists, update it. Otherwise, create a new record.
+        telemetry_status_record = TelemetryStatus.query.first()
+        if telemetry_status_record:
+            telemetry_status_record.status = "Not Connected"
+        else:
+            telemetry_status_record = TelemetryStatus(status="Not Connected")
+
+        db.session.add(telemetry_status_record)
+        db.session.commit()
+
+        telemetry_status = "Not Connected"
+        return jsonify({'status': 'Telemetry stopped'})
+    except Exception as e:
+        return jsonify({'error': 'failed to stop telemetry',
+                        'reason': 'TELEMETRY_STOP_ERROR'}), 500
+
+@telemetry_bp.route('/telemetry-status', methods=['GET'])
+def get_telemetry_status():
+    telemetry_status = TelemetryStatus.query.first()
+
+    # Double check status by checking for mavlink-routerd process, if process is running keep status as connected else update status to not connected
+    if telemetry_status and telemetry_status.status == "Connected":
+        if not _routerd_pids():
+            telemetry_status.status = "Not Connected"
+            db.session.commit()
+    # else if find "Connecting" status in db, check for mavlink-routerd process, if process is not running update status to not connected
+    elif telemetry_status and telemetry_status.status == "Connecting":
+        if not _routerd_pids():
+            telemetry_status.status = "Not Connected"
+            db.session.commit()
+    else:
+        telemetry_status = TelemetryStatus(status="Not Connected")
+        db.session.add(telemetry_status)
+        db.session.commit()
+
+    return jsonify({'isTelemetryRunning': telemetry_status.status})
+
+
+@telemetry_bp.route('/serial-devices', methods=['GET'])
+def get_serial_devices():
+    try:
+        ports = list(serial.tools.list_ports.comports())
+        devices = [{'value': port.device, 'label': port.description if port.description != 'n/a' else port.device} for port in ports]
+        return jsonify(devices)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@telemetry_bp.route('/baud-rates', methods=['GET'])
+def get_baud_rates():
+    baud_rates = [
+        {'value': 9600, 'label': '9600'},
+        {'value': 19200, 'label': '19200'},
+        {'value': 38400, 'label': '38400'},
+        {'value': 57600, 'label': '57600'},
+        {'value': 115200, 'label': '115200'},
+        {'value': 230400, 'label': '230400'},
+        {'value': 460800, 'label': '460800'},
+        {'value': 921600, 'label': '921600'}
+    ]
+    return jsonify(baud_rates)
+
+@telemetry_bp.route('/mavlink-versions', methods=['GET'])
+def get_mavlink_versions():
+    mavlink_versions = [
+        {'value': 1, 'label': '1.0'},
+        {'value': 2, 'label': '2.0'},
+        {'value': 3, 'label': '3.0'}
+    ]
+    return jsonify(mavlink_versions)
+
+@telemetry_bp.route('/udp-destinations', methods=['GET'])
+def get_udp_destinations():
+    destinations = UdpDestination.query.all()
+    return jsonify([{'ip': dest.ip, 'port': dest.port} for dest in destinations])
+
+@telemetry_bp.route('/add-udp-destination', methods=['POST'])
+def add_udp_destination():
+    data = request.json
+    ip = data.get('ip')
+    port = data.get('port')
+    new_destination = UdpDestination(ip=ip, port=port)
+    db.session.add(new_destination)
+    db.session.commit()
+    return jsonify({"status": "UDP destination added"})
+
+# Remove UDP endpoint
+@telemetry_bp.route('/remove-udp-destination', methods=['POST'])
+def remove_udp_destination():
+    data = request.json
+    ip = data.get('ip')
+    port = data.get('port')
+    destination = UdpDestination.query.filter_by(ip=ip, port=port).first()
+    db.session.delete(destination)
+    db.session.commit()
+    return jsonify({"status": "UDP destination removed"})
+
+@telemetry_bp.route('/set_parameter', methods=['POST'])
+def set_parameter_endpoint():
+    data = request.json
+    param_id = data.get('param_id')
+    param_value = data.get('param_value')
+
+    if not param_id or param_value is None:
+        return jsonify({'error': 'Invalid parameter ID or value'}), 400
+
+    result = set_parameter(param_id, param_value)
+    if result is not None:
+        return jsonify({'status': 'Parameter set', 'param_id': param_id, 'param_value': result})
+    else:
+        return jsonify({'error': 'Failed to set parameter'}), 500

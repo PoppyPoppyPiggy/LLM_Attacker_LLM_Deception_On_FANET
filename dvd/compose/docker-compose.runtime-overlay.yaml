@@ -1,4 +1,4 @@
-# DVD Runtime Overlay — compose override (OVL-2, FIRST behavioral change).
+# DVD Runtime Overlay — compose override (OVL-2 .. OVL-4).
 #
 # Layered on the pinned upstream lite compose:
 #   docker compose \
@@ -7,25 +7,34 @@
 #     -f dvd/compose/docker-compose.runtime-overlay.yaml \
 #     up -d simulator-lite
 #
-# OVL-2 read-only bind-mounts ONLY the two changed simulator files over their
-# container paths (the base already bind-mounts ./simulator/mgmt). It does NOT
-# override the whole mgmt directory and touches no other service's behavior.
-# Both this file and the base compose are exactly two levels below the repo root,
-# so `../../dvd/overlay/...` resolves to /home/user/honeydrone/dvd/overlay/... under
-# either project-directory interpretation. ALWAYS run scripts/verify_dvd_overlay_target.sh
-# before applying (drift gate).
+# Read-only bind-mounts ONLY the exact overlay files over their container paths
+# (the base already bind-mounts ./simulator/mgmt). No whole-directory shadowing;
+# no other service behavior is touched. Both this file and the base compose are
+# exactly two levels below the repo root, so `../../dvd/overlay/...` resolves to
+# /home/user/honeydrone/dvd/overlay/... under either project-directory
+# interpretation. ALWAYS run scripts/verify_dvd_overlay_target.sh before applying.
 services:
   flight-controller-lite: {}
-  companion-computer-lite: {}
-  # OVL-3: mount the three timeout-hardened GCS stage scripts (only these files).
+  # OVL-4: companion mavlink-router lifecycle (detached launch, duplicate guard).
+  companion-computer-lite:
+    volumes:
+      - ../../dvd/overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro
+  # OVL-3: three timeout-hardened GCS stage scripts.
+  # OVL-4: GCS init MAVProxy fan-out (14550 operational + 127.0.0.1:14551 stage-control).
   ground-control-station-lite:
     volumes:
+      - ../../dvd/overlay/ground-control-station/init:/init:ro
       - ../../dvd/overlay/ground-control-station/stages/arm-and-takeoff.py:/opt/gcs/stages/arm-and-takeoff.py:ro
       - ../../dvd/overlay/ground-control-station/stages/autopilot-flight.py:/opt/gcs/stages/autopilot-flight.py:ro
       - ../../dvd/overlay/ground-control-station/stages/return-to-land.py:/opt/gcs/stages/return-to-land.py:ro
-  # OVL-2: simulator route + frontend overlays (unchanged in OVL-3 except the
-  # stages.py file content, which is mounted from the same path).
+  # OVL-2: simulator route + frontend overlays.
+  # OVL-4: inject the dedicated Stage-Control endpoint; the route propagates DVD_*
+  # into the GCS stage exec. DVD_VERIFIER_MAVLINK is intentionally NOT set here —
+  # its default (tcp:127.0.0.1:5760) is correct because the read-only verifier
+  # probe runs INSIDE the companion container.
   simulator-lite:
+    environment:
+      - DVD_STAGE_MAVLINK=udpin:127.0.0.1:14551
     volumes:
       - ../../dvd/overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro
       - ../../dvd/overlay/simulator/mgmt/templates/components/flight_controls.html:/app/simulator/mgmt/templates/components/flight_controls.html:ro

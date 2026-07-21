@@ -1,0 +1,24 @@
+--- upstream/Damn-Vulnerable-Drone/ground-control-station/init	2026-07-21 15:00:52.576446266 +0900
++++ dvd/overlay/ground-control-station/init	2026-07-21 20:08:27.175267841 +0900
+@@ -1,8 +1,17 @@
+ #!/usr/bin/expect
+-
+-spawn mavproxy.py --master=udp:0.0.0.0:14550
++# OVL-4 OVERLAY of ground-control-station/init
++# Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
++# Shadows: ground-control-station/init  (mounted at /init, run by /entrypoint.sh)
++#
++# SCOPE: OVL-4 MAVLink Endpoint Isolation ONLY.
++# MAVProxy keeps the GCS operational endpoint on udp:0.0.0.0:14550 (unchanged),
++# and additionally fans out a dedicated, loopback-only Stage-Control endpoint on
++# udp:127.0.0.1:14551. Stage scripts bind udpin:127.0.0.1:14551 so they never
++# double-bind MAVProxy's 14550 socket. The fan-out is bidirectional: MAVProxy
++# forwards commands received on the --out endpoint back to the master link.
++spawn mavproxy.py --master=udp:0.0.0.0:14550 --out=udp:127.0.0.1:14551
+ # Interact with MAVProxy as needed
+ set timeout -1
+ expect "xxxxx"
+ send "xxxxx\r"
+-interact
+\ No newline at end of file
++interact

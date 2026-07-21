@@ -3,10 +3,11 @@
 # Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
 # Shadows: ground-control-station/stages/return-to-land.py
 #
-# SCOPE: OVL-3 Timeout Hardening ONLY. Bounded heartbeat + bounded RTL-mode
-# confirmation. Fixes the upstream hardcoded RTL-altitude print (RTL_ALT is in cm).
-# Full landing/disarm confirmation is left to the OVL-2 route verifier (bounded
-# there). Endpoint (14550) unchanged here (OVL-4 isolates it).
+# SCOPE: OVL-3 Timeout Hardening + OVL-4 Endpoint Isolation. Bounded heartbeat +
+# bounded RTL-mode confirmation. Fixes the upstream hardcoded RTL-altitude print
+# (RTL_ALT is in cm). Full landing/disarm confirmation is left to the OVL-2 route
+# verifier. OVL-4: default connection is the dedicated Stage-Control endpoint
+# (udpin:127.0.0.1:14551); DVD_STAGE_MAVLINK overrides.
 import os
 import sys
 import time
@@ -27,7 +28,7 @@ def _t(name, default):
 T_HEARTBEAT = _t("DVD_WAIT_HEARTBEAT_TIMEOUT", 30)
 T_RTL = _t("DVD_WAIT_RTL_TIMEOUT", 20)
 RTL_ALT_CM = int(_t("DVD_RTL_ALT_CM", 275))
-CONN = os.environ.get("DVD_STAGE_MAVLINK", "udp:0.0.0.0:14550")
+CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
 _RECV = 1.0
 
 

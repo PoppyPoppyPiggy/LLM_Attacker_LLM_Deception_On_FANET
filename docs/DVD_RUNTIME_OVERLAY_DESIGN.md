@@ -451,6 +451,59 @@ Mission-request/ack timeouts are covered by source tests (`OVL3-S06/07`) — inj
 live-heartbeat-but-mission-unresponsive state at runtime is non-deterministic, so it is asserted
 statically. Normal Stage 1–4 path still PASS; `restarts=0`.
 
+## OVL-4 implementation (MAVLink endpoint isolation)
+
+**Problem removed.** Upstream had MAVProxy (`--master=udp:0.0.0.0:14550`) and every GCS stage
+script both binding `udp:0.0.0.0:14550`, a control/telemetry contention risk; and the companion
+started the long-lived `mavlink-routerd` with `Popen(...).communicate()`, blocking the
+`/start-telemetry` request and, on repeat calls, spawning duplicate routers.
+
+**Final endpoint architecture.**
+
+```text
+ArduPilot SITL ──serial(/dev/ttyACM0)──socat──/dev/ttyUSB0──▶ mavlink-routerd (companion)
+                                                                 ├─ UDP -e 10.13.0.4:14550 ─▶ GCS MAVProxy (operational)
+                                                                 │        MAVProxy --out ─▶ udp 127.0.0.1:14551 (Stage-Control)
+                                                                 ├─ UDP -e 127.0.0.1:14560 ─▶ mavros (on-demand)
+                                                                 ├─ UDP -e 127.0.0.1:14540 ─▶ companion Flask reader
+                                                                 └─ TCP :5760 (multi-client) ─▶ read-only Verifier probe
+```
+
+| Purpose | Transport | Bind/Dest | Producer | Consumer | Mutating? | Research role |
+|---|---|---|---|---|---|---|
+| FC↔Companion | UART/socket | `/dev/ttyACM0`↔`/dev/ttyUSB0` | SITL | routerd | yes | ground-truth link |
+| GCS operational | UDP | MAVProxy binds `0.0.0.0:14550` | routerd `-e 10.13.0.4:14550` | MAVProxy | yes | interactive GCS |
+| **Stage-Control** | UDP | script binds `udpin:127.0.0.1:14551` | MAVProxy `--out` | stage script | yes (bidirectional) | isolated stage control |
+| Verifier | TCP | `tcp:127.0.0.1:5760` (in companion) | routerd TCP server | probe (multi-client) | **no** (receive-only policy) | Stage env verification |
+| mavros | UDP | `127.0.0.1:14560` | routerd | mavros sysid 2 | yes | ROS bridge (idle) |
+| Flask reader | UDP | `127.0.0.1:14540` | routerd | companion Flask | read | companion telemetry |
+
+The verifier transport (TCP 5760) is bidirectional at the socket layer; the verifier's
+**application behavior is strictly receive-only** (the probe never sends MAVLink — no
+arm/mode/mission/param). Configurable via `DVD_VERIFIER_MAVLINK` (default `tcp:127.0.0.1:5760`,
+correct because the probe runs inside the companion). Stage-Control is loopback-only
+(`DVD_STAGE_MAVLINK=udpin:127.0.0.1:14551`, injected into `simulator-lite`).
+
+**Overlay files.** `ground-control-station/init` (MAVProxy fan-out, DVD-P0-006); the three GCS
+stage scripts flip their default to the Stage-Control endpoint (DVD-P0-003..005);
+`companion-computer/interface/routes/telemetry.py` (detached non-blocking router launch +
+duplicate guard + scoped stop, DVD-P0-007). All read-only bind-mounts; upstream untouched.
+
+**Router lifecycle.** `/start-telemetry` reuses a running router (`ROUTER_ALREADY_RUNNING`) or
+launches it detached (`start_new_session=True`, no `communicate()`) with a 1.5 s poll to catch an
+immediate failure (`ROUTER_START_FAILED`); stop kills only `mavlink-routerd` (scoped `pgrep -x`,
+never ArduPilot/SITL). Stable enum reasons, no raw tracebacks.
+
+**Runtime evidence (executed).** Live listeners: GCS `0.0.0.0:14550` = MAVProxy only (14551 bound
+only transiently by the running stage script → no double-bind); companion single `mavlink-routerd`,
+`5760` + `14540` listening. Full regression: reset → **Stage 1 PASS**, **Stage 2 PASS** (arm+takeoff,
+altitude verified — bidirectional Stage-Control proof), **Stage 3 PASS** (mission), **Stage 4 PASS**
+(RTL/landed). Router lifecycle: repeat `/start-telemetry` returns in ~0.01 s with
+`ROUTER_ALREADY_RUNNING`, router count stays 1. OVL-3 timeout preserved (dead endpoint → exit 20 in
+~3 s). Verifier read HEARTBEAT sys=1/comp=1 (sysid-0/GCS filtered), read-only. Stage 5 still
+`501 STAGE5_PLANNED_OVL5`; Stage 6 still unrouted. `restarts=0`. A clean full-stack restart was
+performed once to re-establish the socat serial bridge after mid-flight container recreation.
+
 ## Reproducibility
 
 Overlay pinned to `d757a31…`; manifest `sha256` per file; compose override is explicit and
@@ -471,7 +524,7 @@ OVL-0  Design (this document + ADR-0012)        <-- COMPLETE (design only)
 OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)  <-- COMPLETE (behavior-neutral)
 OVL-2  Stage result correctness (P0-A)                                        <-- COMPLETE (runtime-verified)
 OVL-3  Timeout hardening (P0-C)                                              <-- COMPLETE (runtime-verified)
-OVL-4  MAVLink endpoint isolation (P0-B)
+OVL-4  MAVLink endpoint isolation (P0-B)                                     <-- COMPLETE (runtime-verified)
 OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)
 OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)
 OVL-7  Regression validation (matrix OVL-P0-01..19)

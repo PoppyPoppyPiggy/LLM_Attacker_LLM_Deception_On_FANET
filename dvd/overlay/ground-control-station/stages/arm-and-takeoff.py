@@ -3,10 +3,11 @@
 # Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
 # Shadows: ground-control-station/stages/arm-and-takeoff.py
 #
-# SCOPE: OVL-3 Timeout Hardening ONLY. Every wait is bounded, observable,
-# classifiable (exit code -> reason), and recoverable (script always exits).
-# The GPS silent-bypass is removed. Endpoint isolation (14550->14551) is OVL-4;
-# this overlay keeps udp:0.0.0.0:14550 but reads DVD_STAGE_MAVLINK for test use.
+# SCOPE: OVL-3 Timeout Hardening + OVL-4 Endpoint Isolation. Every wait is
+# bounded, observable, classifiable (exit code -> reason), and recoverable
+# (script always exits). The GPS silent-bypass is removed. OVL-4: the default
+# connection is the dedicated Stage-Control endpoint (udpin:127.0.0.1:14551,
+# MAVProxy fan-out), never MAVProxy's own 14550 socket; DVD_STAGE_MAVLINK overrides.
 import os
 import sys
 import time
@@ -35,7 +36,7 @@ T_MODE = _t("DVD_WAIT_MODE_TIMEOUT", 10)
 T_EKF = _t("DVD_WAIT_EKF_TIMEOUT", 45)
 T_ARM = _t("DVD_WAIT_ARM_TIMEOUT", 15)
 STRICT_GPS = os.environ.get("DVD_STRICT_GPS", "1") not in ("0", "false", "False", "no")
-CONN = os.environ.get("DVD_STAGE_MAVLINK", "udp:0.0.0.0:14550")
+CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
 
 _RECV = 1.0  # inner bounded recv so an outer deadline is never defeated by a blocking call
 

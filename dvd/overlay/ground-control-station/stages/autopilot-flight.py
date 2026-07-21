@@ -3,9 +3,10 @@
 # Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
 # Shadows: ground-control-station/stages/autopilot-flight.py
 #
-# SCOPE: OVL-3 Timeout Hardening ONLY. Bounded connect, per-waypoint
-# MISSION_REQUEST and MISSION_ACK waits; an unaccepted/timed-out mission does NOT
-# transition to AUTO. Endpoint (14550) unchanged here (OVL-4 isolates it).
+# SCOPE: OVL-3 Timeout Hardening + OVL-4 Endpoint Isolation. Bounded connect,
+# per-waypoint MISSION_REQUEST and MISSION_ACK waits; an unaccepted/timed-out
+# mission does NOT transition to AUTO. OVL-4: default connection is the dedicated
+# Stage-Control endpoint (udpin:127.0.0.1:14551); DVD_STAGE_MAVLINK overrides.
 import os
 import sys
 import time
@@ -28,7 +29,7 @@ def _t(name, default):
 T_HEARTBEAT = _t("DVD_WAIT_HEARTBEAT_TIMEOUT", 30)
 T_MREQ = _t("DVD_WAIT_MISSION_REQUEST_TIMEOUT", 10)
 T_MACK = _t("DVD_WAIT_MISSION_ACK_TIMEOUT", 15)
-CONN = os.environ.get("DVD_STAGE_MAVLINK", "udp:0.0.0.0:14550")
+CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
 WAYPOINTS = os.environ.get("DVD_MISSION_FILE", "/opt/gcs/missions/waypoints_circle.txt")
 _RECV = 1.0
 

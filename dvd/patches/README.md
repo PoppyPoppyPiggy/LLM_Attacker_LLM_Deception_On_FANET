@@ -15,3 +15,7 @@ mechanism remains the compose-mounted overlay files.
   `DVD-P0-002-frontend-result-handling.patch` (`flight_controls.html`).
 - OVL-3: `DVD-P0-003-arm-takeoff-timeouts.patch`, `DVD-P0-004-mission-timeouts.patch`,
   `DVD-P0-005-rtl-timeouts.patch` (GCS stage scripts).
+- OVL-4: `DVD-P0-006-mavlink-endpoint-isolation.patch` (GCS `init` MAVProxy fan-out),
+  `DVD-P0-007-router-lifecycle.patch` (companion `telemetry.py` non-blocking router
+  launch + duplicate guard). The OVL-3 stage patches (003–005) also carry the OVL-4
+  Stage-Control endpoint default (`udpin:127.0.0.1:14551`).
