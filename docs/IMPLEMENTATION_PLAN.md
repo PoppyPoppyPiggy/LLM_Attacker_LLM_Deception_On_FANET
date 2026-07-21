@@ -20,6 +20,7 @@
 - **Track A — UAV Stack:** A1 Single DVD → A2 Hardened Surface → A3 Multi-UAV Pod.
 - **Track B — Attacker/Deception:** B1 Rule Attacker → B2 LLM Attacker → B3 Static/Token Baselines(S1/S2) → B4 Context-aware Baselines(S3/S4).
 - **Track C — FANET:** C1 Host Remediation(`mac80211_hwsim`) → C2 Mininet-WiFi/wmediumd/OLSR → C3 Topology Profiles(T-A/T-B/T-C).
+- **Track V — Visualization & Replay:** V1 Requirements → V2 Telemetry Aggregator → V3 Static 2D Topology → V4 Live Attack/Deception View → V5 Replay → V6 Overhead Validation. (관리망 Read-only 2D; Track A/B/C와 병렬; 최종 통합은 Track D.)
 - **Track D — Integration:** D1 FANET+Attack → D2 Containment/Survivability → D3 Pilot → D4 Full.
 
 > **DAG 규칙:**
@@ -214,6 +215,42 @@
 - **완료조건:** 3개 Topology profile 성립, 단일 Topology 일반화 위험 완화 준비(Q8).
 - **Rollback:** additive.
 - **연구 영향:** 일반화 가능성 범위 명시.
+
+---
+
+# Track V — Visualization & Replay
+
+> 관리망 전용 **Read-only 경량 2D** 관측 계층. Track A/B/C와 **병렬** 개발 가능; 최종 통합은
+> Track D. 상세·경계: [`SWARM_2D_VISUALIZATION_PLAN.md`](SWARM_2D_VISUALIZATION_PLAN.md),
+> [`adr/0011-2d-swarm-visualization-boundary.md`](adr/0011-2d-swarm-visualization-boundary.md).
+> 성공 판정은 Headless Environment Verifier가 하며 UI에 의존하지 않는다. 실제 `visualization/`
+> 디렉토리·코드는 각 V-Task에서 처음 생성한다(지금은 생성하지 않음).
+
+## V1 — Visualization Requirements
+- **목표:** Node·Link·Mission·Attack·Token Event 정의; Researcher/Attacker View 분리; Read-only 경계; ADR-0011 확정.
+- **의존성:** 없음(설계). **완료조건:** 이벤트 스키마 초안 + View 규칙 문서화.
+
+## V2 — Telemetry & Event Aggregator
+- **목표:** 공통 Event 수집·정규화, `episode_id` 결합, live WebSocket + JSONL 기록.
+- **신규:** `visualization/backend/telemetry_aggregator.py`, `schemas/event.py`(공통).
+- **의존성:** V1. **완료조건:** Aggregator가 표준 Event Envelope로 정규화.
+
+## V3 — Static 2D Topology
+- **목표:** T-A/T-B/T-C 표시, Node·Link 상태, Researcher(Ground Truth) View.
+- **신규:** `visualization/frontend/` (SVG/Canvas). **의존성:** V2. **완료조건:** 정적 topology 렌더링.
+
+## V4 — Live Attack & Deception View
+- **목표:** 공격 Action·Target, Honeytoken Lifecycle, Decoy GCS 표시; Attacker View는 관측가능 정보만.
+- **의존성:** V3 + Track B. **완료조건:** 실시간 이벤트 표시(내부 Ground Truth 미노출).
+
+## V5 — Replay
+- **목표:** Episode Timeline, Pause/Step/Speed, Episode 선택.
+- **신규:** `visualization/backend/replay_service.py`. **의존성:** V2. **완료조건:** JSONL 재생.
+
+## V6 — Overhead Validation
+- **목표:** CPU/Memory/Event Latency/Dropped Event 측정, 실험 결과 영향 확인.
+- **의존성:** V4/V5. **완료조건:** measurement runs = viz off + event recording on; demo = viz on;
+  analysis = replay(정책은 Pilot에서 확정, Research design).
 
 ---
 

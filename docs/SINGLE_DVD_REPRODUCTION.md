@@ -92,6 +92,41 @@ Closure notes:
   client (e.g. `pymavlink`) to `tcp:10.13.0.3:5760` (companion router) or a UDP `:14550`
   destination. GCS-lite is only a viewer.
 
+## Runtime vs GUI scope (Track A1 correction)
+
+- **Full DVD / Gazebo 3D / gzweb rendering is excluded.** The runtime backend is **DVD Lite**
+  only (`docker-compose-lite.yaml`).
+- **The DVD GCS GUI is not removed** — `ground-control-station-lite` is an **optional**
+  development/validation interface (`OPTIONAL_DEVELOPMENT_UI`), usable under WSLg/X11 for
+  single-UAV debugging; never required by automated experiments.
+- **A lightweight integrated 2D swarm visualization is planned as the primary research
+  visualization** (management-plane, read-only) — see
+  [`SWARM_2D_VISUALIZATION_PLAN.md`](SWARM_2D_VISUALIZATION_PLAN.md) and
+  [`adr/0011-2d-swarm-visualization-boundary.md`](adr/0011-2d-swarm-visualization-boundary.md).
+- **Automated outcome verification stays headless and UI-independent** (Environment Verifier).
+
+### `simulator-lite` management UI findings (source-read)
+
+The existing DVD simulator UI on TCP `8000` **is** a 2D map — but **single-UAV** (a Leaflet /
+OpenStreetMap view fed by Socket.IO from one companion, with external tile dependency). It is
+**not** a swarm / FANET / attack-deception dashboard, so it is reference-only for the research UI.
+
+| Component | Runtime role | GUI role | Required for A1 | Required for final 2D UI | Evidence path |
+|---|---|---|---|---|---|
+| `flight-controller-lite` | ArduPilot SITL host (SITL started on-demand by simulator) | none | Yes | Yes (telemetry source) | `flight-controller/init.sh`; `simulator/mgmt/routes/stages.py:61` |
+| `companion-computer-lite` | MAVLink router + Flask API + Socket.IO telemetry | companion web UI `:3000` | Yes | Yes (telemetry/event source: Socket.IO + REST) | `companion-computer/start-companion.sh`; `interface/app.py:250`; `interface/routes/telemetry.py` |
+| `simulator-lite` | Stage orchestrator (starts SITL via docker.sock) + mgmt Flask `:8000` | **single-UAV** Leaflet/OSM 2D map (lite) via Socket.IO to one companion | Yes (starts SITL) | **No** — single-UAV, external OSM tiles, not swarm/FANET/attack/deception (reference only) | `simulator/mgmt/app.py:68`; `templates/pages/simulator.html:118-369`; `routes/bridge.py:16` |
+| `ground-control-station-lite` | QGC-style GUI viewer (X11) — `OPTIONAL_DEVELOPMENT_UI` | optional dev/debug only | No | No | `ground-control-station/lite/Dockerfile`; `simulator/mgmt/routes/gcs.py:7` |
+
+Answers to the closure questions: (1) FC does **not** start SITL itself; (2) `simulator-lite`
+**does** start a process inside the FC container (`sim_vehicle.py` via docker.sock); (3) the
+`:8000` UI is a stage/attacks/guide console **plus** a single-UAV Leaflet map; (4) that map is
+**single-UAV only**; (5) it is **not** designed for multi-UAV (one marker, one CC socket) →
+extension is non-trivial, motivating the separate research 2D UI; (6) companion telemetry is
+collected via **Socket.IO** (simulator subscribes as a socket.io client) plus REST; (7) yes,
+WebSocket (`/ws/telemetry`, Socket.IO) and REST endpoints exist on the companion; (8) mission
+state **can** be read without GCS-lite (`mavutil.mavlink_connection('tcp:10.13.0.3:5760')`).
+
 ## A1-L0 result — Static Reproduction: **PASS**
 
 - `docker compose -f docker-compose-lite.yaml config` → exit 0, no warnings.

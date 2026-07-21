@@ -11,6 +11,11 @@ Track A1 — Single DVD Lite Reproduction (A1-L0 PASS; A1-L1/L2/L3 BLOCKED)
 - Added wrappers: `run/stop/reset/inspect_single_drone.sh` (scoped to project `honeydrone-dvd-single`; never call upstream sudo/hwsim scripts) + `tests/integration/test_single_dvd_layout.py` + `docs/SINGLE_DVD_REPRODUCTION.md`.
 - Note: `validate_repository.sh` exits 1 on a false positive (upstream `webify_models_v2.py` `_v2` token); needs `upstream/` exclusion (deferred).
 
+## GUI / visualization scope correction (2026-07-21)
+- Clarified: **Full DVD/Gazebo 3D/gzweb is excluded**, but the GUI is **not** removed. `ground-control-station-lite` = `OPTIONAL_DEVELOPMENT_UI`; the **primary** research visualization is a planned lightweight **2D swarm dashboard** on the management plane (read-only, attacker-inaccessible). Outcome verification stays headless/UI-independent.
+- Source-confirmed: the existing `simulator-lite` `:8000` UI is a **single-UAV Leaflet/OSM 2D map** (Socket.IO from one companion) — not a swarm dashboard; reference only.
+- New: `docs/SWARM_2D_VISUALIZATION_PLAN.md`, `docs/adr/0011-2d-swarm-visualization-boundary.md`; added **Track V — Visualization & Replay** (V1–V6) to the DAG. `visualization/` registered as canonical top-level dir. No viz code created.
+
 ## Completed
 - Phase-0 audit; upstream DVD pinned `d757a31…`; host WSL2 (Docker/Python OK, `mac80211_hwsim` absent).
 - ADRs 0001–0010 in place (added 0007 baseline factorization, 0008 attacker objective/budget, 0009 identity blinding, 0010 telemetry/application logging).

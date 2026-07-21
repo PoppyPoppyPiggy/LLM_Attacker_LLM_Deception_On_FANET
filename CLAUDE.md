@@ -113,6 +113,22 @@ Canonical Directory Registry는 [`docs/DVD_FANET_HONEYDRONE_SPEC.md`](docs/DVD_F
 | Stack gen | `stack_generator/` | `generator/`, `compose_generator/` |
 | Config | `configs/` | `config/`, `settings/` |
 | Results | `artifacts/` | `results/`, `outputs/`, `runtime/` |
+| Visualization | `visualization/` | `dashboard/`, `gui/`, `ui/`, `web_ui/`, `monitor/`, `viewer/` |
 
 Directories are created **per phase** (see `docs/IMPLEMENTATION_PLAN.md`), never all at once.
 `docs/` holds only design/ADR/status — no code, logs, captures, or CSV.
+
+## GUI / visualization scope
+
+- **Full DVD / Gazebo 3D / gzweb rendering is excluded.** Do not run `docker-compose.yaml`
+  (full) or any 3D world rendering; the runtime backend is **DVD Lite** only.
+- **The DVD GCS GUI is NOT removed** — `ground-control-station-lite` stays an **optional**
+  development/validation interface (`OPTIONAL_DEVELOPMENT_UI`); usable under WSLg/X11 for
+  single-UAV debugging, never required by automated experiments.
+- **A lightweight integrated 2D swarm visualization is the planned PRIMARY research
+  visualization** (`visualization/`, management-plane only, read-only; attacker cannot
+  access it). See [`docs/SWARM_2D_VISUALIZATION_PLAN.md`](docs/SWARM_2D_VISUALIZATION_PLAN.md)
+  and [`docs/adr/0011-2d-swarm-visualization-boundary.md`](docs/adr/0011-2d-swarm-visualization-boundary.md).
+- **Automated outcome verification is headless and UI-independent** — the Environment
+  Verifier judges success; the UI only displays results. Final swarm monitoring uses one
+  integrated 2D dashboard, not per-UAV GUI windows.

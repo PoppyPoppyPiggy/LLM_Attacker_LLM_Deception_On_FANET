@@ -223,8 +223,21 @@ DVD의 기본 Compose 구조는 다음 네 서비스로 구성된다.
 - Simulator Controller
 - Log Collector
 - Metrics Collector
+- Telemetry and Event Aggregator
+- **2D Swarm Visualization** (read-only; 관리망 전용)
 
-공격자는 Management Network에 접근하지 못한다.
+공격자는 Management Network에 접근하지 못한다(2D Visualization 포함).
+
+## 4.4 GUI / Visualization 범위
+
+- **Full DVD / Gazebo 3D / gzweb rendering은 제외**한다. 실행 Backend는 **DVD Lite**만 사용한다.
+- **DVD GCS GUI는 제거하지 않는다.** `ground-control-station-lite`는 단일 UAV 개발·검증용
+  **선택 인터페이스**(`OPTIONAL_DEVELOPMENT_UI`)로 남기며, 자동 실험의 필수 구성요소가 아니다.
+- **경량 통합 2D Swarm Visualization**이 향후 연구의 **주 시각화 계층**이다(관리망 전용, Read-only).
+  상세: [`SWARM_2D_VISUALIZATION_PLAN.md`](SWARM_2D_VISUALIZATION_PLAN.md),
+  [`adr/0011-2d-swarm-visualization-boundary.md`](adr/0011-2d-swarm-visualization-boundary.md).
+- **성공 판정은 Headless Environment Verifier가 수행**하며 UI에 의존하지 않는다. 최종 군집
+  모니터링은 UAV별 개별 GUI가 아니라 하나의 통합 2D Dashboard를 사용한다.
 
 ---
 
