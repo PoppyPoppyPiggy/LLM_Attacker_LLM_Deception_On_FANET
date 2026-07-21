@@ -16,9 +16,13 @@
 services:
   flight-controller-lite: {}
   # OVL-4: companion mavlink-router lifecycle (detached launch, duplicate guard).
+  # OVL-5: read-only Environment Verifier module (new project code, not an upstream
+  # overlay), mounted at a fresh path and exec'd by the Stage-5 route (companion has
+  # pymavlink). It never sends MAVLink.
   companion-computer-lite:
     volumes:
       - ../../dvd/overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro
+      - ../../dvd/verifier/environment_verifier.py:/opt/dvd-verifier/environment_verifier.py:ro
   # OVL-3: three timeout-hardened GCS stage scripts.
   # OVL-4: GCS init MAVProxy fan-out (14550 operational + 127.0.0.1:14551 stage-control).
   ground-control-station-lite:
@@ -35,6 +39,11 @@ services:
   simulator-lite:
     environment:
       - DVD_STAGE_MAVLINK=udpin:127.0.0.1:14551
+      # OVL-5 Stage-5 verifier tunables (engineering bounds, NOT research metrics):
+      - DVD_VERIFIER_TIMEOUT=30
+      - DVD_GROUND_ALT_M=0.5
     volumes:
       - ../../dvd/overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro
       - ../../dvd/overlay/simulator/mgmt/templates/components/flight_controls.html:/app/simulator/mgmt/templates/components/flight_controls.html:ro
+      # OVL-5: gitignored runtime artifacts (Stage-5 snapshots). Read-write, host-side.
+      - ../../artifacts:/app/artifacts

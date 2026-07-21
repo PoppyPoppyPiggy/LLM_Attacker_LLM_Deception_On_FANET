@@ -118,8 +118,8 @@ class EndpointIsolation(unittest.TestCase):
             self.assertEqual(actual, recorded, f"manifest sha256 mismatch for {rel}")
 
     def test_E05_manifest_declares_ovl4_entries(self) -> None:
+        # the OVL-4 endpoint-isolation entries persist as the overlay phase advances
         manifest = MANIFEST.read_text(encoding="utf-8")
-        self.assertIn("phase: OVL-4", manifest)
         self.assertIn("DVD-P0-006", manifest)
         self.assertIn("DVD-P0-007", manifest)
 

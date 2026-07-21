@@ -1,6 +1,6 @@
 --- upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py	2026-07-21 15:00:52.754112916 +0900
-+++ dvd/overlay/simulator/mgmt/routes/stages.py	2026-07-21 17:27:38.201299348 +0900
-@@ -1,7 +1,21 @@
++++ dvd/overlay/simulator/mgmt/routes/stages.py	2026-07-22 00:11:38.469295359 +0900
+@@ -1,7 +1,24 @@
 -# simulator/mgmt/routes/core.py
 +# OVL-2 OVERLAY of simulator/mgmt/routes/stages.py  (DVD runtime overlay)
 +# Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
@@ -11,13 +11,15 @@
 +#   - handle get_container() failure explicitly (no Flask 500 traceback)
 +#   - advance the stage DB ONLY after verified success
 +#   - return HTTP status + JSON that reflect the real result (env state, not HTTP-only)
-+# NOT in OVL-2: stage-script timeouts (OVL-3), 14550->14551 endpoint isolation (OVL-4),
-+#   real Stage 5/6 implementation (OVL-5/6), structured event logging (OVL-6). The read-only
-+#   verifier used here is intentionally minimal; a full verifier is OVL-5.
++# Extended by OVL-3 (stage-script timeouts), OVL-4 (14550->14551 endpoint isolation +
++#   DVD_VERIFIER_MAVLINK), and OVL-5 (Stage 5 Post-Flight Environment Verification via the
++#   read-only dvd/verifier module). NOT yet: Stage 6 (/stage6 route stays absent until OVL-6),
++#   structured event logging (OVL-6).
 +import json
  import logging
--import os
+ import os
 -from flask import render_template
++import time
 +
 +import docker  # for docker.errors.NotFound
 +from flask import jsonify, render_template
@@ -25,7 +27,7 @@
  from models import Stage
  from extensions import db
  from . import bp
-@@ -10,53 +24,174 @@
+@@ -10,53 +27,288 @@
  
  logger = logging.getLogger(__name__)
  
@@ -62,6 +64,27 @@
 +    return jsonify(res), _HTTP.get(res["result"], 500)
 +
 +
++# OVL-3: map GCS stage-script exit codes to (result, reason).
++# Timeout codes -> TIMEOUT/504; explicit rejection -> FAIL/422; other -> FAIL/422.
++_GCS_EXIT = {
++    20: ("TIMEOUT", "WAIT_HEARTBEAT_TIMEOUT"),
++    21: ("TIMEOUT", "WAIT_GPS_TIMEOUT"),
++    22: ("TIMEOUT", "WAIT_GUIDED_TIMEOUT"),
++    23: ("TIMEOUT", "WAIT_EKF_TIMEOUT"),
++    24: ("TIMEOUT", "WAIT_ARM_TIMEOUT"),
++    30: ("TIMEOUT", "WAIT_MISSION_REQUEST_TIMEOUT"),
++    31: ("TIMEOUT", "WAIT_MISSION_ACK_TIMEOUT"),
++    32: ("FAIL", "MISSION_REJECTED"),
++    40: ("TIMEOUT", "WAIT_RTL_TIMEOUT"),
++    41: ("TIMEOUT", "WAIT_LANDING_TIMEOUT"),
++}
++
++
++def _dvd_env():
++    """Propagate DVD_* timeout/config env from the management side into stage execs."""
++    return {k: v for k, v in os.environ.items() if k.startswith("DVD_")}
++
++
 +def _running_container(base):
 +    """Return a *running* container for `base` (LITE-aware), else None. No traceback leak."""
 +    try:
@@ -87,7 +110,7 @@
 +out = {"heartbeat": False, "armed": None, "mode": None, "custom_mode": None,
 +       "rel_alt": None, "gps_fix": None, "mission_current": None, "statustext": []}
 +try:
-+    m = mavutil.mavlink_connection("tcp:127.0.0.1:5760")
++    m = mavutil.mavlink_connection("__CONN__")
 +except Exception:
 +    print(json.dumps(out)); sys.exit(0)
 +deadline = time.time() + __SECS__
@@ -138,11 +161,19 @@
 +
 +
 +def _verify_env(secs):
-+    """Return the probe dict (read-only) or None if companion/probe unavailable."""
++    """Return the probe dict (read-only) or None if companion/probe unavailable.
++
++    OVL-4: the verifier observation transport is explicit and configurable via
++    DVD_VERIFIER_MAVLINK (default tcp:127.0.0.1:5760, the on-demand router TCP
++    server, read from inside the companion). The probe NEVER sends MAVLink — the
++    transport may be bidirectional but the verifier's application behavior is
++    strictly receive-only.
++    """
 +    comp = _running_container("companion-computer")
 +    if comp is None:
 +        return None
-+    snippet = _PROBE.replace("__SECS__", str(int(secs)))
++    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
++    snippet = _PROBE.replace("__SECS__", str(int(secs))).replace("__CONN__", conn)
 +    try:
 +        _ec, outp = comp.exec_run(["python3", "-c", snippet])
 +        s = outp.decode(errors="ignore") if isinstance(outp, (bytes, bytearray)) else str(outp)
@@ -159,6 +190,91 @@
 +    s = Stage.query.filter_by(name=name).first()
 +    if s:
 +        s.status = status
++
++
++# ---------------------------------------------------------------------------
++# OVL-5: Stage 5 Post-Flight Environment Verification (read-only ground truth).
++# The verifier module (dvd/verifier/environment_verifier.py) is mounted read-only
++# into the companion at VERIFIER_PATH and exec'd there (companion has pymavlink).
++# It NEVER sends MAVLink. The route layers container/telemetry health on top.
++# ---------------------------------------------------------------------------
++VERIFIER_PATH = "/opt/dvd-verifier/environment_verifier.py"
++_REQUIRED_CONTAINERS = ("flight-controller", "companion-computer",
++                        "ground-control-station", "simulator")
++
++
++def _env_float(name, default):
++    try:
++        return float(os.environ.get(name, default))
++    except (TypeError, ValueError):
++        return float(default)
++
++
++def _container_health():
++    """Read-only health of the required Lite containers.
++
++    Returns (all_ok, detail). Distinguishes running / restarting; a required
++    container that is missing, not running, or restart-looping is unhealthy.
++    """
++    detail = {}
++    all_ok = True
++    for base in _REQUIRED_CONTAINERS:
++        try:
++            c = get_container(base)  # LITE-aware resolver
++        except Exception:  # noqa: BLE001
++            c = None
++        if c is None:
++            detail[base] = {"running": False, "restarting": None}
++            all_ok = False
++            continue
++        state = (getattr(c, "attrs", {}) or {}).get("State", {}) or {}
++        running = getattr(c, "status", None) == "running"
++        restarting = bool(state.get("Restarting"))
++        detail[base] = {"running": running, "restarting": restarting}
++        if not running or restarting:
++            all_ok = False
++    return all_ok, detail
++
++
++def _run_environment_verifier(secs, ground_alt):
++    """Exec the read-only verifier in the companion; return its snapshot dict.
++
++    Returns None on exec failure / unparsable output (route maps that to ERROR).
++    """
++    comp = _running_container("companion-computer")
++    if comp is None:
++        return None
++    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
++    cmd = ["python3", VERIFIER_PATH, "--json", "--conn", conn,
++           "--timeout", str(int(secs)), "--ground-alt", str(ground_alt)]
++    try:
++        _ec, outp = comp.exec_run(cmd)
++        s = outp.decode(errors="ignore") if isinstance(outp, (bytes, bytearray)) else str(outp)
++        for line in reversed(s.strip().splitlines()):
++            line = line.strip()
++            if line.startswith("{"):
++                return json.loads(line)
++    except Exception as e:  # noqa: BLE001
++        logger.error("stage5 verifier exec failed: %s", e)
++    return None
++
++
++def _write_stage5_snapshot(snapshot):
++    """Best-effort structured snapshot artifact under the gitignored artifacts tree.
++
++    Never fails the stage: the HTTP verdict is the authoritative output.
++    """
++    try:
++        run_id = time.strftime("%Y%m%dT%H%M%S")
++        d = os.path.join("/app/artifacts/runs", run_id)
++        os.makedirs(d, exist_ok=True)
++        path = os.path.join(d, "stage5_snapshot.json")
++        with open(path, "w") as fh:
++            json.dump(snapshot, fh, indent=2)
++        return path
++    except Exception as e:  # noqa: BLE001
++        logger.warning("stage5 snapshot artifact not written: %s", e)
++        return None
 +
 +
 +# ---------------------------------------------------------------------------
@@ -234,7 +350,7 @@
      if not LITE:
          command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm "
                     "--custom-location 37.241861,-115.796917,137,340 -f gazebo-iris "
-@@ -67,129 +202,115 @@
+@@ -67,129 +319,153 @@
                     "--custom-location 37.241861,-115.796917,137,340 -f quad "
                     "--no-rebuild --no-mavproxy "
                     "-A '--serial0=uart:/dev/ttyACM0:57600'")
@@ -287,7 +403,7 @@
 +                                script_exit_code=None, environment_verified=False,
 +                                result="BLOCKED", reason="GCS_NOT_RUNNING"))
 +    try:
-+        exit_code, output = gcs.exec_run(script, stream=False)
++        exit_code, output = gcs.exec_run(script, stream=False, environment=_dvd_env())
 +    except Exception as e:  # noqa: BLE001
 +        logger.error("stage%s exec error: %s", stage_num, e)
 +        return _respond(_result(stage_num, request_accepted=True, script_started=False,
@@ -296,9 +412,11 @@
 +    out = output.decode(errors="ignore") if isinstance(output, (bytes, bytearray)) else str(output)
 +    logger.info("[stage%s script stdout] %s", stage_num, out.strip()[:2000])
 +    if exit_code != 0:
++        # OVL-3: distinguish TIMEOUT (504) from generic FAIL (422) via exit code.
++        kind, reason = _GCS_EXIT.get(exit_code, ("FAIL", "SCRIPT_EXIT_NONZERO"))
 +        return _respond(_result(stage_num, request_accepted=True, script_started=True,
 +                                script_exit_code=exit_code, environment_verified=False,
-+                                result="FAIL", reason="SCRIPT_EXIT_NONZERO"))
++                                result=kind, reason=reason))
 +    env = _verify_env(verify_secs)
 +    ok, reason = verify_fn(env)
 +    if not ok:
@@ -360,7 +478,9 @@
 -    logger.info("Triggering Stage 2…")
 -    command = "python3 /opt/gcs/stages/arm-and-takeoff.py"
 -    logger.info("Executing: %s", command)
--
++    return _run_gcs_stage(2, "python3 /opt/gcs/stages/arm-and-takeoff.py", "Stage 3",
++                          _verify_stage2, 12)
+ 
 -    try:
 -        exit_code, output = container.exec_run(command, stream=False)
 -        out = output.decode() if isinstance(output, (bytes, bytearray)) else output
@@ -368,9 +488,7 @@
 -    except Exception as e:
 -        out = str(e)
 -        logger.error("Stage2 error: %s", out)
-+    return _run_gcs_stage(2, "python3 /opt/gcs/stages/arm-and-takeoff.py", "Stage 3",
-+                          _verify_stage2, 12)
- 
+-
 -    return render_template("pages/simulator.html", output=out, current_page="home", LITE=LITE)
  
  @bp.route("/stage3", methods=["POST"])
@@ -381,7 +499,9 @@
 -    if s3: s3.status = "Active"
 -    if s4: s4.status = "Enabled"
 -    db.session.commit()
--
++    return _run_gcs_stage(3, "python3 /opt/gcs/stages/autopilot-flight.py", "Stage 4",
++                          _verify_stage3, 15)
+ 
 -    container = get_container("ground-control-station")
 -    logger.info("Triggering Stage 3…")
 -    command = "python3 /opt/gcs/stages/autopilot-flight.py"
@@ -394,9 +514,7 @@
 -    except Exception as e:
 -        out = str(e)
 -        logger.error("Stage3 error: %s", out)
-+    return _run_gcs_stage(3, "python3 /opt/gcs/stages/autopilot-flight.py", "Stage 4",
-+                          _verify_stage3, 15)
- 
+-
 -    return render_template("pages/simulator.html", output=out, current_page="home", LITE=LITE)
  
  @bp.route("/stage4", methods=["POST"])
@@ -451,10 +569,45 @@
 -    except Exception as e:
 -        out = str(e)
 -        logger.error("Stage5 error: %s", out)
--
++    """Post-Flight Environment Verification (OVL-5).
+ 
 -    return render_template("pages/simulator.html", output=out, current_page="home", LITE=LITE)
-+    """Post-Flight Environment Verification — NOT implemented until OVL-5.
-+    Explicitly report NOT_IMPLEMENTED; never fake success, never advance."""
-+    return _respond(_result(5, request_accepted=True, script_started=False,
++    Read-only, environment-grounded final-state verification. Success is decided
++    ONLY by observed vehicle/environment state — never UI, HTTP-alone, LLM, or
++    script text. The verifier runs in the companion and never sends MAVLink.
++    PASS advances the lifecycle (Stage 5 Active, Stage 6 Enabled); anything else
++    does not advance. Stage 6 has no route until OVL-6.
++    """
++    # 1. required-container health (precondition)
++    healthy, health_detail = _container_health()
++    if not healthy:
++        return _respond(_result(5, request_accepted=True, script_started=False,
++                                script_exit_code=None, environment_verified=False,
++                                result="BLOCKED", reason="CONTAINER_UNHEALTHY"))
++    # 2. read-only environment verifier (bounded)
++    secs = _env_float("DVD_VERIFIER_TIMEOUT", 30)
++    ground_alt = _env_float("DVD_GROUND_ALT_M", 0.5)
++    snapshot = _run_environment_verifier(secs, ground_alt)
++    if snapshot is None:
++        return _respond(_result(5, request_accepted=True, script_started=True,
++                                script_exit_code=None, environment_verified=False,
++                                result="ERROR", reason="VERIFIER_INTERNAL_ERROR"))
++    snapshot["container_health"] = health_detail
++    _write_stage5_snapshot(snapshot)
++
++    verdict = snapshot.get("verdict") or {}
++    result = verdict.get("result") or "ERROR"
++    reason = verdict.get("reason")
++    verified = bool(verdict.get("environment_verified")) and result == "PASS"
++
++    if result == "PASS" and verified:
++        _set_stage("Stage 5", "Active")
++        _set_stage("Stage 6", "Enabled")  # lifecycle state only; no /stage6 route until OVL-6
++        db.session.commit()
++        return _respond(_result(5, request_accepted=True, script_started=True,
++                                script_exit_code=None, environment_verified=True,
++                                result="PASS", reason=None))
++    # TIMEOUT/FAIL/ERROR -> no lifecycle advancement
++    return _respond(_result(5, request_accepted=True, script_started=True,
 +                            script_exit_code=None, environment_verified=False,
-+                            result="NOT_IMPLEMENTED", reason="STAGE5_PLANNED_OVL5"))
++                            result=result, reason=reason))

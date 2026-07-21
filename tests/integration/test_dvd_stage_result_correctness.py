@@ -48,14 +48,20 @@ class StageResultCorrectness(unittest.TestCase):
     def test_stage_advances_only_on_pass(self) -> None:
         self.assertIn('result="PASS"', self.src)
         self.assertGreaterEqual(self.src.count("_set_stage"), 2)
-        for r in ('result="BLOCKED"', 'result="FAIL"', 'result="NOT_IMPLEMENTED"'):
+        # non-PASS results remain distinct and present (NOT_IMPLEMENTED retired at
+        # OVL-5 when Stage 5 became real verification)
+        for r in ('result="BLOCKED"', 'result="FAIL"', 'result="ERROR"'):
             self.assertIn(r, self.src, f"missing {r}")
 
-    def test_stage5_not_implemented_no_false_success(self) -> None:
-        self.assertIn("STAGE5_PLANNED_OVL5", self.src)
-        m = re.search(r"def stage5\(.*?\):(.*)", self.src, re.S)
-        self.assertTrue(m and "NOT_IMPLEMENTED" in m.group(1)[:400], "stage5 must be NOT_IMPLEMENTED")
-        self.assertNotIn('_set_stage("Stage 5", "Active")', self.src)
+    def test_stage5_environment_verified_no_false_success(self) -> None:
+        # OVL-5: Stage 5 is real read-only environment verification (no longer 501),
+        # and still never fakes success — it advances ONLY on a verified PASS.
+        self.assertNotIn("STAGE5_PLANNED_OVL5", self.src)
+        s5 = self.src.split('@bp.route("/stage5"')[1].split("@bp.route")[0]
+        self.assertIn("_run_environment_verifier", s5)
+        self.assertIn('result == "PASS" and verified', s5)
+        # the single Stage-5 advance is inside the PASS+verified branch
+        self.assertEqual(s5.count('_set_stage("Stage 5", "Active")'), 1)
 
     def test_no_stage6_route(self) -> None:
         self.assertNotIn('"/stage6"', self.src)

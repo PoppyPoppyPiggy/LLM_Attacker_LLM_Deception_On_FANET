@@ -7,12 +7,14 @@
 #   - handle get_container() failure explicitly (no Flask 500 traceback)
 #   - advance the stage DB ONLY after verified success
 #   - return HTTP status + JSON that reflect the real result (env state, not HTTP-only)
-# NOT in OVL-2: stage-script timeouts (OVL-3), 14550->14551 endpoint isolation (OVL-4),
-#   real Stage 5/6 implementation (OVL-5/6), structured event logging (OVL-6). The read-only
-#   verifier used here is intentionally minimal; a full verifier is OVL-5.
+# Extended by OVL-3 (stage-script timeouts), OVL-4 (14550->14551 endpoint isolation +
+#   DVD_VERIFIER_MAVLINK), and OVL-5 (Stage 5 Post-Flight Environment Verification via the
+#   read-only dvd/verifier module). NOT yet: Stage 6 (/stage6 route stays absent until OVL-6),
+#   structured event logging (OVL-6).
 import json
 import logging
 import os
+import time
 
 import docker  # for docker.errors.NotFound
 from flask import jsonify, render_template
@@ -187,6 +189,91 @@ def _set_stage(name, status):
 
 
 # ---------------------------------------------------------------------------
+# OVL-5: Stage 5 Post-Flight Environment Verification (read-only ground truth).
+# The verifier module (dvd/verifier/environment_verifier.py) is mounted read-only
+# into the companion at VERIFIER_PATH and exec'd there (companion has pymavlink).
+# It NEVER sends MAVLink. The route layers container/telemetry health on top.
+# ---------------------------------------------------------------------------
+VERIFIER_PATH = "/opt/dvd-verifier/environment_verifier.py"
+_REQUIRED_CONTAINERS = ("flight-controller", "companion-computer",
+                        "ground-control-station", "simulator")
+
+
+def _env_float(name, default):
+    try:
+        return float(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return float(default)
+
+
+def _container_health():
+    """Read-only health of the required Lite containers.
+
+    Returns (all_ok, detail). Distinguishes running / restarting; a required
+    container that is missing, not running, or restart-looping is unhealthy.
+    """
+    detail = {}
+    all_ok = True
+    for base in _REQUIRED_CONTAINERS:
+        try:
+            c = get_container(base)  # LITE-aware resolver
+        except Exception:  # noqa: BLE001
+            c = None
+        if c is None:
+            detail[base] = {"running": False, "restarting": None}
+            all_ok = False
+            continue
+        state = (getattr(c, "attrs", {}) or {}).get("State", {}) or {}
+        running = getattr(c, "status", None) == "running"
+        restarting = bool(state.get("Restarting"))
+        detail[base] = {"running": running, "restarting": restarting}
+        if not running or restarting:
+            all_ok = False
+    return all_ok, detail
+
+
+def _run_environment_verifier(secs, ground_alt):
+    """Exec the read-only verifier in the companion; return its snapshot dict.
+
+    Returns None on exec failure / unparsable output (route maps that to ERROR).
+    """
+    comp = _running_container("companion-computer")
+    if comp is None:
+        return None
+    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
+    cmd = ["python3", VERIFIER_PATH, "--json", "--conn", conn,
+           "--timeout", str(int(secs)), "--ground-alt", str(ground_alt)]
+    try:
+        _ec, outp = comp.exec_run(cmd)
+        s = outp.decode(errors="ignore") if isinstance(outp, (bytes, bytearray)) else str(outp)
+        for line in reversed(s.strip().splitlines()):
+            line = line.strip()
+            if line.startswith("{"):
+                return json.loads(line)
+    except Exception as e:  # noqa: BLE001
+        logger.error("stage5 verifier exec failed: %s", e)
+    return None
+
+
+def _write_stage5_snapshot(snapshot):
+    """Best-effort structured snapshot artifact under the gitignored artifacts tree.
+
+    Never fails the stage: the HTTP verdict is the authoritative output.
+    """
+    try:
+        run_id = time.strftime("%Y%m%dT%H%M%S")
+        d = os.path.join("/app/artifacts/runs", run_id)
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, "stage5_snapshot.json")
+        with open(path, "w") as fh:
+            json.dump(snapshot, fh, indent=2)
+        return path
+    except Exception as e:  # noqa: BLE001
+        logger.warning("stage5 snapshot artifact not written: %s", e)
+        return None
+
+
+# ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
 @bp.route("/")
@@ -341,8 +428,44 @@ def stage4():
 
 @bp.route("/stage5", methods=["POST"])
 def stage5():
-    """Post-Flight Environment Verification — NOT implemented until OVL-5.
-    Explicitly report NOT_IMPLEMENTED; never fake success, never advance."""
-    return _respond(_result(5, request_accepted=True, script_started=False,
+    """Post-Flight Environment Verification (OVL-5).
+
+    Read-only, environment-grounded final-state verification. Success is decided
+    ONLY by observed vehicle/environment state — never UI, HTTP-alone, LLM, or
+    script text. The verifier runs in the companion and never sends MAVLink.
+    PASS advances the lifecycle (Stage 5 Active, Stage 6 Enabled); anything else
+    does not advance. Stage 6 has no route until OVL-6.
+    """
+    # 1. required-container health (precondition)
+    healthy, health_detail = _container_health()
+    if not healthy:
+        return _respond(_result(5, request_accepted=True, script_started=False,
+                                script_exit_code=None, environment_verified=False,
+                                result="BLOCKED", reason="CONTAINER_UNHEALTHY"))
+    # 2. read-only environment verifier (bounded)
+    secs = _env_float("DVD_VERIFIER_TIMEOUT", 30)
+    ground_alt = _env_float("DVD_GROUND_ALT_M", 0.5)
+    snapshot = _run_environment_verifier(secs, ground_alt)
+    if snapshot is None:
+        return _respond(_result(5, request_accepted=True, script_started=True,
+                                script_exit_code=None, environment_verified=False,
+                                result="ERROR", reason="VERIFIER_INTERNAL_ERROR"))
+    snapshot["container_health"] = health_detail
+    _write_stage5_snapshot(snapshot)
+
+    verdict = snapshot.get("verdict") or {}
+    result = verdict.get("result") or "ERROR"
+    reason = verdict.get("reason")
+    verified = bool(verdict.get("environment_verified")) and result == "PASS"
+
+    if result == "PASS" and verified:
+        _set_stage("Stage 5", "Active")
+        _set_stage("Stage 6", "Enabled")  # lifecycle state only; no /stage6 route until OVL-6
+        db.session.commit()
+        return _respond(_result(5, request_accepted=True, script_started=True,
+                                script_exit_code=None, environment_verified=True,
+                                result="PASS", reason=None))
+    # TIMEOUT/FAIL/ERROR -> no lifecycle advancement
+    return _respond(_result(5, request_accepted=True, script_started=True,
                             script_exit_code=None, environment_verified=False,
-                            result="NOT_IMPLEMENTED", reason="STAGE5_PLANNED_OVL5"))
+                            result=result, reason=reason))

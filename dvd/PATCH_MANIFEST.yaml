@@ -15,9 +15,28 @@ upstream:
   sha256_inventory: dvd/UPSTREAM_SHA256SUMS
 
 overlay:
-  phase: OVL-4
-  behavior_change: true       # OVL-2 result correctness + OVL-3 timeouts + OVL-4 endpoint isolation
+  phase: OVL-5
+  behavior_change: true       # OVL-2 correctness + OVL-3 timeouts + OVL-4 isolation + OVL-5 Stage 5 verification
   compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
+
+# Research-owned components (NEW project code, not overlays of an upstream file, so
+# they have no upstream_sha256). Mounted read-only into a container at a fresh path.
+research_components:
+  - id: DVD-R-001
+    component: verifier
+    purpose: stage5-environment-verifier
+    module: dvd/verifier/environment_verifier.py
+    mount: /opt/dvd-verifier/environment_verifier.py   # companion-computer-lite, :ro
+    verification_test:
+      - OVL5-V01
+      - OVL5-V02
+      - OVL5-V03
+      - OVL5-V04
+      - OVL5-V05
+    research_impact: >-
+      read-only, non-LLM, non-controller ground-truth Stage-5 verification;
+      vehicle-frame filtering rejects GCS/sysid-0 contamination; never sends MAVLink.
+    upstream_file: none          # new research code; no pinned-upstream counterpart
 
 # entry field contract (for OVL-2+; NOT populated in OVL-1):
 #   - id:                 stable patch id, e.g. DVD-P0-001
@@ -40,7 +59,14 @@ entries:
       - OVL-P0-03
       - OVL-P0-08
       - OVL-P0-14
-    research_impact: runtime reliability only (verified success/failure; no false positives)
+      - OVL5-R01
+      - OVL5-R02
+      - OVL5-R03
+    research_impact: >-
+      runtime reliability (verified success/failure; no false positives).
+      OVL-5: Stage 5 replaces the 501 placeholder with read-only environment
+      verification (runs the dvd/verifier module in the companion); PASS advances
+      the lifecycle, TIMEOUT/FAIL/ERROR do not; Stage 6 route stays absent.
     behavior_change: true
   - id: DVD-P0-002
     component: simulator

@@ -504,6 +504,58 @@ altitude verified — bidirectional Stage-Control proof), **Stage 3 PASS** (miss
 `501 STAGE5_PLANNED_OVL5`; Stage 6 still unrouted. `restarts=0`. A clean full-stack restart was
 performed once to re-establish the socat serial bridge after mid-flight container recreation.
 
+## OVL-5 implementation (Environment Verifier + Stage 5)
+
+**Verifier architecture.** A new research-owned module `dvd/verifier/environment_verifier.py`
+(manifest `DVD-R-001`; NOT an overlay of an upstream file, so no `upstream_sha256`) is mounted
+read-only into the companion at `/opt/dvd-verifier/environment_verifier.py` and exec'd there by the
+Stage-5 route (the companion has pymavlink; `simulator-lite` does not). It reads the OVL-4 router
+TCP `:5760` (`DVD_VERIFIER_MAVLINK`, default `tcp:127.0.0.1:5760`).
+
+**Read-only boundary.** The verifier NEVER sends MAVLink (no arm/mode/mission/param/command). The
+transport (TCP 5760) is bidirectional at the socket layer; the verifier's *application behavior* is
+strictly receive-only. Enforced by test `OVL5-V05` (no `_send`/`command_long`/`set_mode`/… in the
+module) and the route's existing no-send guard.
+
+**Vehicle-frame filtering (anti-contamination).** Selection is a pure function
+`select_vehicle(heartbeats)`: reject `system_id in (0, None)`, `autopilot == MAV_AUTOPILOT_INVALID`,
+`type == MAV_TYPE_GCS`; then prefer known vehicle frame types; pick deterministic lowest
+`(system_id, component_id)`. sysid alone is **not** the filter — a non-zero-sysid GCS is still
+rejected. Snapshot records `selected_system_id/component_id/vehicle_type/autopilot_type`. Pure logic
+is unit-tested with synthetic frames (`OVL5-V01..V03`), so no live corruption is needed.
+
+**Stage-5 contract** (`evaluate_post_flight`, pure): no heartbeat → `TIMEOUT/NO_VEHICLE_HEARTBEAT`;
+heartbeats but all filtered → `FAIL/VEHICLE_FILTER_FAILED`; still armed → `FAIL/VEHICLE_STILL_ARMED`;
+altitude unconfirmable or `> DVD_GROUND_ALT_M` (default 0.5 m, an engineering tolerance) →
+`FAIL/VEHICLE_NOT_LANDED`; else `PASS`. The route layers infrastructure health on top
+(`CONTAINER_UNHEALTHY` → BLOCKED; verifier exec unparsable → `ERROR/VERIFIER_INTERNAL_ERROR`).
+Bounded like OVL-3: outer `monotonic` deadline + inner `recv timeout=1` (`DVD_VERIFIER_TIMEOUT`, 30 s).
+
+**Mission semantics.** `MISSION_CURRENT` is broadcast (observed passively). `MISSION_COUNT` requires
+a `MISSION_REQUEST_LIST` *send*, which a read-only verifier must not do — recorded as `null` with
+`count_note: requires_request_not_sent_read_only`. `mission.hash` is `null`
+(`hash_note: deferred_future_mission_integration`); no fabricated hash result. Mission completion is
+recorded, not equated with success.
+
+**Snapshot schema / reason codes.** Stable deterministic JSON (`vehicle`, `position`, `gps`, `ekf`,
+`battery`, `mission`, `statustext` [≤10], `health`, `container_health`, `verdict`) written best-effort
+to the gitignored `artifacts/runs/<run_id>/stage5_snapshot.json`. Reasons: `NO_VEHICLE_HEARTBEAT`,
+`VEHICLE_FILTER_FAILED`, `VEHICLE_STILL_ARMED`, `VEHICLE_NOT_LANDED`, `CONTAINER_UNHEALTHY`,
+`VERIFIER_INTERNAL_ERROR`. HTTP: PASS→200, TIMEOUT→504, FAIL→422, BLOCKED→409, ERROR→500. Stage 5 is
+**not** an LLM/observer — objective environment ground truth only.
+
+**Lifecycle.** PASS → Stage 5 Active, Stage 6 Enabled (state only); anything else does not advance.
+`POST /stage6` stays absent until OVL-6 (returns 404).
+
+**Runtime verification (executed).** Live `reset → S1..S4 PASS → S5 PASS` (HTTP 200,
+`environment_verified=true`). Snapshot selected the vehicle correctly (sysid=1/comp=1/type=2, not the
+GCS), disarmed, `rel_alt=0.001 m`, GPS fix 6, EKF `pos_horiz_abs`, battery 12.59 V/88 %,
+`mission_current=0`, all four containers running/not-restarting. Lifecycle DB confirmed Stage 1–5
+Active, Stage 6 Enabled. Failure injection (`reset` → transport down → `stage5`) → bounded
+`TIMEOUT/NO_VEHICLE_HEARTBEAT`, HTTP 504 in ~0.8 s, **no advance** (Stage 5/6 stayed Disabled). OVL-3
+timeout preserved (exit 20); `/stage6` → 404. OVL-4 topology intact (GCS 14550 = MAVProxy only,
+single `mavlink-routerd`, 5760 up). `restarts=0`.
+
 ## Reproducibility
 
 Overlay pinned to `d757a31…`; manifest `sha256` per file; compose override is explicit and
@@ -525,7 +577,7 @@ OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)  <-
 OVL-2  Stage result correctness (P0-A)                                        <-- COMPLETE (runtime-verified)
 OVL-3  Timeout hardening (P0-C)                                              <-- COMPLETE (runtime-verified)
 OVL-4  MAVLink endpoint isolation (P0-B)                                     <-- COMPLETE (runtime-verified)
-OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)
+OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)  <-- COMPLETE (runtime-verified)
 OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)
 OVL-7  Regression validation (matrix OVL-P0-01..19)
 ```
