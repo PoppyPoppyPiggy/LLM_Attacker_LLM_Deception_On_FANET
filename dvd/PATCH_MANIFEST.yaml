@@ -15,8 +15,8 @@ upstream:
   sha256_inventory: dvd/UPSTREAM_SHA256SUMS
 
 overlay:
-  phase: OVL-2
-  behavior_change: true       # OVL-2: first behavioral change (stage result correctness)
+  phase: OVL-3
+  behavior_change: true       # OVL-2 stage result correctness + OVL-3 timeout hardening
   compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
 
 # entry field contract (for OVL-2+; NOT populated in OVL-1):
@@ -51,4 +51,41 @@ entries:
     verification_test:
       - OVL-P0-14
     research_impact: UI reflects verified backend result, not bare HTTP 2xx
+    behavior_change: true
+  - id: DVD-P0-003
+    component: ground-control-station
+    purpose: arm-takeoff-timeout-hardening
+    upstream_file: ground-control-station/stages/arm-and-takeoff.py
+    upstream_sha256: 2655ceb3281a087cef4af9cf0fb4d8424c1e817b2a8e7b325f3656c7c677f57c
+    overlay_file: dvd/overlay/ground-control-station/stages/arm-and-takeoff.py
+    verification_test:
+      - OVL3-S01
+      - OVL3-S02
+      - OVL3-S03
+      - OVL3-S04
+      - OVL3-S05
+      - OVL3-S10
+    research_impact: bounded heartbeat/GPS/GUIDED/EKF/arm waits; no hang; no GPS bypass
+    behavior_change: true
+  - id: DVD-P0-004
+    component: ground-control-station
+    purpose: mission-upload-timeout-hardening
+    upstream_file: ground-control-station/stages/autopilot-flight.py
+    upstream_sha256: aa6bed5ed9efbce3237175d4565a8bef0534ad67d3bd6838c52d09601e6023eb
+    overlay_file: dvd/overlay/ground-control-station/stages/autopilot-flight.py
+    verification_test:
+      - OVL3-S06
+      - OVL3-S07
+      - OVL3-S08
+    research_impact: bounded mission-request/ack waits; rejection stops before AUTO
+    behavior_change: true
+  - id: DVD-P0-005
+    component: ground-control-station
+    purpose: rtl-timeout-hardening
+    upstream_file: ground-control-station/stages/return-to-land.py
+    upstream_sha256: a5742e2e007b041829bce914513127b9e146d903cb5e2dd7fcbb3ceeb21389ec
+    overlay_file: dvd/overlay/ground-control-station/stages/return-to-land.py
+    verification_test:
+      - OVL3-S09
+    research_impact: bounded heartbeat + RTL-mode confirmation; honest RTL_ALT message
     behavior_change: true

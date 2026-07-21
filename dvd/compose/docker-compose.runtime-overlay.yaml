@@ -17,7 +17,14 @@
 services:
   flight-controller-lite: {}
   companion-computer-lite: {}
-  ground-control-station-lite: {}
+  # OVL-3: mount the three timeout-hardened GCS stage scripts (only these files).
+  ground-control-station-lite:
+    volumes:
+      - ../../dvd/overlay/ground-control-station/stages/arm-and-takeoff.py:/opt/gcs/stages/arm-and-takeoff.py:ro
+      - ../../dvd/overlay/ground-control-station/stages/autopilot-flight.py:/opt/gcs/stages/autopilot-flight.py:ro
+      - ../../dvd/overlay/ground-control-station/stages/return-to-land.py:/opt/gcs/stages/return-to-land.py:ro
+  # OVL-2: simulator route + frontend overlays (unchanged in OVL-3 except the
+  # stages.py file content, which is mounted from the same path).
   simulator-lite:
     volumes:
       - ../../dvd/overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro

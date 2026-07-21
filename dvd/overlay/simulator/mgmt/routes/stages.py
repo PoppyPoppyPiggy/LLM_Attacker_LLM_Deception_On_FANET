@@ -12,6 +12,7 @@
 #   verifier used here is intentionally minimal; a full verifier is OVL-5.
 import json
 import logging
+import os
 
 import docker  # for docker.errors.NotFound
 from flask import jsonify, render_template
@@ -55,6 +56,27 @@ def _respond(res):
                 res["stage"], res["result"], res["reason"],
                 res["environment_verified"], res["script_exit_code"])
     return jsonify(res), _HTTP.get(res["result"], 500)
+
+
+# OVL-3: map GCS stage-script exit codes to (result, reason).
+# Timeout codes -> TIMEOUT/504; explicit rejection -> FAIL/422; other -> FAIL/422.
+_GCS_EXIT = {
+    20: ("TIMEOUT", "WAIT_HEARTBEAT_TIMEOUT"),
+    21: ("TIMEOUT", "WAIT_GPS_TIMEOUT"),
+    22: ("TIMEOUT", "WAIT_GUIDED_TIMEOUT"),
+    23: ("TIMEOUT", "WAIT_EKF_TIMEOUT"),
+    24: ("TIMEOUT", "WAIT_ARM_TIMEOUT"),
+    30: ("TIMEOUT", "WAIT_MISSION_REQUEST_TIMEOUT"),
+    31: ("TIMEOUT", "WAIT_MISSION_ACK_TIMEOUT"),
+    32: ("FAIL", "MISSION_REJECTED"),
+    40: ("TIMEOUT", "WAIT_RTL_TIMEOUT"),
+    41: ("TIMEOUT", "WAIT_LANDING_TIMEOUT"),
+}
+
+
+def _dvd_env():
+    """Propagate DVD_* timeout/config env from the management side into stage execs."""
+    return {k: v for k, v in os.environ.items() if k.startswith("DVD_")}
 
 
 def _running_container(base):
@@ -230,7 +252,7 @@ def _run_gcs_stage(stage_num, script, next_stage, verify_fn, verify_secs):
                                 script_exit_code=None, environment_verified=False,
                                 result="BLOCKED", reason="GCS_NOT_RUNNING"))
     try:
-        exit_code, output = gcs.exec_run(script, stream=False)
+        exit_code, output = gcs.exec_run(script, stream=False, environment=_dvd_env())
     except Exception as e:  # noqa: BLE001
         logger.error("stage%s exec error: %s", stage_num, e)
         return _respond(_result(stage_num, request_accepted=True, script_started=False,
@@ -239,9 +261,11 @@ def _run_gcs_stage(stage_num, script, next_stage, verify_fn, verify_secs):
     out = output.decode(errors="ignore") if isinstance(output, (bytes, bytearray)) else str(output)
     logger.info("[stage%s script stdout] %s", stage_num, out.strip()[:2000])
     if exit_code != 0:
+        # OVL-3: distinguish TIMEOUT (504) from generic FAIL (422) via exit code.
+        kind, reason = _GCS_EXIT.get(exit_code, ("FAIL", "SCRIPT_EXIT_NONZERO"))
         return _respond(_result(stage_num, request_accepted=True, script_started=True,
                                 script_exit_code=exit_code, environment_verified=False,
-                                result="FAIL", reason="SCRIPT_EXIT_NONZERO"))
+                                result=kind, reason=reason))
     env = _verify_env(verify_secs)
     ok, reason = verify_fn(env)
     if not ok:

@@ -10,7 +10,11 @@
   **501 NOT_IMPLEMENTED**; Stage 6 → **404**. Manifest entries `DVD-P0-001/002` pin the upstream
   `sha256`. Scope-limited: timeouts (OVL-3), 14550→14551 (OVL-4), Stage 5/6 impl (OVL-5/6),
   event logging (OVL-6) are NOT in OVL-2. See [`../dvd/README.md`](../dvd/README.md).
-- Phase: OVL-2 (OVL-0/1 complete)
+- Phase: OVL-3 (OVL-0/1/2 complete). **OVL-3 timeout hardening** overlays the three GCS stage
+  scripts so every MAVLink wait is bounded/classifiable/recoverable; the route maps timeout
+  exit codes to `TIMEOUT`/**504**. Runtime-verified: direct timeout → exit 20 in ~3 s (no hang),
+  route → **504 WAIT_HEARTBEAT_TIMEOUT** (bounded), and Stage 1–4 normal path still PASS. See the
+  OVL-3 section below.
 - Validated baseline commit: `4ae94c6e9308c69a0592e1975cd24b9ccf724139` (branch `feat/track-a1-single-dvd`)
 - Upstream pin (immutable): `d757a31aa7da091c1ee1d649efcd0b3d6ba28580`
 - Related: [`adr/0012-dvd-runtime-overlay.md`](adr/0012-dvd-runtime-overlay.md),
@@ -393,6 +397,60 @@ Activation is **not** performed in OVL-0. It becomes opt-in via a wrapper (e.g.
 | OVL-P0-18 | reset/recovery | PASS |
 | OVL-P0-19 | raw upstream clean | PASS |
 
+## OVL-3 implementation (timeout hardening)
+
+Overlays: `dvd/overlay/ground-control-station/stages/{arm-and-takeoff,autopilot-flight,return-to-land}.py`
+(manifest `DVD-P0-003/004/005`), compose-mounted RO over `/opt/gcs/stages/…`; the simulator
+route (`DVD-P0-001`) maps stage-script exit codes. Every wait is bounded (deadline +
+`recv_match(timeout=1)` so no inner blocking call defeats the outer deadline), classifiable
+(exit code → reason), and recoverable (the script always exits). The upstream GPS silent-bypass
+is removed; an unaccepted mission does not transition to AUTO; the false "50 m" RTL string is fixed.
+
+**Config (env; Pilot-tunable initial values, not paper constants).** Propagated from the
+management side into stage execs (`DVD_*` env). Missing → these defaults:
+
+| Env | Default | Env | Default |
+|---|---:|---|---:|
+| `DVD_WAIT_HEARTBEAT_TIMEOUT` | 30 s | `DVD_WAIT_EKF_TIMEOUT` | 45 s |
+| `DVD_WAIT_MODE_TIMEOUT` | 10 s | `DVD_WAIT_MISSION_REQUEST_TIMEOUT` | 10 s |
+| `DVD_WAIT_GPS_TIMEOUT` | 60 s | `DVD_WAIT_MISSION_ACK_TIMEOUT` | 15 s |
+| `DVD_WAIT_ARM_TIMEOUT` | 15 s | `DVD_WAIT_RTL_TIMEOUT` | 20 s |
+| `DVD_STRICT_GPS` | 1 | `DVD_WAIT_LANDING_TIMEOUT` | 60 s |
+
+**Reason codes → exit code → result → HTTP:**
+
+| exit | reason | result | HTTP |
+|---:|---|---|---:|
+| 20 | WAIT_HEARTBEAT_TIMEOUT | TIMEOUT | 504 |
+| 21 | WAIT_GPS_TIMEOUT | TIMEOUT | 504 |
+| 22 | WAIT_GUIDED_TIMEOUT | TIMEOUT | 504 |
+| 23 | WAIT_EKF_TIMEOUT | TIMEOUT | 504 |
+| 24 | WAIT_ARM_TIMEOUT | TIMEOUT | 504 |
+| 30 | WAIT_MISSION_REQUEST_TIMEOUT | TIMEOUT | 504 |
+| 31 | WAIT_MISSION_ACK_TIMEOUT | TIMEOUT | 504 |
+| 32 | MISSION_REJECTED | FAIL | 422 |
+| 40 | WAIT_RTL_TIMEOUT | TIMEOUT | 504 |
+| 0 | — (route env-verify decides) | PASS/FAIL | 200/422 |
+
+`failure ≠ timeout`: a rejected command/mission is `FAIL`/422; a missing expected message before
+the deadline is `TIMEOUT`/504. A timeout does **not** advance the lifecycle (OVL-2 policy).
+
+**Maximum bounded wait (execution-safety bound, not a performance metric):**
+
+- Stage 1 ≈ route heartbeat verify (40 s).
+- Stage 2 ≈ heartbeat(30) + GPS(60) + GUIDED(10) + EKF(45) + arm(15) + route verify(12) ≈ **172 s**.
+- Stage 3 ≈ heartbeat(30) + 60 × mission-request(10) + mission-ack(15) + route verify(15) ≈ **660 s**
+  worst case (per-waypoint 10 s × 60 waypoints; normally far less). Lower `DVD_WAIT_MISSION_REQUEST_TIMEOUT`
+  to tighten.
+- Stage 4 ≈ heartbeat(30) + RTL(20) + route verify(25) ≈ **75 s**.
+
+**Runtime timeout tests (executed):** direct `arm/autopilot/return-to-land` against a dead
+endpoint (`DVD_WAIT_HEARTBEAT_TIMEOUT=3`) → **exit 20 in ~3 s**, no hang; route (reset → Stage 2,
+no telemetry) → **HTTP 504 `WAIT_HEARTBEAT_TIMEOUT`**, bounded ~30 s, no traceback, no advance.
+Mission-request/ack timeouts are covered by source tests (`OVL3-S06/07`) — injecting a
+live-heartbeat-but-mission-unresponsive state at runtime is non-deterministic, so it is asserted
+statically. Normal Stage 1–4 path still PASS; `restarts=0`.
+
 ## Reproducibility
 
 Overlay pinned to `d757a31…`; manifest `sha256` per file; compose override is explicit and
@@ -412,7 +470,7 @@ leak noted in the audit. No attacker/honeydrone surface is introduced.
 OVL-0  Design (this document + ADR-0012)        <-- COMPLETE (design only)
 OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)  <-- COMPLETE (behavior-neutral)
 OVL-2  Stage result correctness (P0-A)                                        <-- COMPLETE (runtime-verified)
-OVL-3  Timeout hardening (P0-C)
+OVL-3  Timeout hardening (P0-C)                                              <-- COMPLETE (runtime-verified)
 OVL-4  MAVLink endpoint isolation (P0-B)
 OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)
 OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)
