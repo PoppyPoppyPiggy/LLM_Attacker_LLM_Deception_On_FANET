@@ -50,8 +50,8 @@ Data path: FC SITL → UART socket (`/sockets/socket.sock`) → companion `mavli
 | D7 | `wait_for_gps_fix` returns True on timeout (bypass) | `arm-and-takeoff.py` | P0-C |
 | D8 | Takeoff has no `COMMAND_ACK`/altitude check | `arm-and-takeoff.py` | P0-A/C + Verifier |
 | D9 | `RTL_ALT=275` cm but prints "50 meters" | `return-to-land.py` | P0-A (honest output) |
-| D10 | Stage 5 script 0 bytes | `post-flight-analysis.py` | Stage 5 policy |
-| D11 | Stage 6 orphan | `models.py` + no route | Stage 6 policy |
+| D10 | Stage 5 script 0 bytes | `post-flight-analysis.py` | Stage 5 → Post-Flight Environment Verification (OVL-5) |
+| D11 | Stage 6 orphan | `models.py` + no route | Stage 6 → Episode Finalization / Recovery (OVL-6) |
 | D12 | `communicate()` blocks on long-running `mavlink-routerd` | `companion/interface/routes/telemetry.py` | P0-B (telemetry launch) |
 | D13 | Probe HEARTBEAT can lock onto sysid‑0 GCS frame | audit finding | P0-D filtering |
 
@@ -212,6 +212,8 @@ mode/armed only from that source; GPS/EKF/position/mission are also filtered to 
 | 2 | mode=GUIDED; armed=true; relative altitude increases; target altitude within tolerance; no fatal pre-arm STATUSTEXT | "Takeoff command sent" |
 | 3 | `mission_count>0`; AUTO / valid mission-execution state; `MISSION_CURRENT` progresses; position consistent with mission | "Mission uploaded" string |
 | 4 | RTL mode confirmed; homeward/landing observed; altitude decreases; ground reached; disarm confirmed | `RTL_ALT` param set alone |
+| 5 | final vehicle state captured; armed/disarmed verified; final position/altitude, mission_count, mission_current, mission result + snapshot; Verifier verdict produced; no hidden runtime failure | (verification stage — captures outcome, does not fly) |
+| 6 | events/logs flushed; episode summary + run/seed metadata + final snapshot written; verifier session closed; SITL/telemetry stopped-or-reset as configured; stage state reset; recovery verified; next episode can start clean | (recovery stage — conserves outcome, computes no new PASS/FAIL) |
 
 AUTO-mode judgment in Stage 3 uses the P0-D autopilot-frame filter (resolves the sysid‑0 caveat).
 Tolerances (e.g. target-altitude ±) are `Research design`, set at OVL-5/Pilot.
@@ -233,15 +235,59 @@ Minimum event types for a normal stage: `STAGE_REQUEST`, `STAGE_PRECONDITION`, `
 `STAGE_VERIFY`, `STAGE_RESULT`, `RECOVERY`. `trace_id` stays server-side (never exposed to any
 attacker-visible surface, consistent with ADR-0010).
 
-## Stage 5 / Stage 6 policy (no implementation in P0)
+## Episode lifecycle (Stages 1–6) & Stage 5/6 policy
 
-- **Stage 5** — recommend **Option A: explicit `NOT_IMPLEMENTED` + UI disabled** for P0 (do not
-  fake success on the 0-byte script). Option B (real post-flight analysis) deferred; only if the
-  research needs it.
-- **Stage 6** — recommend **removal** long-term (no Honeydrone need), but **do not remove now**;
-  P0 only reports it as orphan. Option B (implement route/script) deferred.
+The research runtime keeps a **six-stage episode lifecycle**. Upstream DVD leaves Stage 5 as a
+0-byte no-op and Stage 6 as an orphan; the overlay **repurposes** them as the episode's
+**verification and finalization/recovery** phases (not as "unimplemented upstream features",
+and not as standalone research contributions).
 
-Neither is implemented in this phase.
+```text
+Stage 1 — Initialization / SITL Boot
+Stage 2 — Arm & Takeoff
+Stage 3 — Mission Execution
+Stage 4 — RTL / Landing
+Stage 5 — Post-Flight Environment Verification
+Stage 6 — Episode Finalization / Recovery
+```
+
+### Stage 5 — Post-Flight Environment Verification
+
+Purpose: after flight ends, **independently collect the real environment state** and fix the
+episode's mission/vehicle/telemetry outcome. Minimum responsibilities: final vehicle state
+collection; armed/disarmed verification; final position and altitude; `mission_count`;
+`mission_current`; mission completion/result; mission-state snapshot; mission hash (if
+applicable); telemetry health; container health; relevant MAVLink STATUSTEXT; final Environment
+Verifier verdict.
+
+> **Stage 5 is evaluation infrastructure used to determine the final environment-grounded
+> outcome of an episode.** It is **not** a defensive technique. Episode success is decided by
+> environment state via the read-only Verifier — **never** by an LLM or Observer judgment.
+
+### Stage 6 — Episode Finalization / Recovery
+
+Purpose: **preserve the already-determined episode result** and re-establish a reproducible
+clean initial state for the next episode. Minimum responsibilities: flush structured
+events/logs; write the final episode summary; write run/seed metadata; write the final
+environment snapshot; close the verifier session; stop or reset SITL as configured; stop
+telemetry if required; reset stage state; verify recovery; prepare a clean state for the next
+episode.
+
+> **Stage 6 does not compute a new PASS/FAIL.** It conserves the confirmed episode outcome and
+> guarantees a reproducible clean start.
+
+### Research-contribution boundary
+
+> **Stages 5 and 6 are not claimed as standalone research contributions.** They are experimental
+> lifecycle and evaluation infrastructure for reproducible Honeydrone experiments.
+
+The paper's core contributions remain: Stateful Context-aware LLM Honeydrone; Context-aware
+Honeytoken; attacker target-value / plan revision; decoy redirection; real mission protection;
+mission survivability evaluation. The six-stage lifecycle (Stage 1–6) itself is **not** claimed
+as a novel framework.
+
+Implementation: Stage 5 is realized in **OVL-5** (with the Environment Verifier), Stage 6 in
+**OVL-6** (with structured event logging). No Stage 5/6 code is written in OVL-0.
 
 ## Patch mechanism — options compared
 
@@ -272,7 +318,7 @@ patches:
     upstream_file: simulator/mgmt/routes/stages.py
     upstream_sha256: "<computed at OVL-1>"
     overlay_file: dvd/overlay/simulator/mgmt/routes/stages.py
-    verification_test: OVL-P0-04, OVL-P0-08, OVL-P0-13
+    verification_test: OVL-P0-04, OVL-P0-08, OVL-P0-14
     research_impact: reliable stage success/failure judgment
   - id: DVD-P0-002
     component: gcs
@@ -330,13 +376,14 @@ Activation is **not** performed in OVL-0. It becomes opt-in via a wrapper (e.g.
 | OVL-P0-09 | Mission ACK failure | explicit FAIL |
 | OVL-P0-10 | Stage 3 mission progress | PASS |
 | OVL-P0-11 | Stage 4 RTL/landing | PASS |
-| OVL-P0-12 | Stage 5 disabled/not implemented | explicit NOT_IMPLEMENTED |
-| OVL-P0-13 | UI result matches backend | PASS |
-| OVL-P0-14 | Environment verifier read-only | PASS (no mutating msg sent) |
-| OVL-P0-15 | endpoint conflict absent | PASS (distinct 14550/14551) |
-| OVL-P0-16 | no infinite waits | PASS (all waits bounded) |
-| OVL-P0-17 | reset/recovery | PASS |
-| OVL-P0-18 | raw upstream clean | PASS |
+| OVL-P0-12 | Stage 5 final environment verification | PASS (final vehicle+mission state captured, verifier verdict produced, no hidden runtime failure) |
+| OVL-P0-13 | Stage 6 episode finalization / recovery | PASS (logs flushed, episode summary + final snapshot written, runtime reset, next episode clean-start) |
+| OVL-P0-14 | UI result matches backend | PASS |
+| OVL-P0-15 | Environment verifier read-only | PASS (no mutating msg sent) |
+| OVL-P0-16 | endpoint conflict absent | PASS (distinct 14550/14551) |
+| OVL-P0-17 | no infinite waits | PASS (all waits bounded) |
+| OVL-P0-18 | reset/recovery | PASS |
+| OVL-P0-19 | raw upstream clean | PASS |
 
 ## Reproducibility
 
@@ -359,9 +406,9 @@ OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)
 OVL-2  Stage result correctness (P0-A)
 OVL-3  Timeout hardening (P0-C)
 OVL-4  MAVLink endpoint isolation (P0-B)
-OVL-5  Environment verification (P0-D + stage contracts)
-OVL-6  Logging integration (event model)
-OVL-7  Regression validation (matrix OVL-P0-01..18)
+OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)
+OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)
+OVL-7  Regression validation (matrix OVL-P0-01..19)
 ```
 
 ## Acceptance criteria (OVL-0)

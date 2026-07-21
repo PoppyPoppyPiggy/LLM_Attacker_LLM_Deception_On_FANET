@@ -37,8 +37,15 @@ Upstream is a pinned git submodule kept pristine (ADR-0002). We must not edit it
    Environment Verifier (evolved from `scripts/probe_dvd_mavlink_state.py`) is the arbiter; it
    never sends commands.
 6. **Scope is P0 only** (route correctness, endpoint isolation, timeout/hang prevention,
-   environment verification). Stage 5/6 are **not** implemented in P0 (policy recorded in the
-   design doc). No Honeydrone/Attacker/LLM/FANET work.
+   environment verification). No Honeydrone/Attacker/LLM/FANET work. Stage 5/6 code is not
+   written in P0/OVL-0 (see decision 7 for their role).
+7. **The research runtime retains a six-stage episode lifecycle.** Stages 5 and 6 are
+   **repurposed as evaluation and recovery infrastructure** — Stage 5 = Post-Flight Environment
+   Verification (OVL-5, read-only Verifier), Stage 6 = Episode Finalization / Recovery (OVL-6) —
+   **rather than treated as unimplemented upstream features**. They are lifecycle/evaluation
+   infrastructure, not standalone research contributions, and they conserve (Stage 6) or
+   determine-by-environment-state (Stage 5) the episode outcome; they never let an LLM/Observer
+   or HTTP/UI decide success. Overlay behavior stays reproducible and reversible.
 
 ## Consequences
 
