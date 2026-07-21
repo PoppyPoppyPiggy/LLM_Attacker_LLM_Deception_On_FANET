@@ -1,19 +1,24 @@
-# DVD Runtime Overlay — compose override SKELETON (OVL-1, behavior-neutral).
+# DVD Runtime Overlay — compose override (OVL-2, FIRST behavioral change).
 #
-# This override is layered on the pinned upstream lite compose:
+# Layered on the pinned upstream lite compose:
 #   docker compose \
 #     --project-name honeydrone-dvd-single \
 #     -f upstream/Damn-Vulnerable-Drone/docker-compose-lite.yaml \
 #     -f dvd/compose/docker-compose.runtime-overlay.yaml \
-#     config
+#     up -d simulator-lite
 #
-# In OVL-1 it adds NOTHING (empty service maps) so the rendered config is
-# semantically identical to the upstream lite compose — no port/volume/network/
-# environment/command/entrypoint/image change. Overlay read-only bind mounts are
-# introduced only in OVL-2+ when a behavioral change is implemented (and recorded
-# in dvd/PATCH_MANIFEST.yaml). Do not add mounts here in OVL-1.
+# OVL-2 read-only bind-mounts ONLY the two changed simulator files over their
+# container paths (the base already bind-mounts ./simulator/mgmt). It does NOT
+# override the whole mgmt directory and touches no other service's behavior.
+# Both this file and the base compose are exactly two levels below the repo root,
+# so `../../dvd/overlay/...` resolves to /home/user/honeydrone/dvd/overlay/... under
+# either project-directory interpretation. ALWAYS run scripts/verify_dvd_overlay_target.sh
+# before applying (drift gate).
 services:
   flight-controller-lite: {}
   companion-computer-lite: {}
   ground-control-station-lite: {}
-  simulator-lite: {}
+  simulator-lite:
+    volumes:
+      - ../../dvd/overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro
+      - ../../dvd/overlay/simulator/mgmt/templates/components/flight_controls.html:/app/simulator/mgmt/templates/components/flight_controls.html:ro

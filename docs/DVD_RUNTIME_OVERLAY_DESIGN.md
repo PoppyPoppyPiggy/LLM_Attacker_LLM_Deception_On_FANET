@@ -1,12 +1,16 @@
 # DVD Runtime Overlay Design
 
 - Document status: Active
-- Implementation status: **OVL-1 (skeleton)** — behavior-neutral overlay framework in place
-  (`dvd/` structure, `UPSTREAM_SHA256SUMS` baseline, `PATCH_MANIFEST.yaml` with empty entries,
-  compose override skeleton, drift verifier). **No DVD runtime behavior changed** (base vs
-  base+override compose config is byte-identical). Overlay files still not introduced. See
-  [`../dvd/README.md`](../dvd/README.md).
-- Phase: OVL-1 (OVL-0 design complete)
+- Implementation status: **OVL-2 (stage result correctness)** — first behavioral overlay.
+  `dvd/overlay/simulator/mgmt/routes/stages.py` + `.../templates/components/flight_controls.html`
+  are compose-mounted read-only over the pinned images. Routes now check `exit_code`, handle a
+  missing GCS as **409** (no 500 traceback), advance the stage DB **only after** a read-only
+  environment verification, and return HTTP/JSON that reflect real state; the UI gates on the
+  verified result. Runtime-verified: Stage 1–4 → `PASS`/HTTP 200; GCS-down → **409**; Stage 5 →
+  **501 NOT_IMPLEMENTED**; Stage 6 → **404**. Manifest entries `DVD-P0-001/002` pin the upstream
+  `sha256`. Scope-limited: timeouts (OVL-3), 14550→14551 (OVL-4), Stage 5/6 impl (OVL-5/6),
+  event logging (OVL-6) are NOT in OVL-2. See [`../dvd/README.md`](../dvd/README.md).
+- Phase: OVL-2 (OVL-0/1 complete)
 - Validated baseline commit: `4ae94c6e9308c69a0592e1975cd24b9ccf724139` (branch `feat/track-a1-single-dvd`)
 - Upstream pin (immutable): `d757a31aa7da091c1ee1d649efcd0b3d6ba28580`
 - Related: [`adr/0012-dvd-runtime-overlay.md`](adr/0012-dvd-runtime-overlay.md),
@@ -407,7 +411,7 @@ leak noted in the audit. No attacker/honeydrone surface is introduced.
 ```text
 OVL-0  Design (this document + ADR-0012)        <-- COMPLETE (design only)
 OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)  <-- COMPLETE (behavior-neutral)
-OVL-2  Stage result correctness (P0-A)
+OVL-2  Stage result correctness (P0-A)                                        <-- COMPLETE (runtime-verified)
 OVL-3  Timeout hardening (P0-C)
 OVL-4  MAVLink endpoint isolation (P0-B)
 OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)

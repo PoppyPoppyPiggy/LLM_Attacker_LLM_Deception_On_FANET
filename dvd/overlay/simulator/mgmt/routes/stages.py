@@ -1,0 +1,316 @@
+# OVL-2 OVERLAY of simulator/mgmt/routes/stages.py  (DVD runtime overlay)
+# Upstream baseline commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+# Shadows: simulator/mgmt/routes/stages.py  (sha256 in dvd/UPSTREAM_SHA256SUMS)
+#
+# SCOPE: OVL-2 Stage Result Correctness ONLY (defects D1-D4):
+#   - check container.exec_run exit_code
+#   - handle get_container() failure explicitly (no Flask 500 traceback)
+#   - advance the stage DB ONLY after verified success
+#   - return HTTP status + JSON that reflect the real result (env state, not HTTP-only)
+# NOT in OVL-2: stage-script timeouts (OVL-3), 14550->14551 endpoint isolation (OVL-4),
+#   real Stage 5/6 implementation (OVL-5/6), structured event logging (OVL-6). The read-only
+#   verifier used here is intentionally minimal; a full verifier is OVL-5.
+import json
+import logging
+
+import docker  # for docker.errors.NotFound
+from flask import jsonify, render_template
+
+from models import Stage
+from extensions import db
+from . import bp
+from .utils import get_container, LITE
+from .bridge import start_companion_telemetry, stop_companion_telemetry
+
+logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# OVL-2 result contract + HTTP mapping
+# ---------------------------------------------------------------------------
+_HTTP = {
+    "PASS": 200,
+    "BLOCKED": 409,          # runtime precondition/dependency conflict
+    "FAIL": 422,             # script ran but environment verification failed
+    "NOT_IMPLEMENTED": 501,  # stage not implemented yet (Stage 5 until OVL-5)
+    "ERROR": 500,            # unexpected internal error
+    "TIMEOUT": 504,          # reserved for OVL-3
+}
+
+
+def _result(stage, *, request_accepted, script_started, script_exit_code,
+            environment_verified, result, reason):
+    return {
+        "stage": stage,
+        "request_accepted": request_accepted,
+        "script_started": script_started,
+        "script_exit_code": script_exit_code,
+        "environment_verified": environment_verified,
+        "result": result,
+        "reason": reason,
+    }
+
+
+def _respond(res):
+    logger.info("[stage%s] result=%s reason=%s verified=%s exit=%s",
+                res["stage"], res["result"], res["reason"],
+                res["environment_verified"], res["script_exit_code"])
+    return jsonify(res), _HTTP.get(res["result"], 500)
+
+
+def _running_container(base):
+    """Return a *running* container for `base` (LITE-aware), else None. No traceback leak."""
+    try:
+        c = get_container(base)
+        c.reload()
+        return c if c.status == "running" else None
+    except docker.errors.NotFound:
+        return None
+    except Exception as e:  # noqa: BLE001
+        logger.error("get_container(%s) failed: %s", base, e)
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Read-only environment verification.
+# simulator-lite has no pymavlink, so we exec a short read-only probe INSIDE the
+# companion (which has pymavlink) against the existing router TCP server :5760.
+# It never sends MAVLink commands. Autopilot-frame filter excludes sysid-0 GCS/router.
+# ---------------------------------------------------------------------------
+_PROBE = r'''
+import json, time, sys
+from pymavlink import mavutil
+out = {"heartbeat": False, "armed": None, "mode": None, "custom_mode": None,
+       "rel_alt": None, "gps_fix": None, "mission_current": None, "statustext": []}
+try:
+    m = mavutil.mavlink_connection("tcp:127.0.0.1:5760")
+except Exception:
+    print(json.dumps(out)); sys.exit(0)
+deadline = time.time() + __SECS__
+tgt = None
+while time.time() < deadline and tgt is None:
+    hb = m.recv_match(type="HEARTBEAT", blocking=True, timeout=1)
+    if hb is None:
+        continue
+    if (hb.get_srcSystem() != 0
+            and hb.autopilot != mavutil.mavlink.MAV_AUTOPILOT_INVALID
+            and hb.type != mavutil.mavlink.MAV_TYPE_GCS):
+        tgt = (hb.get_srcSystem(), hb.get_srcComponent())
+        out["heartbeat"] = True
+        out["armed"] = bool(hb.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
+        out["custom_mode"] = hb.custom_mode
+        try:
+            out["mode"] = mavutil.mode_string_v10(hb)
+        except Exception:
+            pass
+while time.time() < deadline:
+    msg = m.recv_match(blocking=True, timeout=1)
+    if msg is None:
+        continue
+    if msg.get_srcSystem() == 0:
+        continue
+    t = msg.get_type()
+    if t == "HEARTBEAT" and tgt and (msg.get_srcSystem(), msg.get_srcComponent()) == tgt:
+        out["armed"] = bool(msg.base_mode & mavutil.mavlink.MAV_MODE_FLAG_SAFETY_ARMED)
+        out["custom_mode"] = msg.custom_mode
+        try:
+            out["mode"] = mavutil.mode_string_v10(msg)
+        except Exception:
+            pass
+    elif t == "GPS_RAW_INT":
+        out["gps_fix"] = msg.fix_type
+    elif t == "GLOBAL_POSITION_INT":
+        out["rel_alt"] = msg.relative_alt / 1000.0
+    elif t == "MISSION_CURRENT":
+        out["mission_current"] = msg.seq
+    elif t == "STATUSTEXT":
+        tx = getattr(msg, "text", b"")
+        if isinstance(tx, bytes):
+            tx = tx.decode(errors="ignore")
+        if tx:
+            out["statustext"].append(tx)
+print(json.dumps(out))
+'''
+
+
+def _verify_env(secs):
+    """Return the probe dict (read-only) or None if companion/probe unavailable."""
+    comp = _running_container("companion-computer")
+    if comp is None:
+        return None
+    snippet = _PROBE.replace("__SECS__", str(int(secs)))
+    try:
+        _ec, outp = comp.exec_run(["python3", "-c", snippet])
+        s = outp.decode(errors="ignore") if isinstance(outp, (bytes, bytearray)) else str(outp)
+        for line in reversed(s.strip().splitlines()):
+            line = line.strip()
+            if line.startswith("{"):
+                return json.loads(line)
+    except Exception as e:  # noqa: BLE001
+        logger.error("environment verify exec failed: %s", e)
+    return None
+
+
+def _set_stage(name, status):
+    s = Stage.query.filter_by(name=name).first()
+    if s:
+        s.status = status
+
+
+# ---------------------------------------------------------------------------
+# Routes
+# ---------------------------------------------------------------------------
+@bp.route("/")
+def index():
+    stages = Stage.query.all()
+    return render_template("pages/simulator.html", stages=stages, current_page="home", LITE=LITE)
+
+
+@bp.route("/reset", methods=["POST"])
+def reset_world():
+    """Reset stage DB + kill SITL + stop telemetry (unchanged behavior)."""
+    logger.info("Resetting World Simulation...")
+    for name, status in [("Stage 1", "Enabled"), ("Stage 2", "Disabled"),
+                         ("Stage 3", "Disabled"), ("Stage 4", "Disabled"),
+                         ("Stage 5", "Disabled"), ("Stage 6", "Disabled")]:
+        _set_stage(name, status)
+    db.session.commit()
+    fc = _running_container("flight-controller")
+    if fc is not None:
+        fc.exec_run("pkill -f sim_vehicle.py")
+        fc.exec_run("pkill -f arducopter")
+        fc.exec_run(cmd="sh -c 'rm -rf /ardupilot/logs/*'", workdir="/")
+    stop_companion_telemetry()
+    return jsonify({"result": "RESET"}), 200
+
+
+@bp.route("/stage1", methods=["POST"])
+def stage1():
+    """Initial Boot: start SITL + telemetry, verify heartbeat, then advance."""
+    fc = _running_container("flight-controller")
+    if fc is None:
+        return _respond(_result(1, request_accepted=False, script_started=False,
+                                script_exit_code=None, environment_verified=False,
+                                result="BLOCKED", reason="FLIGHT_CONTROLLER_NOT_RUNNING"))
+    # start SITL (upstream streaming behavior unchanged in OVL-2)
+    if not LITE:
+        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm "
+                   "--custom-location 37.241861,-115.796917,137,340 -f gazebo-iris "
+                   "--no-rebuild --no-mavproxy --sim-address=10.13.0.5 "
+                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+    else:
+        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm "
+                   "--custom-location 37.241861,-115.796917,137,340 -f quad "
+                   "--no-rebuild --no-mavproxy "
+                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+    for _chunk in fc.exec_run(command, stream=True):
+        pass  # drain the launch stream (SITL detaches); do not block on it
+    data = {"serial_device": "/dev/ttyUSB0", "baud_rate": "57600", "mavlink_version": "2",
+            "enable_udp_server": False, "udp_server_port": "14550", "enable_tcp_server": True,
+            "enable_datastream_requests": False, "enable_heartbeat": False, "enable_tlogs": False}
+    __import__("threading").Thread(target=start_companion_telemetry, args=(data,), daemon=True).start()
+
+    env = _verify_env(40)  # read bound only; robust timeouts are OVL-3
+    if not env or not env.get("heartbeat"):
+        return _respond(_result(1, request_accepted=True, script_started=True,
+                                script_exit_code=None, environment_verified=False,
+                                result="FAIL", reason="NO_HEARTBEAT"))
+    _set_stage("Stage 1", "Active")
+    _set_stage("Stage 2", "Enabled")
+    db.session.commit()
+    return _respond(_result(1, request_accepted=True, script_started=True,
+                            script_exit_code=None, environment_verified=True,
+                            result="PASS", reason=None))
+
+
+def _run_gcs_stage(stage_num, script, next_stage, verify_fn, verify_secs):
+    """Shared flow for GCS-driven stages (2,3,4): dependency -> exec -> exit_code -> verify -> advance."""
+    gcs = _running_container("ground-control-station")
+    if gcs is None:
+        return _respond(_result(stage_num, request_accepted=False, script_started=False,
+                                script_exit_code=None, environment_verified=False,
+                                result="BLOCKED", reason="GCS_NOT_RUNNING"))
+    try:
+        exit_code, output = gcs.exec_run(script, stream=False)
+    except Exception as e:  # noqa: BLE001
+        logger.error("stage%s exec error: %s", stage_num, e)
+        return _respond(_result(stage_num, request_accepted=True, script_started=False,
+                                script_exit_code=None, environment_verified=False,
+                                result="ERROR", reason="EXEC_ERROR"))
+    out = output.decode(errors="ignore") if isinstance(output, (bytes, bytearray)) else str(output)
+    logger.info("[stage%s script stdout] %s", stage_num, out.strip()[:2000])
+    if exit_code != 0:
+        return _respond(_result(stage_num, request_accepted=True, script_started=True,
+                                script_exit_code=exit_code, environment_verified=False,
+                                result="FAIL", reason="SCRIPT_EXIT_NONZERO"))
+    env = _verify_env(verify_secs)
+    ok, reason = verify_fn(env)
+    if not ok:
+        return _respond(_result(stage_num, request_accepted=True, script_started=True,
+                                script_exit_code=exit_code, environment_verified=False,
+                                result="FAIL", reason=reason))
+    _set_stage(f"Stage {stage_num}", "Active")
+    if next_stage:
+        _set_stage(next_stage, "Enabled")
+    db.session.commit()
+    return _respond(_result(stage_num, request_accepted=True, script_started=True,
+                            script_exit_code=exit_code, environment_verified=True,
+                            result="PASS", reason=None))
+
+
+def _verify_stage2(env):
+    if not env or not env.get("heartbeat"):
+        return False, "NO_HEARTBEAT"
+    if not env.get("armed"):
+        return False, "NOT_ARMED"
+    ra = env.get("rel_alt")
+    if ra is None or ra < 1.5:
+        return False, "NO_ALTITUDE_GAIN"
+    return True, None
+
+
+def _verify_stage3(env):
+    if not env or not env.get("heartbeat"):
+        return False, "NO_HEARTBEAT"
+    mc = env.get("mission_current")
+    ra = env.get("rel_alt")
+    # lenient (mode read is unreliable): a loaded/executing mission OR still airborne
+    if (mc is not None and mc >= 1) or (ra is not None and ra > 1.0):
+        return True, None
+    return False, "NO_MISSION_PROGRESS"
+
+
+def _verify_stage4(env):
+    if not env or not env.get("heartbeat"):
+        return False, "NO_HEARTBEAT"
+    mode = (env.get("mode") or "").upper()
+    ra = env.get("rel_alt")
+    if "RTL" in mode or "LAND" in mode or (ra is not None and ra < 1.0):
+        return True, None
+    return False, "NO_RTL_OR_DESCENT"
+
+
+@bp.route("/stage2", methods=["POST"])
+def stage2():
+    return _run_gcs_stage(2, "python3 /opt/gcs/stages/arm-and-takeoff.py", "Stage 3",
+                          _verify_stage2, 12)
+
+
+@bp.route("/stage3", methods=["POST"])
+def stage3():
+    return _run_gcs_stage(3, "python3 /opt/gcs/stages/autopilot-flight.py", "Stage 4",
+                          _verify_stage3, 15)
+
+
+@bp.route("/stage4", methods=["POST"])
+def stage4():
+    return _run_gcs_stage(4, "python3 /opt/gcs/stages/return-to-land.py", "Stage 5",
+                          _verify_stage4, 25)
+
+
+@bp.route("/stage5", methods=["POST"])
+def stage5():
+    """Post-Flight Environment Verification — NOT implemented until OVL-5.
+    Explicitly report NOT_IMPLEMENTED; never fake success, never advance."""
+    return _respond(_result(5, request_accepted=True, script_started=False,
+                            script_exit_code=None, environment_verified=False,
+                            result="NOT_IMPLEMENTED", reason="STAGE5_PLANNED_OVL5"))

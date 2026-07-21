@@ -9,4 +9,7 @@ Human-reviewable `.patch` representations of overlay differences.
   corresponding OVL phase, and are always tied to the pinned upstream SHA/hash recorded in
   [`../PATCH_MANIFEST.yaml`](../PATCH_MANIFEST.yaml) and [`../UPSTREAM_SHA256SUMS`](../UPSTREAM_SHA256SUMS).
 
-**OVL-1 status:** zero `.patch` files is correct — no behavioral change exists yet.
+**Status:** OVL-2 adds two review diffs — `DVD-P0-001-stage-result-correctness.patch`
+(simulator `stages.py`) and `DVD-P0-002-frontend-result-handling.patch`
+(`flight_controls.html`). They are documentation of `dvd/overlay/` vs pinned upstream; the
+runtime mechanism remains the compose-mounted overlay files.

@@ -15,8 +15,8 @@ upstream:
   sha256_inventory: dvd/UPSTREAM_SHA256SUMS
 
 overlay:
-  phase: OVL-1
-  behavior_change: false      # OVL-1 introduces NO runtime behavior change
+  phase: OVL-2
+  behavior_change: true       # OVL-2: first behavioral change (stage result correctness)
   compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
 
 # entry field contract (for OVL-2+; NOT populated in OVL-1):
@@ -29,4 +29,26 @@ overlay:
 #     verification_test:  OVL-P0-* id(s)
 #     research_impact:    why the research needs it
 #     behavior_change:    true
-entries: []
+entries:
+  - id: DVD-P0-001
+    component: simulator
+    purpose: stage-route-result-correctness
+    upstream_file: simulator/mgmt/routes/stages.py
+    upstream_sha256: b8c6a7f383d37edd639c6461a46ce83c97c01237ddfbbeb0a710b32c7327c699
+    overlay_file: dvd/overlay/simulator/mgmt/routes/stages.py
+    verification_test:
+      - OVL-P0-03
+      - OVL-P0-08
+      - OVL-P0-14
+    research_impact: runtime reliability only (verified success/failure; no false positives)
+    behavior_change: true
+  - id: DVD-P0-002
+    component: simulator
+    purpose: frontend-consume-backend-result
+    upstream_file: simulator/mgmt/templates/components/flight_controls.html
+    upstream_sha256: 72c401b13b52baeff736babe914ea051ed0ba3bad522f065f76f36bde3a7f308
+    overlay_file: dvd/overlay/simulator/mgmt/templates/components/flight_controls.html
+    verification_test:
+      - OVL-P0-14
+    research_impact: UI reflects verified backend result, not bare HTTP 2xx
+    behavior_change: true

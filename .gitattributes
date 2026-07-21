@@ -1,0 +1,3 @@
+# Review-only patch artifacts reproduce upstream source verbatim (incl. trailing
+# whitespace); do not apply repo whitespace checks to them.
+dvd/patches/*.patch -whitespace
