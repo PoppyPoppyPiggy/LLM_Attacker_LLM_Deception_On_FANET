@@ -2,7 +2,7 @@
 
 - Track: **A1 — Single DVD Lite Reproduction**
 - Document status: Active
-- Implementation status: **A1-L0 PASS; A1-L1/L2/L3 BLOCKED** (asset/network/display)
+- Implementation status: **A1-L0 PASS; A1-L1 PASS; A1-L2 PASS; A1-L3 PASS** (2026-07-21, environment-verified — see [`DVD_STAGE_VALIDATION.md`](DVD_STAGE_VALIDATION.md))
 - Last verified: 2026-07-21
 - Upstream modifications: **None**
 
@@ -134,37 +134,92 @@ state **can** be read without GCS-lite (`mavutil.mavlink_connection('tcp:10.13.0
   `tests/integration/test_single_dvd_layout.py` (6/6 pass).
 - Upstream unchanged (clean at pinned SHA).
 
-## A1-L1 result — Container Reproduction: **BLOCKED**
+## A1-L1 result — Container Reproduction: **PASS** (2026-07-21)
 
-Cause (recorded, not worked around): the four `n1ckaleks/…-lite:latest` images are **absent
-locally** and no `ubuntu` base is cached. `docker compose up` would therefore **build** each
-image from `ubuntu:22.04/24.04` (full ArduPilot + ROS 2 builds via apt/git/pip — large,
-slow, network-dependent) or **pull** multi-GB images from Docker Hub. This heavy operation
-was not triggered in this session. Additionally, `ground-control-station-lite` requires X11
-(`DISPLAY`/`/dev/dri`), which a headless WSL2 host cannot satisfy.
+Once the `n1ckaleks/…-lite:latest` images were present locally, the runtime set
+`flight-controller-lite` + `companion-computer-lite` + `simulator-lite` started under project
+`honeydrone-dvd-single` and stayed **Up with `restarts=0`** (no restart loop). Verified after
+the host-bridge fix below: `simulator-lite` serves the mgmt UI on `:8000` (**HTTP 200**) and
+`companion-computer-lite` serves its UI on `:3000` (**HTTP 302** → login). `ground-control-
+station-lite` is intentionally **not** started (X11-only, `OPTIONAL_DEVELOPMENT_UI`), so it is
+excluded from the required runtime set.
 
-## A1-L2 result — Protocol Reproduction: **BLOCKED**
+> Historical note: L1 was previously BLOCKED because the `-lite` images were absent (first run
+> needs a heavy ArduPilot/ROS build or multi-GB pull). That blocker is resolved now that the
+> images exist locally.
 
-Depends on L1 (no running FC/companion → no HEARTBEAT / FC–companion link to observe).
+## A1-L2 result — Protocol Reproduction: **PASS** (2026-07-21)
 
-## A1-L3 result — Mission State Reproduction: **BLOCKED**
+Environment-verified during the all-stage audit ([`DVD_STAGE_VALIDATION.md`](DVD_STAGE_VALIDATION.md)).
+After Stage 1 (SITL + telemetry) and Stage 2 with `ground-control-station-lite` running, the
+independent MAVLink probe confirmed HEARTBEAT, FC↔companion link (companion `mavlink-routerd`
+`tcp *:5760` forwarding to `10.13.0.4:14550`), vehicle recognized, **GPS fix_type=6 / EKF ok**,
+and a real GUIDED-mode arm + takeoff to **2.75 m**. Judged by environment state, not the UI.
 
-Depends on L1/L2. No mission-modification attempted (out of scope for A1).
+## A1-L3 result — Mission State Reproduction: **PASS** (2026-07-21)
+
+Stage 3 uploaded a mission (`mission_current` 0 → 1, executing) and Stage 4 (RTL) returned the
+vehicle to ~0 m — both confirmed by the read-only probe. No *attack*/mission-tamper performed
+(out of scope for A1); this is normal mission-state reproduction. Caveat: the probe's
+HEARTBEAT-derived `mode`/`armed` can lock onto a sysid‑0 GCS frame, so AUTO mode is inferred
+from `mission_current` advance; GPS/EKF/position/mission_current are the autopilot truth. UI
+`Active` is never treated as success.
 
 ## Logs inspected
 
-None (no containers started this session).
+`docker compose … logs` for the running stack: `simulator-lite` Flask on `0.0.0.0:8000`,
+`companion-computer-lite` "Listening to MAVLink messages" + Flask, `flight-controller-lite`
+"Flight Controller Build Complete" (socat UART socket `/sockets/socket.sock` created). No
+crash/restart loops.
 
 ## Failures
 
-None in Track A1 artifacts. Note: `scripts/validate_repository.sh` now exits 1 due to a
-**false positive** — it scans the vendored submodule and flags upstream's
-`simulator/gzweb/webify_models_v2.py` for the `_v2` token. This is third-party code, not
-ours; the validator should exclude `upstream/` (deferred — that file is off-limits this task).
+None in Track A1 artifacts. (The earlier `validate_repository.sh` false positive on upstream's
+`webify_models_v2.py` was **fixed** — the validator now prunes `upstream/Damn-Vulnerable-
+Drone/**` while still checking `upstream/DVD_UPSTREAM_PIN.txt`; it exits 0.)
 
 ## Workarounds
 
-None applied (per Track A1 rule: record cause, do not patch).
+None needed for the DVD stack itself. One **host-level** fix was required (see Troubleshooting).
+
+### Troubleshooting: management UI (`:8000` / `:3000`) unreachable — orphaned docker bridge (WSL2)
+
+**Symptom.** Containers `Up`; ports published (`0.0.0.0:8000->8000`, `0.0.0.0:3000->3000`) and
+listening on the host, and the Windows-side `wslrelay.exe` mirrors them to `127.0.0.1` — yet
+the browser and host `curl` get `curl: (56) Recv failure: Connection reset by peer`. The app is
+healthy **inside** the container (`127.0.0.1:8000` and its own `10.13.0.5:8000` both return 200).
+
+**Root cause (not the container OS).** The DVD `-lite` images are Ubuntu 22.04 — irrelevant.
+A leftover **dangling bridge** (e.g. `br-4da3a703bc1f`, DOWN) from a previously-removed
+`simulator` network shared the same subnet `10.13.0.0/24` and gateway IP `10.13.0.1` as the
+live bridge (`br-c07ca7d5c093`, UP). With two equal `10.13.0.0/24` routes and
+`net.ipv4.conf.all.ignore_routes_with_linkdown=0`, the kernel routed host→container traffic
+out the **dead** bridge, so `docker-proxy` could never reach the container and reset the client.
+This also degrades container-to-container reach on the same subnet. Confirm with:
+
+```bash
+ip route get 10.13.0.5          # BAD if it shows the DOWN br-<id>
+ip route | grep 10.13           # two 10.13.0.0/24 routes = the problem
+docker network inspect <that-br-id>   # "not found" => dangling, not a docker network
+```
+
+**Fix (root; not a docker network, so `docker network rm` cannot remove it):**
+
+```bash
+sudo ip link delete br-4da3a703bc1f   # deletes the orphan bridge and its stale route
+```
+
+No container restart needed. Verify:
+
+```bash
+ip route get 10.13.0.5                                              # now dev br-c07ca7d5c093
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/   # 200
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/   # 302 (login)
+```
+
+**Prevention.** The orphan typically survives an unclean dockerd restart. When tearing down,
+prefer `docker compose … down` (removes the network) over `stop`, and before `up` confirm
+`ip route | grep 10.13` shows no duplicate `10.13.0.0/24` bridge.
 
 ## Upstream modifications
 
@@ -172,13 +227,15 @@ None applied (per Track A1 rule: record cause, do not patch).
 
 ## Remaining blockers
 
-1. `-lite` images absent → first run needs a network pull or heavy build (user-initiated).
-2. GCS-lite needs X11 → headless WSL2 cannot run it; use an external MAVLink client for
-   GCS-side checks instead of `ground-control-station-lite`.
-3. On-demand startup: `compose up` does not yield a HEARTBEAT. A1-L2 also needs a
+1. On-demand startup: `compose up` does not yield a HEARTBEAT. **A1-L2** needs a
    **simulator stage trigger** (starts SITL via docker.sock) and a **companion telemetry
    enable** (starts `mavlink-routerd`). Minimal set = FC + simulator + companion.
-4. FANET remains a separate **Track C** blocker (`mac80211_hwsim`), unrelated to A1.
+2. GCS-lite needs X11 → headless WSL2 cannot run it; use an external MAVLink client for
+   GCS-side checks instead of `ground-control-station-lite`.
+3. FANET remains a separate **Track C** blocker (`mac80211_hwsim`), unrelated to A1.
+
+(Resolved: `-lite` images are now present locally, so L1 runs — see A1-L1 result. A WSL2
+host-bridge orphan that blocked the UI ports was fixed — see Troubleshooting.)
 
 (Resolved this round: the minimal-execution service closure is now determined — see the
 service-closure table above. `validate_repository.sh` now excludes the vendored submodule.)
