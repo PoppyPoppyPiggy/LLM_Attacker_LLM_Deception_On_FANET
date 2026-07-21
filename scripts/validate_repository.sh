@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# validate_repository.sh — REPORT-ONLY repository structure & naming checks.
+# Performs NO modifications and NO auto-fix. Exit non-zero if any issue found.
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$REPO_ROOT"
+
+issues=0
+hdr()  { printf '\n== %s ==\n' "$*"; }
+bad()  { printf '  [ISSUE] %s\n' "$*"; issues=$((issues+1)); }
+good() { printf '  [ ok  ] %s\n' "$*"; }
+
+# 1. Zone.Identifier artifacts
+hdr "Windows Zone.Identifier artifacts"
+z="$(find . -type f -name '*:Zone.Identifier' -not -path './.git/*' || true)"
+if [ -n "$z" ]; then echo "$z" | while read -r f; do bad "Zone.Identifier: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 2. Filenames with spaces
+hdr "Filenames containing spaces"
+s="$(find . -type f -name '* *' -not -path './.git/*' || true)"
+if [ -n "$s" ]; then echo "$s" | while read -r f; do bad "space in name: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 3. Non-ASCII / Hangul filenames
+hdr "Non-ASCII filenames"
+na="$(find . -type f -not -path './.git/*' | LC_ALL=C grep -P '[^\x00-\x7F]' || true)"
+if [ -n "$na" ]; then echo "$na" | while read -r f; do bad "non-ASCII name: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 4. Forbidden version-ish tokens in FILE NAMES (not contents)
+hdr "Forbidden filename tokens (final/latest/copy/new/v2)"
+ft="$(find . -type f -not -path './.git/*' | grep -E '(_|-|\b)(final|latest|copy|new|v2)(\b|_|-|\.)' -i || true)"
+if [ -n "$ft" ]; then echo "$ft" | while read -r f; do bad "suspect filename token: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 5. Case-insensitive duplicate paths
+hdr "Case-only duplicate filenames"
+dup="$(find . -type f -not -path './.git/*' | tr 'A-Z' 'a-z' | sort | uniq -d || true)"
+if [ -n "$dup" ]; then echo "$dup" | while read -r f; do bad "case-collision: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 6. Empty markdown files
+hdr "Empty markdown files"
+em="$(find . -type f -name '*.md' -empty -not -path './.git/*' || true)"
+if [ -n "$em" ]; then echo "$em" | while read -r f; do bad "empty markdown: $f"; done
+  issues=$((issues+1)); else good "none"; fi
+
+# 7. Empty tracked directories (excluding .git)
+hdr "Empty directories"
+ed="$(find . -type d -empty -not -path './.git/*' || true)"
+if [ -n "$ed" ]; then echo "$ed" | while read -r d; do printf '  [note ] empty dir: %s\n' "$d"; done
+  else good "none"; fi
+
+# 8. Required documents present
+hdr "Required documents"
+req=(
+  CLAUDE.md
+  docs/DVD_FANET_HONEYDRONE_SPEC.md
+  docs/REPO_AUDIT.md
+  docs/DVD_COMPONENT_MAP.md
+  docs/DVD_NATIVE_ATTACK_SURFACE_MAPPING.md
+  docs/ATTACKER_DECISION_MODEL.md
+  docs/HONEYDRONE_DECEPTION_MODEL.md
+  docs/BASELINE_AND_ABLATION_MATRIX.md
+  docs/TOPOLOGY_AND_SURVIVABILITY_PLAN.md
+  docs/REFERENCE_TRACEABILITY_MATRIX.md
+  docs/SELF_REVIEW_AND_RESEARCH_GAPS.md
+  docs/IMPLEMENTATION_PLAN.md
+  docs/STATUS.md
+)
+for f in "${req[@]}"; do
+  if [ -f "$f" ]; then good "$f"; else bad "missing required doc: $f"; fi
+done
+
+# 9. ADR numbering: no duplicate 4-digit prefixes, kebab-case
+hdr "ADR numbering & naming"
+if [ -d docs/adr ]; then
+  nums="$(find docs/adr -name '*.md' -printf '%f\n' | grep -oE '^[0-9]{4}' | sort)"
+  d="$(echo "$nums" | uniq -d || true)"
+  [ -n "$d" ] && bad "duplicate ADR number(s): $d" || good "no duplicate ADR numbers"
+  for f in $(find docs/adr -name '*.md' -printf '%f\n'); do
+    echo "$f" | grep -qE '^[0-9]{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$' \
+      || bad "ADR name not NNNN-kebab-case: $f"
+  done
+else
+  bad "docs/adr missing"
+fi
+
+# 10. Canonical alias-directory misuse at repo root
+hdr "Canonical directory aliases"
+for alias in mcp tools_server tool_server defender deception honeypot \
+             attack_agent red_agent llm_attacker evaluator judge validator_engine \
+             experiments runner simulation generator compose_generator config settings \
+             results outputs runtime; do
+  [ -d "$alias" ] && bad "non-canonical directory present: $alias/" || true
+done
+good "alias check complete"
+
+# 11. Broken relative markdown links (basic, same-dir/relative resolution)
+hdr "Relative markdown links (basic existence check)"
+link_issues=0
+for md in $(find . -name '*.md' -not -path './.git/*'); do
+  dir="$(dirname "$md")"
+  links="$(grep -oE '\]\(([^)]+\.md)(#[^)]*)?\)' "$md" 2>/dev/null | sed -E 's/\]\(([^)#]+).*/\1/' || true)"
+  [ -z "$links" ] && continue
+  while IFS= read -r link; do
+    [ -z "$link" ] && continue
+    case "$link" in http*|/*) continue;; esac
+    if [ ! -f "$dir/$link" ]; then
+      printf '  [ISSUE] %s -> %s (not found)\n' "$md" "$link"; link_issues=$((link_issues+1))
+    fi
+  done <<< "$links"
+done
+if [ "$link_issues" -eq 0 ]; then good "no broken relative .md links"; else issues=$((issues+1)); fi
+
+# 12. Canonical IP/port consistency spot-check
+hdr "Canonical IP/port spot-check"
+for token in "10.20.0.1" "10.20.0.99" "10.20.0.250" "8443" "9443" "14550" "698"; do
+  n="$(grep -rl "$token" docs 2>/dev/null | wc -l || true)"
+  good "'$token' referenced in $n doc(s)"
+done
+
+# Summary
+hdr "Summary"
+if [ "$issues" -eq 0 ]; then
+  echo "  No blocking issues found (see [note] lines for informational items)."
+  exit 0
+else
+  echo "  Found $issues issue category hit(s). Review [ISSUE] lines above."
+  exit 1
+fi
