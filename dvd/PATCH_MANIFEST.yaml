@@ -1,0 +1,32 @@
+# DVD Runtime Overlay — Patch Manifest
+#
+# Declares the immutable upstream baseline the overlay targets. In OVL-1 there
+# are NO overlay entries yet (behavior-neutral skeleton). Entries are added only
+# when a corresponding OVL-2..OVL-6 phase implements an actual behavioral change.
+#
+# See docs/DVD_RUNTIME_OVERLAY_DESIGN.md and docs/adr/0012-dvd-runtime-overlay.md.
+schema_version: 1
+
+upstream:
+  repository: nicholasaleks/Damn-Vulnerable-Drone
+  path: upstream/Damn-Vulnerable-Drone
+  commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+  # SHA256 baseline of the files an overlay may target (drift detection):
+  sha256_inventory: dvd/UPSTREAM_SHA256SUMS
+
+overlay:
+  phase: OVL-1
+  behavior_change: false      # OVL-1 introduces NO runtime behavior change
+  compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
+
+# entry field contract (for OVL-2+; NOT populated in OVL-1):
+#   - id:                 stable patch id, e.g. DVD-P0-001
+#     component:          simulator | ground-control-station | companion-computer
+#     purpose:            short reason
+#     upstream_file:      path relative to upstream/Damn-Vulnerable-Drone/
+#     upstream_sha256:    must match dvd/UPSTREAM_SHA256SUMS
+#     overlay_file:       path under dvd/overlay/
+#     verification_test:  OVL-P0-* id(s)
+#     research_impact:    why the research needs it
+#     behavior_change:    true
+entries: []

@@ -1,8 +1,12 @@
 # DVD Runtime Overlay Design
 
 - Document status: Active
-- Implementation status: **OVL-0 (design only)** — no overlay files, patches, or code created
-- Phase: OVL-0
+- Implementation status: **OVL-1 (skeleton)** — behavior-neutral overlay framework in place
+  (`dvd/` structure, `UPSTREAM_SHA256SUMS` baseline, `PATCH_MANIFEST.yaml` with empty entries,
+  compose override skeleton, drift verifier). **No DVD runtime behavior changed** (base vs
+  base+override compose config is byte-identical). Overlay files still not introduced. See
+  [`../dvd/README.md`](../dvd/README.md).
+- Phase: OVL-1 (OVL-0 design complete)
 - Validated baseline commit: `4ae94c6e9308c69a0592e1975cd24b9ccf724139` (branch `feat/track-a1-single-dvd`)
 - Upstream pin (immutable): `d757a31aa7da091c1ee1d649efcd0b3d6ba28580`
 - Related: [`adr/0012-dvd-runtime-overlay.md`](adr/0012-dvd-runtime-overlay.md),
@@ -402,7 +406,7 @@ leak noted in the audit. No attacker/honeydrone surface is introduced.
 
 ```text
 OVL-0  Design (this document + ADR-0012)        <-- COMPLETE (design only)
-OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)
+OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)  <-- COMPLETE (behavior-neutral)
 OVL-2  Stage result correctness (P0-A)
 OVL-3  Timeout hardening (P0-C)
 OVL-4  MAVLink endpoint isolation (P0-B)

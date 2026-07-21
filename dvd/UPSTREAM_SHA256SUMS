@@ -1,0 +1,15 @@
+# DVD upstream source SHA256 baseline — OVL-1 drift-detection reference.
+# Pinned commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+# Verify with: (cd upstream/Damn-Vulnerable-Drone && sha256sum -c ../../dvd/UPSTREAM_SHA256SUMS)
+# Read-only baseline; never edited automatically.
+b8c6a7f383d37edd639c6461a46ce83c97c01237ddfbbeb0a710b32c7327c699  simulator/mgmt/routes/stages.py
+d18d329f4fe2435a70e64e34873fe96c89a89ff843f44368240a4d2083bd86f4  simulator/mgmt/routes/utils.py
+1490dd9913eab29f59e285f96094e089e7edcad59000259970cc7ec358a14367  simulator/mgmt/routes/bridge.py
+2655ceb3281a087cef4af9cf0fb4d8424c1e817b2a8e7b325f3656c7c677f57c  ground-control-station/stages/arm-and-takeoff.py
+aa6bed5ed9efbce3237175d4565a8bef0534ad67d3bd6838c52d09601e6023eb  ground-control-station/stages/autopilot-flight.py
+a5742e2e007b041829bce914513127b9e146d903cb5e2dd7fcbb3ceeb21389ec  ground-control-station/stages/return-to-land.py
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ground-control-station/stages/post-flight-analysis.py
+8d8ee9598a53ff85bd933c46d2b40209448413c9ec7ef853f579baeb1352ee37  ground-control-station/init
+7508e298a37f47e50e7dd53b710fbf939d4843ea3fb04e622b19e365223c3b4e  companion-computer/interface/routes/telemetry.py
+bd370ca3fedc24b16c65e93699a893a61cdaa62306d8e9519f4bb7fb4b37d169  companion-computer/interface/app.py
+d0d3daf6af199c411cfcf478cc41998c3799fcd3dedc030d9c1dbe73a9717c1c  docker-compose-lite.yaml

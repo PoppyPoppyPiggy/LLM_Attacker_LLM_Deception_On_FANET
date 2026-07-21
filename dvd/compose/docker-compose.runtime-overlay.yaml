@@ -1,0 +1,19 @@
+# DVD Runtime Overlay — compose override SKELETON (OVL-1, behavior-neutral).
+#
+# This override is layered on the pinned upstream lite compose:
+#   docker compose \
+#     --project-name honeydrone-dvd-single \
+#     -f upstream/Damn-Vulnerable-Drone/docker-compose-lite.yaml \
+#     -f dvd/compose/docker-compose.runtime-overlay.yaml \
+#     config
+#
+# In OVL-1 it adds NOTHING (empty service maps) so the rendered config is
+# semantically identical to the upstream lite compose — no port/volume/network/
+# environment/command/entrypoint/image change. Overlay read-only bind mounts are
+# introduced only in OVL-2+ when a behavioral change is implemented (and recorded
+# in dvd/PATCH_MANIFEST.yaml). Do not add mounts here in OVL-1.
+services:
+  flight-controller-lite: {}
+  companion-computer-lite: {}
+  ground-control-station-lite: {}
+  simulator-lite: {}
