@@ -1,0 +1,373 @@
+# DVD Runtime Overlay Design
+
+- Document status: Active
+- Implementation status: **OVL-0 (design only)** — no overlay files, patches, or code created
+- Phase: OVL-0
+- Validated baseline commit: `4ae94c6e9308c69a0592e1975cd24b9ccf724139` (branch `feat/track-a1-single-dvd`)
+- Upstream pin (immutable): `d757a31aa7da091c1ee1d649efcd0b3d6ba28580`
+- Related: [`adr/0012-dvd-runtime-overlay.md`](adr/0012-dvd-runtime-overlay.md),
+  [`adr/0002-upstream-strategy.md`](adr/0002-upstream-strategy.md),
+  [`DVD_STAGE_VALIDATION.md`](DVD_STAGE_VALIDATION.md),
+  [`SWARM_2D_VISUALIZATION_PLAN.md`](SWARM_2D_VISUALIZATION_PLAN.md)
+
+## Purpose
+
+Make DVD Lite's **normal flight-execution path** a trustworthy simulation base for the
+Honeydrone research: reproducible, with **explicit success/failure judgment**, **no hangs**,
+and **environment-state-based verification**. This is not an effort to make DVD a finished
+product.
+
+## Scope
+
+P0 only, four areas: (A) stage-route correctness, (B) MAVLink endpoint isolation, (C)
+timeout/hang prevention, (D) a read-only Environment Verifier. Plus supporting design: stage
+verification contracts, an event/log schema, Stage 5/6 policy, patch mechanism, manifest,
+compose integration, and a regression matrix.
+
+## Non-goals (this phase and this overlay)
+
+Honeydrone / Attacker / LLM / RAG / MCP / FANET / Mininet-WiFi / Containernet / OLSR / attack
+execution / honeytoken generation. Also **not** in OVL-0: writing any overlay file, patch,
+`schemas/event.py`, compose override activation, image rebuild, upstream edit, or git commit.
+
+## Validated upstream baseline
+
+From [`DVD_STAGE_VALIDATION.md`](DVD_STAGE_VALIDATION.md): Stage 1–4 PASS (environment-verified),
+Stage 5 `NOT_IMPLEMENTED` (0-byte script), Stage 6 `ORPHAN_STAGE_DEFINITION` (`/stage6` → 404).
+Data path: FC SITL → UART socket (`/sockets/socket.sock`) → companion `mavlink-routerd`
+(`tcp *:5760`, forwards `-e 10.13.0.4:14550` …) → GCS mavproxy / stage scripts on `udp:14550`.
+
+## Current DVD runtime defects (mapped to fixes)
+
+| # | Defect (upstream, do not edit in place) | Source | Fixed by |
+|---|---|---|---|
+| D1 | Routes ignore `exec_run` `exit_code` | `simulator/mgmt/routes/stages.py` | P0-A |
+| D2 | Stage DB advanced **before** script runs | stages.py | P0-A |
+| D3 | `get_container()` outside try/except → GCS-absent = 500 | stages.py:105 | P0-A |
+| D4 | UI shows Active on HTTP 2xx only | `templates/components/flight_controls.html` | P0-A + Verifier |
+| D5 | mavproxy + stage scripts share `udp:0.0.0.0:14550` | `ground-control-station/init`, stage scripts | P0-B |
+| D6 | No timeout on `wait_heartbeat`/`wait_for_mode`/`wait_for_ekf_status`/`MISSION_REQUEST` | GCS stage scripts | P0-C |
+| D7 | `wait_for_gps_fix` returns True on timeout (bypass) | `arm-and-takeoff.py` | P0-C |
+| D8 | Takeoff has no `COMMAND_ACK`/altitude check | `arm-and-takeoff.py` | P0-A/C + Verifier |
+| D9 | `RTL_ALT=275` cm but prints "50 meters" | `return-to-land.py` | P0-A (honest output) |
+| D10 | Stage 5 script 0 bytes | `post-flight-analysis.py` | Stage 5 policy |
+| D11 | Stage 6 orphan | `models.py` + no route | Stage 6 policy |
+| D12 | `communicate()` blocks on long-running `mavlink-routerd` | `companion/interface/routes/telemetry.py` | P0-B (telemetry launch) |
+| D13 | Probe HEARTBEAT can lock onto sysid‑0 GCS frame | audit finding | P0-D filtering |
+
+## Overlay principles
+
+ADR-0002 + ADR-0012: upstream pristine and pinned; corrections live in `dvd/` in this repo,
+declare the exact upstream SHA + per-file `sha256` they target, mount read-only over container
+paths, and are trivially resettable. Environment state (not HTTP/UI) decides success.
+
+## Proposed repository structure (design; NOT created in OVL-0)
+
+No conflict found — `dvd/`, `compose/`, `overlay/` do not exist. Canonical top-level `dvd/`
+(already envisioned in spec §23); no duplicate top-level dirs.
+
+```text
+dvd/
+├── PATCH_MANIFEST.yaml            # upstream SHA + per-overlay target file + sha256
+├── patches/
+│   ├── README.md
+│   ├── series                     # ordered list (human-readable .patch docs only)
+│   └── p0/                        # unified diffs for review (not the apply mechanism)
+├── overlay/
+│   ├── simulator/mgmt/routes/stages.py            # shadows upstream stages.py
+│   ├── ground-control-station/stages/*.py         # timeout+verified stage scripts
+│   └── companion-computer/...                     # telemetry launch / endpoint seeding
+├── verifier/
+│   └── stage_verifier.py          # read-only environment verifier (evolves the probe)
+└── compose/
+    └── docker-compose.runtime-overlay.yaml        # override: RO bind-mounts overlays
+```
+
+The verifier may instead live under `scripts/` since a read-only probe already does
+(`scripts/probe_dvd_mavlink_state.py`); final placement decided at OVL-1.
+
+## P0-A — Stage route correctness
+
+Target behavior (per stage):
+
+```text
+request → check runtime dependency (container up) → run script (bounded)
+→ read exit_code → environment verification (Verifier)
+→ advance DB stage ONLY on verified success → HTTP status reflecting the real result
+```
+
+Structured result contract (returned by the overlaid route):
+
+```json
+{ "stage": 2, "request_accepted": true, "script_started": true,
+  "script_exit_code": 0, "environment_verified": true,
+  "result": "PASS", "reason": null }
+```
+```json
+{ "stage": 2, "request_accepted": false, "script_started": false,
+  "script_exit_code": null, "environment_verified": false,
+  "result": "BLOCKED", "reason": "GCS_NOT_RUNNING" }
+```
+
+HTTP mapping (candidate — finalized at OVL-2 design review):
+
+| HTTP | Meaning |
+|---|---|
+| 200 | operation verified success (`result=PASS`) |
+| 409 | runtime precondition failure (e.g. `GCS_NOT_RUNNING`, `SITL_NOT_RUNNING`) |
+| 422 | script executed but environment verification failed (e.g. `ARM_REJECTED`) |
+| 500 | unexpected internal error |
+| 504 | operation timed out (`WAIT_*_TIMEOUT`) |
+
+Notes: `get_container()` is wrapped so an absent GCS yields `409 GCS_NOT_RUNNING`, never an
+unhandled 500. DB stage advance and any "next stage Enabled" happen **only** when
+`environment_verified` is true. The overlay leaves the UI file semantics but the UI now consumes
+the structured `result`/`reason` (the truth), not bare HTTP 2xx.
+
+## P0-B — MAVLink endpoint isolation
+
+Contention (D5): mavproxy (`/init`) and every stage script bind `udp:0.0.0.0:14550`. Plan:
+give each consumer a **dedicated** endpoint via the telemetry router's `-e` fan-out, and move
+stage scripts off 14550.
+
+Observed current usage (audit): `mavlink-routerd … --tcp-port 5760 /dev/ttyUSB0:57600
+-e 127.0.0.1:14560(mavros) -e 127.0.0.1:14540 -e 10.13.0.4:14550(GCS) -e 10.13.0.6:14550
+-e 172.17.0.1:14550`. FC SITL uses the UART (no TCP). Router TCP server = `10.13.0.3:5760`.
+
+Proposed endpoint map (candidate; confirm no collision at OVL-4 against compose/router/mavros):
+
+| Purpose | Protocol | Endpoint (candidate) | Producer | Consumer | Mutating? |
+|---|---|---|---|---|---|
+| FC serial | UART | `/sockets/socket.sock` ↔ `/dev/ttyUSB0` | SITL | companion routerd | yes (control) |
+| GCS / MAVProxy | UDP | `10.13.0.4:14550` | routerd `-e` | mavproxy (`/init`) | yes |
+| Stage Control | UDP | `10.13.0.4:14551` (new) | routerd `-e` | overlaid stage scripts | yes (arm/mode/mission) |
+| Environment Verifier | TCP | `10.13.0.3:5760` (router TCP server) | routerd | verifier (read-only client) | **No** |
+| MAVROS | UDP | `127.0.0.1:14560` | routerd `-e` | mavros | yes |
+| (reserved) telemetry local | UDP | `127.0.0.1:14540` | routerd `-e` | companion | — |
+
+Mechanism (overlay, no upstream edit): overlaid stage scripts bind `udp:0.0.0.0:14551`; the
+telemetry launch (overlaid `telemetry.py` and/or the `UdpDestination` seed) adds
+`-e 10.13.0.4:14551`. Verifier uses the existing read-only TCP server `:5760` (multiple TCP
+clients allowed) — no new mutating path. Also fixes D12: overlaid telemetry launch **detaches**
+`mavlink-routerd` (no `communicate()` block) and drains its pipes. Final port numbers chosen at
+OVL-4 after re-confirming `14540/14550/14560/5760` usage in compose + router + mavros.
+
+## P0-C — Timeout / hang prevention
+
+Every blocking wait becomes a bounded operation with a uniform shape:
+
+```text
+wait(operation, timeout_seconds, expected_message) ->
+   { ok: bool, last_observed_state, failure_reason }
+```
+
+Failure reasons: `WAIT_HEARTBEAT_TIMEOUT`, `WAIT_GUIDED_TIMEOUT`, `WAIT_EKF_TIMEOUT`,
+`WAIT_ARM_TIMEOUT`, `WAIT_MISSION_REQUEST_TIMEOUT`, `WAIT_MISSION_ACK_TIMEOUT`, `WAIT_RTL_TIMEOUT`.
+On any timeout: **no infinite wait, no DB stage advance, no HTTP success**; record environment
+state + STATUSTEXT; leave the system in a recoverable state (reset still works).
+
+Initial candidate timeouts (rationale, not fixed — configurable, tuned at Pilot):
+
+| Wait | Candidate | Rationale |
+|---|---:|---|
+| heartbeat | 30 s | SITL boot + routerd forward observed within a few s in audit; headroom |
+| GUIDED mode | 10 s | mode change is fast when telemetry flows |
+| EKF pos_horiz_abs | 45 s | EKF/GPS convergence in SITL; audit saw fix_type 6 quickly, but allow margin |
+| arm | 15 s | upstream used 10 s; slightly higher to reduce false timeouts |
+| mission request (per item) | 10 s | autopilot request cadence |
+| mission ack | 15 s | after last item |
+| RTL / land | 60 s | descent from low altitude; SITL speedup=1 |
+
+Config surface: a single `dvd/overlay/.../timeouts.yaml` (or env) so the timeouts are one
+declared, Pilot-tunable object, marked `Research design`.
+
+## P0-D — Environment Verifier (read-only)
+
+Evolves `scripts/probe_dvd_mavlink_state.py` into the stage arbiter. **Read-only**: connects to
+the router TCP server (`tcp:10.13.0.3:5760`), never sends commands (no arm/mode/mission/param).
+Minimum observed state: HEARTBEAT, system_id, component_id, armed, mode, GPS fix, EKF flags,
+`GLOBAL_POSITION_INT`, relative altitude, battery, `MISSION_COUNT`, `MISSION_CURRENT`,
+STATUSTEXT, plus container health and telemetry health.
+
+**Autopilot-frame filtering (fixes D13).** The verifier must not mistake a GCS/router heartbeat
+for the vehicle. Accept a HEARTBEAT as the autopilot only when (design; confirm field values
+against pymavlink dialect):
+
+```text
+autopilot != MAV_AUTOPILOT_INVALID          # exclude GCS/router (INVALID=8)
+AND type   != MAV_TYPE_GCS                   # exclude GCS component
+AND system_id != 0                           # exclude sysid-0 frames
+AND (prefer) type in {QUADROTOR, HEXAROTOR, ...}   # copter vehicle types
+```
+
+Do not judge on a single field; combine autopilot + type + sysid. The verifier locks its
+`target_system`/`target_component` to the first frame satisfying the rule and reads
+mode/armed only from that source; GPS/EKF/position/mission are also filtered to that system.
+
+## Stage verification contracts (environment-based PASS)
+
+| Stage | PASS requires (environment) | Explicitly NOT sufficient |
+|---|---|---|
+| 1 | ArduCopter process up; vehicle HEARTBEAT; GPS valid; EKF valid; position observable; `mavlink-routerd` up; forwarding healthy | container merely "Up" |
+| 2 | mode=GUIDED; armed=true; relative altitude increases; target altitude within tolerance; no fatal pre-arm STATUSTEXT | "Takeoff command sent" |
+| 3 | `mission_count>0`; AUTO / valid mission-execution state; `MISSION_CURRENT` progresses; position consistent with mission | "Mission uploaded" string |
+| 4 | RTL mode confirmed; homeward/landing observed; altitude decreases; ground reached; disarm confirmed | `RTL_ALT` param set alone |
+
+AUTO-mode judgment in Stage 3 uses the P0-D autopilot-frame filter (resolves the sysid‑0 caveat).
+Tolerances (e.g. target-altitude ±) are `Research design`, set at OVL-5/Pilot.
+
+## Logging / event model (design only; `schemas/event.py` NOT created)
+
+Even normal stage execution becomes episode-traceable and schema-compatible with the future
+attacker/honeydrone/verifier logs ([`SWARM_2D_VISUALIZATION_PLAN.md`](SWARM_2D_VISUALIZATION_PLAN.md)).
+
+```json
+{ "timestamp": "", "run_id": "", "episode_id": "", "stage": null,
+  "source": "", "event_type": "", "system_id": null, "component_id": null,
+  "request_id": "", "trace_id": "", "result": "", "reason": "", "data": {} }
+```
+
+Minimum event types for a normal stage: `STAGE_REQUEST`, `STAGE_PRECONDITION`, `SCRIPT_START`,
+`SCRIPT_EXIT`, `MAVLINK_HEARTBEAT`, `MODE_CHANGE`, `ARM_CHANGE`, `ALTITUDE_CHANGE`,
+`MISSION_UPLOAD`, `MISSION_ACK`, `MISSION_PROGRESS`, `RTL_START`, `LANDING`, `DISARM`,
+`STAGE_VERIFY`, `STAGE_RESULT`, `RECOVERY`. `trace_id` stays server-side (never exposed to any
+attacker-visible surface, consistent with ADR-0010).
+
+## Stage 5 / Stage 6 policy (no implementation in P0)
+
+- **Stage 5** — recommend **Option A: explicit `NOT_IMPLEMENTED` + UI disabled** for P0 (do not
+  fake success on the 0-byte script). Option B (real post-flight analysis) deferred; only if the
+  research needs it.
+- **Stage 6** — recommend **removal** long-term (no Honeydrone need), but **do not remove now**;
+  P0 only reports it as orphan. Option B (implement route/script) deferred.
+
+Neither is implemented in this phase.
+
+## Patch mechanism — options compared
+
+| Option | Upstream pristine | Reproducibility | Easy diff | Easy reset | Drift risk | Runtime overhead | Verdict |
+|---|---|---|---|---|---|---|---|
+| 1. Unified diff `.patch` (apply to a build copy) | ✅ (copy) | ✅ | ✅ (is a diff) | ⚠️ rebuild copy | ⚠️ patch rot | build step | docs only |
+| 2. Overlay files + compose RO bind-mount | ✅ | ✅ (with manifest sha256) | ✅ (full file) | ✅ (unmount) | ✅ detected via sha256 | ~0 | **PRIMARY** |
+| 3. Derived image (`FROM pinned … COPY overlay`) | ✅ | ✅✅ (frozen) | ⚠️ (image) | ⚠️ image mgmt | ✅ | rebuild | secondary (batch/CI) |
+
+**Decision (ADR-0012): Option 2 primary** — the lite compose already bind-mounts
+`./simulator/mgmt`, so a compose override that read-only mounts overlay files over the exact
+container paths is the natural, zero-rebuild, easily-reset mechanism; the `PATCH_MANIFEST.yaml`
+`sha256` pins make drift detectable. **Option 3 derived-image** is the packaging for fully
+reproducible batch/CI runs. Option 1 `.patch` files are kept only as reviewable documentation.
+
+## Patch manifest design
+
+`dvd/PATCH_MANIFEST.yaml` (design; not created):
+
+```yaml
+upstream:
+  repository: nicholasaleks/Damn-Vulnerable-Drone
+  commit: d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+patches:
+  - id: DVD-P0-001
+    component: simulator
+    purpose: stage-route-result-verification
+    upstream_file: simulator/mgmt/routes/stages.py
+    upstream_sha256: "<computed at OVL-1>"
+    overlay_file: dvd/overlay/simulator/mgmt/routes/stages.py
+    verification_test: OVL-P0-04, OVL-P0-08, OVL-P0-13
+    research_impact: reliable stage success/failure judgment
+  - id: DVD-P0-002
+    component: gcs
+    purpose: stage-script-timeouts + endpoint 14551 + verified takeoff
+    upstream_file: ground-control-station/stages/arm-and-takeoff.py
+    upstream_sha256: "<computed at OVL-1>"
+    overlay_file: dvd/overlay/ground-control-station/stages/arm-and-takeoff.py
+    verification_test: OVL-P0-04, OVL-P0-05, OVL-P0-06, OVL-P0-07, OVL-P0-16
+    research_impact: no hangs; environment-verified takeoff
+  - id: DVD-P0-003
+    component: telemetry
+    purpose: dedicated-stage-mavlink-endpoint + non-blocking routerd launch
+    upstream_file: companion-computer/interface/routes/telemetry.py
+    upstream_sha256: "<computed at OVL-1>"
+    overlay_file: dvd/overlay/companion-computer/interface/routes/telemetry.py
+    verification_test: OVL-P0-15
+    research_impact: endpoint isolation; no telemetry deadlock
+```
+
+Each entry carries `reason`, `upstream_file`, `upstream_sha256`, `overlay_file`,
+`verification_test`, `research_impact`. A manifest check (`sha256(upstream_file) == recorded`)
+runs before mounting so upstream drift blocks the overlay instead of silently mis-patching.
+
+## Compose integration (design)
+
+`dvd/compose/docker-compose.runtime-overlay.yaml` is an **override** layered on the pinned lite
+compose (`docker compose -f <lite> -f <overlay>`). It adds read-only bind mounts of each overlay
+file over its container path, e.g. (illustrative; paths finalized at OVL-1):
+
+```yaml
+services:
+  simulator-lite:
+    volumes:
+      - ../overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro
+  ground-control-station-lite:
+    volumes:
+      - ../overlay/ground-control-station/stages/arm-and-takeoff.py:/opt/gcs/stages/arm-and-takeoff.py:ro
+```
+
+Activation is **not** performed in OVL-0. It becomes opt-in via a wrapper (e.g.
+`scripts/run_single_drone.sh --overlay`) at OVL-1+.
+
+## Regression test matrix
+
+| ID | Test | Expected |
+|---|---|---|
+| OVL-P0-01 | Upstream SHA unchanged | PASS |
+| OVL-P0-02 | Stage 1 normal boot | PASS |
+| OVL-P0-03 | Stage 2 without GCS | clear 4xx (409), no crash |
+| OVL-P0-04 | Stage 2 normal | verified takeoff |
+| OVL-P0-05 | Missing heartbeat | timeout (504), no advance |
+| OVL-P0-06 | EKF unavailable | timeout, no advance |
+| OVL-P0-07 | Arm rejected | explicit FAIL (422) |
+| OVL-P0-08 | Stage script exit != 0 | no stage advance |
+| OVL-P0-09 | Mission ACK failure | explicit FAIL |
+| OVL-P0-10 | Stage 3 mission progress | PASS |
+| OVL-P0-11 | Stage 4 RTL/landing | PASS |
+| OVL-P0-12 | Stage 5 disabled/not implemented | explicit NOT_IMPLEMENTED |
+| OVL-P0-13 | UI result matches backend | PASS |
+| OVL-P0-14 | Environment verifier read-only | PASS (no mutating msg sent) |
+| OVL-P0-15 | endpoint conflict absent | PASS (distinct 14550/14551) |
+| OVL-P0-16 | no infinite waits | PASS (all waits bounded) |
+| OVL-P0-17 | reset/recovery | PASS |
+| OVL-P0-18 | raw upstream clean | PASS |
+
+## Reproducibility
+
+Overlay pinned to `d757a31…`; manifest `sha256` per file; compose override is explicit and
+opt-in; verifier is deterministic and read-only; timeouts are one declared config object. A run
+records `run_id`/`episode_id` so normal-flight verification is replayable like an experiment.
+
+## Security considerations
+
+Verifier is strictly read-only (no arm/mode/mission/param). `trace_id` server-side only.
+Overlay does not weaken safety (no `ARMING_CHECK=0`, no GPS/EKF bypass — in fact P0-C removes
+the existing GPS bypass). Turn off Flask debug in the overlaid simulator to stop the Debugger-PIN
+leak noted in the audit. No attacker/honeydrone surface is introduced.
+
+## Implementation phases
+
+```text
+OVL-0  Design (this document + ADR-0012)        <-- COMPLETE (design only)
+OVL-1  Overlay skeleton (dvd/ tree, manifest, compose override, sha256 pins)
+OVL-2  Stage result correctness (P0-A)
+OVL-3  Timeout hardening (P0-C)
+OVL-4  MAVLink endpoint isolation (P0-B)
+OVL-5  Environment verification (P0-D + stage contracts)
+OVL-6  Logging integration (event model)
+OVL-7  Regression validation (matrix OVL-P0-01..18)
+```
+
+## Acceptance criteria (OVL-0)
+
+- Design + ADR-0012 exist; upstream pin unchanged and clean; no `dvd/` files, no overlay, no
+  compose activation, no image build, no upstream edit, no commit.
+- P0-A/B/C/D each have a concrete design; endpoint table, stage contracts, event schema, patch
+  mechanism decision, manifest design, and regression matrix are recorded.
+- The next phase (OVL-1) can start from this document without further design.
