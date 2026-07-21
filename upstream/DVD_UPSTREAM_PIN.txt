@@ -1,0 +1,4 @@
+# DVD upstream pin — do not edit by hand; produced by bootstrap_upstream.sh
+url=https://github.com/nicholasaleks/Damn-Vulnerable-Drone.git
+ref=d757a31aa7da091c1ee1d649efcd0b3d6ba28580
+resolved_commit=d757a31aa7da091c1ee1d649efcd0b3d6ba28580

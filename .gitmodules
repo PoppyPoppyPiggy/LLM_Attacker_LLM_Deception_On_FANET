@@ -1,0 +1,3 @@
+[submodule "upstream/Damn-Vulnerable-Drone"]
+	path = upstream/Damn-Vulnerable-Drone
+	url = https://github.com/nicholasaleks/Damn-Vulnerable-Drone.git
