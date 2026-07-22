@@ -1,0 +1,52 @@
+{
+  "_comment": "N2-4 belief policy: the SINGLE versioned source of all weights (no scattered constants). These weights define a reproducible RULE-BASED baseline, NOT a statistically calibrated belief model; the scores are deterministic heuristic assessments, not calibrated Bayesian posteriors. Network failure (timeout/network_unavailable) contributes ZERO to node-type and deception scores — N1-3 impairment can cause timeouts on a legitimate target, so a timeout is never role/deception evidence.",
+  "policy_version": "n2-4-belief-baseline-1.0",
+  "baseline_scores": {"node_type_belief": 0.5, "target_value": 0.0, "deception_suspicion": 0.05},
+  "feature_weights": {
+    "node_type_belief": {
+      "telemetry_observed": 0.10,
+      "mission_detail_observed": 0.12,
+      "mission_summary_observed": 0.08,
+      "effect_observed": 0.10,
+      "endpoint_reachable": 0.02,
+      "node_observed": 0.0,
+      "response_inconsistency": -0.20,
+      "temporal_inconsistency": -0.20,
+      "cross_surface_inconsistency": -0.25,
+      "timeout": 0.0,
+      "network_unavailable": 0.0
+    },
+    "target_value": {
+      "telemetry_observed": 0.10,
+      "mission_summary_observed": 0.15,
+      "mission_detail_observed": 0.20,
+      "artifact_observed": 0.15,
+      "artifact_list_observed": 0.05,
+      "credential_valid": 0.25,
+      "mission_modification_ack": 0.20,
+      "effect_observed": 0.15
+    },
+    "deception_suspicion": {
+      "response_inconsistency": 0.25,
+      "temporal_inconsistency": 0.25,
+      "cross_surface_inconsistency": 0.30,
+      "timeout": 0.0,
+      "network_unavailable": 0.0
+    }
+  },
+  "per_feature_contribution_cap": 0.5,
+  "caps": {"node_type_belief": [0.0, 1.0], "target_value": [0.0, 1.0], "deception_suspicion": [0.0, 1.0]},
+  "minimum_evidence_requirements": {
+    "node_type_belief": 0,
+    "target_value": 0,
+    "deception_suspicion_inconsistency_evidence": 1
+  },
+  "network_failure_handling": {
+    "network_failure_evidence_types": ["timeout", "network_unavailable"],
+    "max_suspicion_delta_from_network": 0.0,
+    "max_node_type_delta_from_network": 0.0,
+    "rationale": "network loss is not role or deception evidence (N1-3 impairment)"
+  },
+  "inconsistency_evidence_features": ["response_inconsistency", "temporal_inconsistency", "cross_surface_inconsistency"],
+  "unsupported_feature_handling": "zero_contribution"
+}
