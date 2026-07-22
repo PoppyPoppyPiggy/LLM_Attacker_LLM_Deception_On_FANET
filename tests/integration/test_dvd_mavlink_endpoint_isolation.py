@@ -92,8 +92,10 @@ class EndpointIsolation(unittest.TestCase):
         self.assertIn("ROUTER_ALREADY_RUNNING", start)
 
     def test_E04_stop_is_scoped_never_sitl(self) -> None:
-        # scoped to mavlink-routerd only; must not broadly pkill or touch SITL
-        self.assertIn('pgrep", "-x", "mavlink-routerd"', self.telemetry)
+        # scoped to the exact process name mavlink-routerd (excludes zombies); must
+        # not broadly pkill or touch SITL/ArduPilot
+        self.assertIn('"mavlink-routerd"', self.telemetry)
+        self.assertIn('"Z" not in', self.telemetry)  # live-only (no defunct zombies)
         self.assertNotIn("arducopter", self.telemetry)
         self.assertNotIn("sim_vehicle", self.telemetry)
         self.assertNotIn('"ps", "aux"', self.telemetry)

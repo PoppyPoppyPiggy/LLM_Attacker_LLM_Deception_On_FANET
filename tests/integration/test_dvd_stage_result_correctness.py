@@ -63,9 +63,13 @@ class StageResultCorrectness(unittest.TestCase):
         # the single Stage-5 advance is inside the PASS+verified branch
         self.assertEqual(s5.count('_set_stage("Stage 5", "Active")'), 1)
 
-    def test_no_stage6_route(self) -> None:
-        self.assertNotIn('"/stage6"', self.src)
-        self.assertNotIn("def stage6", self.src)
+    def test_stage6_finalization_route(self) -> None:
+        # OVL-6: Stage 6 is now routed as episode finalization/recovery — but it
+        # PRESERVES the Stage-5 outcome (no new scientific verdict) and is blocked
+        # before Stage 5 completes.
+        self.assertIn('@bp.route("/stage6"', self.src)
+        self.assertIn('reason="STAGE5_NOT_COMPLETE"', self.src)
+        self.assertIn("episode_result_preserved", self.src)
 
     def test_verifier_is_read_only_and_filters_sysid0(self) -> None:
         for banned in ("arducopter_arm", "set_mode_send", "mission_count_send",

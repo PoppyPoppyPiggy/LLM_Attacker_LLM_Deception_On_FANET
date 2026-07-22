@@ -130,8 +130,10 @@ class Stage5Route(unittest.TestCase):
         active_idx = self.stage5.index('_set_stage("Stage 5", "Active")')
         self.assertLess(pass_idx, active_idx, "advance must be gated by the PASS check")
 
-    def test_R03_stage6_route_still_absent(self) -> None:
-        self.assertNotIn('@bp.route("/stage6"', self.route)
+    def test_R03_stage5_pass_enables_stage6(self) -> None:
+        # OVL-5 invariant: a verified Stage-5 PASS enables Stage 6 in lifecycle state.
+        # (Stage 6 itself is routed as of OVL-6; it preserves the Stage-5 outcome.)
+        self.assertIn('_set_stage("Stage 6", "Enabled")', self.stage5)
 
     def test_stage5_failure_reason_codes_present(self) -> None:
         for reason in ("CONTAINER_UNHEALTHY", "VERIFIER_INTERNAL_ERROR"):
@@ -157,15 +159,16 @@ class ManifestIntegrity(unittest.TestCase):
             actual = hashlib.sha256((SUB / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, recorded, f"manifest sha256 mismatch for {rel}")
 
-    def test_phase_ovl5_and_verifier_component_no_fake_hash(self) -> None:
+    def test_verifier_component_no_fake_hash(self) -> None:
         manifest = MANIFEST.read_text(encoding="utf-8")
-        self.assertIn("phase: OVL-5", manifest)
         self.assertIn("research_components:", manifest)
-        # the new verifier is research-owned code, documented with no invented upstream hash
+        # the verifier is research-owned code, documented with no invented upstream hash
         comp = manifest.split("research_components:")[1].split("entries:")[0]
         self.assertIn("dvd/verifier/environment_verifier.py", comp)
-        self.assertIn("upstream_file: none", comp)
-        self.assertNotRegex(comp, r"upstream_sha256:\s*[0-9a-f]{64}")
+        # the DVD-R-001 verifier entry declares no upstream counterpart
+        r1 = comp.split("DVD-R-002")[0]
+        self.assertIn("upstream_file: none", r1)
+        self.assertNotRegex(r1, r"upstream_sha256:\s*[0-9a-f]{64}")
 
 
 if __name__ == "__main__":

@@ -42,8 +42,15 @@ services:
       # OVL-5 Stage-5 verifier tunables (engineering bounds, NOT research metrics):
       - DVD_VERIFIER_TIMEOUT=30
       - DVD_GROUND_ALT_M=0.5
+      # OVL-6 episode provenance (pinned upstream is static; repo commit + seed are
+      # injected by a future orchestrator, honest null otherwise):
+      - DVD_OVERLAY_PHASE=OVL-6
+      - DVD_UPSTREAM_COMMIT=d757a31aa7da091c1ee1d649efcd0b3d6ba28580
     volumes:
       - ../../dvd/overlay/simulator/mgmt/routes/stages.py:/app/simulator/mgmt/routes/stages.py:ro
       - ../../dvd/overlay/simulator/mgmt/templates/components/flight_controls.html:/app/simulator/mgmt/templates/components/flight_controls.html:ro
-      # OVL-5: gitignored runtime artifacts (Stage-5 snapshots). Read-write, host-side.
+      # OVL-6: read-only research-owned runtime modules (event logger + episode helpers).
+      - ../../dvd/runtime/event_logger.py:/opt/dvd-runtime/event_logger.py:ro
+      - ../../dvd/runtime/episode.py:/opt/dvd-runtime/episode.py:ro
+      # OVL-5/6: gitignored runtime artifacts (snapshots, events, episode files). Read-write.
       - ../../artifacts:/app/artifacts

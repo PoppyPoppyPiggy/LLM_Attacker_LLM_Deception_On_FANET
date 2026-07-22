@@ -28,6 +28,9 @@ artifacts/logs/
 artifacts/packets/
 artifacts/metrics/
 artifacts/figures/
+# OVL-6 runtime episode/run state (never commit)
+artifacts/current_run.json
+artifacts/current_episode.json
 
 # Packet captures / logs
 *.pcap

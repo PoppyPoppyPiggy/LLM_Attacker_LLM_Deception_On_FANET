@@ -44,17 +44,24 @@ _ROUTER_START_PROBE_SECS = 1.5
 
 
 def _routerd_pids():
-    """Return PIDs of running mavlink-routerd processes (controlled, scoped).
+    """Return PIDs of LIVE mavlink-routerd processes (controlled, scoped).
 
-    Uses pgrep with an exact pattern so it never matches ArduPilot/SITL or any
-    other process. Empty list if none are running.
+    Scoped to the exact process name so it never matches ArduPilot/SITL. Excludes
+    <defunct> zombies: a killed router lingers as a zombie until its Flask parent
+    reaps it, and a zombie is NOT a running router — counting it would wrongly
+    report ROUTER_ALREADY_RUNNING and starve the next episode of telemetry.
     """
     try:
         out = subprocess.run(
-            ["pgrep", "-x", "mavlink-routerd"],
+            ["ps", "-eo", "pid=,stat=,comm="],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5,
         )
-        return [int(p) for p in out.stdout.decode().split()]
+        pids = []
+        for line in out.stdout.decode(errors="ignore").splitlines():
+            parts = line.split(None, 2)
+            if len(parts) == 3 and parts[2].strip() == "mavlink-routerd" and "Z" not in parts[1]:
+                pids.append(int(parts[0]))
+        return pids
     except Exception:
         return []
 

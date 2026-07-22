@@ -15,8 +15,8 @@ upstream:
   sha256_inventory: dvd/UPSTREAM_SHA256SUMS
 
 overlay:
-  phase: OVL-5
-  behavior_change: true       # OVL-2 correctness + OVL-3 timeouts + OVL-4 isolation + OVL-5 Stage 5 verification
+  phase: OVL-6
+  behavior_change: true       # OVL-2 correctness + OVL-3 timeouts + OVL-4 isolation + OVL-5 Stage 5 + OVL-6 logging/Stage 6
   compose_override: dvd/compose/docker-compose.runtime-overlay.yaml
 
 # Research-owned components (NEW project code, not overlays of an upstream file, so
@@ -36,6 +36,24 @@ research_components:
     research_impact: >-
       read-only, non-LLM, non-controller ground-truth Stage-5 verification;
       vehicle-frame filtering rejects GCS/sysid-0 contamination; never sends MAVLink.
+    upstream_file: none          # new research code; no pinned-upstream counterpart
+  - id: DVD-R-002
+    component: runtime
+    purpose: structured-event-logging-and-episode-finalization
+    module:
+      - dvd/runtime/event_logger.py
+      - dvd/runtime/episode.py
+    mount: /opt/dvd-runtime/                            # simulator-lite, :ro
+    verification_test:
+      - OVL6-01
+      - OVL6-02
+      - OVL6-03
+      - OVL6-06
+      - OVL6-14
+    research_impact: >-
+      evaluation/runtime infrastructure only (NOT a research contribution): a common
+      structured event envelope (JSONL), episode identity/metadata/summary, and
+      Stage-6 finalization that preserves (never re-decides) the episode outcome.
     upstream_file: none          # new research code; no pinned-upstream counterpart
 
 # entry field contract (for OVL-2+; NOT populated in OVL-1):
@@ -66,7 +84,10 @@ entries:
       runtime reliability (verified success/failure; no false positives).
       OVL-5: Stage 5 replaces the 501 placeholder with read-only environment
       verification (runs the dvd/verifier module in the companion); PASS advances
-      the lifecycle, TIMEOUT/FAIL/ERROR do not; Stage 6 route stays absent.
+      the lifecycle, TIMEOUT/FAIL/ERROR do not.
+      OVL-6: Stage 1-5 emit structured events; /stage6 finalizes the episode
+      (metadata/summary/final snapshot), preserves the Stage-5 outcome, and recovers
+      the runtime for the next episode. Uses the dvd/runtime module (DVD-R-002).
     behavior_change: true
   - id: DVD-P0-002
     component: simulator

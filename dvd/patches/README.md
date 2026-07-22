@@ -24,3 +24,7 @@ mechanism remains the compose-mounted overlay files.
   verifier itself (`dvd/verifier/environment_verifier.py`, `DVD-R-001` in the manifest)
   is **new research-owned code, not an overlay of an upstream file**, so it has no
   `.patch` (nothing upstream to diff) and no `upstream_sha256`.
+- OVL-6: `DVD-P0-001-stage-result-correctness.patch` also carries Stage-1–5 structured
+  event emission and the Stage-6 episode finalization/recovery route. The event logger +
+  episode helpers (`dvd/runtime/event_logger.py`, `dvd/runtime/episode.py`, `DVD-R-002`)
+  are **new research-owned code**, so they have no `.patch` and no `upstream_sha256`.

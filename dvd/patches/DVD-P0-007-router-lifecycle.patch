@@ -1,5 +1,5 @@
 --- upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py	2026-07-21 15:00:52.572112932 +0900
-+++ dvd/overlay/companion-computer/interface/routes/telemetry.py	2026-07-21 20:09:30.588897239 +0900
++++ dvd/overlay/companion-computer/interface/routes/telemetry.py	2026-07-22 01:10:43.364354916 +0900
 @@ -6,11 +6,28 @@
  from pymavlink import mavutil
  import logging
@@ -29,7 +29,7 @@
  telemetry_bp = Blueprint('telemetry', __name__)
  
  # Add flight-controller template html render endpoint
-@@ -22,6 +39,26 @@
+@@ -22,6 +39,33 @@
  # Configure logging
  logging.basicConfig(filename='/var/log/mavlink-routerd.log', level=logging.DEBUG)
  
@@ -38,17 +38,24 @@
 +
 +
 +def _routerd_pids():
-+    """Return PIDs of running mavlink-routerd processes (controlled, scoped).
++    """Return PIDs of LIVE mavlink-routerd processes (controlled, scoped).
 +
-+    Uses pgrep with an exact pattern so it never matches ArduPilot/SITL or any
-+    other process. Empty list if none are running.
++    Scoped to the exact process name so it never matches ArduPilot/SITL. Excludes
++    <defunct> zombies: a killed router lingers as a zombie until its Flask parent
++    reaps it, and a zombie is NOT a running router — counting it would wrongly
++    report ROUTER_ALREADY_RUNNING and starve the next episode of telemetry.
 +    """
 +    try:
 +        out = subprocess.run(
-+            ["pgrep", "-x", "mavlink-routerd"],
++            ["ps", "-eo", "pid=,stat=,comm="],
 +            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=5,
 +        )
-+        return [int(p) for p in out.stdout.decode().split()]
++        pids = []
++        for line in out.stdout.decode(errors="ignore").splitlines():
++            parts = line.split(None, 2)
++            if len(parts) == 3 and parts[2].strip() == "mavlink-routerd" and "Z" not in parts[1]:
++                pids.append(int(parts[0]))
++        return pids
 +    except Exception:
 +        return []
 +
@@ -56,7 +63,7 @@
  @telemetry_bp.route('/start-telemetry', methods=['POST'])
  def start_telemetry():
      data = request.json
-@@ -35,8 +72,23 @@
+@@ -35,8 +79,23 @@
      enable_heartbeat = data.get('enable_heartbeat', False)
      enable_tlogs = data.get('enable_tlogs', False)
  
@@ -81,7 +88,7 @@
          cmd = [
              'mavlink-routerd',
              '-r',
-@@ -55,13 +107,24 @@
+@@ -55,13 +114,24 @@
          for destination in udp_destinations:
              cmd.extend(['-e', f"{destination.ip}:{destination.port}"])
  
@@ -113,7 +120,7 @@
  
          # Update the telemetry status in the database
          telemetry_status_record = TelemetryStatus.query.first()
-@@ -72,45 +135,29 @@
+@@ -72,45 +142,29 @@
          db.session.add(telemetry_status_record)
          db.session.commit()
  
@@ -167,7 +174,7 @@
          telemetry_status_record = TelemetryStatus.query.first()
          if telemetry_status_record:
              telemetry_status_record.status = "Not Connected"
-@@ -122,10 +169,9 @@
+@@ -122,10 +176,9 @@
  
          telemetry_status = "Not Connected"
          return jsonify({'status': 'Telemetry stopped'})
@@ -180,7 +187,7 @@
  
  @telemetry_bp.route('/telemetry-status', methods=['GET'])
  def get_telemetry_status():
-@@ -133,16 +179,12 @@
+@@ -133,16 +186,12 @@
  
      # Double check status by checking for mavlink-routerd process, if process is running keep status as connected else update status to not connected
      if telemetry_status and telemetry_status.status == "Connected":
@@ -199,7 +206,7 @@
              telemetry_status.status = "Not Connected"
              db.session.commit()
      else:
-@@ -224,4 +266,4 @@
+@@ -224,4 +273,4 @@
      if result is not None:
          return jsonify({'status': 'Parameter set', 'param_id': param_id, 'param_value': result})
      else:

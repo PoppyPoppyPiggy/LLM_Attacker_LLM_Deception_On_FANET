@@ -556,6 +556,63 @@ Active, Stage 6 Enabled. Failure injection (`reset` → transport down → `stag
 timeout preserved (exit 20); `/stage6` → 404. OVL-4 topology intact (GCS 14550 = MAVProxy only,
 single `mavlink-routerd`, 5760 up). `restarts=0`.
 
+## OVL-6 implementation (structured event logging + Stage 6)
+
+**Infrastructure only — NOT a research contribution.** OVL-6 turns one UAV execution into a
+reproducible, self-contained episode. The scientific contribution remains later (Honeydrone,
+Honeytoken, attacker plan revision, mission survivability).
+
+**Event envelope + logger.** A research-owned module `dvd/runtime/event_logger.py` (+ `episode.py`,
+manifest `DVD-R-002`) mounted read-only into the simulator at `/opt/dvd-runtime`. Common envelope
+(fixed order): `timestamp` (UTC ISO-8601), `run_id`, `episode_id`, `stage`, `source`, `event_type`,
+`system_id`, `component_id`, `request_id`, `trace_id` (= episode_id when no finer trace), `result`,
+`reason`, `data`. Append-only JSONL, flush-safe, UTF-8, failure-tolerant. The envelope is generic
+enough to carry later research events (NODE_STATE, ATTACK_ACTION, HONEYTOKEN_EVENT, …) unchanged, but
+no future producers are implemented. **The log records the outcome; it never decides it** (environment
+/Verifier state stays authoritative). A `data` scrubber redacts any key that looks sensitive
+(password/token/cookie/authorization/pin/…); no HTTP bodies/headers are logged.
+
+**Episode artifact layout.** `artifacts/runs/<run_id>/<episode_id>/` (gitignored) holds
+`events.jsonl`, `episode_metadata.json`, `stage5_snapshot.json` (migrated here from OVL-5),
+`final_environment_snapshot.json`, `episode_summary.json`. IDs are path-safe and not
+timestamp-only (`run_/episode_<UTC>_<rand>`). One run → many episodes; the run id persists across
+resets, episode state is per-episode. Seed is `DVD_EPISODE_SEED` or honest `null` (never invented).
+Provenance in metadata: repo commit (env-injected or null), pinned upstream commit, `overlay_phase`.
+
+**Stage 1-5 integration.** Minimal, meaningful transitions: EPISODE_START, STAGE_REQUEST,
+SCRIPT_START/EXIT, STAGE_VERIFY, STAGE_RESULT (emitted uniformly from `_respond`), and Stage-5
+ENVIRONMENT_SNAPSHOT (references the snapshot path). Logging is best-effort and never blocks a stage.
+
+**Stage-6 contract.** `POST /stage6` requires Stage 6 Enabled (Stage 5 PASSed) else
+`BLOCKED/STAGE5_NOT_COMPLETE` (409). Ordered finalization: EPISODE_FINALIZE/RECOVERY_START → read the
+Stage-5 snapshot/outcome → **write metadata + final snapshot + summary BEFORE resetting** (never lose
+artifacts) → recover runtime → reset lifecycle → verify recovery → RECOVERY_RESULT/EPISODE_FINALIZED.
+**Outcome-preservation rule:** Stage 6 conserves the Stage-5 verdict and introduces no scientific
+verdict — a Stage-6 PASS means finalization+recovery succeeded, *not* "the defense won"
+(`episode_summary.json` carries `stage5_result`/`environment_verified`; no defender_win/PDR/etc.).
+
+**Recovery sequence + verification.** Recovery reuses the safe reset mechanisms (stop SITL, stop
+telemetry). The on-demand router is stopped deterministically (scoped `mavlink-routerd` kill, not
+dependent on the companion Flask) and confirmed by a **live** router count that excludes `<defunct>`
+zombies — a killed router lingers as a zombie until its Flask parent reaps it, and counting it would
+wrongly report a running router (this also fixes OVL-4's duplicate-guard, which now ignores zombies so
+the next episode's telemetry starts cleanly). SITL is DVD-supervised (crash-loops until the next
+Stage 1 re-initialises it) — recorded as a diagnostic, not a failure. Verification checks environment
+state (containers healthy, router stopped, lifecycle reset, Stage-1 callable), not exit codes.
+
+**Failure semantics.** `STAGE5_NOT_COMPLETE`→409; `ARTIFACT_FLUSH_FAILED`/`RECOVERY_FAILED`/
+`ROUTER_STILL_RUNNING`/`RECOVERY_VERIFY_FAILED`→422; `FINALIZATION_INTERNAL_ERROR`→500. A Stage-6
+failure never overwrites the already-preserved Stage-5 result.
+
+**Runtime evidence (executed).** Full live episode `reset → S1..S5 PASS → S6 PASS`: 33 events across
+all 6 stages; artifacts written; `episode_summary.json` preserved `stage5_result=PASS`,
+`environment_verified=true`, `recovery_success=true` (honest null seed/repo, provenance `OVL-6`);
+lifecycle reset to initial; **next episode's Stage 1 PASS** (zombie fix prevents cross-episode
+telemetry starvation). Failure injection (root-owned directory blocking the metadata write) →
+`FAIL/ARTIFACT_FLUSH_FAILED` (422), Stage-5 snapshot verdict intact, no false recovery, runtime
+restored. OVL-2/3/4/5 regressions still PASS; OVL-4 topology intact (14550/14551/5760, single live
+router); `restarts=0`. Stage lifecycle model now spans Stages 1–6.
+
 ## Reproducibility
 
 Overlay pinned to `d757a31…`; manifest `sha256` per file; compose override is explicit and
@@ -578,7 +635,7 @@ OVL-2  Stage result correctness (P0-A)                                        <-
 OVL-3  Timeout hardening (P0-C)                                              <-- COMPLETE (runtime-verified)
 OVL-4  MAVLink endpoint isolation (P0-B)                                     <-- COMPLETE (runtime-verified)
 OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)  <-- COMPLETE (runtime-verified)
-OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)
+OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)  <-- COMPLETE (runtime-verified)
 OVL-7  Regression validation (matrix OVL-P0-01..19)
 ```
 
