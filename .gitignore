@@ -33,6 +33,8 @@ artifacts/current_run.json
 artifacts/current_episode.json
 artifacts/pods/
 artifacts/simulations/
+# N1-3 generated impairment schedules + live replay logs / pidfiles (never commit)
+artifacts/impairment/
 
 # Packet captures / logs
 *.pcap

@@ -49,7 +49,11 @@ services:
       - CYCLONEDDS_URI=file:///etc/cyclonedds.xml
       # A3: forward FCU telemetry to THIS pod's GCS (upstream app.py hardcodes the
       # single-pod GCS 10.13.0.4:14550; the pod GCS is at ${GCS_IP}).
-      - DVD_GCS_ENDPOINT=${GCS_IP}:14550
+      # N1-3 (backward-compatible): impairment DISABLED (var unset) -> frozen direct
+      # ${GCS_IP}:14550; ENABLED -> the pod's companion sends to the pair-specific
+      # impairment proxy listener (POD_IMPAIRMENT_GCS_ENDPOINT = <bridge-gw>:<listen_port>),
+      # which forwards to ${GCS_IP}:14550. Only explicit config routes through the proxy.
+      - DVD_GCS_ENDPOINT=${POD_IMPAIRMENT_GCS_ENDPOINT:-${GCS_IP}:14550}
     networks:
       pod:
         ipv4_address: ${COMPANION_IP}

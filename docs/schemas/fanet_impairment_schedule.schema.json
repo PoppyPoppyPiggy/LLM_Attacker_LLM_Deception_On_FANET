@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_impairment_schedule.schema.json",
+  "title": "FANET Deterministic Impairment Schedule",
+  "description": "A deterministic, time-indexed link/route impairment schedule derived from OMNeT++/INET FANET results (or explicitly synthesized for validation). Replayed against real DVD runtime traffic (N1-3). Piecewise-constant windows per logical src->dst pair. Missing source measurements are null (unavailable), never silently zeroed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "schedule_id", "variant", "provenance",
+    "aggregation_interval_ms", "derivation_method", "derivation_version",
+    "pairs", "records"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0"},
+    "schedule_id": {"type": "string", "minLength": 1},
+    "variant": {
+      "type": "string",
+      "enum": ["I0", "I1", "I2", "I3", "I4"],
+      "description": "I0 no-impairment; I1 M0 static; I2 M1 trajectory-driven; I3 M1 route-transition-focused; I4 controlled partition/recovery (synthetic)."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "simulation_run_id", "scenario_id", "network_seed",
+        "configuration_hash", "trajectory_metadata_hash", "toolchain"
+      ],
+      "properties": {
+        "simulation_run_id": {"type": ["string", "null"]},
+        "scenario_id": {"type": ["string", "null"]},
+        "network_seed": {"type": ["integer", "null"]},
+        "source_manifest_path": {"type": ["string", "null"]},
+        "configuration_hash": {"type": ["string", "null"], "description": "SHA-256 of the source run manifest bytes."},
+        "trajectory_metadata_hash": {"type": ["string", "null"], "description": "SHA-256 over the source mobility trajectory descriptor; null when no moving node."},
+        "toolchain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["generator_version"],
+          "properties": {
+            "omnetpp_version": {"type": ["string", "null"]},
+            "inet_version": {"type": ["string", "null"]},
+            "git_commit": {"type": ["string", "null"]},
+            "generator_version": {"type": "string"}
+          }
+        }
+      }
+    },
+    "aggregation_interval_ms": {"type": "integer", "enum": [100, 200, 500, 1000]},
+    "derivation_method": {
+      "type": "string",
+      "enum": ["omnetpp_trace_derived", "synthetic_validation", "none"]
+    },
+    "derivation_version": {"type": "string", "minLength": 1},
+    "provenance_note": {"type": "string"},
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [{"type": "string"}, {"type": "string"}],
+        "minItems": 2, "maxItems": 2
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/window"}
+    }
+  },
+  "$defs": {
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schedule_id", "simulation_run_id", "scenario_id", "network_seed",
+        "timestamp_start", "timestamp_end", "src_node", "dst_node",
+        "link_up", "route_available",
+        "delay_ms", "jitter_ms", "loss_probability", "bandwidth_kbps",
+        "source_link_state", "source_route_state",
+        "derivation_method", "derivation_version"
+      ],
+      "properties": {
+        "schedule_id": {"type": "string", "minLength": 1},
+        "simulation_run_id": {"type": ["string", "null"]},
+        "scenario_id": {"type": ["string", "null"]},
+        "network_seed": {"type": ["integer", "null"]},
+        "timestamp_start": {"type": "number", "minimum": 0},
+        "timestamp_end": {"type": "number", "minimum": 0},
+        "src_node": {"type": "string", "minLength": 1},
+        "dst_node": {"type": "string", "minLength": 1},
+        "link_up": {"type": "boolean"},
+        "route_available": {"type": "boolean"},
+        "delay_ms": {"type": ["number", "null"], "minimum": 0, "description": "One-way added delay (ms). null = not measured/derived (unit-disk source), NOT zero."},
+        "jitter_ms": {"type": ["number", "null"], "minimum": 0, "description": "Delay jitter (ms). null = not measured/derived."},
+        "loss_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Per-datagram loss probability. 1.0 is DERIVED for a down link or unavailable route; null = not measured on an up link."},
+        "bandwidth_kbps": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Rate cap (kbit/s). null = not measured/derived."},
+        "source_link_state": {"type": "string", "enum": ["up", "marginal", "down", "unknown"]},
+        "source_route_state": {"type": "string", "enum": ["established", "lost", "unknown"]},
+        "derivation_method": {"type": "string", "enum": ["omnetpp_trace_derived", "synthetic_validation"]},
+        "derivation_version": {"type": "string", "minLength": 1},
+        "queue_limit_packets": {"type": ["integer", "null"], "minimum": 1},
+        "reorder_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "duplicate_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "corrupt_probability": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}
