@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_mobility_trace.schema.json",
+  "title": "FANET Mobility Trace Record",
+  "description": "One 3D position/velocity sample for one node at one time. Basis for G_phy(t). PCAP alone cannot reconstruct 3D position, so this trace is required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "timestamp", "node_id",
+               "x", "y", "z", "vx", "vy", "vz"],
+  "properties": {
+    "run_id": {"type": ["string", "null"], "description": "DVD runtime run id (correlation)."},
+    "episode_id": {"type": ["string", "null"], "description": "DVD runtime episode id (correlation)."},
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "timestamp": {"type": "number", "description": "Simulation time (seconds)."},
+    "node_id": {"type": "string"},
+    "x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"},
+    "vx": {"type": "number"}, "vy": {"type": "number"}, "vz": {"type": "number"}
+  }
+}

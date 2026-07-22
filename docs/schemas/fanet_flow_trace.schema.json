@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_flow_trace.schema.json",
+  "title": "FANET Flow Trace Record",
+  "description": "One application/mission flow summary. Basis for G_flow(t) and mission-level metrics (Mission PDR, command-path availability).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "flow_id", "traffic_class",
+               "source", "destination", "started_at", "ended_at",
+               "packets_sent", "packets_received", "bytes_sent", "bytes_received"],
+  "properties": {
+    "run_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "flow_id": {"type": "string"},
+    "trace_id": {"type": ["string", "null"]},
+    "traffic_class": {"type": "string", "enum": [
+      "mission_control", "mavlink_telemetry", "mission_upload", "gcs_command",
+      "swarm_coordination", "attacker_recon", "attacker_exploit",
+      "honeydrone_decoy_response", "honeytoken_artifact"
+    ]},
+    "source": {"type": "string"},
+    "destination": {"type": "string"},
+    "started_at": {"type": "number"},
+    "ended_at": {"type": ["number", "null"]},
+    "packets_sent": {"type": "integer", "minimum": 0},
+    "packets_received": {"type": "integer", "minimum": 0},
+    "bytes_sent": {"type": "integer", "minimum": 0},
+    "bytes_received": {"type": "integer", "minimum": 0}
+  }
+}

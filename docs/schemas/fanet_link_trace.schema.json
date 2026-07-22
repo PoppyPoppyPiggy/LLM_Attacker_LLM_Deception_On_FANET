@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_link_trace.schema.json",
+  "title": "FANET Physical Link Trace Record",
+  "description": "One physical-link sample between two nodes at one time. Basis for G_phy(t); distinct from neighbor recognition (G_neighbor).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "timestamp",
+               "src_node", "dst_node", "distance", "snir", "packet_error_rate", "physical_link_state"],
+  "properties": {
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "timestamp": {"type": "number"},
+    "src_node": {"type": "string"},
+    "dst_node": {"type": "string"},
+    "distance": {"type": "number", "description": "3D distance (meters)."},
+    "snir": {"type": ["number", "null"], "description": "Signal-to-noise-and-interference ratio (dB); null if not modeled."},
+    "packet_error_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "physical_link_state": {"type": "string", "enum": ["up", "marginal", "down"]}
+  }
+}

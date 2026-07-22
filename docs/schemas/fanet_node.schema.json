@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_node.schema.json",
+  "title": "FANET Node",
+  "description": "N0 design-time definition of one logical FANET radio node (a graph vertex). Pod-internal DVD components (FC, serial bridge, pod-local MAVProxy control harness, simulator) are NOT FANET nodes. The FANET-facing component of each UAV is its Companion/FANET adapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "node_id", "node_role", "ground_truth_role", "fanet_ip", "mavlink_sysid",
+    "forwarding_enabled", "mobility_profile", "radio_profile", "initial_position",
+    "mission_critical", "decoy_capable"
+  ],
+  "properties": {
+    "node_id": {"type": "string", "enum": ["GCS", "MD1", "MD2", "MD3", "MD4", "HD1", "ATT"]},
+    "node_role": {"type": "string", "enum": ["ground_control", "mission_uav", "honeydrone_uav", "attacker"],
+                  "description": "Attacker-facing/operational role class."},
+    "ground_truth_role": {"type": "string", "enum": ["gcs", "mission_drone", "honeydrone", "attacker"],
+                          "description": "Researcher-side ground truth; the verifier knows this, the attacker must not be told it."},
+    "fanet_ip": {"type": "string", "description": "Future FANET logical address (10.20.0.x); NOT the A3 control-plane 10.31.x address."},
+    "mavlink_sysid": {"type": ["integer", "null"], "minimum": 1, "maximum": 255,
+                      "description": "Ground-truth MAVLink SYSID for UAV/GCS nodes; null for the attacker (not a MAVLink vehicle)."},
+    "forwarding_enabled": {"type": "boolean", "description": "Whether this node may act as a multi-hop relay for other nodes' traffic."},
+    "mobility_profile": {"type": "string", "description": "Reference to a mobility phase/profile (M0..M4)."},
+    "radio_profile": {"type": "string", "description": "Reference to a radio/PHY profile placeholder (values TBD_MEASURED/TBD_PILOT until parameterized)."},
+    "initial_position": {
+      "type": "object", "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}}
+    },
+    "mission_critical": {"type": "boolean"},
+    "decoy_capable": {"type": "boolean",
+                      "description": "Future capability metadata only. HD1 is decoy_capable=true but active deception is NOT implemented in N0; HD1 behaves identically to a Mission Drone in the network model."}
+  }
+}

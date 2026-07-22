@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_neighbor_trace.schema.json",
+  "title": "FANET Neighbor Trace Record",
+  "description": "One neighbor-relationship sample. Basis for G_neighbor(t); an Ad Hoc neighbor edge is NOT identical to physical reachability (G_phy).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "timestamp",
+               "node_id", "neighbor_id", "neighbor_state"],
+  "properties": {
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "timestamp": {"type": "number"},
+    "node_id": {"type": "string"},
+    "neighbor_id": {"type": "string"},
+    "neighbor_state": {"type": "string", "enum": ["discovered", "symmetric", "asymmetric", "lost"]}
+  }
+}

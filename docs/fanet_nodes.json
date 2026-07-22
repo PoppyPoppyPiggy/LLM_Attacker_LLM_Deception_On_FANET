@@ -1,0 +1,43 @@
+[
+  {"node_id": "GCS", "node_role": "ground_control", "ground_truth_role": "gcs",
+   "fanet_ip": "10.20.0.1", "mavlink_sysid": 255, "forwarding_enabled": false,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": 0.0, "y": 0.0, "z": 0.0},
+   "mission_critical": true, "decoy_capable": false},
+
+  {"node_id": "MD1", "node_role": "mission_uav", "ground_truth_role": "mission_drone",
+   "fanet_ip": "10.20.0.11", "mavlink_sysid": 11, "forwarding_enabled": true,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": -200.0, "y": -300.0, "z": 40.0},
+   "mission_critical": true, "decoy_capable": false},
+
+  {"node_id": "MD2", "node_role": "mission_uav", "ground_truth_role": "mission_drone",
+   "fanet_ip": "10.20.0.12", "mavlink_sysid": 12, "forwarding_enabled": true,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": 0.0, "y": -150.0, "z": 50.0},
+   "mission_critical": true, "decoy_capable": false},
+
+  {"node_id": "MD3", "node_role": "mission_uav", "ground_truth_role": "mission_drone",
+   "fanet_ip": "10.20.0.13", "mavlink_sysid": 13, "forwarding_enabled": true,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": -120.0, "y": 100.0, "z": 60.0},
+   "mission_critical": true, "decoy_capable": false},
+
+  {"node_id": "MD4", "node_role": "mission_uav", "ground_truth_role": "mission_drone",
+   "fanet_ip": "10.20.0.14", "mavlink_sysid": 14, "forwarding_enabled": true,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": 120.0, "y": 100.0, "z": 60.0},
+   "mission_critical": true, "decoy_capable": false},
+
+  {"node_id": "HD1", "node_role": "honeydrone_uav", "ground_truth_role": "honeydrone",
+   "fanet_ip": "10.20.0.99", "mavlink_sysid": 99, "forwarding_enabled": false,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": 200.0, "y": -300.0, "z": 40.0},
+   "mission_critical": false, "decoy_capable": true},
+
+  {"node_id": "ATT", "node_role": "attacker", "ground_truth_role": "attacker",
+   "fanet_ip": "10.20.0.200", "mavlink_sysid": null, "forwarding_enabled": false,
+   "mobility_profile": "M0", "radio_profile": "TBD_PILOT",
+   "initial_position": {"x": 0.0, "y": -450.0, "z": 30.0},
+   "mission_critical": false, "decoy_capable": false}
+]

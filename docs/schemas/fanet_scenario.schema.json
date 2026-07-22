@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_scenario.schema.json",
+  "title": "FANET Scenario",
+  "description": "N0 design-time definition of one FANET topology/mobility scenario for later OMNeT++/INET validation. Defines the logical graph; it does NOT connect the A3 Docker control-plane networks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario_id", "topology_family", "description", "nodes",
+    "physical_edges", "mobility_phase", "routing_protocol", "traffic_classes", "seed"
+  ],
+  "properties": {
+    "scenario_id": {"type": "string"},
+    "topology_family": {"type": "string", "enum": ["T0", "T1", "T2", "T3", "T4", "T5", "T6"]},
+    "description": {"type": "string"},
+    "nodes": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "string", "enum": ["GCS", "MD1", "MD2", "MD3", "MD4", "HD1", "ATT"]},
+      "description": "FANET graph vertices only. Decoy VIP (10.20.0.250) is a logical service address and MUST NOT appear here."
+    },
+    "physical_edges": {
+      "type": "array",
+      "items": {
+        "type": "array", "minItems": 2, "maxItems": 2,
+        "items": {"type": "string", "enum": ["GCS", "MD1", "MD2", "MD3", "MD4", "HD1", "ATT"]}
+      },
+      "description": "Initial undirected physical/neighbor adjacencies (G_phy/G_neighbor at t0). Empty for T0 (pod isolation baseline)."
+    },
+    "mobility_phase": {"type": "string", "enum": ["M0", "M1", "M2", "M3", "M4"]},
+    "routing_protocol": {
+      "type": "string",
+      "description": "Routing protocol used for THIS scenario's validation. Runtime target is OLSR (unless a later ADR changes it); an initial INET validation protocol (e.g. AODV) validates FANET mechanics and is NOT protocol-identical to the OLSR runtime — that distinction must be reported honestly.",
+      "enum": ["OLSR", "AODV", "DSDV", "DYMO", "GPSR", "NONE"]
+    },
+    "traffic_classes": {
+      "type": "array",
+      "items": {"type": "string", "enum": [
+        "mission_control", "mavlink_telemetry", "mission_upload", "gcs_command",
+        "swarm_coordination", "attacker_recon", "attacker_exploit",
+        "honeydrone_decoy_response", "honeytoken_artifact"
+      ]}
+    },
+    "hd1_required_relay": {
+      "type": "boolean", "const": false,
+      "description": "Hard invariant: HD1 must NEVER be a required transit node for normal Mission traffic; normal reachability must survive HD1 removal/isolation/failure."
+    },
+    "seed": {"type": ["integer", "null"], "description": "Fixed seed; null until pinned by a run."}
+  }
+}

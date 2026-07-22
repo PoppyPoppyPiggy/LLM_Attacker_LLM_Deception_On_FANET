@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_packet_trace.schema.json",
+  "title": "FANET Packet Trace Record",
+  "description": "One per-hop packet event. flow_id/trace_id correlate to the DVD runtime flow and cross-layer trace. PCAP alone is insufficient to reconstruct drop reason / hop state, so this trace is required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "timestamp",
+               "flow_id", "trace_id", "source", "destination", "current_hop", "next_hop",
+               "protocol", "size_bytes", "packet_event"],
+  "properties": {
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "timestamp": {"type": "number"},
+    "flow_id": {"type": "string"},
+    "trace_id": {"type": "string", "description": "Cross-layer id joining DVD-runtime and FANET-sim views."},
+    "source": {"type": "string"},
+    "destination": {"type": "string"},
+    "current_hop": {"type": "string"},
+    "next_hop": {"type": ["string", "null"]},
+    "protocol": {"type": "string"},
+    "size_bytes": {"type": "integer", "minimum": 0},
+    "packet_event": {"type": "string", "enum": ["sent", "forwarded", "received", "dropped"]},
+    "drop_reason": {"type": ["string", "null"],
+                    "enum": ["no_route", "queue_overflow", "collision", "snir", "ttl_expired", "interface_down", null],
+                    "description": "Required (non-null) when packet_event == dropped."}
+  }
+}

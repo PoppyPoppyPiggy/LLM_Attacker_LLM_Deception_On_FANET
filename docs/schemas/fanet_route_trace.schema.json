@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/fanet_route_trace.schema.json",
+  "title": "FANET Route Trace Record",
+  "description": "One selected next-hop/path sample toward a destination. Basis for G_route(t,d); may be directional. routing_protocol is recorded so protocol identity is reported honestly.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["simulation_run_id", "scenario_id", "seed", "timestamp",
+               "source", "destination", "next_hop", "hop_count", "route_state", "routing_protocol"],
+  "properties": {
+    "simulation_run_id": {"type": "string"},
+    "scenario_id": {"type": "string"},
+    "seed": {"type": ["integer", "null"]},
+    "timestamp": {"type": "number"},
+    "source": {"type": "string"},
+    "destination": {"type": "string"},
+    "next_hop": {"type": ["string", "null"], "description": "null when no route exists (unreachable)."},
+    "hop_count": {"type": ["integer", "null"], "minimum": 0},
+    "route_state": {"type": "string", "enum": ["established", "repairing", "changed", "lost", "unreachable"]},
+    "routing_protocol": {"type": "string", "enum": ["OLSR", "AODV", "DSDV", "DYMO", "GPSR", "NONE"]}
+  }
+}
