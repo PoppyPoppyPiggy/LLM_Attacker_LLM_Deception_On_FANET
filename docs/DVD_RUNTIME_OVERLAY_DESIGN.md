@@ -636,7 +636,7 @@ OVL-3  Timeout hardening (P0-C)                                              <--
 OVL-4  MAVLink endpoint isolation (P0-B)                                     <-- COMPLETE (runtime-verified)
 OVL-5  Environment verification (P0-D + stage contracts + Stage 5 final-state verification)  <-- COMPLETE (runtime-verified)
 OVL-6  Logging integration (event model + Stage 6 episode finalization/recovery)  <-- COMPLETE (runtime-verified)
-OVL-7  Regression validation (matrix OVL-P0-01..19)
+OVL-7  Regression validation (matrix OVL-P0-01..19)  <-- COMPLETE (validation-only; see DVD_RUNTIME_OVERLAY_REGRESSION.md); DVD foundation FROZEN
 ```
 
 ## Acceptance criteria (OVL-0)
