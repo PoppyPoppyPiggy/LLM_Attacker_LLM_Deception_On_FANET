@@ -163,16 +163,32 @@ def _dvd_env():
     return {k: v for k, v in os.environ.items() if k.startswith("DVD_")}
 
 
+# A3 Multi-UAV integration adaptation (narrow, backward-compatible): resolve
+# containers within THIS pod only. DVD_POD_PREFIX="" (default) keeps the frozen
+# single-pod behavior (get_container -> "<base>-lite"); DVD_POD_PREFIX="md1-"
+# scopes lookups to that pod's containers (e.g. "md1-flight-controller-lite").
+DVD_POD_PREFIX = os.environ.get("DVD_POD_PREFIX", "")
+DVD_POD_ID = os.environ.get("DVD_POD_ID")
+
+
+def _pod_container(base):
+    """Docker container object for `base`, scoped to this pod. Raises NotFound."""
+    if DVD_POD_PREFIX:
+        full = f"{DVD_POD_PREFIX}{base}-lite" if LITE else f"{DVD_POD_PREFIX}{base}"
+        return docker.from_env().containers.get(full)
+    return get_container(base)  # frozen single-pod default
+
+
 def _running_container(base):
-    """Return a *running* container for `base` (LITE-aware), else None. No traceback leak."""
+    """Return a *running* pod-scoped container for `base`, else None. No traceback leak."""
     try:
-        c = get_container(base)
+        c = _pod_container(base)
         c.reload()
         return c if c.status == "running" else None
     except docker.errors.NotFound:
         return None
     except Exception as e:  # noqa: BLE001
-        logger.error("get_container(%s) failed: %s", base, e)
+        logger.error("container lookup(%s) failed: %s", base, e)
         return None
 
 
@@ -298,7 +314,7 @@ def _container_health():
     all_ok = True
     for base in _REQUIRED_CONTAINERS:
         try:
-            c = get_container(base)  # LITE-aware resolver
+            c = _pod_container(base)  # pod-scoped, LITE-aware resolver
         except Exception:  # noqa: BLE001
             c = None
         if c is None:
@@ -550,7 +566,7 @@ def stage1():
     if _w is not None:
         _w.emit("EPISODE_START", stage=1,
                 data={"run_id": _ctx["run_id"], "episode_id": _ctx["episode_id"],
-                      "seed": _ctx["seed"]})
+                      "seed": _ctx["seed"], "node_id": DVD_POD_ID})
     _emit("STAGE_REQUEST", stage=1)
     fc = _running_container("flight-controller")
     if fc is None:
@@ -768,7 +784,7 @@ def stage6():
     # 3. write artifacts BEFORE resetting the environment (never lose them)
     meta = _ep.build_episode_metadata(
         run_id=ctx["run_id"], episode_id=ctx["episode_id"], seed=ctx.get("seed"),
-        started_at=ctx.get("started_at"), **_provenance(),
+        started_at=ctx.get("started_at"), pod_id=DVD_POD_ID, **_provenance(),
         timeout_config=_timeout_config(), endpoint_config=_endpoint_config())
     meta["finalized_at"] = _elog.utc_now()
     meta_path = os.path.join(ctx["episode_dir"], "episode_metadata.json")
@@ -797,7 +813,7 @@ def stage6():
         final_stage_reached=6, stage5_result=stage5_result, stage5_reason=stage5_reason,
         environment_verified=environment_verified,
         final_vehicle_state_summary=_final_vehicle_summary(stage5_snap),
-        recovery_success=recovery_success,
+        recovery_success=recovery_success, pod_id=DVD_POD_ID,
         artifact_paths={
             "events": os.path.join(ctx["episode_dir"], "events.jsonl"),
             "episode_metadata": meta_path,

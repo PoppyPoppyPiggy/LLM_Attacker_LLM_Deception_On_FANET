@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 import socketio
 from extensions import db
 from models import TelemetryStatus, UdpDestination
+import os
 import subprocess
 from pymavlink import mavutil
 import logging
@@ -113,6 +114,15 @@ def start_telemetry():
         udp_destinations = UdpDestination.query.all()
         for destination in udp_destinations:
             cmd.extend(['-e', f"{destination.ip}:{destination.port}"])
+
+        # A3 Multi-UAV integration adaptation (narrow, backward-compatible): the
+        # upstream app.py seeds the GCS forward destination as the hardcoded
+        # single-pod address 10.13.0.4:14550. For a multi-UAV pod the GCS lives at
+        # a pod-specific IP, so forward there too when DVD_GCS_ENDPOINT is set
+        # (default unset -> frozen single-pod behavior via the seeded destination).
+        gcs_endpoint = os.environ.get("DVD_GCS_ENDPOINT")
+        if gcs_endpoint:
+            cmd.extend(['-e', gcs_endpoint])
 
         # OVL-4: launch DETACHED. No communicate() on a long-lived daemon.
         # start_new_session detaches from the request's process group; output is

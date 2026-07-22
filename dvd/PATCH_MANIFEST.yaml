@@ -88,6 +88,9 @@ entries:
       OVL-6: Stage 1-5 emit structured events; /stage6 finalizes the episode
       (metadata/summary/final snapshot), preserves the Stage-5 outcome, and recovers
       the runtime for the next episode. Uses the dvd/runtime module (DVD-R-002).
+      A3 Multi-UAV integration adaptation (backward-compatible): DVD_POD_PREFIX scopes
+      container lookups to one pod (default "" = frozen single-pod); DVD_POD_ID is
+      recorded in episode metadata/summary/events. See docs/A3_MULTI_UAV_RUNTIME.md.
     behavior_change: true
   - id: DVD-P0-002
     component: simulator
@@ -172,6 +175,9 @@ entries:
       - OVL4-E04
     research_impact: >-
       non-blocking detached mavlink-routerd launch (no communicate() on a
-      long-lived daemon); duplicate-router protection; scoped stop that never
-      touches ArduPilot/SITL; stable enum reasons instead of raw tracebacks.
+      long-lived daemon); duplicate-router protection (zombie-safe); scoped stop that
+      never touches ArduPilot/SITL; stable enum reasons instead of raw tracebacks.
+      A3 Multi-UAV integration adaptation (backward-compatible): when DVD_GCS_ENDPOINT
+      is set the router also forwards FCU telemetry to this pod's GCS (upstream app.py
+      hardcodes the single-pod GCS 10.13.0.4:14550); default unset = frozen behavior.
     behavior_change: true

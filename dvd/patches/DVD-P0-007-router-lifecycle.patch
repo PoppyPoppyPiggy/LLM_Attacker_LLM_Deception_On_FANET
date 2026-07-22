@@ -1,6 +1,11 @@
 --- upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py	2026-07-21 15:00:52.572112932 +0900
-+++ dvd/overlay/companion-computer/interface/routes/telemetry.py	2026-07-22 01:10:43.364354916 +0900
-@@ -6,11 +6,28 @@
++++ dvd/overlay/companion-computer/interface/routes/telemetry.py	2026-07-22 09:35:38.789609685 +0900
+@@ -2,15 +2,33 @@
+ import socketio
+ from extensions import db
+ from models import TelemetryStatus, UdpDestination
++import os
+ import subprocess
  from pymavlink import mavutil
  import logging
  import threading
@@ -29,7 +34,7 @@
  telemetry_bp = Blueprint('telemetry', __name__)
  
  # Add flight-controller template html render endpoint
-@@ -22,6 +39,33 @@
+@@ -22,6 +40,33 @@
  # Configure logging
  logging.basicConfig(filename='/var/log/mavlink-routerd.log', level=logging.DEBUG)
  
@@ -63,7 +68,7 @@
  @telemetry_bp.route('/start-telemetry', methods=['POST'])
  def start_telemetry():
      data = request.json
-@@ -35,8 +79,23 @@
+@@ -35,8 +80,23 @@
      enable_heartbeat = data.get('enable_heartbeat', False)
      enable_tlogs = data.get('enable_tlogs', False)
  
@@ -88,7 +93,7 @@
          cmd = [
              'mavlink-routerd',
              '-r',
-@@ -55,13 +114,24 @@
+@@ -55,13 +115,33 @@
          for destination in udp_destinations:
              cmd.extend(['-e', f"{destination.ip}:{destination.port}"])
  
@@ -99,6 +104,15 @@
 -        if process.returncode != 0:
 -            logging.error(f"mavlink-routerd failed: {stderr.decode().strip()}")
 -            raise RuntimeError(f"mavlink-routerd failed: {stderr.decode().strip()}")
++        # A3 Multi-UAV integration adaptation (narrow, backward-compatible): the
++        # upstream app.py seeds the GCS forward destination as the hardcoded
++        # single-pod address 10.13.0.4:14550. For a multi-UAV pod the GCS lives at
++        # a pod-specific IP, so forward there too when DVD_GCS_ENDPOINT is set
++        # (default unset -> frozen single-pod behavior via the seeded destination).
++        gcs_endpoint = os.environ.get("DVD_GCS_ENDPOINT")
++        if gcs_endpoint:
++            cmd.extend(['-e', gcs_endpoint])
++
 +        # OVL-4: launch DETACHED. No communicate() on a long-lived daemon.
 +        # start_new_session detaches from the request's process group; output is
 +        # discarded (routerd already writes its own logs via -l).
@@ -120,7 +134,7 @@
  
          # Update the telemetry status in the database
          telemetry_status_record = TelemetryStatus.query.first()
-@@ -72,45 +142,29 @@
+@@ -72,45 +152,29 @@
          db.session.add(telemetry_status_record)
          db.session.commit()
  
@@ -174,7 +188,7 @@
          telemetry_status_record = TelemetryStatus.query.first()
          if telemetry_status_record:
              telemetry_status_record.status = "Not Connected"
-@@ -122,10 +176,9 @@
+@@ -122,10 +186,9 @@
  
          telemetry_status = "Not Connected"
          return jsonify({'status': 'Telemetry stopped'})
@@ -187,7 +201,7 @@
  
  @telemetry_bp.route('/telemetry-status', methods=['GET'])
  def get_telemetry_status():
-@@ -133,16 +186,12 @@
+@@ -133,16 +196,12 @@
  
      # Double check status by checking for mavlink-routerd process, if process is running keep status as connected else update status to not connected
      if telemetry_status and telemetry_status.status == "Connected":
@@ -206,7 +220,7 @@
              telemetry_status.status = "Not Connected"
              db.session.commit()
      else:
-@@ -224,4 +273,4 @@
+@@ -224,4 +283,4 @@
      if result is not None:
          return jsonify({'status': 'Parameter set', 'param_id': param_id, 'param_value': result})
      else:

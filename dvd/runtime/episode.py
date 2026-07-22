@@ -36,11 +36,16 @@ def generate_episode_id() -> str:
 def build_episode_metadata(*, run_id, episode_id, seed, started_at,
                            repository_commit, upstream_dvd_commit, overlay_phase,
                            timeout_config, endpoint_config,
-                           scenario=None, condition=None) -> dict:
-    """Reproducibility metadata. Missing experiment dimensions stay null (not faked)."""
+                           pod_id=None, scenario=None, condition=None) -> dict:
+    """Reproducibility metadata. Missing experiment dimensions stay null (not faked).
+
+    A3: `pod_id` is the ground-truth logical UAV identity (MD1/MD2/...); null for the
+    frozen single-pod runtime. NOT attacker-visible identity (no blinding yet).
+    """
     return {
         "run_id": run_id,
         "episode_id": episode_id,
+        "pod_id": pod_id,                      # ground-truth logical UAV id (A3); null single-pod
         "seed": seed,                          # null when not supplied (honest)
         "started_at": started_at,
         "finalized_at": None,                  # filled at Stage 6
@@ -57,7 +62,7 @@ def build_episode_metadata(*, run_id, episode_id, seed, started_at,
 def build_episode_summary(*, run_id, episode_id, seed, started_at, finalized_at,
                           final_stage_reached, stage5_result, stage5_reason,
                           environment_verified, final_vehicle_state_summary,
-                          recovery_success, artifact_paths) -> dict:
+                          recovery_success, artifact_paths, pod_id=None) -> dict:
     """Stable episode summary. Conserves the outcome; no research metrics.
 
     NOTE: recovery_success / a Stage-6 PASS describe finalization+recovery
@@ -67,6 +72,7 @@ def build_episode_summary(*, run_id, episode_id, seed, started_at, finalized_at,
     return {
         "run_id": run_id,
         "episode_id": episode_id,
+        "pod_id": pod_id,
         "seed": seed,
         "started_at": started_at,
         "finalized_at": finalized_at,
