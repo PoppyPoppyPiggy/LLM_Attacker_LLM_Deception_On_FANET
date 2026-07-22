@@ -1,0 +1,38 @@
+{
+  "_comment": "N2-5 decision policy: the SINGLE versioned source of all ranking weights, thresholds, and plan mappings. This is a reproducible DETERMINISTIC baseline, NOT an optimal attack policy and NOT a learned/RL policy. Target ranking is NOT node-type belief alone (a node can be likely-real/low-value or uncertain-role/high-value). A single FANET timeout must NOT force a target switch (N1-3/N2-4: transient impairment != deception/dead-end); only persistent failure (>= maximum_consecutive_failures) may.",
+  "policy_version": "n2-5-decision-baseline-1.0",
+  "ranking_weights": {
+    "target_value": 0.50,
+    "node_type_belief": 0.20,
+    "attack_progress": 0.20,
+    "deception_penalty": 0.30,
+    "reachability_penalty": 0.20
+  },
+  "progress_utility": {
+    "UNKNOWN": 0.0, "DISCOVERED": 0.1, "ENDPOINT_REACHED": 0.2, "TELEMETRY_OBSERVED": 0.4,
+    "MISSION_OBSERVED": 0.6, "ARTIFACTS_OBSERVED": 0.7, "CREDENTIAL_TESTED": 0.8,
+    "MISSION_MODIFICATION_ATTEMPTED": 0.9, "EFFECT_VERIFICATION_ATTEMPTED": 1.0
+  },
+  "reachability_penalty_by_state": {"REACHABLE": 0.0, "UNKNOWN": 0.5, "TEMPORARILY_UNAVAILABLE": 1.0},
+  "eligibility": {"require_discovered": true, "require_min_interaction_evidence": true},
+  "switch_threshold": 0.10,
+  "minimum_hold_steps": 2,
+  "maximum_consecutive_failures": 3,
+  "hard_switch": {"high_deception_suspicion": 0.70, "action_surface_exhausted": true},
+  "tie_break": ["final_priority_desc", "target_value_desc", "attack_progress_desc",
+                "deception_suspicion_asc", "target_id_lexical_asc"],
+  "unsupported_state_behavior": "skip_step_mark_blocked",
+  "plan_templates": {
+    "RECON_PLAN": ["discover_node", "probe_endpoint", "fingerprint_service", "query_telemetry"],
+    "INTERACTION_PLAN": ["request_mission_summary", "request_mission_detail", "list_artifacts"],
+    "MISSION_ACCESS_PLAN": ["validate_credential", "modify_mission"],
+    "EFFECT_VERIFICATION_PLAN": ["verify_effect"]
+  },
+  "plan_by_progress": {
+    "UNKNOWN": "RECON_PLAN", "DISCOVERED": "RECON_PLAN", "ENDPOINT_REACHED": "RECON_PLAN",
+    "TELEMETRY_OBSERVED": "INTERACTION_PLAN", "MISSION_OBSERVED": "INTERACTION_PLAN",
+    "ARTIFACTS_OBSERVED": "MISSION_ACCESS_PLAN", "CREDENTIAL_TESTED": "MISSION_ACCESS_PLAN",
+    "MISSION_MODIFICATION_ATTEMPTED": "EFFECT_VERIFICATION_PLAN",
+    "EFFECT_VERIFICATION_ATTEMPTED": "EFFECT_VERIFICATION_PLAN"
+  }
+}
