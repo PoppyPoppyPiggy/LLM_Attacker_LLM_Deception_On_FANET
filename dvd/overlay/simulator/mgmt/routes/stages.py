@@ -588,17 +588,25 @@ def stage1():
             _sysid_arg = " --add-param-file /tmp/pod_sysid.parm"
         except (TypeError, ValueError):
             logger.warning("invalid DVD_VEHICLE_SYSID=%r; using frozen default", _sysid)
+    # A3/N1-2 Multi-UAV integration adaptation (backward-compatible): a pod-specific SITL
+    # home so multiple pods occupy DISTINCT geographic positions (a T3 formation) instead of
+    # the shared default. DVD_HOME_LAT/LON/ALT unset -> frozen single-pod home. Heading fixed.
+    # `or` (not get-default): compose passes these as EMPTY strings when unset, and an
+    # empty string must fall back to the frozen single-pod home, not blank the location.
+    _home = "%s,%s,%s,340" % (os.environ.get("DVD_HOME_LAT") or "37.241861",
+                              os.environ.get("DVD_HOME_LON") or "-115.796917",
+                              os.environ.get("DVD_HOME_ALT") or "137")
     # start SITL (upstream streaming behavior unchanged in OVL-2)
     if not LITE:
         command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm"
                    + _sysid_arg +
-                   " --custom-location 37.241861,-115.796917,137,340 -f gazebo-iris "
+                   " --custom-location " + _home + " -f gazebo-iris "
                    "--no-rebuild --no-mavproxy --sim-address=10.13.0.5 "
                    "-A '--serial0=uart:/dev/ttyACM0:57600'")
     else:
         command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm"
                    + _sysid_arg +
-                   " --custom-location 37.241861,-115.796917,137,340 -f quad "
+                   " --custom-location " + _home + " -f quad "
                    "--no-rebuild --no-mavproxy "
                    "-A '--serial0=uart:/dev/ttyACM0:57600'")
     for _chunk in fc.exec_run(command, stream=True):

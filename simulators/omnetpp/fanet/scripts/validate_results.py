@@ -57,8 +57,12 @@ def main():
             except jsonschema.ValidationError as e:
                 fails.append(f"{fname}: {e.message}"); break
 
-    # 2. link trace: T3 edges up, key non-edges down
-    links = {(l["src_node"], l["dst_node"]): l["physical_link_state"] for l in load("link_trace.jsonl")}
+    # 2. link trace: T3 edges up, key non-edges down — at the INITIAL formation time
+    # (t0). In M1 the trace is time-varying; the formation geometry must hold at the start.
+    link_recs = load("link_trace.jsonl")
+    t0 = min((l["timestamp"] for l in link_recs), default=0.0)
+    links = {(l["src_node"], l["dst_node"]): l["physical_link_state"]
+             for l in link_recs if l["timestamp"] == t0}
     for e in T3_EDGES:
         a, b = tuple(e)
         if links.get((a, b)) != "up":
@@ -90,7 +94,39 @@ def main():
     manifest = json.load(open(os.path.join(args.out, "run_manifest.json")))
     if manifest.get("hd1_steady_state_mission_hop"):
         fails.append("HD1 is a steady-state mission hop (should route via the top branch)")
+
+    # 6. M1 acceptance (only when the run replays a DVD trajectory). Requires: the moving
+    # node is NOT HD1 (§17); it actually moved (real ArduPilot displacement); its link to a
+    # neighbor degraded up->down; AODV repaired a route to MD1 concurrently; and mission flows
+    # still delivered (checked in step 3 — no partition). Evidence must come from the real trace.
+    if manifest.get("mobility_phase") == "M1":
+        mv = manifest.get("moving_node")
+        lt = manifest.get("link_transitions") or []
+        rr = manifest.get("route_repairs") or []
+        if mv == "HD1":
+            fails.append("M1 must not move HD1 (§17)")
+        if not manifest.get("moving_node_trajectory_source"):
+            fails.append("M1: no DVD trajectory source recorded (must be real ArduPilot data)")
+        mob = [m for m in load("mobility_trace.jsonl") if m["node_id"] == mv]
+        if mob:
+            p0 = (mob[0]["x"], mob[0]["y"])
+            disp = max(math.dist(p0, (m["x"], m["y"])) for m in mob)
+            if disp < 50.0:
+                fails.append(f"M1: moving node displacement {disp:.0f}m < 50m (no real movement)")
+        degr = [t for t in lt if t["from_state"] == "up" and t["to_state"] == "down"]
+        if not degr:
+            fails.append("M1: no link degradation (up->down) observed for the moving node")
+        deg_t = min((t["sim_time_s"] for t in degr), default=None)
+        hop_changes = {r["next_hop"] for r in rr if r["host"] == mv}
+        near = deg_t is not None and any(r["host"] == mv and abs(r["sim_time_s"] - deg_t) <= 4.0
+                                         for r in rr)
+        if not (len(hop_changes) > 1 and near):
+            fails.append("M1: no AODV route repair concurrent with the link degradation")
+
     print(json.dumps({"out": args.out, "pass": not fails, "failures": fails,
+                      "mobility_phase": manifest.get("mobility_phase"),
+                      "link_transitions": manifest.get("link_transitions"),
+                      "route_repairs": manifest.get("route_repairs"),
                       "flow_pdr": manifest.get("flow_pdr")}, indent=2))
     sys.exit(1 if fails else 0)
 

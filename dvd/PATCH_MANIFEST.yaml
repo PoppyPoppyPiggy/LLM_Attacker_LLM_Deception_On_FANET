@@ -93,6 +93,12 @@ entries:
       recorded in episode metadata/summary/events; DVD_VEHICLE_SYSID applies a per-pod
       ground-truth SITL SYSID via a param file overriding drone.parm (default = frozen
       SYSID 1). See docs/A3_MULTI_UAV_RUNTIME.md.
+      N1-2 GPS-mobility adaptation (backward-compatible): DVD_HOME_LAT/LON/ALT set the
+      SITL --custom-location so pods occupy DISTINCT geographic positions (a T3 formation)
+      instead of the shared default; unset/empty falls back to the frozen single-pod home
+      37.241861,-115.796917,137. Enables real ArduPilot trajectories to be recorded per pod
+      (dvd/runtime/trajectory_recorder.py, receive-only) and replayed as OMNeT++/INET
+      mobility. See docs/N1_2_DVD_GPS_MOBILITY_REPLAY.md.
     behavior_change: true
   - id: DVD-P0-002
     component: simulator

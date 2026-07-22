@@ -18,6 +18,7 @@ import csv
 import json
 import math
 import os
+import pathlib
 import re
 import time
 
@@ -74,6 +75,27 @@ def parse_rt(path, ip2node):
     return routes
 
 
+def parse_bonnmotion(path):
+    """One-line BonnMotion 3D trace: t x y z t x y z ... -> [(t,x,y,z), ...]."""
+    vals = [float(v) for v in pathlib.Path(path).read_text().split()]
+    return [tuple(vals[i:i + 4]) for i in range(0, len(vals), 4)]
+
+
+def pos_at(samples, t):
+    """Linear interpolation (INET BonnMotionMobility policy) of a moving node at sim time t."""
+    if t <= samples[0][0]:
+        return samples[0][1:]
+    if t >= samples[-1][0]:
+        return samples[-1][1:]
+    for k in range(1, len(samples)):
+        t1, x1, y1, z1 = samples[k]
+        if t1 >= t:
+            t0, x0, y0, z0 = samples[k - 1]
+            f = (t - t0) / (t1 - t0) if t1 != t0 else 0.0
+            return (x0 + f * (x1 - x0), y0 + f * (y1 - y0), z0 + f * (z1 - z0))
+    return samples[-1][1:]
+
+
 def corr(scenario, sim_run_id, seed):
     return {"run_id": None, "episode_id": f"sim-{sim_run_id}",
             "simulation_run_id": sim_run_id, "scenario_id": scenario, "seed": seed}
@@ -92,6 +114,11 @@ def main():
     p.add_argument("--inet", default="4.5")
     p.add_argument("--git-commit", default="unknown")
     p.add_argument("--out", required=True)
+    p.add_argument("--mobility-phase", default="M0")
+    p.add_argument("--mobility-node", default=None, help="node id that replays a DVD trajectory (M1)")
+    p.add_argument("--mobility-bonnmotion", default=None, help="BonnMotion trace for --mobility-node")
+    p.add_argument("--sample-dt", type=float, default=2.0, help="M1 trace sampling step (s)")
+    p.add_argument("--sim-time-limit", type=float, default=45.0)
     a = p.parse_args()
 
     os.makedirs(a.out, exist_ok=True)
@@ -107,32 +134,65 @@ def main():
                 fh.write(json.dumps(rec) + "\n")
         return len(records)
 
-    # 1. mobility_trace — static (native config positions; vx/vy/vz=0)
+    # M1 replay input: the moving node's DVD/ArduPilot trajectory (BonnMotion). ArduPilot is the
+    # trajectory authority; this is the exact position input INET's BonnMotionMobility replayed.
+    moving = a.mobility_node
+    msamples = parse_bonnmotion(a.mobility_bonnmotion) if a.mobility_bonnmotion else None
+    if moving and msamples:
+        times = sorted({round(k * a.sample_dt, 3) for k in range(int(a.sim_time_limit / a.sample_dt) + 1)}
+                       | {round(msamples[0][0], 3), round(msamples[-1][0], 3)})
+    else:
+        times = [0.0, a.sim_time_limit]
+
+    def npos(n, t):
+        if n == moving and msamples:
+            return pos_at(msamples, t)
+        v = nodes[n]
+        return (v["x"], v["y"], v["z"])
+
+    # 1. mobility_trace — M0: static config positions; M1: time-varying for the moving node.
     mob = []
-    for t in (0.0, 45.0):
-        for n, v in nodes.items():
-            mob.append({**c, "timestamp": t, "node_id": n,
-                        "x": v["x"], "y": v["y"], "z": v["z"], "vx": 0.0, "vy": 0.0, "vz": 0.0})
-    # 2. link_trace — DERIVED from position + communicationRange (documented)
+    for t in times:
+        for n in nodes:
+            x, y, z = npos(n, t)
+            if n == moving and msamples and t > times[0]:
+                px, py, pz = npos(n, max(times[0], t - a.sample_dt))
+                vx, vy, vz = ((x - px) / a.sample_dt, (y - py) / a.sample_dt, (z - pz) / a.sample_dt)
+            else:
+                vx, vy, vz = 0.0, 0.0, 0.0
+            mob.append({**c, "timestamp": t, "node_id": n, "x": round(x, 2), "y": round(y, 2),
+                        "z": round(z, 2), "vx": round(vx, 3), "vy": round(vy, 3), "vz": round(vz, 3)})
+    # 2. link_trace — DERIVED from position + communicationRange (documented). Per sampled time.
     links = []
     ids = list(nodes)
-    for i in range(len(ids)):
-        for j in range(i + 1, len(ids)):
-            ni, nj = ids[i], ids[j]
-            d = math.dist((nodes[ni]["x"], nodes[ni]["y"], nodes[ni]["z"]),
-                          (nodes[nj]["x"], nodes[nj]["y"], nodes[nj]["z"]))
-            state = "up" if d <= a.comm_range else "down"
-            for s, dd in ((ni, nj), (nj, ni)):
-                links.append({"simulation_run_id": a.sim_run_id, "scenario_id": a.scenario,
-                              "seed": a.seed, "timestamp": 0.0, "src_node": s, "dst_node": dd,
-                              "distance": round(d, 2), "snir": None, "packet_error_rate": None,
-                              "physical_link_state": state})
+    for t in times:
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                ni, nj = ids[i], ids[j]
+                d = math.dist(npos(ni, t), npos(nj, t))
+                state = "up" if d <= a.comm_range else "down"
+                for s, dd in ((ni, nj), (nj, ni)):
+                    links.append({"simulation_run_id": a.sim_run_id, "scenario_id": a.scenario,
+                                  "seed": a.seed, "timestamp": t, "src_node": s, "dst_node": dd,
+                                  "distance": round(d, 2), "snir": None, "packet_error_rate": None,
+                                  "physical_link_state": state})
+    # link transition events for the moving node (up<->down over sampled time)
+    link_transitions = []
+    if moving and msamples:
+        for other in [n for n in nodes if n != moving]:
+            prev = None
+            for t in times:
+                st = "up" if math.dist(npos(moving, t), npos(other, t)) <= a.comm_range else "down"
+                if prev is not None and st != prev:
+                    link_transitions.append({"pair": [moving, other], "from_state": prev,
+                                             "to_state": st, "sim_time_s": t})
+                prev = st
     # 3. neighbor_trace — DERIVED from symmetric physical reachability (unit-disk)
     neigh = []
     for l in links:
         if l["physical_link_state"] == "up":
             neigh.append({"simulation_run_id": a.sim_run_id, "scenario_id": a.scenario,
-                          "seed": a.seed, "timestamp": 0.0, "node_id": l["src_node"],
+                          "seed": a.seed, "timestamp": l["timestamp"], "node_id": l["src_node"],
                           "neighbor_id": l["dst_node"], "neighbor_state": "symmetric"})
     # 4. route_trace — NATIVE AODV routes (RoutingTableRecorder)
     rt = []
@@ -161,7 +221,7 @@ def main():
         brcvd = sc(f"{dmod}.app[{dapp}]", "packetReceived:sum(packetBytes)")
         flows.append({**c, "flow_id": fid, "trace_id": f"{a.sim_run_id}-{fid}",
                       "traffic_class": tclass, "source": src, "destination": dst,
-                      "started_at": 0.0, "ended_at": 45.0,
+                      "started_at": 0.0, "ended_at": a.sim_time_limit,
                       "packets_sent": sent or 0, "packets_received": rcvd or 0,
                       "bytes_sent": bsent or 0, "bytes_received": brcvd or 0})
         # packet_trace: flow-level send/receive summary events (native counts)
@@ -171,7 +231,7 @@ def main():
                      "protocol": "UDP", "size_bytes": bsent or 0, "packet_event": "sent",
                      "drop_reason": None})
         pkts.append({"simulation_run_id": a.sim_run_id, "scenario_id": a.scenario, "seed": a.seed,
-                     "timestamp": 45.0, "flow_id": fid, "trace_id": f"{a.sim_run_id}-{fid}",
+                     "timestamp": a.sim_time_limit, "flow_id": fid, "trace_id": f"{a.sim_run_id}-{fid}",
                      "source": src, "destination": dst, "current_hop": dst, "next_hop": None,
                      "protocol": "UDP", "size_bytes": brcvd or 0, "packet_event": "received",
                      "drop_reason": None})
@@ -214,12 +274,31 @@ def main():
             p.append(nh); cur = nh
         return p
 
-    mission_paths = {mid: _path(s, d, 40.0) for mid, (s, d) in
+    steady_t = min(40.0, a.sim_time_limit - 5.0)
+    mission_paths = {mid: _path(s, d, steady_t) for mid, (s, d) in
                      {"F1": ("GCS", "MD1"), "F2": ("MD1", "GCS"), "F3": ("GCS", "MD2")}.items()}
     hd1_steady_state_mission_hop = any("HD1" in p[1:-1] for p in mission_paths.values())
+
+    # M1 route-repair evidence: next-hop changes over time for routes toward MD1 (the multi-hop
+    # mission sink) at the moving node and at GCS. A change concurrent with a link transition is
+    # AODV repairing onto the alternative path — the M1 "link degradation -> route repair" event.
+    route_repairs = []
+    if moving and msamples:
+        for host in [moving, "GCS"]:
+            seq, prev = [], None
+            for r in sorted([x for x in routes if x["host"] == host and x["dest"] == "MD1"
+                             and x["op"] in ("+", "*")], key=lambda x: x["timestamp"]):
+                if r["next_hop"] != prev:
+                    seq.append({"host": host, "dest": "MD1", "next_hop": r["next_hop"],
+                                "sim_time_s": round(r["timestamp"], 3)})
+                    prev = r["next_hop"]
+            route_repairs.extend(seq)
     manifest = {
         "simulation_run_id": a.sim_run_id, "scenario_id": a.scenario, "seed": a.seed,
-        "routing_protocol": "AODV", "mobility_phase": "M0", "communication_range_m": a.comm_range,
+        "routing_protocol": "AODV", "mobility_phase": a.mobility_phase,
+        "moving_node": moving, "moving_node_trajectory_source": a.mobility_bonnmotion,
+        "link_transitions": link_transitions, "route_repairs": route_repairs,
+        "communication_range_m": a.comm_range,
         "omnetpp_version": a.omnetpp, "inet_version": a.inet, "git_commit": a.git_commit,
         "node_count": len(nodes), "trace_counts": counts,
         # HD1 evidence (honest): steady-state mission paths (route-chain), whether HD1 is a

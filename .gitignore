@@ -46,3 +46,4 @@ simulators/**/*.sca
 simulators/**/*.vec
 simulators/**/*.vci
 simulators/**/*.rt
+simulators/omnetpp/fanet/generated/
