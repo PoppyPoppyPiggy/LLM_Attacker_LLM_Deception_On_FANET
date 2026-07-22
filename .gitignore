@@ -37,6 +37,7 @@ artifacts/simulations/
 artifacts/impairment/
 # N2-1 ATT runtime observation logs / live evidence (never commit)
 artifacts/attacker/
+artifacts/evaluation/
 
 # Packet captures / logs
 *.pcap
