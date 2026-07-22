@@ -431,9 +431,10 @@ class PodIntegration(unittest.TestCase):
         self.assertIn("${POD_IMPAIRMENT_GCS_ENDPOINT:-${GCS_IP}:14550}", COMPOSE)
         self.assertNotIn("DVD_GCS_ENDPOINT", CLEAN_SRC)
 
-    def test_att_pairs_flagged_no_live_source(self):
-        # honesty: ATT pairs must be declared but marked as having no live traffic source
-        self.assertFalse(self.mapping["pairs"]["ATT:MD1"]["live_source"])
+    def test_att_pairs_have_live_source_from_n2_1(self):
+        # N2-1 provides the ATT runtime as the live source for the ATT pairs (was false in N1-3).
+        self.assertTrue(self.mapping["pairs"]["ATT:MD1"]["live_source"])
+        self.assertTrue(self.mapping["pairs"]["ATT:HD1"]["live_source"])
         self.assertTrue(self.mapping["pairs"]["GCS:MD1"]["live_source"])
 
     def test_report_computes_observed_pdr(self):

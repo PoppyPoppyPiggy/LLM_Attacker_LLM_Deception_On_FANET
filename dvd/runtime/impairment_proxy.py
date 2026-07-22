@@ -227,12 +227,14 @@ class _PairProxy(threading.Thread):
                          result=str(r["route_available"]), reason="schedule")
             if r is not None:
                 sched_apply = self.t0 + r["timestamp_start"]
+                now = _clock()
                 emit(self.events_fh, "IMPAIRMENT_WINDOW_APPLIED", pair=self.name,
                      src_node=self.pair[0], dst_node=self.pair[1],
                      window_start=r["timestamp_start"], window_end=r["timestamp_end"],
                      scheduled_apply_time=round(sched_apply, 6),
-                     actual_apply_time=round(_clock(), 6),
-                     apply_lateness_ms=round((_clock() - sched_apply) * 1000, 3),
+                     actual_apply_time=round(now, 6),
+                     apply_lateness_ms=round((now - sched_apply) * 1000, 3),
+                     link_up=r["link_up"], route_available=r["route_available"],
                      loss=r["loss_probability"], delay_ms=r["delay_ms"],
                      jitter_ms=r["jitter_ms"], bandwidth_kbps=r["bandwidth_kbps"], result="applied")
             self._last_state = state
