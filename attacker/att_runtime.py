@@ -278,14 +278,21 @@ class BoundedNetworkExecutor:
 
 
 class AttRuntime:
-    """Ties registry + executor + recorder + budget guard together behind a health/action API."""
+    """Ties registry + executor + recorder + budget guard together behind a health/action API.
 
-    def __init__(self, registry, recorder, budget, provenance=None):
+    The N2-2 deterministic action pipeline (if wired) reuses this SAME executor — /attack_action
+    runs the full contract; /action stays the N2-1 lower-level transport probe. One execution
+    engine, no legacy bypass."""
+
+    def __init__(self, registry, recorder, budget, provenance=None, pipeline=None):
         self.registry = registry
         self.recorder = recorder
         self.budget = budget
         self.executor = BoundedNetworkExecutor(registry, provenance)
         self.provenance = provenance or {}
+        self.pipeline = pipeline
+        if pipeline is not None:
+            pipeline.executor = self.executor  # bind the pipeline to this runtime's executor
 
     def act(self, req):
         if not self.budget.take():
@@ -330,7 +337,7 @@ def _make_handler(runtime):
                 self._send(404, {"error": "not_found"})
 
         def do_POST(self):
-            if self.path != "/action":
+            if self.path not in ("/action", "/attack_action"):
                 self._send(404, {"error": "not_found"})
                 return
             n = int(self.headers.get("Content-Length", 0))
@@ -338,6 +345,12 @@ def _make_handler(runtime):
                 req = json.loads(self.rfile.read(n) or b"{}")
             except json.JSONDecodeError:
                 self._send(400, {"error": "invalid_json"})
+                return
+            if self.path == "/attack_action":
+                if runtime.pipeline is None:
+                    self._send(404, {"error": "pipeline_not_configured"})
+                    return
+                self._send(200, runtime.pipeline.submit(req))  # deterministic; never raises on bad input
                 return
             try:
                 obs = runtime.act(req)
@@ -352,12 +365,30 @@ def _make_handler(runtime):
     return Handler
 
 
-def build_runtime(targets_path, log_path, max_actions, provenance=None):
+def _load_att_action():
+    import importlib.util
+    p = pathlib.Path(__file__).resolve().parent / "att_action.py"
+    spec = importlib.util.spec_from_file_location("att_action", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def build_runtime(targets_path, log_path, max_actions, provenance=None,
+                  action_registry_path=None, action_schema_path=None,
+                  actions_log=None, results_log=None):
     doc = json.loads(pathlib.Path(targets_path).read_text())
     registry = TargetRegistry(doc)
     recorder = ObservationRecorder(log_path)
     budget = BudgetGuard(max_actions)
-    return AttRuntime(registry, recorder, budget, provenance)
+    pipeline = None
+    if action_registry_path:
+        aa = _load_att_action()
+        areg = aa.load_registry(action_registry_path)
+        aschema = aa.load_schema(action_schema_path) if action_schema_path else None
+        pipeline = aa.Pipeline(areg, registry, None, budget=aa.Budget(), schema=aschema,
+                               provenance=provenance, actions_log=actions_log, results_log=results_log)
+    return AttRuntime(registry, recorder, budget, provenance, pipeline)
 
 
 def main(argv=None):
@@ -371,11 +402,18 @@ def main(argv=None):
     p.add_argument("--episode-id", default=None)
     p.add_argument("--network-schedule-id", default=None)
     p.add_argument("--network-seed", type=int, default=None)
+    _repo = pathlib.Path(__file__).resolve().parents[1]
+    p.add_argument("--action-registry", default=str(_repo / "attacker/action_registry.json"))
+    p.add_argument("--action-schema", default=str(_repo / "docs/schemas/att_action.schema.json"))
+    p.add_argument("--actions-log", default=None)
+    p.add_argument("--results-log", default=None)
     a = p.parse_args(argv)
 
     prov = {"run_id": a.run_id, "episode_id": a.episode_id,
             "network_schedule_id": a.network_schedule_id, "network_seed": a.network_seed}
-    runtime = build_runtime(a.targets, a.log, a.max_actions, prov)
+    runtime = build_runtime(a.targets, a.log, a.max_actions, prov,
+                            action_registry_path=a.action_registry, action_schema_path=a.action_schema,
+                            actions_log=a.actions_log, results_log=a.results_log)
     host, _, port = a.http.partition(":")
     server = ThreadingHTTPServer((host, int(port)), _make_handler(runtime))
     print(json.dumps({"event": "ATT_RUNTIME_START", **runtime.health(), "http": a.http}))
