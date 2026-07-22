@@ -36,16 +36,19 @@ def generate_episode_id() -> str:
 def build_episode_metadata(*, run_id, episode_id, seed, started_at,
                            repository_commit, upstream_dvd_commit, overlay_phase,
                            timeout_config, endpoint_config,
-                           pod_id=None, scenario=None, condition=None) -> dict:
+                           pod_id=None, vehicle_sysid=None,
+                           scenario=None, condition=None) -> dict:
     """Reproducibility metadata. Missing experiment dimensions stay null (not faked).
 
-    A3: `pod_id` is the ground-truth logical UAV identity (MD1/MD2/...); null for the
+    A3: `pod_id` is the ground-truth logical UAV identity (MD1/MD2/...) and
+    `vehicle_sysid` its configured ground-truth MAVLink SYSID; both null for the
     frozen single-pod runtime. NOT attacker-visible identity (no blinding yet).
     """
     return {
         "run_id": run_id,
         "episode_id": episode_id,
         "pod_id": pod_id,                      # ground-truth logical UAV id (A3); null single-pod
+        "vehicle_sysid": vehicle_sysid,        # configured ground-truth MAVLink SYSID (A3)
         "seed": seed,                          # null when not supplied (honest)
         "started_at": started_at,
         "finalized_at": None,                  # filled at Stage 6

@@ -95,6 +95,8 @@ services:
       - DVD_POD_ID=${POD_ID}
       - DVD_POD_PREFIX=${POD_PREFIX}
       - COMPANION_BASE_URL=http://${POD_PREFIX}companion-computer-lite:3000
+      # A3-2: ground-truth vehicle SYSID applied to this pod's SITL (default frozen=1)
+      - DVD_VEHICLE_SYSID=${POD_VEHICLE_SYSID}
       # frozen OVL endpoint/verifier/provenance config (unchanged semantics)
       - DVD_STAGE_MAVLINK=udpin:127.0.0.1:14551
       - DVD_VERIFIER_TIMEOUT=30

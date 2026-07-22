@@ -88,9 +88,11 @@ entries:
       OVL-6: Stage 1-5 emit structured events; /stage6 finalizes the episode
       (metadata/summary/final snapshot), preserves the Stage-5 outcome, and recovers
       the runtime for the next episode. Uses the dvd/runtime module (DVD-R-002).
-      A3 Multi-UAV integration adaptation (backward-compatible): DVD_POD_PREFIX scopes
+      A3 Multi-UAV integration adaptations (backward-compatible): DVD_POD_PREFIX scopes
       container lookups to one pod (default "" = frozen single-pod); DVD_POD_ID is
-      recorded in episode metadata/summary/events. See docs/A3_MULTI_UAV_RUNTIME.md.
+      recorded in episode metadata/summary/events; DVD_VEHICLE_SYSID applies a per-pod
+      ground-truth SITL SYSID via a param file overriding drone.parm (default = frozen
+      SYSID 1). See docs/A3_MULTI_UAV_RUNTIME.md.
     behavior_change: true
   - id: DVD-P0-002
     component: simulator

@@ -566,7 +566,8 @@ def stage1():
     if _w is not None:
         _w.emit("EPISODE_START", stage=1,
                 data={"run_id": _ctx["run_id"], "episode_id": _ctx["episode_id"],
-                      "seed": _ctx["seed"], "node_id": DVD_POD_ID})
+                      "seed": _ctx["seed"], "node_id": DVD_POD_ID,
+                      "vehicle_sysid": os.environ.get("DVD_VEHICLE_SYSID")})
     _emit("STAGE_REQUEST", stage=1)
     fc = _running_container("flight-controller")
     if fc is None:
@@ -574,15 +575,30 @@ def stage1():
         return _respond(_result(1, request_accepted=False, script_started=False,
                                 script_exit_code=None, environment_verified=False,
                                 result="BLOCKED", reason="FLIGHT_CONTROLLER_NOT_RUNNING"))
+    # A3 Multi-UAV integration adaptation (backward-compatible): apply a pod-specific
+    # ground-truth vehicle SYSID. A second --add-param-file is applied AFTER drone.parm
+    # so its SYSID_THISMAV wins deterministically over the frozen default (SYSID 1).
+    # DVD_VEHICLE_SYSID unset -> frozen single-pod behavior (SYSID_THISMAV=1).
+    _sysid_arg = ""
+    _sysid = os.environ.get("DVD_VEHICLE_SYSID")
+    if _sysid:
+        try:
+            _n = int(_sysid)
+            fc.exec_run(["sh", "-c", "printf 'SYSID_THISMAV %d\\n' > /tmp/pod_sysid.parm" % _n])
+            _sysid_arg = " --add-param-file /tmp/pod_sysid.parm"
+        except (TypeError, ValueError):
+            logger.warning("invalid DVD_VEHICLE_SYSID=%r; using frozen default", _sysid)
     # start SITL (upstream streaming behavior unchanged in OVL-2)
     if not LITE:
-        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm "
-                   "--custom-location 37.241861,-115.796917,137,340 -f gazebo-iris "
+        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm"
+                   + _sysid_arg +
+                   " --custom-location 37.241861,-115.796917,137,340 -f gazebo-iris "
                    "--no-rebuild --no-mavproxy --sim-address=10.13.0.5 "
                    "-A '--serial0=uart:/dev/ttyACM0:57600'")
     else:
-        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm "
-                   "--custom-location 37.241861,-115.796917,137,340 -f quad "
+        command = ("Tools/autotest/sim_vehicle.py -v ArduCopter --add-param-file drone.parm"
+                   + _sysid_arg +
+                   " --custom-location 37.241861,-115.796917,137,340 -f quad "
                    "--no-rebuild --no-mavproxy "
                    "-A '--serial0=uart:/dev/ttyACM0:57600'")
     for _chunk in fc.exec_run(command, stream=True):
@@ -784,7 +800,8 @@ def stage6():
     # 3. write artifacts BEFORE resetting the environment (never lose them)
     meta = _ep.build_episode_metadata(
         run_id=ctx["run_id"], episode_id=ctx["episode_id"], seed=ctx.get("seed"),
-        started_at=ctx.get("started_at"), pod_id=DVD_POD_ID, **_provenance(),
+        started_at=ctx.get("started_at"), pod_id=DVD_POD_ID,
+        vehicle_sysid=os.environ.get("DVD_VEHICLE_SYSID"), **_provenance(),
         timeout_config=_timeout_config(), endpoint_config=_endpoint_config())
     meta["finalized_at"] = _elog.utc_now()
     meta_path = os.path.join(ctx["episode_dir"], "episode_metadata.json")
