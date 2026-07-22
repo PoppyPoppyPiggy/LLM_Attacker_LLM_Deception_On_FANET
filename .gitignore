@@ -32,8 +32,17 @@ artifacts/figures/
 artifacts/current_run.json
 artifacts/current_episode.json
 artifacts/pods/
+artifacts/simulations/
 
 # Packet captures / logs
 *.pcap
 *.pcapng
 *.log
+.cmdenv-log
+
+# N1 OMNeT++ local run outputs (never commit)
+simulators/omnetpp/fanet/results/
+simulators/**/*.sca
+simulators/**/*.vec
+simulators/**/*.vci
+simulators/**/*.rt
