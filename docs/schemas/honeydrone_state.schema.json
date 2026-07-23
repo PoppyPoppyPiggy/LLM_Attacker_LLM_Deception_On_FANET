@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "honeydrone_state.schema.json",
+  "title": "Honeydrone Deception State (evaluator-side, N2-8)",
+  "description": "Per-session deterministic deception state owned solely by dvd/runtime/honeydrone_state.py. This is EVALUATOR-SIDE ground truth; it is NEVER emitted to ATT. Derived only from observed, processed attacker interactions with the modeled artifact surface.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "episode_id", "session_id", "target_visible_id",
+    "deception_phase", "state_version", "interaction_sequence", "artifact_state",
+    "last_action_id", "last_request_id", "last_action_type", "created_at", "updated_at"
+  ],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "run_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "session_id": {"type": "string"},
+    "target_visible_id": {"type": "string"},
+    "deception_phase": {"type": "string", "enum": ["UNVISITED", "PROBED", "TOKEN_TAKEN"]},
+    "state_version": {"type": "integer", "minimum": 0},
+    "interaction_sequence": {"type": "integer", "minimum": 0},
+    "artifact_state": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "enum": ["UNSEEN", "LISTED", "READ"]}
+    },
+    "last_action_id": {"type": ["string", "null"]},
+    "last_request_id": {"type": ["string", "null"]},
+    "last_action_type": {"type": ["string", "null"]},
+    "created_at": {"type": ["string", "null"]},
+    "updated_at": {"type": ["string", "null"]}
+  }
+}

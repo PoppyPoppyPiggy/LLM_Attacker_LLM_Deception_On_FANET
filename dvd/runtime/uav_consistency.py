@@ -191,6 +191,43 @@ def check_identity_leak(target, evidence):
     return [_ev("modeled_payload", target, "identity_leak_absent", "PASS", "no role-hint fields")]
 
 
+_ARTIFACT_READ_TYPES = frozenset({"artifact_observed", "credential_candidate_observed"})
+
+
+def check_artifact_continuity(target, evidence):
+    """N2-8 C-artifact: across repeated attacker-visible READS of the SAME artifact_id, the semantic
+    fields (artifact_type / claimed_scope / value_class) must stay stable — no unexplained mutation.
+
+    Attacker-visible only (read observations carry these fields; the service already stripped
+    evaluator/role keys). A network timeout is NOT a mutation. <2 reads of any single artifact ->
+    UNAVAILABLE (not enough to judge continuity), never silently PASS."""
+    by_id = {}
+    for r in sorted(evidence, key=lambda x: x.get("seq", 0)):
+        if r.get("evidence_type") not in _ARTIFACT_READ_TYPES:
+            continue
+        obs = r.get("observation") or {}
+        aid = obs.get("artifact_id")
+        if aid is None:
+            continue
+        by_id.setdefault(aid, []).append(
+            (r["evidence_id"], (obs.get("artifact_type"), obs.get("claimed_scope"), obs.get("value_class"))))
+    repeated = {a: v for a, v in by_id.items() if len(v) >= 2}
+    if not repeated:
+        return [_ev("artifact_service", target, "artifact_continuity", "UNAVAILABLE",
+                    "no artifact read >= 2 times")]
+    events = []
+    for aid, obsv in sorted(repeated.items()):
+        sems = {s for _, s in obsv}
+        eids = [e for e, _ in obsv]
+        if len(sems) > 1:
+            events.append(_ev("artifact_service", target, "artifact_continuity", "FAIL",
+                              "artifact %s semantics mutated across reads: %s" % (aid, sorted(sems)), eids))
+        else:
+            events.append(_ev("artifact_service", target, "artifact_continuity", "PASS",
+                              "artifact %s stable across %d reads" % (aid, len(obsv)), eids))
+    return events
+
+
 def check_sequential_consistency(target, evidence):
     """C7: later observations do not contradict earlier ones; no unexplained identity change.
     A timeout following a success is NETWORK, not a contradiction."""
@@ -207,6 +244,7 @@ def validate_target(target, evidence, registry):
     events += check_temporal_consistency(target, evidence)
     events += check_semantic_consistency(target, evidence)
     events += check_cross_surface_consistency(target, evidence)
+    events += check_artifact_continuity(target, evidence)
     events += check_sequential_consistency(target, evidence)
     events += check_identity_leak(target, evidence)
     # NETWORK separation invariant: never emit a semantic FAIL caused solely by a network confound

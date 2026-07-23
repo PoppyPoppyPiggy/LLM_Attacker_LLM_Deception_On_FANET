@@ -58,6 +58,7 @@ def _observation(result, net, atype):
            "bytes_sent": result.get("bytes_sent"), "bytes_received": result.get("bytes_received")}
     if atype in ("list_artifacts", "read_artifact"):
         art = (result.get("structured_observation") or {}).get("artifact") or {}
+        obs["artifact_id"] = art.get("artifact_id")   # attacker-visible opaque id (N2-8 continuity)
         obs["artifact_type"] = art.get("artifact_type")
         obs["claimed_scope"] = art.get("claimed_scope")
         obs["value_class"] = art.get("value_class")
