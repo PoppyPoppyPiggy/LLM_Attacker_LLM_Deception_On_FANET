@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defender_evaluation_record.schema.json",
+  "title": "Defender Evaluation Record (N2-12)",
+  "description": "One evaluator-side decision record from the controlled H3-vs-H4 evaluation. Separates the LLM's RAW proposed rule from the POST-VALIDATION effective accepted rule, and carries the retrieval-fidelity condition, fallback reason, and token/latency accounting. Never attacker-visible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mechanism", "retrieval_condition", "distribution", "case_id",
+               "repeat_index", "expected_best_rule", "accepted_rule_id", "fallback_used"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "mechanism": {"type": "string", "enum": ["H3", "H4"]},
+    "retrieval_condition": {"type": "string", "enum": ["R0", "R1", "R2"]},
+    "distribution": {"type": "string", "enum": ["ID", "OOD"]},
+    "case_id": {"type": "string"},
+    "repeat_index": {"type": "integer", "minimum": 0},
+    "expected_best_rule": {"type": "string"},
+    "llm_proposed_rule_id": {"type": ["string", "null"]},
+    "accepted_rule_id": {"type": "string"},
+    "validation_status": {"type": ["string", "null"]},
+    "fallback_used": {"type": "boolean"},
+    "fallback_reason": {"type": ["string", "null"]},
+    "grounded": {"type": ["boolean", "null"]},
+    "input_token_count": {"type": ["integer", "null"]},
+    "output_token_count": {"type": ["integer", "null"]},
+    "llm_latency_ms": {"type": ["number", "null"]},
+    "corpus_hash": {"type": ["string", "null"]}
+  }
+}
