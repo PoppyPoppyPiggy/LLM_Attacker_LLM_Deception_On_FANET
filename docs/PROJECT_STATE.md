@@ -42,10 +42,11 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-8** (Stateful Honeydrone Deception) — impl `a8fa269`, runner fix `d998b5e` — **PASS-COMMITTED** (live D1 clean + D2 real M1-derived FANET partition validated on real pods; D2 caveat: partition on ATT→MD1) |
-| Current uncommitted phase | none — `docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md` remains uncommitted scratch (non-authoritative) |
-| Next planned phase | **N2-9** — Defender Knowledge / RAG Foundation (still pre-LLM-generation) — `PLANNED` (now eligible) |
-| Repo tests | 378 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Latest committed phase | **N2-9** (Defender RAG Foundation) — `0affa253367834775de6e779be0c17f4927a0558` — **PASS-COMMITTED** (deterministic retrieval; benchmark recall 1.0 / forbidden 0 / top-1 1.0; real-pod retrieval-guided validation PASS) |
+| Prior PASS-COMMITTED phase | **N2-8** — impl `a8fa269`, runner fix `d998b5e` (live D1/D2 closed; D2 caveat: partition on ATT→MD1) |
+| Current uncommitted phase | none — `docs/CLAUDE_HANDOFF_N2_10_RULE_BASED_RAG_DECEPTION.md` remains uncommitted scratch |
+| Next planned phase | **N2-10** — Rule-based Retrieval-Conditioned Deception (still pre-LLM) — `PLANNED` |
+| Repo tests | 409 pass (0 fail); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
@@ -69,7 +70,8 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-6 (ordinary baseline) | PASS-COMMITTED | `f57f8ce` | `N2_6_ORDINARY_HD1_BASELINE.md` | 0020 | `test_att_ordinary_baseline_contract` | N2H |
 | N2-7 (controlled honeytoken) | PASS-COMMITTED | `9dd6323` | `N2_7_HONEYTOKEN_TARGET_VALUE.md` | 0021 | `test_honeytoken_target_value_contract` | N2T |
 | N2-8 (stateful honeydrone) | **PASS-COMMITTED** | `a8fa269` (+fix `d998b5e`) | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` | 0022 | `test_stateful_honeydrone_contract` | N2S |
-| N2-9 (defender RAG foundation) | PLANNED | — | `N2_9_DEFENDER_RAG_FOUNDATION.md` *(planned)* | 0023 *(planned)* | `test_defender_retrieval_contract` *(planned)* | N2R |
+| N2-9 (defender RAG foundation) | **PASS-COMMITTED** | `0affa25` | `N2_9_DEFENDER_RAG_FOUNDATION.md` | 0023 | `test_defender_rag_foundation_contract` | N2R |
+| N2-10 (RAG-conditioned deception) | PLANNED | — | `N2_10_RULE_BASED_RAG_DECEPTION.md` *(planned)* | 0024 *(planned)* | `test_rule_based_rag_deception_contract` *(planned)* | N2G |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
@@ -131,7 +133,7 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-N2-8 is **PASS-COMMITTED** (impl `a8fa269`, runner fix `d998b5e`, live closure committed): 378 tests pass; validator/overlay PASS; upstream pristine; both live gates executed on real pods (D1 clean; D2 real M1-derived FANET partition) with the documented ATT→MD1 partition caveat. **N2-9 is now eligible.** Next: design/implement **N2-9 — Defender Knowledge / RAG Foundation** per `docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md` (namespace **N2R**) — versioned deception corpus + bounded deterministic retrieval, rule-based consumer first, still no LLM/RAG-into-LLM. (Not started in this task.)
+**N2-9 is PASS-COMMITTED** (`0affa25`): versioned corpus (`corpus_hash e46e27ad7e51d421`) + deterministic retrieval + read-only consumer; benchmark recall 1.0 / forbidden 0 / top-1 1.0; real-pod validation PASS. Next: **N2-10 — Rule-based Retrieval-Conditioned Deception** per `docs/CLAUDE_HANDOFF_N2_10_RULE_BASED_RAG_DECEPTION.md` (namespace **N2G**) — retrieval-conditioned deterministic response-rule selection + a G0/G1/G2 (no/partial/full) retrieval ablation, still pre-LLM.
 
 ## Cross-links
 
