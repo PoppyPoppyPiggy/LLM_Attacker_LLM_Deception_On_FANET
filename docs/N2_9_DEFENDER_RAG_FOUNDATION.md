@@ -1,7 +1,7 @@
 # N2-9 — Defender Knowledge / RAG Foundation (pre-LLM)
 
 **Status:** IMPLEMENTED-UNCOMMITTED. Deterministic retrieval + rule-based consumer complete; benchmark
-+ hermetic equivalence + a real-pod retrieval-guided run all pass. Parent phase: N2-8 (`a8fa269`,
++ hermetic equivalence + a real-pod retrieval-guided run all pass. Parent phase: N2-8 (`0f3a27a`,
 PASS-COMMITTED). Primary ADR: `docs/adr/0023-versioned-defender-retrieval-before-llm.md`. Acceptance
 namespace: **N2R**. Main test: `tests/integration/test_defender_rag_foundation_contract.py`.
 
@@ -25,7 +25,7 @@ MCP. No new deception outcomes are introduced.
 
 ## Preconditions
 
-N2-8 PASS-COMMITTED (`a8fa269`, live D1/D2 closed). Frozen attacker stack N2-1..N2-5; ordinary
+N2-8 PASS-COMMITTED (`0f3a27a`, live D1/D2 closed). Frozen attacker stack N2-1..N2-5; ordinary
 baseline N2-6; honeytoken N2-7; stateful deception N2-8 (single state owner `honeydrone_state.py`).
 
 ## Architecture

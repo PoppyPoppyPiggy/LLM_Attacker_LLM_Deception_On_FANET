@@ -4,7 +4,7 @@
 live gates executed on real MD1/HD1 pods: D1 (clean sequential) PASS and D2 (real M1-derived I2 FANET
 partition) PASS — see §12. One honest caveat is recorded: the committed M1-derived I2 schedule
 partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition), so the real FANET
-timeout in D2 is induced on ATT→MD1. Parent phase: N2-7 (`9dd6323`,
+timeout in D2 is induced on ATT→MD1. Parent phase: N2-7 (`d5ed718`,
 `docs/N2_7_HONEYTOKEN_TARGET_VALUE.md`). Primary ADR: `docs/adr/0022-stateful-rule-based-deception-before-rag-llm.md`.
 Acceptance namespace: **N2S**. Main test: `tests/integration/test_stateful_honeydrone_contract.py`.
 
@@ -29,9 +29,9 @@ survivability / mission-protection claim.
 
 ## 4. Preconditions / Prior Phase
 
-N2-7 committed (`9dd6323`): controlled honeytoken, `_visible()` boundary, pre-registered manifest,
+N2-7 committed (`d5ed718`): controlled honeytoken, `_visible()` boundary, pre-registered manifest,
 H0/H1/H2cf/H2 live invariants. Frozen attacker stack N2-1..N2-5; ordinary baseline N2-6. Repository
-continuity contract committed (`ec878a3`).
+continuity contract committed (`2bdebb9`).
 
 ## 5. Architecture
 
@@ -191,7 +191,7 @@ claim is made.
 Upstream pristine (`d757a31…`); overlay verifier PASS; repo validator PASS; `git diff --check` clean;
 N2-7 registry hash preserved. N2-8 promoted to **PASS-COMMITTED** after both live gates (D1 clean,
 D2 real M1-derived FANET partition) executed on real pods and passed (§12), with the ATT→MD1 partition
-caveat documented. Implementation committed `a8fa269`; runner fix `d998b5e`; live closure this commit.
+caveat documented. Implementation committed `0f3a27a`; runner fix `f22f8f2`; live closure this commit.
 
 ## 16. Generated Artifacts
 
