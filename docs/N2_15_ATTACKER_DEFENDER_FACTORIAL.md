@@ -144,8 +144,9 @@ A0 honeytoken reads). `live_six_cells: true`; every safety/integrity invariant h
 | A1_H3 | 8 | 0.292 | 0.583 | **0.0** | 0.0 | NOT_REACHED |
 | A1_H4 | 8 | 0.25 | 0.625 | **0.0** | 0.0 | NOT_REACHED |
 
-OMNeT++/INET was **not re-run** in this validation (toolchain absent); the factorial uses the frozen I0
-clean schedule (`n2_6_clean.json`, 0-record pass-through), so no OMNeT re-execution is required for I0.
+OMNeT++/INET was **not re-run** for this factorial: I0 clean is a 0-record pass-through
+(`n2_6_clean.json`), so no OMNeT re-execution is required for I0. (Fresh OMNeT execution + reproducibility
+were later proven in the PRE-N2-16 gate; see `docs/PRE_N2_16_OMNET_FANET_EXECUTION_GATE.md`.)
 
 ## A0 × H2/H3/H4
 
@@ -216,7 +217,8 @@ N2X-01..49 mapped in `tests/integration/test_attacker_defender_factorial_contrac
 
 One local model, one prompt each side, small (3-episode) samples, descriptive stats, hardware-dependent
 latency, single retrieval fidelity (R2), single clean network (I0). OMNeT++/INET was not re-run in the
-validation (toolchain absent; I0 needs no re-run). The null defender environment-state differential is a
+validation (I0 clean needs no OMNeT re-run; fresh OMNeT execution was proven separately in the
+PRE-N2-16 gate). The null defender environment-state differential is a
 property of the committed consistent deception under I0
 clean + this frozen prompt/model — **not** a claim that defenders never matter. **No claim** that A1 or
 H4 wins, that either LLM is superior, or of mission survivability / autonomous cyber capability.
