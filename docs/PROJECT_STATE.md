@@ -42,11 +42,11 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-12** (Controlled LLM Defender Evaluation) — `64d32316fa533699ef7d747e98cc380541215a03` — **PASS-COMMITTED** (H3/H4 × R0/R1/R2 × ID/OOD; both improve with retrieval; H4 safe but does not beat H3; real-pod PASS) |
-| Prior PASS-COMMITTED phase | **N2-11** — `228302c` (bounded LLM defender H4) |
+| Latest committed phase | **N2-13** (Bounded Attacker LLM Foundation, A1) — `8a5d47f5312d0f8f8816f4f3ca26cab13e97e77f` — **PASS-COMMITTED** (qwen2.5:7b action proposal behind the N2-2 executor + validator + A0 fallback; A0/A1 effective-allowed 1.0 / forbidden 0; real-pod A0/A1 via executor PASS) |
+| Prior PASS-COMMITTED phase | **N2-12** — `64d3231` (controlled LLM defender evaluation) |
 | Current uncommitted phase | none |
-| Next planned phase | **N2-13** — Bounded Attacker LLM Foundation (executor-gated planner, A0 vs A1) — `PLANNED` |
-| Repo tests | 473 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Next planned phase | **N2-14** — Controlled Attacker LLM Evaluation (A0 vs A1, defender fixed H3) — `PLANNED` |
+| Repo tests | 498 pass (0 fail); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
@@ -74,7 +74,8 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-10 (RAG-conditioned deception) | PASS-COMMITTED | `85e1dd1` | `N2_10_RULE_BASED_RAG_DECEPTION.md` | 0024 | `test_rule_based_rag_deception_contract` | N2G |
 | N2-11 (LLM defender integration) | PASS-COMMITTED | `228302c` | `N2_11_LLM_DEFENDER_INTEGRATION.md` | 0025 | `test_llm_defender_contract` | N2L |
 | N2-12 (LLM defender evaluation) | PASS-COMMITTED | `64d3231` | `N2_12_LLM_DEFENDER_EVALUATION.md` | — (eval; no ADR) | `test_llm_defender_evaluation_contract` | N2V |
-| **N2-13 (attacker LLM foundation)** | **PLANNED** | — | `N2_13_ATTACKER_LLM_FOUNDATION.md` *(planned)* | 0026 *(planned)* | `test_attacker_llm_contract` *(planned)* | N2K |
+| N2-13 (attacker LLM foundation) | PASS-COMMITTED | `8a5d47f` | `N2_13_ATTACKER_LLM_FOUNDATION.md` | 0026 | `test_attacker_llm_contract` | N2K |
+| N2-14 (attacker LLM evaluation) | PLANNED | — | `N2_14_ATTACKER_LLM_EVALUATION.md` *(planned)* | — (eval) *(planned)* | `test_attacker_llm_evaluation_contract` *(planned)* | N2W |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
