@@ -1,0 +1,62 @@
+{
+  "_comment": "N2-16 pre-registered network conditions. I0 and I2 share the SAME impairment proxy, endpoint mapping, and transport path; only the schedule (and thus behaviour) differs. I2 is M1-derived from a fresh reproducible OMNeT++ 6.0.3/INET 4.5 run (PRE-N2-16 gate), impairs ATT->MD1 [15.5,16.0) only, and does NOT partition ATT->HD1 (VALID-BUT-INDIRECT). Historical A4_I2 is NOT overwritten; this fixture is route-semantically identical to it on the ATT pairs.",
+  "conditions_version": "n2-16-network-conditions-1.0",
+  "conditions": {
+    "I0": {
+      "condition_id": "N2-16-I0-CLEAN",
+      "schedule_path": "experiment/network_conditions/n2_16_I0_clean.json",
+      "schedule_file_hash": "ea71296d854bf8e1",
+      "schedule_semantic_hash": "4f53cda18c2baa0c",
+      "route_semantic_hash": "4f53cda18c2baa0c",
+      "source_scenario": null,
+      "source_seed": null,
+      "source_trajectory_hash": null,
+      "omnetpp_version": null,
+      "inet_version": null,
+      "ned_hash": null,
+      "ini_hash": null,
+      "converter_hash": "b2055a3a1a16b43a",
+      "pair_selection": [
+        "ATT:MD1",
+        "ATT:HD1"
+      ],
+      "affected_pairs": [],
+      "route_down_intervals": {},
+      "proxy_mode": "pass_through",
+      "relevance_class": "CONTROL"
+    },
+    "I2": {
+      "condition_id": "N2-16-I2-M1-ATT-MD1",
+      "schedule_path": "experiment/network_conditions/n2_16_I2_m1_att_md1.json",
+      "schedule_file_hash": "835c020d9ada8653",
+      "schedule_semantic_hash": "4f9bc6a9b070733f",
+      "route_semantic_hash": "50b866f613c05e3b",
+      "source_scenario": "T3-M1-AODV-DVD",
+      "source_seed": 0,
+      "source_trajectory_hash": "41d61c88899cdc5d",
+      "omnetpp_version": "6.0.3",
+      "inet_version": "4.5",
+      "ned_hash": "66316706dfd0a997",
+      "ini_hash": "7cb08c8d3c8bd2e1",
+      "converter_hash": "b2055a3a1a16b43a",
+      "pair_selection": [
+        "ATT:MD1",
+        "ATT:HD1"
+      ],
+      "affected_pairs": [
+        "ATT:MD1"
+      ],
+      "route_down_intervals": {
+        "ATT:MD1": [
+          [
+            15.5,
+            16.0
+          ]
+        ],
+        "ATT:HD1": []
+      },
+      "proxy_mode": "scheduled_replay",
+      "relevance_class": "VALID-BUT-INDIRECT"
+    }
+  }
+}

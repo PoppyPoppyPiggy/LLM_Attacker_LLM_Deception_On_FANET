@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fanet_network_condition.schema.json",
+  "title": "FANET Network Condition (N2-16)",
+  "description": "A pre-registered N2-16 network condition: a tracked, provenance-complete impairment schedule fixture consumed identically by the impairment proxy across all cells assigned that condition. Both I0 and I2 use the SAME transport/proxy path; only the schedule (and thus behaviour) differs. Ground truth (route availability) is evaluator-side; the attacker only ever sees transport outcomes (timeout/recovery).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["conditions_version", "conditions"],
+  "properties": {
+    "_comment": {"type": "string"},
+    "conditions_version": {"type": "string"},
+    "conditions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["condition_id", "schedule_path", "schedule_file_hash", "schedule_semantic_hash",
+                     "proxy_mode", "relevance_class", "affected_pairs", "route_down_intervals"],
+        "properties": {
+          "condition_id": {"type": "string"},
+          "schedule_path": {"type": "string"},
+          "schedule_file_hash": {"type": "string"},
+          "schedule_semantic_hash": {"type": "string"},
+          "route_semantic_hash": {"type": "string"},
+          "source_scenario": {"type": ["string", "null"]},
+          "source_seed": {"type": ["integer", "null"]},
+          "source_trajectory_hash": {"type": ["string", "null"]},
+          "omnetpp_version": {"type": ["string", "null"]},
+          "inet_version": {"type": ["string", "null"]},
+          "ned_hash": {"type": ["string", "null"]},
+          "ini_hash": {"type": ["string", "null"]},
+          "converter_hash": {"type": ["string", "null"]},
+          "pair_selection": {"type": "array", "items": {"type": "string"}},
+          "affected_pairs": {"type": "array", "items": {"type": "string"}},
+          "route_down_intervals": {"type": "object"},
+          "proxy_mode": {"type": "string", "enum": ["pass_through", "scheduled_replay"]},
+          "relevance_class": {"type": "string", "enum": ["CONTROL", "DIRECT", "VALID-BUT-INDIRECT", "INADEQUATE"]}
+        }
+      }
+    }
+  }
+}

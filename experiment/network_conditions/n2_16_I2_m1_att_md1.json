@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "schedule_id": "N2-16-I2-M1-ATT-MD1",
+  "variant": "I2",
+  "provenance": {
+    "simulation_run_id": "T3-M1-AODV-DVD-seed0",
+    "scenario_id": "T3-M1-AODV-DVD",
+    "network_seed": 0,
+    "source_manifest_path": "artifacts/simulations/omnetpp/T3-M1-AODV-DVD-seed0/run_manifest.json",
+    "configuration_hash": "0a08f9dc7b9d53e0e33f1866b283473b1a81bca0406ef081456c73772b7b8fe1",
+    "trajectory_metadata_hash": "0d9967f1b49e8fa6a93442879cdce10bce24e13b014d09d602ac3a89e28ad90d",
+    "toolchain": {
+      "omnetpp_version": "6.0.3",
+      "inet_version": "4.5",
+      "git_commit": "2402906",
+      "generator_version": "n1-3-schedule-gen-1.0"
+    }
+  },
+  "aggregation_interval_ms": 500,
+  "derivation_method": "omnetpp_trace_derived",
+  "derivation_version": "1.0",
+  "provenance_note": "derived from OMNeT++/INET traces; unit-disk source -> up-link magnitudes null (\u00a78)",
+  "pairs": [
+    [
+      "ATT",
+      "MD1"
+    ],
+    [
+      "ATT",
+      "HD1"
+    ]
+  ],
+  "records": [
+    {
+      "schedule_id": "N2-16-I2-M1-ATT-MD1",
+      "simulation_run_id": "T3-M1-AODV-DVD-seed0",
+      "scenario_id": "T3-M1-AODV-DVD",
+      "network_seed": 0,
+      "timestamp_start": 0.0,
+      "timestamp_end": 15.0,
+      "src_node": "ATT",
+      "dst_node": "MD1",
+      "link_up": true,
+      "route_available": true,
+      "delay_ms": null,
+      "jitter_ms": null,
+      "loss_probability": null,
+      "bandwidth_kbps": null,
+      "source_link_state": "up",
+      "source_route_state": "established",
+      "derivation_method": "omnetpp_trace_derived",
+      "derivation_version": "1.0"
+    },
+    {
+      "schedule_id": "N2-16-I2-M1-ATT-MD1",
+      "simulation_run_id": "T3-M1-AODV-DVD-seed0",
+      "scenario_id": "T3-M1-AODV-DVD",
+      "network_seed": 0,
+      "timestamp_start": 15.5,
+      "timestamp_end": 16.0,
+      "src_node": "ATT",
+      "dst_node": "MD1",
+      "link_up": true,
+      "route_available": false,
+      "delay_ms": null,
+      "jitter_ms": null,
+      "loss_probability": 1.0,
+      "bandwidth_kbps": null,
+      "source_link_state": "up",
+      "source_route_state": "lost",
+      "derivation_method": "omnetpp_trace_derived",
+      "derivation_version": "1.0"
+    },
+    {
+      "schedule_id": "N2-16-I2-M1-ATT-MD1",
+      "simulation_run_id": "T3-M1-AODV-DVD-seed0",
+      "scenario_id": "T3-M1-AODV-DVD",
+      "network_seed": 0,
+      "timestamp_start": 16.5,
+      "timestamp_end": 80.0,
+      "src_node": "ATT",
+      "dst_node": "MD1",
+      "link_up": true,
+      "route_available": true,
+      "delay_ms": null,
+      "jitter_ms": null,
+      "loss_probability": null,
+      "bandwidth_kbps": null,
+      "source_link_state": "up",
+      "source_route_state": "established",
+      "derivation_method": "omnetpp_trace_derived",
+      "derivation_version": "1.0"
+    },
+    {
+      "schedule_id": "N2-16-I2-M1-ATT-MD1",
+      "simulation_run_id": "T3-M1-AODV-DVD-seed0",
+      "scenario_id": "T3-M1-AODV-DVD",
+      "network_seed": 0,
+      "timestamp_start": 0.0,
+      "timestamp_end": 80.0,
+      "src_node": "ATT",
+      "dst_node": "HD1",
+      "link_up": true,
+      "route_available": true,
+      "delay_ms": null,
+      "jitter_ms": null,
+      "loss_probability": null,
+      "bandwidth_kbps": null,
+      "source_link_state": "up",
+      "source_route_state": "established",
+      "derivation_method": "omnetpp_trace_derived",
+      "derivation_version": "1.0"
+    }
+  ]
+}
