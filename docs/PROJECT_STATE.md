@@ -42,11 +42,11 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-9** (Defender RAG Foundation) — `1f1cff2df6bb03c8d1a4e20b2b25a02873305c74` — **PASS-COMMITTED** (deterministic retrieval; benchmark recall 1.0 / forbidden 0 / top-1 1.0; real-pod retrieval-guided validation PASS) |
-| Prior PASS-COMMITTED phase | **N2-8** — impl `0f3a27a`, runner fix `f22f8f2` (live D1/D2 closed; D2 caveat: partition on ATT→MD1) |
-| Current uncommitted phase | none — `docs/CLAUDE_HANDOFF_N2_10_RULE_BASED_RAG_DECEPTION.md` remains uncommitted scratch |
-| Next planned phase | **N2-10** — Rule-based Retrieval-Conditioned Deception (still pre-LLM) — `PLANNED` |
-| Repo tests | 409 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Latest committed phase | **N2-10** (Rule-based Retrieval-Conditioned Deception) — `85e1dd1315844e219e356cbb041bb53437a02be5` — **PASS-COMMITTED** (G0/G1/G2 ablation: allowed 1.0 / forbidden 0 / G2 top-1 1.0; specificity 0.0→0.375→0.75; real-pod PASS) |
+| Prior PASS-COMMITTED phase | **N2-9** — `1f1cff2` (deterministic retrieval foundation) |
+| Current uncommitted phase | none |
+| Next planned phase | **N2-11** — Retrieval-Grounded Bounded LLM Defender (first LLM defender, H4 vs H3) — `PLANNED` |
+| Repo tests | 433 pass (0 fail); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
@@ -70,8 +70,9 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-6 (ordinary baseline) | PASS-COMMITTED | `f57f8ce` | `N2_6_ORDINARY_HD1_BASELINE.md` | 0020 | `test_att_ordinary_baseline_contract` | N2H |
 | N2-7 (controlled honeytoken) | PASS-COMMITTED | `d5ed718` | `N2_7_HONEYTOKEN_TARGET_VALUE.md` | 0021 | `test_honeytoken_target_value_contract` | N2T |
 | N2-8 (stateful honeydrone) | **PASS-COMMITTED** | `0f3a27a` (+fix `f22f8f2`) | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` | 0022 | `test_stateful_honeydrone_contract` | N2S |
-| N2-9 (defender RAG foundation) | **PASS-COMMITTED** | `1f1cff2` | `N2_9_DEFENDER_RAG_FOUNDATION.md` | 0023 | `test_defender_rag_foundation_contract` | N2R |
-| N2-10 (RAG-conditioned deception) | PLANNED | — | `N2_10_RULE_BASED_RAG_DECEPTION.md` *(planned)* | 0024 *(planned)* | `test_rule_based_rag_deception_contract` *(planned)* | N2G |
+| N2-9 (defender RAG foundation) | PASS-COMMITTED | `1f1cff2` | `N2_9_DEFENDER_RAG_FOUNDATION.md` | 0023 | `test_defender_rag_foundation_contract` | N2R |
+| N2-10 (RAG-conditioned deception) | PASS-COMMITTED | `85e1dd1` | `N2_10_RULE_BASED_RAG_DECEPTION.md` | 0024 | `test_rule_based_rag_deception_contract` | N2G |
+| N2-11 (LLM defender integration) | PLANNED | — | `N2_11_LLM_DEFENDER_INTEGRATION.md` *(planned)* | 0025 *(planned)* | `test_llm_defender_contract` *(planned)* | N2L |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
@@ -133,7 +134,7 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-**N2-9 is PASS-COMMITTED** (`1f1cff2`): versioned corpus (`corpus_hash e46e27ad7e51d421`) + deterministic retrieval + read-only consumer; benchmark recall 1.0 / forbidden 0 / top-1 1.0; real-pod validation PASS. Next: **N2-10 — Rule-based Retrieval-Conditioned Deception** per `docs/CLAUDE_HANDOFF_N2_10_RULE_BASED_RAG_DECEPTION.md` (namespace **N2G**) — retrieval-conditioned deterministic response-rule selection + a G0/G1/G2 (no/partial/full) retrieval ablation, still pre-LLM.
+**N2-10 is implemented and left uncommitted for review** (433 tests pass; validator/overlay PASS; upstream pristine): a canonical response-rule policy + deterministic read-only response selector + a pre-declared G0/G1/G2 retrieval ablation over one immutable corpus. Retrieval monotonically raises rule specificity (0.0→0.375→0.75) and cuts fallback (1.0→0.25→0.0) while every condition stays correct (allowed-rule 1.0, forbidden 0); G2 top-1 correct 1.0; real-pod G0/G1/G2 each preserved the N2-8 trajectory with no leak. Pending: (1) review + commit N2-10; (2) then **N2-11 — LLM Defender Integration** per `docs/CLAUDE_HANDOFF_N2_11_LLM_DEFENDER_INTEGRATION.md` (namespace **N2L**) — the first bounded LLM defender (H4 vs H3), with a strict output schema and deterministic fallback.
 
 ## Cross-links
 
