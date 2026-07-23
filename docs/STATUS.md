@@ -1,5 +1,10 @@
 # Project Status
 
+> ⚠️ **STALE — HISTORICAL SNAPSHOT (2026-07-21).** This file predates the OVL / A3 / N0 / N1 / N2
+> implementation work and is **not authoritative**. For the current phase, latest committed phase,
+> uncommitted work, and blockers, read **[`PROJECT_STATE.md`](PROJECT_STATE.md)** (canonical
+> continuity index). The content below is retained only as a Track-A1-era historical record.
+
 ## Current phase
 Track A1 — Single DVD Lite Reproduction (A1-L0 PASS; A1-L1/L2/L3 BLOCKED)
 

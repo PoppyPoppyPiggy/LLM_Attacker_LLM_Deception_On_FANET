@@ -9,27 +9,37 @@ truth is [`docs/DVD_FANET_HONEYDRONE_SPEC.md`](docs/DVD_FANET_HONEYDRONE_SPEC.md
 
 ## Start here (for a new session)
 
-1. Read [`docs/STATUS.md`](docs/STATUS.md) — current phase, blockers, next task.
-2. Read [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — the active phase.
-3. Read [`docs/REPO_AUDIT.md`](docs/REPO_AUDIT.md) and [`docs/DVD_COMPONENT_MAP.md`](docs/DVD_COMPONENT_MAP.md).
-4. Design docs: [`DVD_NATIVE_ATTACK_SURFACE_MAPPING.md`](docs/DVD_NATIVE_ATTACK_SURFACE_MAPPING.md),
+1. Read [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md) — **canonical continuity index**:
+   current phase, latest committed phase, uncommitted work, phase ledger, blockers.
+2. Read [`docs/REPOSITORY_STRUCTURE_AND_DOCUMENT_RULES.md`](docs/REPOSITORY_STRUCTURE_AND_DOCUMENT_RULES.md)
+   — where each kind of file belongs before creating any file.
+3. Read the current phase's canonical doc (see the ledger in `PROJECT_STATE.md`) and its handoff.
+4. Read [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) — the active phase.
+5. Read [`docs/REPO_AUDIT.md`](docs/REPO_AUDIT.md) and [`docs/DVD_COMPONENT_MAP.md`](docs/DVD_COMPONENT_MAP.md).
+   (`docs/STATUS.md` is a **stale 2026-07-21 historical snapshot** — do not use it as authority.)
+6. Design docs: [`DVD_NATIVE_ATTACK_SURFACE_MAPPING.md`](docs/DVD_NATIVE_ATTACK_SURFACE_MAPPING.md),
    [`ATTACKER_DECISION_MODEL.md`](docs/ATTACKER_DECISION_MODEL.md),
    [`HONEYDRONE_DECEPTION_MODEL.md`](docs/HONEYDRONE_DECEPTION_MODEL.md),
    [`BASELINE_AND_ABLATION_MATRIX.md`](docs/BASELINE_AND_ABLATION_MATRIX.md),
    [`TOPOLOGY_AND_SURVIVABILITY_PLAN.md`](docs/TOPOLOGY_AND_SURVIVABILITY_PLAN.md),
    [`REFERENCE_TRACEABILITY_MATRIX.md`](docs/REFERENCE_TRACEABILITY_MATRIX.md),
    [`SELF_REVIEW_AND_RESEARCH_GAPS.md`](docs/SELF_REVIEW_AND_RESEARCH_GAPS.md).
-5. ADRs: [`0001`](docs/adr/0001-network-backend.md), [`0002`](docs/adr/0002-upstream-strategy.md),
+7. ADRs: [`0001`](docs/adr/0001-network-backend.md), [`0002`](docs/adr/0002-upstream-strategy.md),
    [`0003`](docs/adr/0003-attack-surface-strategy.md), [`0004`](docs/adr/0004-attacker-decision-policy.md),
    [`0005`](docs/adr/0005-honeydrone-baselines.md), [`0006`](docs/adr/0006-containment-boundary.md).
 
-## Current state (2026-07-21)
+## Current state
 
-- Phase 0 complete; repo is docs + bootstrap scaffolding only. No DVD source yet.
-- Upstream DVD pinned at `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (from cached image).
-- Host: WSL2, Docker + Python 3.12 OK; **`mac80211_hwsim` absent** → FANET
-  Track C (FANET) blocked until host remediation; Tracks A/B run on the Docker
-  cyber-range dev backend now (see Workstream DAG below).
+For current implementation status (branch, latest committed phase, uncommitted work,
+phase ledger, blockers), read [`docs/PROJECT_STATE.md`](docs/PROJECT_STATE.md).
+**Do not infer the current phase from this file** — the prose here goes stale between phases.
+
+Two facts that are stable regardless of phase:
+
+- Upstream DVD pinned at `d757a31aa7da091c1ee1d649efcd0b3d6ba28580`; stays pristine (ADR 0002/0012).
+- Host: WSL2; **`mac80211_hwsim` absent** → FANET Track C blocked until host remediation.
+  Application-layer attacker/deception work runs on the labeled Docker cyber-range dev backend;
+  Docker-backend results are never reported as final FANET results.
 
 ## Hard rules (from spec §0, §26)
 

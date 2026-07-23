@@ -89,6 +89,8 @@ req=(
   docs/SELF_REVIEW_AND_RESEARCH_GAPS.md
   docs/IMPLEMENTATION_PLAN.md
   docs/STATUS.md
+  docs/PROJECT_STATE.md
+  docs/REPOSITORY_STRUCTURE_AND_DOCUMENT_RULES.md
 )
 for f in "${req[@]}"; do
   if [ -f "$f" ]; then good "$f"; else bad "missing required doc: $f"; fi
@@ -174,6 +176,24 @@ else
     warn "submodule not initialized (upstream/Damn-Vulnerable-Drone) — BLOCKED until 'scripts/bootstrap_upstream.sh'"
   fi
 fi
+
+# 14. Canonical experiment directory (singular; 'experiments/' is a forbidden alias)
+hdr "Experiment directory (singular)"
+if [ -d experiment ]; then good "experiment/ present"; else warn "experiment/ absent (created per phase)"; fi
+[ -d experiments ] && bad "forbidden plural directory present: experiments/" || good "no experiments/ (plural)"
+
+# 15. JSON contracts parse (schemas / policies / registries must be valid JSON)
+hdr "JSON contract parseability"
+json_bad=0
+for j in docs/schemas/*.json attacker/*.json dvd/runtime/*.json experiment/*.json; do
+  [ -e "$j" ] || continue
+  if python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$j" >/dev/null 2>&1; then
+    :
+  else
+    bad "invalid JSON: $j"; json_bad=$((json_bad+1))
+  fi
+done
+[ "$json_bad" -eq 0 ] && good "all schema/policy/registry JSON parses"
 
 # Summary
 hdr "Summary"
