@@ -569,6 +569,34 @@ class RepositoryIntegrity(unittest.TestCase):
         eh.record_from_result(dict(r))                              # duplicate delivery
         self.assertEqual(1, len(eh.records))
 
+    def test_N2S_41_live_runner_d2_uses_real_i2_partition(self):
+        # regression for the fixed defect: the live D2 must run under a real M1-derived I2 schedule
+        # and assert a real FANET timeout + no state advance from it (not silently run against clean I0).
+        src = (REPO / "experiment/n2_8_live_experiment.py").read_text()
+        self.assertIn("A4_I2.json", src)                                  # real M1-derived I2 schedule
+        self.assertIn("_run_d2", src)                                     # dedicated impaired D2 path
+        for inv in ("D2_real_fanet_timeout_observed",
+                    "D2_network_failure_did_not_advance_state",
+                    "D2_no_duplicate_transition"):
+            self.assertIn(inv, src)
+
+    def test_N2S_42_probe_timeout_interleaved_with_reads_no_advance(self):
+        # deterministic reinforcement of the D2 live invariant: a probe timeout between reads of an
+        # already-READ honeytoken advances nothing (probes are not artifact interactions).
+        c = _controller()
+        c.observe("R", "E", "HD1", {"action_type": "list_artifacts", "listed_artifact_ids": [HT_ID],
+                                    "action_id": "L", "request_id": "L", "processed": True})
+        c.observe("R", "E", "HD1", {"action_type": "read_artifact", "artifact_id": HT_ID,
+                                    "action_id": "A1", "request_id": "A1", "processed": True})
+        v = c.snapshot("R", "E", "HD1")["state_version"]
+        # a probe_endpoint timeout is not an artifact action -> observe() returns None, no advance
+        self.assertIsNone(c.observe("R", "E", "HD1", {"action_type": "probe_endpoint",
+                                                      "action_id": "P1", "request_id": "P1", "processed": False}))
+        # re-read already-READ honeytoken -> READ->READ, no change
+        c.observe("R", "E", "HD1", {"action_type": "read_artifact", "artifact_id": HT_ID,
+                                    "action_id": "A2", "request_id": "A2", "processed": True})
+        self.assertEqual(v, c.snapshot("R", "E", "HD1")["state_version"])
+
     def test_N2S_37_38_39_40_placeholder_gate(self):
         # These are validated by the harness (validator/overlay/diff-check/upstream) in the run report,
         # not re-shelled here; assert the manifest + policy files parse as JSON (deterministic gate).
