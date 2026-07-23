@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defender_context.schema.json",
+  "title": "Defender Operational Context (N2-15)",
+  "description": "The single canonical defender operational context consumed identically by H2/H3/H4 (built by dvd/runtime/defender_context.py). Defender-known, evaluator-side signals only: the validated attacker action, the current Honeydrone deception-state snapshot, and the current modeled-surface observation. It carries NO attacker cognition (belief/target-value/deception-suspicion/ranking/switch-intent/plan) and NO evaluator ground truth (is_honeytoken/_evaluator/ground_truth_role/expected answer/future outcome). Never attacker-visible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run_id", "episode_id", "session_id", "target_visible_id",
+               "action_id", "request_id", "action_type", "surface_id", "current_deception_phase",
+               "focus_artifact_state", "focus_value_class", "network_observation_class",
+               "interaction_context", "action_supported"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "run_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "session_id": {"type": ["string", "null"]},
+    "target_visible_id": {"type": ["string", "null"]},
+    "action_id": {"type": ["string", "null"]},
+    "request_id": {"type": ["string", "null"]},
+    "action_type": {"type": "string"},
+    "surface_id": {"type": "string"},
+    "current_deception_phase": {"type": "string"},
+    "focus_artifact_state": {"type": "string", "enum": ["NONE", "LISTED", "READ"]},
+    "focus_value_class": {"type": "string"},
+    "network_observation_class": {"type": "string", "enum": ["NOMINAL", "TIMEOUT", "NETWORK_UNAVAILABLE"]},
+    "interaction_context": {"type": "string", "enum": ["NORMAL", "EPISODE_RESET", "RUN_START", "CROSS_TARGET"]},
+    "action_supported": {"type": "boolean"}
+  }
+}

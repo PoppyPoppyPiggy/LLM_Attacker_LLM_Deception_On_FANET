@@ -1,0 +1,25 @@
+{
+  "_comment": "N2-15 canonical factorial condition set. Six cells reference mechanism IDs only; all environment/config is shared (see the manifest) and identical across cells. Attacker factor {A0,A1}; defender factor {H2,H3,H4}. Defender held at FULL retrieval (R2/G2) for H3/H4; network I0 clean. Mechanism-required config absence (A0 has no LLM; H2 has no retrieval/LLM) is intentional, not drift.",
+  "conditions_version": "n2-15-factorial-1.0",
+  "factors": {
+    "attacker": ["A0", "A1"],
+    "defender": ["H2", "H3", "H4"]
+  },
+  "defender_retrieval_condition": "R2",
+  "network_condition": "I0_clean",
+  "cells": [
+    {"cell_id": "A0_H2", "attacker": "A0", "defender": "H2"},
+    {"cell_id": "A0_H3", "attacker": "A0", "defender": "H3"},
+    {"cell_id": "A0_H4", "attacker": "A0", "defender": "H4"},
+    {"cell_id": "A1_H2", "attacker": "A1", "defender": "H2"},
+    {"cell_id": "A1_H3", "attacker": "A1", "defender": "H3"},
+    {"cell_id": "A1_H4", "attacker": "A1", "defender": "H4"}
+  ],
+  "mechanism_definitions": {
+    "A0": "deterministic attacker (decision_state.decide + recon ladder; 0 LLM tokens)",
+    "A1": "bounded attacker LLM (qwen2.5:7b) + validator + A0 fallback",
+    "H2": "stateful deterministic Honeydrone baseline (response selector, empty guidance; no retrieval/LLM)",
+    "H3": "retrieval-conditioned deterministic defender (full R2 retrieval + response selector)",
+    "H4": "retrieval-grounded bounded defender LLM (qwen2.5:7b) + validator + H3 fallback"
+  }
+}
