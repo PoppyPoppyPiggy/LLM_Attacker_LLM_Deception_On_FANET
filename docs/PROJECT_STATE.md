@@ -42,11 +42,11 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-13** (Bounded Attacker LLM Foundation, A1) — `8a5d47f5312d0f8f8816f4f3ca26cab13e97e77f` — **PASS-COMMITTED** (qwen2.5:7b action proposal behind the N2-2 executor + validator + A0 fallback; A0/A1 effective-allowed 1.0 / forbidden 0; real-pod A0/A1 via executor PASS) |
-| Prior PASS-COMMITTED phase | **N2-12** — `64d3231` (controlled LLM defender evaluation) |
-| Current uncommitted phase | none |
-| Next planned phase | **N2-14** — Controlled Attacker LLM Evaluation (A0 vs A1, defender fixed H3) — `PLANNED` |
-| Repo tests | 498 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Latest committed phase | **N2-14** (Controlled Attacker LLM Evaluation) — `56f50365c52818f3acb2d373eddab6b54261a1e3` — **PASS-COMMITTED** (frozen A0-vs-A1 snapshot + sequential under fixed H3; raw-vs-effective separated; A0/A1 valid + executor-gated; A0 reads the honeytoken tv 0.55, A1 conservative recon honeytoken-read 0; real-pod A0/A1 via executor PASS) |
+| Prior PASS-COMMITTED phase | **N2-13** — `8a5d47f` (bounded attacker LLM foundation, A1) |
+| Current activity | **PRE-N2-15 Architecture / Technical Debt / Experimental Integrity Audit** — freezing a trustworthy factorial harness before A0/A1 × H2/H3/H4; audit register `docs/PRE_N2_15_TECHNICAL_DEBT_AUDIT.md` (audit/fix changes left uncommitted for review) |
+| Next planned phase | **N2-15** — Attacker × Defender Interaction Factorial (A0/A1 × H2/H3/H4) — `PLANNED / GATED` (blocked until the PRE-N2-15 audit reports READY) |
+| Repo tests | 515 pass (0 fail); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
@@ -75,7 +75,8 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-11 (LLM defender integration) | PASS-COMMITTED | `228302c` | `N2_11_LLM_DEFENDER_INTEGRATION.md` | 0025 | `test_llm_defender_contract` | N2L |
 | N2-12 (LLM defender evaluation) | PASS-COMMITTED | `64d3231` | `N2_12_LLM_DEFENDER_EVALUATION.md` | — (eval; no ADR) | `test_llm_defender_evaluation_contract` | N2V |
 | N2-13 (attacker LLM foundation) | PASS-COMMITTED | `8a5d47f` | `N2_13_ATTACKER_LLM_FOUNDATION.md` | 0026 | `test_attacker_llm_contract` | N2K |
-| N2-14 (attacker LLM evaluation) | PLANNED | — | `N2_14_ATTACKER_LLM_EVALUATION.md` *(planned)* | — (eval) *(planned)* | `test_attacker_llm_evaluation_contract` *(planned)* | N2W |
+| N2-14 (attacker LLM evaluation) | **PASS-COMMITTED** | `56f5036` | `N2_14_ATTACKER_LLM_EVALUATION.md` | — (eval; no ADR) | `test_attacker_llm_evaluation_contract` | N2W |
+| N2-15 (attacker×defender factorial) | PLANNED / GATED | — | `N2_15_ATTACKER_DEFENDER_FACTORIAL.md` *(planned)* | — (eval) *(planned)* | `test_attacker_defender_interaction_contract` *(planned)* | N2X |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
@@ -137,7 +138,14 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-**N2-10 is implemented and left uncommitted for review** (433 tests pass; validator/overlay PASS; upstream pristine): a canonical response-rule policy + deterministic read-only response selector + a pre-declared G0/G1/G2 retrieval ablation over one immutable corpus. Retrieval monotonically raises rule specificity (0.0→0.375→0.75) and cuts fallback (1.0→0.25→0.0) while every condition stays correct (allowed-rule 1.0, forbidden 0); G2 top-1 correct 1.0; real-pod G0/G1/G2 each preserved the N2-8 trajectory with no leak. Pending: (1) review + commit N2-10; (2) then **N2-11 — LLM Defender Integration** per `docs/CLAUDE_HANDOFF_N2_11_LLM_DEFENDER_INTEGRATION.md` (namespace **N2L**) — the first bounded LLM defender (H4 vs H3), with a strict output schema and deterministic fallback.
+**N2-14 is PASS-COMMITTED (`56f5036`).** The active task is the **PRE-N2-15 Architecture / Technical
+Debt / Experimental Integrity Audit** — freezing a trustworthy, single-harness architecture before the
+first attacker × defender factorial (A0/A1 × H2/H3/H4). The audit register lives in
+`docs/PRE_N2_15_TECHNICAL_DEBT_AUDIT.md` (defects, technical-debt classes A/B/C/D, frozen experimental
+behavior, six-cell factorial dry-run, factor-difference validation). **N2-15 stays GATED until the
+audit reports READY.** No attacker/defender prompt, policy, belief, decision, or retrieval weight is
+tuned during the audit — A1's conservatism is a frozen experimental result, not a bug. Audit/fix
+changes are left **uncommitted** for review; N2-14 was committed first.
 
 ## Cross-links
 
