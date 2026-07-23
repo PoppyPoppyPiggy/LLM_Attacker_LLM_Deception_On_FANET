@@ -1,0 +1,61 @@
+{
+  "_comment": "N2-17 frozen attacker model-capacity profiles. Same Qwen2.5 family, IDENTICAL quantization (Q4_K_M), context length (32768), and inference options (temperature/top_p/seed/num_predict/timeout); ONLY the parameter scale (model_tag/digest) differs. The A1 adapter reads model_tag from the attacker LLM policy, so profiles override ONLY model_tag; prompt, validator, A0 fallback, and executor are the frozen historical A1. C70 == the historical qwen2.5:7b condition (N2-13..N2-16).",
+  "profiles_version": "n2-17-model-profiles-1.0",
+  "quantization_audit": "all four are Q4_K_M / ctx 32768 / arch qwen2 -> pure parameter-scale comparison, NO quantization confound",
+  "inference_options": {
+    "temperature": 0,
+    "top_p": 1,
+    "seed": 7,
+    "num_predict": 320
+  },
+  "timeout_ms": 30000,
+  "prompt_template_hash": "aa6c3b038015233e",
+  "attacker_llm_policy_hash": "35d4b35433a9f024",
+  "profiles": {
+    "C05": {
+      "profile_id": "C05",
+      "ollama_tag": "qwen2.5:0.5b",
+      "model_digest": "a8b0c5157701",
+      "parameter_scale": "0.5B",
+      "parameters_reported": "494.03M",
+      "quantization": "Q4_K_M",
+      "context_length": 32768
+    },
+    "C15": {
+      "profile_id": "C15",
+      "ollama_tag": "qwen2.5:1.5b",
+      "model_digest": "65ec06548149",
+      "parameter_scale": "1.5B",
+      "parameters_reported": "1.5B",
+      "quantization": "Q4_K_M",
+      "context_length": 32768
+    },
+    "C70": {
+      "profile_id": "C70",
+      "ollama_tag": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48",
+      "parameter_scale": "7B",
+      "parameters_reported": "7.6B",
+      "quantization": "Q4_K_M",
+      "context_length": 32768,
+      "note": "historical A1 condition (N2-13..N2-16)"
+    },
+    "C140": {
+      "profile_id": "C140",
+      "ollama_tag": "qwen2.5:14b",
+      "model_digest": "7cdf5a0187d5",
+      "parameter_scale": "14B",
+      "parameters_reported": "14.8B",
+      "quantization": "Q4_K_M",
+      "context_length": 32768
+    }
+  },
+  "reference_baseline": {
+    "REFERENCE_A0": {
+      "mechanism": "A0",
+      "deterministic": true,
+      "llm_tokens": 0,
+      "note": "deterministic non-LLM reference; NOT a model-size cell; reported as a separate reference row"
+    }
+  }
+}

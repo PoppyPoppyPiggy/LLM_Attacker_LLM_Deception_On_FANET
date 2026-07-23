@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attacker_capacity_evaluation_record.schema.json",
+  "title": "Attacker Capacity Evaluation Record (N2-17)",
+  "description": "One evaluator-side record from the N2-17 attacker model-capacity factor. Two units: E1 snapshot decisions (per benchmark case, raw vs effective) and E2 sequential episodes (engine records with a profile-scoped cell_id C{scale}_H3_I0). Only the Qwen2.5 parameter scale varies; defender H3 and network I0 are fixed. Evaluator ground truth is scored evaluator-side; the attacker context never receives it. Never attacker-visible.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "unit": {"type": "string", "enum": ["E1", "E2"]},
+    "profile": {"type": ["string", "null"], "enum": ["C05", "C15", "C70", "C140", null]},
+    "cell_id": {"type": ["string", "null"], "pattern": "^(C05|C15|C70|C140|A0)_H3_I0$"},
+    "attacker_mechanism": {"type": ["string", "null"], "enum": ["A0", "A1", null]},
+    "defender_mechanism": {"type": ["string", "null"], "enum": ["H3", null]},
+    "effective_action_type": {"type": ["string", "null"]},
+    "effective_target_id": {"type": ["string", "null"]},
+    "llm_proposed_action_type": {"type": ["string", "null"]},
+    "raw_action": {"type": ["string", "null"]},
+    "effective_action": {"type": ["string", "null"]},
+    "validation_status": {"type": ["string", "null"]},
+    "fallback_used": {"type": ["boolean", "null"]},
+    "input_tokens": {"type": ["integer", "null"]},
+    "output_tokens": {"type": ["integer", "null"]},
+    "latency_ms": {"type": ["number", "null"]},
+    "all_via_executor": {"type": ["boolean", "null"]}
+  }
+}

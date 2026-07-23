@@ -195,6 +195,17 @@ for j in docs/schemas/*.json attacker/*.json dvd/runtime/*.json experiment/*.jso
 done
 [ "$json_bad" -eq 0 ] && good "all schema/policy/registry JSON parses"
 
+# 16. Manifest source-dependency provenance (referenced source exists + tracked + hash matches)
+hdr "Manifest source-dependency provenance"
+if python3 "$REPO_ROOT/scripts/validate_manifest_sources.py" >/tmp/_ms.out 2>&1; then
+  good "$(tail -n1 /tmp/_ms.out)"
+else
+  while IFS= read -r line; do
+    case "$line" in *ISSUE*) bad "${line#*\[ISSUE\] }";; esac
+  done < /tmp/_ms.out
+fi
+rm -f /tmp/_ms.out
+
 # Summary
 hdr "Summary"
 if [ "$issues" -eq 0 ]; then
