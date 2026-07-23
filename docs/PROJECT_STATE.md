@@ -42,10 +42,13 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-7** (Controlled Honeytoken) — `9dd6323d7c5e8edf866025017711c5929c8a3b09` |
-| Current uncommitted phase | none — repository continuity/documentation contract committed; **N2-8 not yet started** |
-| Next planned phase | **N2-8** — Stateful Honeydrone Deception (still pre-LLM) — `PLANNED` |
-| Repo tests | 341 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Latest committed phase | **N2-8** (Stateful Honeydrone Deception) — `a8fa2691c9302038e190be41ebcc165145650347` — **IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING** (committed; **not** experimentally PASS — real-pod D1/D2 pending) |
+| Last PASS-COMMITTED phase | **N2-7** (Controlled Honeytoken) — `9dd6323d7c5e8edf866025017711c5929c8a3b09` |
+| Current uncommitted phase | none — `docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md` remains uncommitted scratch (non-authoritative) |
+| Next planned phase | **N2-9** — Defender Knowledge / RAG Foundation (still pre-LLM-generation) — `PLANNED` |
+| Repo tests | 376 pass (0 fail); repo validator exit 0; overlay drift clean |
+
+> **Status note:** `IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING` = the implementation + deterministic contract validation are committed, but real-pod D1/D2 live experiments remain an open gate before promotion to `PASS-COMMITTED`.
 
 ## Phase Ledger
 
@@ -66,7 +69,8 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-5 (target selection + plan) | PASS-COMMITTED | `42e916e` | `N2_5_TARGET_SELECTION_AND_PLAN_REVISION.md` | 0019 | `test_att_decision_state_contract` | N2D |
 | N2-6 (ordinary baseline) | PASS-COMMITTED | `f57f8ce` | `N2_6_ORDINARY_HD1_BASELINE.md` | 0020 | `test_att_ordinary_baseline_contract` | N2H |
 | N2-7 (controlled honeytoken) | PASS-COMMITTED | `9dd6323` | `N2_7_HONEYTOKEN_TARGET_VALUE.md` | 0021 | `test_honeytoken_target_value_contract` | N2T |
-| **N2-8 (stateful honeydrone)** | **PLANNED** | — | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` *(planned)* | 0022 *(planned)* | `test_stateful_honeydrone_contract` *(planned)* | N2S |
+| **N2-8 (stateful honeydrone)** | **IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING** | `a8fa269` | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` | 0022 | `test_stateful_honeydrone_contract` | N2S |
+| N2-9 (defender RAG foundation) | PLANNED | — | `N2_9_DEFENDER_RAG_FOUNDATION.md` *(planned)* | 0023 *(planned)* | `test_defender_retrieval_contract` *(planned)* | N2R |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
@@ -101,9 +105,9 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | Operational / Belief / Decision State (derived) | `attacker/{evidence_history,belief_state,decision_state}.py` | attacker |
 | Artifact registry (static, N2-7) | `dvd/runtime/uav_artifact_service.py` (+ registry) | attacker sees `_visible()` subset only |
 | Honeytoken ground truth | `_evaluator` block + `artifacts/evaluation/` | **evaluator-only** |
-| **Honeydrone deception state (N2-8)** | **single owner TBD — `dvd/runtime/honeydrone_state.py` (planned); artifact service becomes a *consumer*, not a second owner** | **evaluator-only** |
+| Honeydrone deception state (N2-8) | **`dvd/runtime/honeydrone_state.py` (`HoneydroneController`) — single owner**; `uav_artifact_service.py` is a read-only consumer | **evaluator-only** |
 
-> **N2-8 blocking design rule:** the reactive deception state must have exactly ONE authoritative owner; `uav_artifact_service.py` must not independently own that lifecycle.
+> **N2-8 design rule (satisfied):** the reactive deception state has exactly ONE authoritative owner (`honeydrone_state.py`); the artifact service reads `followons()` but never mutates state.
 
 ## Current Experimental Chain
 
@@ -128,7 +132,7 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-N2-7 committed (`9dd6323`); repository continuity/documentation contract committed. **Next: implement N2-8** per `docs/CLAUDE_HANDOFF_N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` — a deterministic, single-owner, evaluator-side stateful Honeydrone deception state machine (still pre-LLM), acceptance namespace **N2S**, leaving N2-8 uncommitted for review.
+N2-7 committed (`9dd6323`); continuity contract committed (`ec878a3`); **N2-8 committed** (`a8fa269`) as `IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING` — 376 tests pass, validator/overlay PASS, but **not** experimentally PASS. The next required scientific operation is the open validation gate, before N2-9: (1) restore/start the real project pod environment; (2) execute N2-8 D1 clean live validation; (3) execute N2-8 D2 FANET-conditioned retry validation; (4) fold actual results into `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md`; (5) only then promote N2-8 to `PASS-COMMITTED`. N2-9 (`docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md`, namespace **N2R**) may be designed later, but real D1/D2 remain an explicit open gate.
 
 ## Cross-links
 
