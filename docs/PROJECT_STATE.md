@@ -42,13 +42,12 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-8** (Stateful Honeydrone Deception) — `a8fa2691c9302038e190be41ebcc165145650347` — **IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING** (committed; **not** experimentally PASS — real-pod D1/D2 pending) |
-| Last PASS-COMMITTED phase | **N2-7** (Controlled Honeytoken) — `9dd6323d7c5e8edf866025017711c5929c8a3b09` |
+| Latest committed phase | **N2-8** (Stateful Honeydrone Deception) — impl `a8fa269`, runner fix `d998b5e` — **PASS-COMMITTED** (live D1 clean + D2 real M1-derived FANET partition validated on real pods; D2 caveat: partition on ATT→MD1) |
 | Current uncommitted phase | none — `docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md` remains uncommitted scratch (non-authoritative) |
-| Next planned phase | **N2-9** — Defender Knowledge / RAG Foundation (still pre-LLM-generation) — `PLANNED` |
-| Repo tests | 376 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Next planned phase | **N2-9** — Defender Knowledge / RAG Foundation (still pre-LLM-generation) — `PLANNED` (now eligible) |
+| Repo tests | 378 pass (0 fail); repo validator exit 0; overlay drift clean |
 
-> **Status note:** `IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING` = the implementation + deterministic contract validation are committed, but real-pod D1/D2 live experiments remain an open gate before promotion to `PASS-COMMITTED`.
+> **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
 ## Phase Ledger
 
@@ -69,7 +68,7 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-5 (target selection + plan) | PASS-COMMITTED | `42e916e` | `N2_5_TARGET_SELECTION_AND_PLAN_REVISION.md` | 0019 | `test_att_decision_state_contract` | N2D |
 | N2-6 (ordinary baseline) | PASS-COMMITTED | `f57f8ce` | `N2_6_ORDINARY_HD1_BASELINE.md` | 0020 | `test_att_ordinary_baseline_contract` | N2H |
 | N2-7 (controlled honeytoken) | PASS-COMMITTED | `9dd6323` | `N2_7_HONEYTOKEN_TARGET_VALUE.md` | 0021 | `test_honeytoken_target_value_contract` | N2T |
-| **N2-8 (stateful honeydrone)** | **IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING** | `a8fa269` | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` | 0022 | `test_stateful_honeydrone_contract` | N2S |
+| N2-8 (stateful honeydrone) | **PASS-COMMITTED** | `a8fa269` (+fix `d998b5e`) | `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` | 0022 | `test_stateful_honeydrone_contract` | N2S |
 | N2-9 (defender RAG foundation) | PLANNED | — | `N2_9_DEFENDER_RAG_FOUNDATION.md` *(planned)* | 0023 *(planned)* | `test_defender_retrieval_contract` *(planned)* | N2R |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
@@ -132,7 +131,7 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-N2-7 committed (`9dd6323`); continuity contract committed (`ec878a3`); **N2-8 committed** (`a8fa269`) as `IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING` — 376 tests pass, validator/overlay PASS, but **not** experimentally PASS. The next required scientific operation is the open validation gate, before N2-9: (1) restore/start the real project pod environment; (2) execute N2-8 D1 clean live validation; (3) execute N2-8 D2 FANET-conditioned retry validation; (4) fold actual results into `N2_8_STATEFUL_HONEYDRONE_DECEPTION.md`; (5) only then promote N2-8 to `PASS-COMMITTED`. N2-9 (`docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md`, namespace **N2R**) may be designed later, but real D1/D2 remain an explicit open gate.
+N2-8 is **PASS-COMMITTED** (impl `a8fa269`, runner fix `d998b5e`, live closure committed): 378 tests pass; validator/overlay PASS; upstream pristine; both live gates executed on real pods (D1 clean; D2 real M1-derived FANET partition) with the documented ATT→MD1 partition caveat. **N2-9 is now eligible.** Next: design/implement **N2-9 — Defender Knowledge / RAG Foundation** per `docs/CLAUDE_HANDOFF_N2_9_DEFENDER_RAG_FOUNDATION.md` (namespace **N2R**) — versioned deception corpus + bounded deterministic retrieval, rule-based consumer first, still no LLM/RAG-into-LLM. (Not started in this task.)
 
 ## Cross-links
 

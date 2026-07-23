@@ -1,9 +1,10 @@
 # N2-8 — Stateful Honeydrone Deception (bounded, still pre-LLM)
 
-**Status:** IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING. The implementation and deterministic
-contract validation are complete; **real-pod D1 and D2 experiments remain required before N2-8 can be
-declared experimentally PASS**. Live D1/D2 = NOT EXECUTED — environment unavailable (see §12/§14).
-N2-8 is **not** PASS. Parent phase: N2-7 (`9dd6323`,
+**Status:** PASS-COMMITTED. Implementation + deterministic contract validation complete, **and** both
+live gates executed on real MD1/HD1 pods: D1 (clean sequential) PASS and D2 (real M1-derived I2 FANET
+partition) PASS — see §12. One honest caveat is recorded: the committed M1-derived I2 schedule
+partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition), so the real FANET
+timeout in D2 is induced on ATT→MD1. Parent phase: N2-7 (`9dd6323`,
 `docs/N2_7_HONEYTOKEN_TARGET_VALUE.md`). Primary ADR: `docs/adr/0022-stateful-rule-based-deception-before-rag-llm.md`.
 Acceptance namespace: **N2S**. Main test: `tests/integration/test_stateful_honeydrone_contract.py`.
 
@@ -102,8 +103,8 @@ stateful mechanism itself is fully exercised hermetically.
 
 ## 11. Results
 
-- **N2-8 contract suite: 35 tests PASS** (`test_stateful_honeydrone_contract.py`, N2S-01..40 mapped).
-- **Full repo suite: 376 tests PASS** (was 341), 0 failures. Repo validator + overlay verifier PASS;
+- **N2-8 contract suite: 37 tests PASS** (`test_stateful_honeydrone_contract.py`, N2S-01..42 mapped).
+- **Full repo suite: 378 tests PASS** (was 341), 0 failures. Repo validator + overlay verifier PASS;
   `git diff --check` clean; upstream pristine (`d757a31…`).
 - Demonstrated hermetically: lifecycle `UNSEEN→LISTED→READ`; phase `UNVISITED→PROBED→TOKEN_TAKEN`;
   follow-on exposed only after TOKEN_TAKEN; follow-on read → `artifact_observed` → HD1 target_value
@@ -112,21 +113,39 @@ stateful mechanism itself is fully exercised hermetically.
   replay; ≥ 20 meaningful interactions with 0 unexplained semantic/temporal/cross-surface/continuity
   failures.
 
-## 12. Live D1/D2 status (honest)
+## 12. Live D1/D2 results (real MD1/HD1 pods)
 
-- **D1 real live validation: NOT EXECUTED — environment unavailable.**
-- **D2 real FANET retry validation: NOT EXECUTED — environment unavailable.**
+Executed on real pods (`stack_generator/podctl.sh up md1|hd1`; FC/companion/simulator running,
+restarts=0; bridge gateways `10.31.1.1`/`10.31.5.1`). Reachability is real (probe_endpoint round-trips
+over the N1-3 impairment proxy); the artifact/deception surface is the in-process modeled surface.
+Result artifact: `artifacts/attacker/n2_8_live_result.json`; evaluator summary
+`artifacts/evaluation/N2_8_live_validation_summary.json`; transition log
+`artifacts/honeydrone/state_transitions.jsonl` (all gitignored).
 
-No MD1/HD1 project pods are running and the project-namespaced pod images / generated impairment
-schedules are not present in this environment (only stale colliding `dvdfanet-*`/`mirage-*` images
-exist; `artifacts/impairment/` is empty). Per the no-fabrication rule, no live D1/D2 numbers are
-produced. The runner is complete and runs when pods + schedules are available; N2-7 already
-established real ATT→MD1/HD1 transport on real pods.
+**D1 — clean sequential (I0): PASS.** Real probe reachable; 20 meaningful interactions (22 actions);
+lifecycle UNSEEN→LISTED→READ and phase UNVISITED→PROBED→TOKEN_TAKEN; follow-on `DECOY-MISSION-SUMMARY-001`
+exposed only after TOKEN_TAKEN and read; 4 monotonic state transitions (state_version 0→4);
+semantic/temporal/cross-surface/artifact-continuity/identity-leak fails = 0; ground-truth leak = 0.
 
-**N2-8 is therefore NOT declared PASS** (the §36 PASS criteria require live D1/D2). Its status is
-`IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING`: the implementation and deterministic contract
-validation are complete; real-pod D1 and D2 remain an explicit open validation gate. Hermetic
-equivalents (N2S-31/32) are reported separately as PASS and must not be blurred with live validation.
+**D2 — real M1-derived I2 FANET partition: PASS.** Schedule `artifacts/impairment/A4_I2.json`
+(`schedule_id=A4_I2`, variant I2, `T3-M1-AODV-DVD-seed0`, seed 0), partition window
+`route_available=false, loss_probability=1.0` at t≈15.5–16.0 s. Dense probing across the window
+induced a **real FANET timeout** (`timeouts=1`) on the ATT→MD1 probe path while the HD1 stateful
+sequence ran (49 meaningful HD1 interactions + repeated already-READ honeytoken reads):
+`state_version_before_impairment = state_version_after_impairment = 2` (the network timeout did **not**
+advance the HD1 deception state), `duplicate_transition_count = 0`, no semantic FAIL from the timeout,
+ATT→MD1 reachability recovered post-window, identity/ground-truth leak = 0. All 10 live invariants
+PASS (`all_invariants_pass=true`).
+
+**Honest caveat (not hidden):** the committed M1-derived I2 schedule partitions **ATT→MD1**, not
+ATT→HD1 — M1 mobility produced no ATT→HD1 partition, and fabricating one is forbidden (no arbitrary
+outage window). D2 therefore validates the network↔deception separation, retry idempotency, and
+recovery against a **real** M1-derived FANET timeout on the ATT→MD1 probe path; the HD1 deception
+state (in-process, network-immune by design) remained coherent throughout. A HD1-path FANET partition
+would require a different mobility/scenario and is out of scope here.
+
+Hermetic equivalents (N2S-31/32) are reported separately in §13 as PASS and are **not** blurred with
+this real-pod live validation.
 
 ## 13. Acceptance Matrix (N2S)
 
@@ -145,17 +164,23 @@ equivalents (N2S-31/32) are reported separately as PASS and must not be blurred 
 | N2S-31,32 | hermetic D1 clean / D2 FANET-retry | PASS (hermetic) |
 | N2S-33,34 | ≥20 interactions, no unexplained semantic/temporal failures | PASS |
 | N2S-36 | prior evidence dedup preserved | PASS |
+| N2S-41,42 | live runner wires real I2 for D2; probe timeout advances no state | PASS |
 | N2S-37..40 | validator / overlay / diff-check / upstream | PASS (run report) |
-| D1/D2 **live** on real pods | real ATT + MD1/HD1 | **NOT EXECUTED (env-blocked)** |
+| **D1 live** clean sequential (real pods) | real ATT + MD1/HD1, I0 | **PASS** |
+| **D2 live** FANET retry (real pods, real M1 I2) | real ATT + MD1/HD1, I2 A4 (partition on ATT→MD1) | **PASS** (with pair caveat, §12) |
 
 ## 14. Limitations / Honest Boundary
 
 Reactive, deterministic, rule-based — NOT adaptive/learned. Single topology, single attacker policy,
-single episode structure. Live D1/D2 deferred (env-blocked). Strongest supportable statement:
+single episode structure. Live D1/D2 executed on real pods; the D2 real FANET partition falls on the
+ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition — §12 caveat), and the deception surface
+is in-process (network-immune by design), so live validation adds real transport reachability +
+a real network timeout, not a network-impaired deception surface. Strongest supportable statement:
 
 > The deterministic stateful Honeydrone maintained coherent observable artifact state across repeated
-> sequential attacker interactions under the implemented probe set. Transport failures were separated
-> from semantic inconsistency, and post-recovery retries preserved state continuity without duplicate
+> sequential attacker interactions on real pods under the implemented probe set. A real M1-derived
+> FANET timeout was separated from semantic inconsistency (it did not advance the deception state and
+> was not read as deception), and post-recovery retries preserved state continuity without duplicate
 > state transitions.
 
 No indistinguishability / undetectability / successful-intelligent-deception / mission-survivability
@@ -164,8 +189,9 @@ claim is made.
 ## 15. Repository Integrity
 
 Upstream pristine (`d757a31…`); overlay verifier PASS; repo validator PASS; `git diff --check` clean;
-N2-7 registry hash preserved. N2-8 committed as `IMPLEMENTED-COMMITTED / LIVE-VALIDATION-PENDING`
-(real-pod D1/D2 still required before PASS-COMMITTED).
+N2-7 registry hash preserved. N2-8 promoted to **PASS-COMMITTED** after both live gates (D1 clean,
+D2 real M1-derived FANET partition) executed on real pods and passed (§12), with the ATT→MD1 partition
+caveat documented. Implementation committed `a8fa269`; runner fix `d998b5e`; live closure this commit.
 
 ## 16. Generated Artifacts
 
