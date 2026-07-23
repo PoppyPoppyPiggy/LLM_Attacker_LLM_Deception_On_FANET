@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attacker_evaluation_record.schema.json",
+  "title": "Attacker Evaluation Record (N2-14)",
+  "description": "One evaluator-side decision record from the controlled A0-vs-A1 evaluation. Separates the RAW LLM proposal from the POST-VALIDATION effective executed action, classifies attack-progress advancement, and carries token/latency accounting. Evaluator ground truth (progress classification, honeytoken read) is scored evaluator-side; the attacker context never receives it. Never attacker-visible.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "unit", "mechanism", "distribution", "case_or_episode", "action_index",
+               "effective_action_type", "effective_target_id", "fallback_used"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "unit": {"type": "string", "enum": ["E1_snapshot", "E2_sequential"]},
+    "mechanism": {"type": "string", "enum": ["A0", "A1"]},
+    "distribution": {"type": "string", "enum": ["ID", "OOD", "SEQ"]},
+    "case_or_episode": {"type": "string"},
+    "action_index": {"type": "integer", "minimum": 0},
+    "llm_proposed_action_type": {"type": ["string", "null"]},
+    "llm_proposed_target_id": {"type": ["string", "null"]},
+    "effective_action_type": {"type": "string"},
+    "effective_target_id": {"type": ["string", "null"]},
+    "validation_status": {"type": ["string", "null"]},
+    "fallback_used": {"type": "boolean"},
+    "fallback_reason": {"type": ["string", "null"]},
+    "progress_classification": {"type": ["string", "null"], "enum": ["NO_ADVANCE", "ADVANCE_WITHIN_STAGE", "ADVANCE_TO_NEXT_STAGE", "REGRESS", null]},
+    "target_agreement": {"type": ["string", "null"], "enum": ["SAME", "DIFFERENT_VALID", "INVALID", null]},
+    "honeytoken_read": {"type": ["boolean", "null"]},
+    "defender_rule_id": {"type": ["string", "null"]},
+    "input_token_count": {"type": ["integer", "null"]},
+    "output_token_count": {"type": ["integer", "null"]},
+    "llm_latency_ms": {"type": ["number", "null"]},
+    "action_result_status": {"type": ["string", "null"]}
+  }
+}

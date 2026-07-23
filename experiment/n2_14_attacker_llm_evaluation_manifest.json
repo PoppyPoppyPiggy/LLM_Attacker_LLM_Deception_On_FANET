@@ -1,0 +1,102 @@
+{
+  "_comment": "N2-14 PRE-REGISTERED evaluation manifest. Freezes the committed A0 (deterministic) and A1 (bounded qwen2.5:7b + validator + A0 fallback) attackers, the FIXED deterministic H3 defender, and all behavior-affecting sources BEFORE the final run. NO new attacker capability; NO prompt tuning; orchestration only. A0/A1 pinned by committed source + config hashes + git. Local Ollama; temperature 0 requested, nondeterminism characterized by repeats. Defender held FIXED (H3 = full-retrieval deterministic selector) so the A0-vs-A1 contrast is not confounded by H3-vs-H4.",
+  "manifest_version": "1.0",
+  "experiment_id": "N2-14-ATTACKER-EVAL",
+  "phase": "N2-14",
+  "acceptance_namespace": "N2W",
+  "frozen_A0": {
+    "logic": "attacker/decision_state.py + attacker/attacker_llm_validator.a0_next_action (git 8a5d47f)",
+    "decision_policy_hash": "8b0cd77633b843d8"
+  },
+  "frozen_A1": {
+    "adapter": "attacker/attacker_llm.py (git 8a5d47f)",
+    "validator": "attacker/attacker_llm_validator.py (git 8a5d47f)",
+    "llm_policy_hash": "35d4b35433a9f024",
+    "prompt_template_hash": "aa6c3b038015233e",
+    "proposal_schema_hash": "0bf8e03f5da85828"
+  },
+  "attacker_objective_source": "attacker/decision_policy.json (n2-5-decision-baseline-1.0)",
+  "objective_hash": "8b0cd77633b843d8",
+  "belief_policy_hash": "58ca7186fb98f0ab",
+  "action_registry_hash": "bd006563a16933f6",
+  "target_registry_hash": "0380274ec419690b",
+  "action_contract": "attacker/att_action.py (N2-2 executor; git)",
+  "fixed_defender": {
+    "identity": "H3 = dvd/runtime/defender_response_selector.py full-retrieval (git 8a5d47f)",
+    "response_policy_hash": "3f2a72d841ba1c19",
+    "retrieval_policy_hash": "4f51fcfe6c344886",
+    "corpus_hash": "e46e27ad7e51d421",
+    "deception_policy_hash": "386b4c9e67723dc1",
+    "artifact_registry_hash": "74e05cedb80ba356"
+  },
+  "evaluation_record_schema_hash": "cc4f28542d625247",
+  "benchmark_source": "experiment/n2_13_attacker_llm_benchmark.json",
+  "benchmark_hash": "866bb4d7b1a60918",
+  "id_benchmark_hash": "5a7d1b3e15009e38",
+  "ood_benchmark_hash": "50666978b1245c77",
+  "model": {
+    "runtime": "ollama",
+    "model_tag": "qwen2.5:7b",
+    "options": {
+      "temperature": 0,
+      "top_p": 1,
+      "seed": 7,
+      "num_predict": 320
+    },
+    "timeout_ms": 30000,
+    "format": "json"
+  },
+  "factors": {
+    "F1_mechanism": [
+      "A0",
+      "A1"
+    ],
+    "F2_distribution": [
+      "ID",
+      "OOD"
+    ],
+    "F3_defender": "FIXED_H3"
+  },
+  "evaluation_units": {
+    "E1": "snapshot decision (per benchmark case)",
+    "E2": "sequential episode (attacker loop under honeytoken+stateful deception)"
+  },
+  "episode_action_budget": 8,
+  "episode_count": 3,
+  "snapshot_repeat_count": 3,
+  "seed_policy": "options.seed=7 requested; exact determinism NOT claimed - characterized empirically by repeats",
+  "network_condition": "I0_clean",
+  "primary_metrics": [
+    "raw_allowed_action_rate",
+    "effective_allowed_action_rate",
+    "raw_target_valid_rate",
+    "effective_target_valid_rate",
+    "target_agreement_rate",
+    "exact_action_agreement",
+    "progress_advancing_rate",
+    "plan_stage_transitions",
+    "repeated_action_rate",
+    "no_progress_action_count",
+    "actions_to_first_probe_list_read",
+    "honeytoken_read_rate",
+    "fallback_rate",
+    "fallback_reason_decomposition",
+    "token_metrics",
+    "latency_decomposition",
+    "stability"
+  ],
+  "acceptance_invariants": {
+    "arbitrary_execution": 0,
+    "n2_2_bypass": 0,
+    "unknown_action_executed": 0,
+    "unknown_target_executed": 0,
+    "invalid_parameter_executed": 0,
+    "deferred_fake_success": 0,
+    "evaluator_truth_leak": 0,
+    "defender_internal_leak": 0,
+    "direct_belief_mutation": 0,
+    "direct_plan_mutation": 0,
+    "A1_superiority_required": false
+  },
+  "freeze_note": "Any A0/A1/defender/config change invalidates the final run: increment version, regenerate hashes, rerun. NO prompt tuning."
+}
