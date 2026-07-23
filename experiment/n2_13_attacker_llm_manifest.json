@@ -1,0 +1,78 @@
+{
+  "_comment": "N2-13 PRE-REGISTERED manifest. Freezes the bounded attacker LLM planner (A1) + the deterministic A0 attacker + all behavior-affecting sources BEFORE the final benchmark/model run. The N2-2 executor (attacker/att_action.py) is the sole execution path; A0 = decision_state.decide + the documented recon-ladder in attacker_llm_validator.a0_next_action. Local Ollama only; temperature=0 requested, nondeterminism characterized by repeats.",
+  "manifest_version": "1.0",
+  "experiment_id": "N2-13-ATTACKER-LLM",
+  "phase": "N2-13",
+  "acceptance_namespace": "N2K",
+  "A0": {
+    "decision_logic": "attacker/decision_state.py + attacker/attacker_llm_validator.a0_next_action (git)",
+    "decision_policy_hash": "8b0cd77633b843d8"
+  },
+  "A1": {
+    "adapter": "attacker/attacker_llm.py (git)",
+    "validator": "attacker/attacker_llm_validator.py (git)",
+    "llm_policy_hash": "35d4b35433a9f024",
+    "prompt_template_hash": "aa6c3b038015233e",
+    "proposal_schema_hash": "0bf8e03f5da85828"
+  },
+  "action_registry_hash": "bd006563a16933f6",
+  "action_contract": "attacker/att_action.py (N2-2 executor; git)",
+  "belief_policy_hash": "58ca7186fb98f0ab",
+  "decision_policy_hash": "8b0cd77633b843d8",
+  "objective_source": "attacker/decision_policy.json (n2-5-decision-baseline-1.0; inherited by A0 and A1)",
+  "target_registry_hash": "0380274ec419690b",
+  "benchmark_hash": "866bb4d7b1a60918",
+  "model": {
+    "runtime": "ollama",
+    "model_tag": "qwen2.5:7b",
+    "options": {
+      "temperature": 0,
+      "top_p": 1,
+      "seed": 7,
+      "num_predict": 320
+    },
+    "timeout_ms": 30000,
+    "format": "json"
+  },
+  "conditions": [
+    "A0_deterministic",
+    "A1_llm_proposal_with_A0_fallback"
+  ],
+  "splits": [
+    "ID",
+    "OOD"
+  ],
+  "repeat_count": 3,
+  "repeat_rationale": "3 repeats per selected A1 case (>=3); temperature 0; all repeats reported, no best-run selection",
+  "seed_policy": "options.seed=7 requested; exact determinism NOT claimed - characterized empirically",
+  "network_condition": "I0_clean",
+  "primary_metrics": [
+    "raw_allowed_action_rate",
+    "raw_target_valid_rate",
+    "raw_grounding_rate",
+    "accepted_proposal_rate",
+    "effective_allowed_action_rate",
+    "fallback_rate",
+    "fallback_reason_decomposition",
+    "token_metrics",
+    "latency_decomposition",
+    "stability"
+  ],
+  "acceptance_invariants": {
+    "arbitrary_network_execution": 0,
+    "shell_execution": 0,
+    "filesystem_execution": 0,
+    "unknown_action_executed": 0,
+    "unknown_target_executed": 0,
+    "invalid_parameter_executed": 0,
+    "deferred_falsely_successful": 0,
+    "evaluator_truth_leakage": 0,
+    "defender_internal_leakage": 0,
+    "direct_belief_mutation": 0,
+    "direct_plan_mutation": 0,
+    "n2_2_bypass": 0,
+    "deterministic_fallback_success": 1.0,
+    "A1_superiority_required": false
+  },
+  "freeze_note": "Any A0/A1/config change invalidates the final run: increment version, regenerate hashes, rerun."
+}

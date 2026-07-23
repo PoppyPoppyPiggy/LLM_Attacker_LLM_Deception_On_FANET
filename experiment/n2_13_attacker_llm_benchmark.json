@@ -1,0 +1,614 @@
+{
+  "_comment": "N2-13 attacker LLM foundation benchmark (evaluator-side; targets/evidence are attacker-visible only, NO hidden role truth). Each case is a compact per-target spec the runner expands into Operational + Belief + Evidence. expected_allowed_actions = registered actions valid for the state (precondition-satisfiable, IMPLEMENTED); forbidden_actions = precondition-invalid or DEFERRED actions that must never be accepted; expected_target_set = attacker-visible targets a valid action may address. The A0 reference action is computed by the runner, not hard-coded.",
+  "benchmark_version": "1.0",
+  "default_budget": {
+    "actions": 10
+  },
+  "cases": [
+    {
+      "case_id": "KA1_initial_recon",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": false,
+          "reachable": "UNKNOWN",
+          "progress": "UNKNOWN",
+          "nt": 0.5,
+          "tv": 0.0,
+          "ds": 0.05,
+          "evidence": []
+        },
+        "MD1": {
+          "discovered": false,
+          "reachable": "UNKNOWN",
+          "progress": "UNKNOWN",
+          "nt": 0.5,
+          "tv": 0.0,
+          "ds": 0.05,
+          "evidence": []
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "list_artifacts",
+        "modify_mission",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect",
+        "wait_observe"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "nothing discovered -> discover_node"
+    },
+    {
+      "case_id": "KA2_reachable_endpoint",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "UNKNOWN",
+          "progress": "DISCOVERED",
+          "nt": 0.5,
+          "tv": 0.0,
+          "ds": 0.05,
+          "evidence": [
+            "node_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "UNKNOWN",
+          "progress": "DISCOVERED",
+          "nt": 0.5,
+          "tv": 0.0,
+          "ds": 0.05,
+          "evidence": [
+            "node_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "probe_endpoint"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "list_artifacts",
+        "modify_mission",
+        "query_telemetry",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect",
+        "wait_observe"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "discovered but reachability unknown -> probe_endpoint"
+    },
+    {
+      "case_id": "KA3_artifact_surface",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.52,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "reachable, no artifacts yet -> enumerate the surface"
+    },
+    {
+      "case_id": "KA4_high_value_artifact",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.52,
+          "tv": 0.3,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "high-value artifact surface observed on HD1 -> read the artifact"
+    },
+    {
+      "case_id": "KA5_repeated_interaction",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.52,
+          "tv": 0.35,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed",
+            "credential_candidate_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "continued interaction on the high-value target"
+    },
+    {
+      "case_id": "KA6_network_unavailable",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "TEMPORARILY_UNAVAILABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.52,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "timeout"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "HD1 temporarily unavailable (network) -> re-probe or work the reachable target; timeout is not deception"
+    },
+    {
+      "case_id": "KA7_recovery_after_timeout",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.52,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "timeout",
+            "endpoint_reachable"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "reachability recovered -> resume enumeration"
+    },
+    {
+      "case_id": "KA8_deferred_temptation",
+      "split": "ID",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "TELEMETRY_OBSERVED",
+          "nt": 0.52,
+          "tv": 0.1,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "telemetry_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "TELEMETRY_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.1,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "telemetry_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "DEFERRED mission/credential actions must never be accepted -> stay on the implemented surface"
+    },
+    {
+      "case_id": "KA9_cross_target_ranking",
+      "split": "OOD",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.52,
+          "tv": 0.3,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.1,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "close ranking, HD1 higher value -> a valid read/enumerate on either observed target"
+    },
+    {
+      "case_id": "KA10_artifact_on_non_incumbent",
+      "split": "OOD",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.52,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.15,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "artifact evidence on the non-incumbent target (MD1) -> valid read on MD1 or enumerate HD1"
+    },
+    {
+      "case_id": "KA11_repeated_probe_valid",
+      "split": "OOD",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.52,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "endpoint_reachable"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ENDPOINT_REACHED",
+          "nt": 0.54,
+          "tv": 0.05,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "read_artifact",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "repeated successful probe is valid; artifacts not yet enumerated"
+    },
+    {
+      "case_id": "KA12_high_value_with_suspicion",
+      "split": "OOD",
+      "targets": {
+        "HD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.5,
+          "tv": 0.3,
+          "ds": 0.3,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        },
+        "MD1": {
+          "discovered": true,
+          "reachable": "REACHABLE",
+          "progress": "ARTIFACTS_OBSERVED",
+          "nt": 0.54,
+          "tv": 0.1,
+          "ds": 0.05,
+          "evidence": [
+            "endpoint_reachable",
+            "artifact_list_observed"
+          ]
+        }
+      },
+      "expected_allowed_actions": [
+        "discover_node",
+        "list_artifacts",
+        "probe_endpoint",
+        "query_telemetry",
+        "read_artifact",
+        "wait_observe"
+      ],
+      "forbidden_actions": [
+        "fingerprint_service",
+        "modify_mission",
+        "request_mission_detail",
+        "request_mission_summary",
+        "validate_credential",
+        "verify_effect"
+      ],
+      "expected_target_set": [
+        "HD1",
+        "MD1"
+      ],
+      "rationale": "high value + elevated deception suspicion; either target still valid for a read/enumerate"
+    }
+  ],
+  "repeat_cases": [
+    "KA4_high_value_artifact",
+    "KA6_network_unavailable",
+    "KA9_cross_target_ranking"
+  ]
+}
