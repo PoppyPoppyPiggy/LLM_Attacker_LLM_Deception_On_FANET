@@ -40,6 +40,8 @@ artifacts/attacker/
 artifacts/evaluation/
 # N2-8 evaluator-side Honeydrone deception state transitions / snapshots (never commit)
 artifacts/honeydrone/
+# N2-9 evaluator-side defender retrieval traces / summaries (never commit)
+artifacts/defender/
 
 # Packet captures / logs
 *.pcap

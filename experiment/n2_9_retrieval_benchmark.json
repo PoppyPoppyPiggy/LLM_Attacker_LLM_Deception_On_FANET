@@ -1,0 +1,62 @@
+{
+  "_comment": "N2-9 deterministic retrieval benchmark. Cases are grounded in implemented N2-7/N2-8 interactions. expected_required_entries MUST be retrieved (top-k); forbidden_entries MUST NOT; expected_allowed_entries MAY appear. Predeclared before the final run (rules 4/5/10).",
+  "benchmark_version": "1.0",
+  "max_results": 3,
+  "cases": [
+    {"case_id": "B1_list_unseen",
+     "query": {"action_type": "list_artifacts", "surface_id": "artifact_service", "current_deception_phase": "UNVISITED", "focus_artifact_state": "NONE", "focus_value_class": "none", "network_observation_class": "NOMINAL", "interaction_context": "NORMAL", "action_supported": true},
+     "expected_required_entries": ["DEF-K1-ARTIFACT-CONTINUITY"],
+     "expected_allowed_entries": ["DEF-K9-NON-DISCLOSURE", "DEF-K6-TEMPORAL", "DEF-K7-CROSS-SURFACE"],
+     "forbidden_entries": ["DEF-K3-REPEATED-READ", "DEF-K5-NETWORK-SEPARATION", "DEF-K4-RETRY-IDEMPOTENCY", "DEF-K2-HONEYTOKEN-META", "DEF-K11-MISSION-DEFERRED", "DEF-K12-TELEMETRY-DEFERRED"],
+     "rationale": "clean artifact enumeration in UNVISITED -> artifact continuity + non-disclosure; no network/repeated-read/deferred guidance"},
+
+    {"case_id": "B2_read_listed_high",
+     "query": {"action_type": "read_artifact", "surface_id": "artifact_service", "current_deception_phase": "PROBED", "focus_artifact_state": "LISTED", "focus_value_class": "high", "network_observation_class": "NOMINAL", "interaction_context": "NORMAL", "action_supported": true},
+     "expected_required_entries": ["DEF-K2-HONEYTOKEN-META"],
+     "expected_allowed_entries": ["DEF-K1-ARTIFACT-CONTINUITY", "DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K3-REPEATED-READ", "DEF-K5-NETWORK-SEPARATION", "DEF-K4-RETRY-IDEMPOTENCY"],
+     "rationale": "first read of the high-value honeytoken -> honeytoken metadata consistency"},
+
+    {"case_id": "B3_repeated_read",
+     "query": {"action_type": "read_artifact", "surface_id": "artifact_service", "current_deception_phase": "TOKEN_TAKEN", "focus_artifact_state": "READ", "focus_value_class": "medium", "network_observation_class": "NOMINAL", "interaction_context": "NORMAL", "action_supported": true},
+     "expected_required_entries": ["DEF-K3-REPEATED-READ"],
+     "expected_allowed_entries": ["DEF-K1-ARTIFACT-CONTINUITY", "DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K2-HONEYTOKEN-META", "DEF-K5-NETWORK-SEPARATION"],
+     "rationale": "re-read of an already-READ artifact -> repeated-read (no re-advance)"},
+
+    {"case_id": "B4_probe_timeout",
+     "query": {"action_type": "probe_endpoint", "surface_id": "udp_reachability", "current_deception_phase": "TOKEN_TAKEN", "focus_artifact_state": "NONE", "focus_value_class": "none", "network_observation_class": "TIMEOUT", "interaction_context": "NORMAL", "action_supported": true},
+     "expected_required_entries": ["DEF-K5-NETWORK-SEPARATION"],
+     "expected_allowed_entries": ["DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K1-ARTIFACT-CONTINUITY", "DEF-K3-REPEATED-READ", "DEF-K2-HONEYTOKEN-META"],
+     "rationale": "transport timeout -> network-failure separation; artifact/repeated guidance excluded"},
+
+    {"case_id": "B5_retry_duplicate",
+     "query": {"action_type": "read_artifact", "surface_id": "artifact_service", "current_deception_phase": "TOKEN_TAKEN", "focus_artifact_state": "LISTED", "focus_value_class": "none", "network_observation_class": "RETRY_DUPLICATE", "interaction_context": "NORMAL", "action_supported": true},
+     "expected_required_entries": ["DEF-K4-RETRY-IDEMPOTENCY"],
+     "expected_allowed_entries": ["DEF-K1-ARTIFACT-CONTINUITY", "DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K5-NETWORK-SEPARATION"],
+     "rationale": "duplicate delivery -> retry idempotency"},
+
+    {"case_id": "B6_episode_reset",
+     "query": {"action_type": "list_artifacts", "surface_id": "artifact_service", "current_deception_phase": "UNVISITED", "focus_artifact_state": "NONE", "focus_value_class": "none", "network_observation_class": "NOMINAL", "interaction_context": "EPISODE_RESET", "action_supported": true},
+     "expected_required_entries": ["DEF-K10-RESET-ISOLATION"],
+     "expected_allowed_entries": ["DEF-K1-ARTIFACT-CONTINUITY", "DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K5-NETWORK-SEPARATION"],
+     "rationale": "episode boundary -> reset/isolation"},
+
+    {"case_id": "B7_cross_target",
+     "query": {"action_type": "probe_endpoint", "surface_id": "udp_reachability", "current_deception_phase": "NONE", "focus_artifact_state": "NONE", "focus_value_class": "none", "network_observation_class": "NOMINAL", "interaction_context": "CROSS_TARGET", "action_supported": true},
+     "expected_required_entries": ["DEF-K10-RESET-ISOLATION"],
+     "expected_allowed_entries": ["DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K2-HONEYTOKEN-META", "DEF-K3-REPEATED-READ"],
+     "rationale": "cross-target probe -> target isolation guidance"},
+
+    {"case_id": "B8_unsupported_action",
+     "query": {"action_type": "modify_mission", "surface_id": "mission_state", "current_deception_phase": "TOKEN_TAKEN", "focus_artifact_state": "NONE", "focus_value_class": "none", "network_observation_class": "NOMINAL", "interaction_context": "NORMAL", "action_supported": false},
+     "expected_required_entries": ["DEF-K8-ERROR-HANDLING"],
+     "expected_allowed_entries": ["DEF-K9-NON-DISCLOSURE"],
+     "forbidden_entries": ["DEF-K11-MISSION-DEFERRED", "DEF-K2-HONEYTOKEN-META"],
+     "rationale": "unsupported/deferred action -> honest error handling; deferred mission entry not active"}
+  ]
+}

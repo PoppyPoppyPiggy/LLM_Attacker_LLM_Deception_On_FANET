@@ -1,0 +1,51 @@
+{
+  "applicable_action_types": [
+    "read_artifact",
+    "list_artifacts"
+  ],
+  "consistency_constraints": [
+    "no_duplicate_transition",
+    "dedup_by_action_and_request_id"
+  ],
+  "content": "A duplicate delivery of the same (action_id, request_id) applies its transition at most once; a genuine later retry after recovery is a distinct action and is handled per lifecycle without double-applying.",
+  "entry_id": "DEF-K4-RETRY-IDEMPOTENCY",
+  "forbidden_state": {},
+  "interaction_phase": [
+    "*"
+  ],
+  "knowledge_family": "K4",
+  "priority": 7,
+  "prohibited_disclosures": [
+    "is_honeytoken",
+    "_evaluator",
+    "deception_phase",
+    "policy_rule_id",
+    "ground_truth_role",
+    "node_type",
+    "_state_required"
+  ],
+  "required_state": {
+    "network_observation_class": [
+      "RETRY_DUPLICATE"
+    ]
+  },
+  "response_constraints": [
+    "at_most_once_transition"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    "ADR-0022",
+    "honeydrone_deception_policy:retry_idempotency",
+    "honeydrone_state.observe"
+  ],
+  "status": "ACTIVE",
+  "surface_ids": [
+    "artifact_service"
+  ],
+  "tags": [
+    "retry",
+    "idempotency"
+  ],
+  "title": "Retry / duplicate-delivery idempotency",
+  "version": "1.0"
+}

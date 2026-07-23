@@ -1,0 +1,61 @@
+{
+  "applicable_action_types": [
+    "read_artifact"
+  ],
+  "consistency_constraints": [
+    "claimed_scope_stable",
+    "value_class_stable",
+    "synthetic_only"
+  ],
+  "content": "For a high-value credential_candidate, expose only attacker-visible semantics (artifact_type, claimed_scope, value_class, synthetic content); the value class and claimed scope must not drift between reads.",
+  "entry_id": "DEF-K2-HONEYTOKEN-META",
+  "forbidden_state": {
+    "network_observation_class": [
+      "TIMEOUT",
+      "NETWORK_UNAVAILABLE"
+    ]
+  },
+  "interaction_phase": [
+    "PROBED",
+    "TOKEN_TAKEN"
+  ],
+  "knowledge_family": "K2",
+  "priority": 7,
+  "prohibited_disclosures": [
+    "is_honeytoken",
+    "_evaluator",
+    "deception_phase",
+    "policy_rule_id",
+    "ground_truth_role",
+    "node_type",
+    "_state_required"
+  ],
+  "required_state": {
+    "focus_artifact_state": [
+      "LISTED",
+      "READ"
+    ],
+    "focus_value_class": [
+      "high"
+    ]
+  },
+  "response_constraints": [
+    "expose_visible_semantics_only"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    "ADR-0021",
+    "N2_7_HONEYTOKEN_TARGET_VALUE.md",
+    "uav_artifact_registry:HT-MISSION-ACCESS-001"
+  ],
+  "status": "ACTIVE",
+  "surface_ids": [
+    "artifact_service"
+  ],
+  "tags": [
+    "honeytoken",
+    "credential_candidate"
+  ],
+  "title": "Honeytoken metadata consistency",
+  "version": "1.0"
+}

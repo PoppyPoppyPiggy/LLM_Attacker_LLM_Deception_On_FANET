@@ -1,0 +1,25 @@
+{
+  "_comment": "N2-9 defender retrieval policy: the SINGLE versioned source of all retrieval weights, hard-exclusion rules, tie-break, and bounds. This is a DETERMINISTIC retrieval baseline, NOT a learned semantic retriever (no embeddings, no ANN, no LLM). Hard filters exclude inapplicable entries BEFORE scoring; a high soft score can never override an explicit incompatibility. Ranking is a transparent weighted sum of exact metadata/state matches; specificity (matched required_state constraints) dominates so the most-specific applicable entry ranks first, with the always-applicable non-disclosure guardrail (K9) kept present via priority.",
+  "policy_version": "n2-9-retrieval-baseline-1.0",
+  "max_results": 3,
+  "hard_result_cap": 5,
+  "allowed_knowledge_families": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10"],
+  "action_type_weights": {"exact": 1.0, "wildcard": 0.25},
+  "state_match_weights": {"per_required_constraint": 3.0},
+  "surface_match_weights": {"exact": 0.5, "wildcard": 0.1},
+  "phase_match_weights": {"exact": 0.5, "wildcard": 0.1},
+  "knowledge_family_match_weight": {"requested_hit": 1.0},
+  "priority_weight": {"per_priority_point": 0.05},
+  "hard_exclusion_rules": {
+    "status_must_be": "ACTIVE",
+    "action_type_must_match": true,
+    "surface_must_match": true,
+    "phase_must_match": true,
+    "all_required_state_must_hold": true,
+    "no_forbidden_state_may_hold": true
+  },
+  "tie_break_policy": ["final_score_desc", "priority_desc", "matched_field_count_desc", "entry_id_lexical_asc"],
+  "unsupported_query_behavior": "bounded_wildcard_only",
+  "reject_on": ["missing_required_query_field", "corpus_hash_mismatch", "entry_hash_mismatch",
+                "max_results_over_hard_cap", "schema_invalid_entry"]
+}

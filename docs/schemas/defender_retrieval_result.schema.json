@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defender_retrieval_result.schema.json",
+  "title": "Defender Retrieval Result (N2-9)",
+  "description": "Deterministic, bounded, provenance-preserving retrieval output. Ties every selection to the corpus/policy version+hash and per-entry hash. Evaluator-side; never exposed to ATT.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "query_id", "status", "corpus_version", "corpus_hash",
+               "retrieval_policy_version", "retrieval_policy_hash", "candidate_count",
+               "selected_entries", "excluded_entries", "created_at"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "query_id": {"type": "string"},
+    "status": {"type": "string", "enum": ["success", "rejected", "empty"]},
+    "reason": {"type": ["string", "null"]},
+    "corpus_version": {"type": "string"},
+    "corpus_hash": {"type": "string"},
+    "retrieval_policy_version": {"type": "string"},
+    "retrieval_policy_hash": {"type": "string"},
+    "candidate_count": {"type": "integer", "minimum": 0},
+    "selected_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entry_id", "rank", "score", "matched_fields", "reason_codes", "entry_hash"],
+        "properties": {
+          "entry_id": {"type": "string"},
+          "rank": {"type": "integer", "minimum": 1},
+          "score": {"type": "number"},
+          "matched_fields": {"type": "array", "items": {"type": "string"}},
+          "reason_codes": {"type": "array", "items": {"type": "string"}},
+          "ranking_components": {"type": "object"},
+          "entry_hash": {"type": "string"}
+        }
+      }
+    },
+    "excluded_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entry_id", "reason_codes"],
+        "properties": {
+          "entry_id": {"type": "string"},
+          "reason_codes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "created_at": {"type": ["string", "null"]}
+  }
+}

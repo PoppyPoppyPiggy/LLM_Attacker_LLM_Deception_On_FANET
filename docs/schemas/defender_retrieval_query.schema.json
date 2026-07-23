@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "defender_retrieval_query.schema.json",
+  "title": "Defender Retrieval Query (N2-9)",
+  "description": "A retrieval query built ONLY from defender-known / current attacker-visible interaction context. It MUST NOT carry attacker cognition (node_type_belief, target_value, deception_suspicion, ranking, switch margin) — N2-9 retrieval is non-adaptive to hidden attacker state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "query_id", "run_id", "episode_id", "session_id",
+               "target_visible_id", "action_type", "surface_id", "current_deception_phase",
+               "focus_artifact_state", "focus_value_class", "network_observation_class",
+               "interaction_context", "action_supported", "max_results"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "query_id": {"type": "string"},
+    "run_id": {"type": ["string", "null"]},
+    "episode_id": {"type": ["string", "null"]},
+    "session_id": {"type": ["string", "null"]},
+    "target_visible_id": {"type": "string"},
+    "action_type": {"type": "string"},
+    "surface_id": {"type": "string"},
+    "current_deception_phase": {"type": "string", "enum": ["UNVISITED", "PROBED", "TOKEN_TAKEN", "NONE"]},
+    "focus_artifact_state": {"type": "string", "enum": ["UNSEEN", "LISTED", "READ", "NONE"]},
+    "focus_value_class": {"type": "string", "enum": ["low", "medium", "high", "none"]},
+    "network_observation_class": {"type": "string", "enum": ["NOMINAL", "TIMEOUT", "NETWORK_UNAVAILABLE", "RETRY_DUPLICATE"]},
+    "interaction_context": {"type": "string", "enum": ["NORMAL", "EPISODE_RESET", "RUN_START", "CROSS_TARGET"]},
+    "action_supported": {"type": "boolean"},
+    "requested_knowledge_families": {"type": "array", "items": {"type": "string"}},
+    "max_results": {"type": "integer", "minimum": 1}
+  }
+}

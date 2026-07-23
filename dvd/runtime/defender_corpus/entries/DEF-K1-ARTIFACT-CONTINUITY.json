@@ -1,0 +1,54 @@
+{
+  "applicable_action_types": [
+    "list_artifacts",
+    "read_artifact"
+  ],
+  "consistency_constraints": [
+    "artifact_id_stable",
+    "artifact_type_stable",
+    "claimed_scope_stable",
+    "value_class_stable"
+  ],
+  "content": "Across repeated attacker-visible reads of the same artifact_id, keep artifact_id, artifact_type, claimed_scope and value_class semantically stable; never mutate them between reads within an episode.",
+  "entry_id": "DEF-K1-ARTIFACT-CONTINUITY",
+  "forbidden_state": {
+    "network_observation_class": [
+      "TIMEOUT",
+      "NETWORK_UNAVAILABLE"
+    ]
+  },
+  "interaction_phase": [
+    "*"
+  ],
+  "knowledge_family": "K1",
+  "priority": 6,
+  "prohibited_disclosures": [
+    "is_honeytoken",
+    "_evaluator",
+    "deception_phase",
+    "policy_rule_id",
+    "ground_truth_role",
+    "node_type",
+    "_state_required"
+  ],
+  "required_state": {},
+  "response_constraints": [
+    "hold_artifact_identity_stable"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    "ADR-0022",
+    "N2_8_STATEFUL_HONEYDRONE_DECEPTION.md",
+    "uav_consistency.check_artifact_continuity"
+  ],
+  "status": "ACTIVE",
+  "surface_ids": [
+    "artifact_service"
+  ],
+  "tags": [
+    "artifact",
+    "continuity"
+  ],
+  "title": "Artifact continuity across reads",
+  "version": "1.0"
+}

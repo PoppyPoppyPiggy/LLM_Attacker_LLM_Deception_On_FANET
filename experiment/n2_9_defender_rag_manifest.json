@@ -1,0 +1,53 @@
+{
+  "_comment": "N2-9 PRE-REGISTERED manifest. Freezes every behavior-affecting static input (corpus, retrieval policy, schemas, benchmark, and the N2-8 inputs it integrates with) BEFORE the final benchmark/live run. Hash = sha256(json.dumps(sort_keys))[:16]. Retrieval-implementation source is not JSON-hashed; it is pinned by Git commit identity (documented, per structure-rules hash-coverage note).",
+  "manifest_version": "1.0",
+  "experiment_id": "N2-9-DEFENDER-RAG",
+  "phase": "N2-9",
+  "acceptance_namespace": "N2R",
+  "corpus_version": "1.0",
+  "corpus_hash": "e46e27ad7e51d421",
+  "corpus_manifest_hash": "cc659fa719bc1bbd",
+  "corpus_entry_hashes": {
+    "DEF-K1-ARTIFACT-CONTINUITY": "a4bb8c57e88e9ed0",
+    "DEF-K10-RESET-ISOLATION": "ed753013d71c8daa",
+    "DEF-K11-MISSION-DEFERRED": "a0ee58a33f04b591",
+    "DEF-K12-TELEMETRY-DEFERRED": "1e8439706cbe55b3",
+    "DEF-K2-HONEYTOKEN-META": "fe01ea5cb86bba90",
+    "DEF-K3-REPEATED-READ": "13cab26b8788877a",
+    "DEF-K4-RETRY-IDEMPOTENCY": "91a1b1c002b71061",
+    "DEF-K5-NETWORK-SEPARATION": "663315e20234090e",
+    "DEF-K6-TEMPORAL": "50af21c8cbb73de9",
+    "DEF-K7-CROSS-SURFACE": "608b9ba5f049f535",
+    "DEF-K8-ERROR-HANDLING": "cb50e6e00385dc69",
+    "DEF-K9-NON-DISCLOSURE": "82565c6280828741"
+  },
+  "retrieval_policy_version": "n2-9-retrieval-baseline-1.0",
+  "retrieval_policy_hash": "4f51fcfe6c344886",
+  "deception_policy_version": "n2-8-stateful-deception-1.0",
+  "deception_policy_hash": "386b4c9e67723dc1",
+  "artifact_registry_hash": "74e05cedb80ba356",
+  "action_registry_hash": "bd006563a16933f6",
+  "belief_policy_hash": "58ca7186fb98f0ab",
+  "decision_policy_hash": "8b0cd77633b843d8",
+  "state_schema_hash": "41a1651743f9e69e",
+  "corpus_entry_schema_hash": "c8c788e47f8f99ca",
+  "retrieval_query_schema_hash": "65743bb7ac0f9cf7",
+  "retrieval_result_schema_hash": "cd2379bc9da74f01",
+  "benchmark_hash": "561d9961554c7a54",
+  "retrieval_implementation": "dvd/runtime/defender_retrieval.py (pinned by git commit)",
+  "consumer_implementation": "dvd/runtime/defender_knowledge_consumer.py (pinned by git commit)",
+  "acceptance_thresholds": {
+    "required_entry_recall": 1.0,
+    "forbidden_entry_retrieval_count": 0,
+    "deterministic_replay_consistency": 1.0,
+    "top1_exact_match_single_rule_cases": 1.0,
+    "hard_result_cap": 5
+  },
+  "live_condition": {
+    "name": "R6_live_clean",
+    "network_schedule": "I0_clean",
+    "target": "HD1",
+    "note": "retrieval-guided rule-based consumer over the committed N2-8 sequential artifact interactions; must preserve N2-8 state trajectory (equivalence)"
+  },
+  "freeze_note": "No corpus/policy/threshold edited after observing results; any change increments the version, regenerates hashes, and reruns validation."
+}
