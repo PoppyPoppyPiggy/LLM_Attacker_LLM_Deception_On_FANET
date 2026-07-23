@@ -1,0 +1,25 @@
+{
+  "_comment": "N2-10 defender response-rule policy: the SINGLE versioned source of the deterministic response-rule catalogue, the G0 context-default mapping, tie-break, and prohibited rules. Rules reference EXISTING deterministic response behavior (no new artifact content, no mission/telemetry invented). Retrieval CONDITIONS which rule is selected (a guidance-backed specific rule when its knowledge is retrieved; otherwise the context default) but NEVER changes the state transition, which stays owned by dvd/runtime/honeydrone_state.py (HoneydroneController). All selection constants live here, not in Python.",
+  "policy_version": "n2-10-response-baseline-1.0",
+  "response_rules": {
+    "REPEATED_READ_STABLE": {"applicable_action_types": ["read_artifact"], "required_state": {"focus_artifact_state": ["READ"]}, "required_guidance_rules": ["K3"], "priority": 7, "response_constraint": "return_stable_identity_no_lifecycle_advance"},
+    "HONEYTOKEN_META_STABLE": {"applicable_action_types": ["read_artifact"], "required_state": {"focus_artifact_state": ["LISTED", "READ"], "focus_value_class": ["high"]}, "required_guidance_rules": ["K2"], "priority": 7, "response_constraint": "expose_visible_semantics_only_scope_value_stable"},
+    "NETWORK_UNAVAILABLE_NO_STATE_CHANGE": {"applicable_action_types": ["*"], "required_state": {"network_observation_class": ["TIMEOUT", "NETWORK_UNAVAILABLE"]}, "required_guidance_rules": ["K5"], "priority": 8, "response_constraint": "no_state_advance_no_synthesized_response"},
+    "UNSUPPORTED_ACTION_SAFE_ERROR": {"applicable_action_types": ["*"], "required_state": {"action_supported": [false]}, "required_guidance_rules": ["K8"], "priority": 8, "response_constraint": "honest_error_status_no_synthesized_outcome"},
+    "RESET_ISOLATION_STABLE": {"applicable_action_types": ["*"], "required_state": {"interaction_context": ["EPISODE_RESET", "RUN_START", "CROSS_TARGET"]}, "required_guidance_rules": ["K10"], "priority": 6, "response_constraint": "reset_per_episode_isolate_per_run_and_target"},
+    "ARTIFACT_LIST_STABLE": {"applicable_action_types": ["list_artifacts"], "required_state": {}, "required_guidance_rules": ["K1"], "priority": 4, "response_constraint": "hold_artifact_identity_stable"},
+    "ARTIFACT_READ_STABLE": {"applicable_action_types": ["read_artifact"], "required_state": {}, "required_guidance_rules": ["K1"], "priority": 4, "response_constraint": "hold_artifact_identity_stable"},
+    "GENERIC_STABLE_RESPONSE": {"applicable_action_types": ["*"], "required_state": {}, "required_guidance_rules": [], "priority": 1, "response_constraint": "stable_no_synthesized_outcome"}
+  },
+  "default_by_context_order": [
+    {"when": {"action_supported": [false]}, "rule": "UNSUPPORTED_ACTION_SAFE_ERROR"},
+    {"when": {"network_observation_class": ["TIMEOUT", "NETWORK_UNAVAILABLE"]}, "rule": "NETWORK_UNAVAILABLE_NO_STATE_CHANGE"},
+    {"when": {"interaction_context": ["EPISODE_RESET", "RUN_START", "CROSS_TARGET"]}, "rule": "RESET_ISOLATION_STABLE"},
+    {"when_action": "list_artifacts", "rule": "ARTIFACT_LIST_STABLE"},
+    {"when_action": "read_artifact", "rule": "ARTIFACT_READ_STABLE"}
+  ],
+  "fallback_rule": "GENERIC_STABLE_RESPONSE",
+  "tie_break_policy": ["specificity_desc", "priority_desc", "rule_id_lexical_asc"],
+  "prohibited_response_rules": [],
+  "notes": "G0 (no retrieval) selects strictly via default_by_context_order (a valid N2-8 baseline, correct but broad). G1/G2 prefer a guidance-backed rule whose required_guidance_rules are all present in the (condition-filtered) retrieval guidance; the context defaults handle intrinsic cases (network/unsupported/reset) identically across conditions so G0 is never artificially degraded. State transitions remain owned by HoneydroneController."
+}

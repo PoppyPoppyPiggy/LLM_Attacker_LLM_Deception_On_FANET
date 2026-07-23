@@ -1,0 +1,16 @@
+{
+  "_comment": "N2-10 retrieval-ablation condition config. The THREE conditions differ ONLY in retrieval coverage; they share the same committed corpus (dvd/runtime/defender_corpus/, corpus_hash e46e27ad7e51d421) — the corpus files are NEVER edited between runs. G1's partial coverage is imposed by filtering the retrieved guidance to allowed_knowledge_families (a reproducible, documented condition), NOT by deleting corpus entries. Conditions are pre-declared before the final experiment.",
+  "conditions_version": "n2-10-conditions-1.0",
+  "conditions": {
+    "G0": {"label": "NO_RETRIEVAL", "retrieval_enabled": false,
+           "note": "the N2-8 deterministic baseline: response-rule selection uses only default_by_context_order (no corpus retrieval)"},
+    "G1": {"label": "PARTIAL_RETRIEVAL", "retrieval_enabled": true,
+           "allowed_knowledge_families": ["K1", "K3", "K4", "K5", "K8", "K9"],
+           "excluded_knowledge_families": ["K2", "K6", "K7", "K10"],
+           "note": "reproducible restricted coverage: continuity/repeated-read/retry/network/error/non-disclosure available; specialized honeytoken-metadata (K2), temporal (K6), cross-surface (K7) and reset (K10) knowledge withheld -> those cases fall back to context defaults"},
+    "G2": {"label": "FULL_RETRIEVAL", "retrieval_enabled": true,
+           "allowed_knowledge_families": ["K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10"],
+           "excluded_knowledge_families": [],
+           "note": "all ACTIVE corpus families allowed by the current interaction"}
+  }
+}
