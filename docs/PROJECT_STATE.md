@@ -42,13 +42,13 @@ The full placement contract lives in
 |---|---|
 | Branch | `feat/a3-multi-uav` |
 | Pinned upstream DVD | `d757a31aa7da091c1ee1d649efcd0b3d6ba28580` (pristine) |
-| Latest committed phase | **N2-15** (Controlled Attacker × Defender Factorial) — `788674a8ffa0ea8635344d5742157c7ac5e46965` — **PASS-COMMITTED** (six cells A0/A1 × H2/H3/H4 via one common engine + canonical defender context + attacker-visible defender-effect pathway, ADR 0027; hermetic + real-model + real-pod six-cell matrix all invariants pass; large attacker main effect, null defender environment-state differential) |
-| Prior PASS-COMMITTED phase | **N2-14** — `56f5036` (controlled attacker LLM evaluation) |
-| PRE-N2-15 audit | **COMMITTED** `b6f92e6` — READY (COMMON-ENGINE-REQUIRED); `docs/PRE_N2_15_TECHNICAL_DEBT_AUDIT.md` |
-| PRE-N2-16 OMNeT/FANET gate | **PASS-COMMITTED** `cb61f9b` — READY; `docs/PRE_N2_16_OMNET_FANET_EXECUTION_GATE.md` (OMNeT++ 6.0.3/INET 4.5 executed, same-seed reproducible, converter deterministic, fresh I2 = A4_I2 on ATT:MD1 [15.5,16.0], no ATT:HD1 partition; relevance VALID-BUT-INDIRECT) |
-| Current activity | **N2-16 — FANET Robustness Factor** — extends the frozen N2-15 factorial with ONE network factor {I0 clean, I2 M1-derived transient} → 12 cells; infrastructure/evaluation only, no mechanism changes |
-| Next planned phase | **N2-16** — FANET Robustness Factor (A0/A1 × H2/H3/H4 × Network {I0,I2}) — `PLANNED` |
-| Repo tests | 565 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Latest committed phase | **N2-16** (FANET Robustness Factor) — `2b843e052f0a01d98f9f95906c3a90ac1caa463c` — **PASS-COMMITTED** (12 cells A0/A1 × H2/H3/H4 × I0/I2 over the byte-identical N2-15 engine + network adapter; hermetic + real-model + real-pod 12-cell matrix all invariants pass; network **VALID-BUT-INDIRECT** — I2 impairs ATT→MD1, attacker pursues HD1 → ~null ITT, 1/18 I2 episodes exposed, A0 cells I0==I2 byte-identical) |
+| Prior PASS-COMMITTED phase | **N2-15** — `788674a` (controlled attacker × defender factorial, ADR 0027) |
+| PRE-N2-15 audit | **COMMITTED** `b6f92e6` — READY; `docs/PRE_N2_15_TECHNICAL_DEBT_AUDIT.md` |
+| PRE-N2-16 OMNeT/FANET gate | **PASS-COMMITTED** `1e67c49` — READY; `docs/PRE_N2_16_OMNET_FANET_EXECUTION_GATE.md` (OMNeT++ 6.0.3/INET 4.5 executed, same-seed reproducible, converter deterministic, fresh I2 = A4_I2 on ATT:MD1 [15.5,16.0], no ATT:HD1 partition; VALID-BUT-INDIRECT) |
+| Current activity | **N2-17 — Attacker Model Capacity Factor** — Qwen2.5 parameter-scale factor (0.5B/1.5B/7B/14B) under the same frozen A1 planner/prompt/validator, fixed defender H3 + network I0; tests whether the 7B conservatism is parameter-scale-sensitive. Namespace **N2M** |
+| Next planned phase | **N2-18** — Final Factor Decision (synthesis vs one final factor) — `PLANNED`; `docs/CLAUDE_HANDOFF_N2_18_FINAL_FACTOR_DECISION.md` |
+| Repo tests | 586 pass (0 fail); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
@@ -79,8 +79,9 @@ Status vocabulary: `PLANNED` · `IMPLEMENTED-UNCOMMITTED` · `PASS-COMMITTED` ·
 | N2-13 (attacker LLM foundation) | PASS-COMMITTED | `8a5d47f` | `N2_13_ATTACKER_LLM_FOUNDATION.md` | 0026 | `test_attacker_llm_contract` | N2K |
 | N2-14 (attacker LLM evaluation) | **PASS-COMMITTED** | `56f5036` | `N2_14_ATTACKER_LLM_EVALUATION.md` | — (eval; no ADR) | `test_attacker_llm_evaluation_contract` | N2W |
 | N2-15 (attacker×defender factorial) | **PASS-COMMITTED** | `788674a` | `N2_15_ATTACKER_DEFENDER_FACTORIAL.md` | `0027` | `test_attacker_defender_factorial_contract` | N2X |
-| PRE-N2-16 (OMNeT/FANET gate) | **PASS-COMMITTED** | `cb61f9b` | `PRE_N2_16_OMNET_FANET_EXECUTION_GATE.md` | — (gate) | `test_pre_n2_16_omnet_fanet_execution_contract` | P16O |
-| N2-16 (network robustness factor) | PLANNED | — | `N2_16_FANET_ROBUSTNESS_FACTOR.md` *(planned)* | — (eval) *(planned)* | `test_fanet_robustness_factor_contract` *(planned)* | N2F |
+| PRE-N2-16 (OMNeT/FANET gate) | **PASS-COMMITTED** | `1e67c49` | `PRE_N2_16_OMNET_FANET_EXECUTION_GATE.md` | — (gate) | `test_pre_n2_16_omnet_fanet_execution_contract` | P16O |
+| N2-16 (network robustness factor) | **PASS-COMMITTED** | `2b843e0` | `N2_16_FANET_ROBUSTNESS_FACTOR.md` | — (eval; no ADR) | `test_fanet_robustness_factor_contract` | N2F |
+| N2-17 (attacker model capacity) | PLANNED | — | `N2_17_ATTACKER_MODEL_CAPACITY.md` *(planned)* | — (eval) *(planned)* | `test_attacker_model_capacity_contract` *(planned)* | **N2M** (N2C is taken by N2-2) |
 
 > Commit SHAs are verified from `git log`, not memory. A phase is marked committed only after its commit exists.
 
@@ -142,15 +143,15 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
-**N2-15 PASS-COMMITTED (`788674a`); PRE-N2-16 OMNeT/FANET gate PASS-COMMITTED (`cb61f9b`, READY).** The
-active phase is **N2-16 — FANET Robustness Factor**: extend the frozen N2-15 attacker × defender
-factorial with ONE controlled network factor {I0 clean pass-through, I2 M1-derived transient FANET
-impairment} → 12 cells (A0/A1 × H2/H3/H4 × I0/I2), over the SAME common engine. Infrastructure/
-evaluation only — **no** scientific mechanism (A0/A1, belief/decision, H2/H3/H4, retrieval/response) is
-modified; no ATT→HD1 partition is manufactured. I2 is **VALID-BUT-INDIRECT** (impairs ATT→MD1, not the
-HD1 deception path), so the network effect on Honeytoken interaction may legitimately be weak/null;
-treatment **assignment** and actual **attacker exposure** are recorded separately (ITT + exposure-
-conditioned). Namespace **N2F**. See `docs/CLAUDE_HANDOFF_N2_16_FANET_ROBUSTNESS_FACTOR.md`.
+**N2-16 PASS-COMMITTED (`2b843e0`); PRE-N2-16 gate PASS-COMMITTED (`1e67c49`).** The active phase is
+**N2-17 — Attacker Model Capacity Factor**: hold the frozen A1 bounded planner (prompt/policy/validator/
+A0 fallback), defender **H3** (deterministic full retrieval), and network **I0** clean fixed, and vary
+ONLY the Qwen2.5 parameter scale (0.5B / 1.5B / 7B / 14B) to test whether the observed 7B conservatism
+is parameter-scale-sensitive. No prompt/mechanism tuning; quantization audited and any confound flagged.
+**Namespace N2M** (the task suggested N2C, but N2C is already the committed N2-2 action-contract
+namespace — reusing it would collide, so N2M is used). After N2-17, **N2-18 — Final Factor Decision**
+(synthesis vs one final factor; do not auto-add a factor) per
+`docs/CLAUDE_HANDOFF_N2_18_FINAL_FACTOR_DECISION.md`.
 
 ## Cross-links
 
