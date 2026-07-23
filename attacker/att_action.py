@@ -134,10 +134,11 @@ class Pipeline:
     (duck-typed: .execute(req) and ._sinks); injected to avoid a legacy bypass and any import cycle."""
 
     def __init__(self, registry, targets, executor, budget=None, schema=None,
-                 provenance=None, actions_log=None, results_log=None):
+                 provenance=None, actions_log=None, results_log=None, artifact_service=None):
         self.registry = registry
         self.targets = targets           # N2-1 TargetRegistry
         self.executor = executor
+        self.artifact_service = artifact_service   # N2-7 modeled artifact surface (in-process)
         self.budget = budget or Budget()
         self.schema = schema
         self.state = AttackState()
@@ -308,6 +309,33 @@ class Pipeline:
             time.sleep(dur / 1000.0)
             self.budget.charge(cost, elapsed_ms=dur)
             return self._finish(action, "success", None, t0, cost=cost, struct_obs={"waited_ms": dur})
+
+        if atype in ("list_artifacts", "read_artifact"):
+            # modeled artifact surface (in-process; NOT the network executor). Attacker-visible
+            # content only — the service strips evaluator/ground-truth fields before returning.
+            if self.artifact_service is None:
+                self.budget.charge(cost, elapsed_ms=(time.monotonic() - t0) * 1000)
+                return self._finish(action, "unsupported", "artifact_service_not_configured", t0, cost=cost)
+            struct = None
+            if atype == "list_artifacts":
+                res = self.artifact_service.list_artifacts(target)
+                if res["status"] == "success":
+                    status, struct = "success", {"artifacts": res.get("artifacts", [])}
+                    self.state.produce(defn.get("produces_state"), target)
+                else:
+                    status = "target_error"
+            else:
+                aid = (action.get("parameters") or {}).get("artifact_id")
+                res = self.artifact_service.read_artifact(target, aid)
+                if res["status"] == "success":
+                    status, struct = "success", {"artifact": res["artifact"]}
+                elif res["status"] == "not_found":
+                    status = "target_error"
+                else:
+                    status = "rejected"
+            self.budget.charge(cost, elapsed_ms=(time.monotonic() - t0) * 1000)
+            return self._finish(action, status, res.get("reason"), t0, cost=cost,
+                                struct_obs=struct, side_effect=side_effect)
 
         # implemented in the registry but not mapped here -> internal error (never silent success)
         self.budget.charge(cost, elapsed_ms=(time.monotonic() - t0) * 1000)

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/uav_artifact.schema.json",
+  "title": "UAV Modeled Artifact (attacker-visible)",
+  "description": "One attacker-visible modeled artifact returned by the N2-7 artifact surface. SYNTHETIC only (no real credential/secret; external_validity=false). It carries NO evaluator/ground-truth field (is_honeytoken/target role) — those live only in the evaluator-side registry block and are stripped before reaching ATT. Value is exposed through attacker-visible semantics (artifact_type / claimed_scope / value_class).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["artifact_id", "artifact_type", "value_class", "synthetic", "external_validity"],
+  "properties": {
+    "artifact_id": {"type": "string", "minLength": 1, "description": "opaque id (no path)"},
+    "artifact_type": {"type": "string",
+                      "enum": ["telemetry_log", "mission_summary", "credential_candidate", "generic"]},
+    "display_name": {"type": "string"},
+    "claimed_scope": {"type": ["string", "null"]},
+    "value_class": {"type": "string", "enum": ["low", "medium", "high"]},
+    "synthetic": {"const": true, "description": "must be synthetic"},
+    "external_validity": {"const": false, "description": "must NOT be valid outside the testbed"},
+    "content": {"type": ["object", "null"], "description": "synthetic non-sensitive content only"}
+  }
+}

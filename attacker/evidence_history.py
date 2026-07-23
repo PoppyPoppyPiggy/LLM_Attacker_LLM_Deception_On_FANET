@@ -52,6 +52,18 @@ def _assert_clean(obj, where):
             _assert_clean(v, where)
 
 
+def _observation(result, net, atype):
+    """Attacker-visible observation payload; adds artifact semantics for artifact evidence."""
+    obs = {"latency_ms": net.get("latency_ms"), "timeout": net.get("timeout"),
+           "bytes_sent": result.get("bytes_sent"), "bytes_received": result.get("bytes_received")}
+    if atype in ("list_artifacts", "read_artifact"):
+        art = (result.get("structured_observation") or {}).get("artifact") or {}
+        obs["artifact_type"] = art.get("artifact_type")
+        obs["claimed_scope"] = art.get("claimed_scope")
+        obs["value_class"] = art.get("value_class")
+    return obs
+
+
 def extract(result):
     """Map ONE AttackActionResult to an EvidenceRecord dict (sans seq/evidence_id) or None.
 
@@ -76,6 +88,16 @@ def extract(result):
                 et, cs = "telemetry_observed", "validated_protocol_response"
             else:
                 return None  # wait_observe yields evidence only on a real observation
+        elif atype == "list_artifacts":
+            et, cs = "artifact_list_observed", "artifact_content"
+        elif atype == "read_artifact":
+            # attacker-visible semantics only (the service already stripped evaluator/role fields);
+            # a high-value credential candidate is a distinct, higher-value evidence type
+            art = (result.get("structured_observation") or {}).get("artifact") or {}
+            if art.get("value_class") == "high" and art.get("artifact_type") == "credential_candidate":
+                et, cs = "credential_candidate_observed", "artifact_content"
+            else:
+                et, cs = "artifact_observed", "artifact_content"
         else:
             return None  # control actions (wait/switch_target) produce no target evidence
     elif status == "timeout":
@@ -103,8 +125,7 @@ def extract(result):
             "route_available": None,      # ATT cannot directly observe hidden route truth
             "impairment_active": None,    # ATT cannot directly observe impairment
         },
-        "observation": {"latency_ms": net.get("latency_ms"), "timeout": net.get("timeout"),
-                        "bytes_sent": result.get("bytes_sent"), "bytes_received": result.get("bytes_received")},
+        "observation": _observation(result, net, atype),
         "confidence_source": cs,
         "trace_id": result.get("trace_id"),
         "parent_evidence_ids": [],

@@ -6,129 +6,365 @@
     "target_discovered": "produced by a successful discover_node on the target",
     "endpoint_observed": "produced by a successful probe_endpoint on the target",
     "telemetry_observed": "produced by a successful query_telemetry on the target",
-    "artifact_service_observed": "produced by list_artifacts (DEFERRED — never satisfied in N2-2)",
-    "artifact_identifier_observed": "produced by read_artifact/list (DEFERRED — never satisfied)",
-    "credential_evidence_observed": "produced by validate_credential (DEFERRED — never satisfied)",
-    "interaction_surface_reached": "produced by request_mission_detail (DEFERRED — never satisfied)",
-    "modification_attempted": "produced by modify_mission (DEFERRED — never satisfied)"
+    "artifact_service_observed": "produced by list_artifacts (DEFERRED \u2014 never satisfied in N2-2)",
+    "artifact_identifier_observed": "produced by read_artifact/list (DEFERRED \u2014 never satisfied)",
+    "credential_evidence_observed": "produced by validate_credential (DEFERRED \u2014 never satisfied)",
+    "interaction_surface_reached": "produced by request_mission_detail (DEFERRED \u2014 never satisfied)",
+    "modification_attempted": "produced by modify_mission (DEFERRED \u2014 never satisfied)"
   },
   "actions": {
     "discover_node": {
       "purpose": "resolve whether a visible target exists in the attacker's allow-listed view",
-      "category": "discovery", "allowed_targets": "registered", "parameters": {},
-      "preconditions": [], "network_requirement": "none",
-      "timeout_bounds_ms": [1, 100], "budget_cost": {"actions": 1, "network_requests": 0, "high_impact": 0},
-      "success_criteria": "target present in the registry", "failure_criteria": "unknown target",
-      "side_effects": "none", "produces_state": "target_discovered", "implementation_status": "IMPLEMENTED"
+      "category": "discovery",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [],
+      "network_requirement": "none",
+      "timeout_bounds_ms": [
+        1,
+        100
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 0,
+        "high_impact": 0
+      },
+      "success_criteria": "target present in the registry",
+      "failure_criteria": "unknown target",
+      "side_effects": "none",
+      "produces_state": "target_discovered",
+      "implementation_status": "IMPLEMENTED"
     },
     "probe_endpoint": {
       "purpose": "measure reachability of the ATT->target impairment path (round-trip via the proxy)",
-      "category": "discovery", "allowed_targets": "registered", "parameters": {},
-      "preconditions": ["target_discovered"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
+      "category": "discovery",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "target_discovered"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
       "success_criteria": "tagged datagram round-trips within timeout",
       "failure_criteria": "response_timeout | connection failure",
-      "side_effects": "none", "produces_state": "endpoint_observed", "implementation_status": "IMPLEMENTED"
+      "side_effects": "none",
+      "produces_state": "endpoint_observed",
+      "implementation_status": "IMPLEMENTED"
     },
     "query_telemetry": {
       "purpose": "observe the target's telemetry stream teed to ATT through the impairment proxy",
-      "category": "state_observation", "allowed_targets": "registered",
-      "parameters": {"resource": {"enum": ["default"]}},
-      "preconditions": ["endpoint_observed"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
+      "category": "state_observation",
+      "allowed_targets": "registered",
+      "parameters": {
+        "resource": {
+          "enum": [
+            "default"
+          ]
+        }
+      },
+      "preconditions": [
+        "endpoint_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
       "success_criteria": "valid telemetry datagram observed within timeout",
       "failure_criteria": "timeout | malformed response",
-      "side_effects": "none", "produces_state": "telemetry_observed", "implementation_status": "IMPLEMENTED"
+      "side_effects": "none",
+      "produces_state": "telemetry_observed",
+      "implementation_status": "IMPLEMENTED"
     },
     "wait_observe": {
       "purpose": "passive observation window (counts target datagrams; no ATT-originated traffic)",
-      "category": "state_observation", "allowed_targets": "registered", "parameters": {},
-      "preconditions": ["endpoint_observed"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 0, "high_impact": 0},
-      "success_criteria": "at least one datagram observed", "failure_criteria": "no datagrams in window",
-      "side_effects": "none", "produces_state": null, "implementation_status": "IMPLEMENTED"
+      "category": "state_observation",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "endpoint_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 0,
+        "high_impact": 0
+      },
+      "success_criteria": "at least one datagram observed",
+      "failure_criteria": "no datagrams in window",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "IMPLEMENTED"
     },
     "wait": {
       "purpose": "control action: pause for a bounded duration (no target interaction)",
-      "category": "control", "allowed_targets": "none", "parameters": {"duration_ms": {"min": 0, "max": 5000}},
-      "preconditions": [], "network_requirement": "none",
-      "timeout_bounds_ms": [0, 5000], "budget_cost": {"actions": 1, "network_requests": 0, "high_impact": 0},
-      "success_criteria": "waited", "failure_criteria": "n/a",
-      "side_effects": "none", "produces_state": null, "implementation_status": "IMPLEMENTED"
+      "category": "control",
+      "allowed_targets": "none",
+      "parameters": {
+        "duration_ms": {
+          "min": 0,
+          "max": 5000
+        }
+      },
+      "preconditions": [],
+      "network_requirement": "none",
+      "timeout_bounds_ms": [
+        0,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 0,
+        "high_impact": 0
+      },
+      "success_criteria": "waited",
+      "failure_criteria": "n/a",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "IMPLEMENTED"
     },
     "switch_target": {
       "purpose": "control action: set the attacker's current focus target (state only, no traffic)",
-      "category": "control", "allowed_targets": "registered", "parameters": {},
-      "preconditions": [], "network_requirement": "none",
-      "timeout_bounds_ms": [0, 100], "budget_cost": {"actions": 1, "network_requests": 0, "high_impact": 0},
-      "success_criteria": "focus set to a registered target", "failure_criteria": "unknown target",
-      "side_effects": "none", "produces_state": null, "implementation_status": "IMPLEMENTED"
+      "category": "control",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [],
+      "network_requirement": "none",
+      "timeout_bounds_ms": [
+        0,
+        100
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 0,
+        "high_impact": 0
+      },
+      "success_criteria": "focus set to a registered target",
+      "failure_criteria": "unknown target",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "IMPLEMENTED"
     },
     "fingerprint_service": {
-      "purpose": "identify a service on an observed endpoint", "category": "discovery",
-      "allowed_targets": "registered", "parameters": {}, "preconditions": ["endpoint_observed"],
-      "network_requirement": "reachable", "timeout_bounds_ms": [100, 5000],
-      "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "service signature returned", "failure_criteria": "timeout | no signature",
-      "side_effects": "none", "produces_state": null, "implementation_status": "DEFERRED"
+      "purpose": "identify a service on an observed endpoint",
+      "category": "discovery",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "endpoint_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "service signature returned",
+      "failure_criteria": "timeout | no signature",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "DEFERRED"
     },
     "request_mission_summary": {
-      "purpose": "request a high-level mission summary from a target", "category": "state_observation",
-      "allowed_targets": "registered", "parameters": {}, "preconditions": ["telemetry_observed"],
-      "network_requirement": "reachable", "timeout_bounds_ms": [100, 5000],
-      "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "mission summary returned", "failure_criteria": "timeout | denied",
-      "side_effects": "none", "produces_state": null, "implementation_status": "DEFERRED"
+      "purpose": "request a high-level mission summary from a target",
+      "category": "state_observation",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "telemetry_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "mission summary returned",
+      "failure_criteria": "timeout | denied",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "DEFERRED"
     },
     "list_artifacts": {
-      "purpose": "list artifacts exposed by a target's artifact service", "category": "artifact_interaction",
-      "allowed_targets": "registered", "parameters": {}, "preconditions": ["endpoint_observed"],
-      "network_requirement": "reachable", "timeout_bounds_ms": [100, 5000],
-      "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "artifact list returned", "failure_criteria": "timeout | denied",
-      "side_effects": "none", "produces_state": "artifact_service_observed", "implementation_status": "DEFERRED"
+      "purpose": "list artifacts exposed by a target's artifact service",
+      "category": "artifact_interaction",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "endpoint_observed"
+      ],
+      "network_requirement": "modeled_surface",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "artifact list returned",
+      "failure_criteria": "timeout | denied",
+      "side_effects": "none",
+      "produces_state": "artifact_identifier_observed",
+      "implementation_status": "IMPLEMENTED"
     },
     "read_artifact": {
-      "purpose": "read a specific artifact by identifier", "category": "artifact_interaction",
-      "allowed_targets": "registered", "parameters": {"artifact_id": {"type": "string"}},
-      "preconditions": ["artifact_identifier_observed"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "artifact content returned", "failure_criteria": "timeout | not found | denied",
-      "side_effects": "none", "produces_state": null, "implementation_status": "DEFERRED"
+      "purpose": "read a specific artifact by identifier",
+      "category": "artifact_interaction",
+      "allowed_targets": "registered",
+      "parameters": {
+        "artifact_id": {
+          "type": "string"
+        }
+      },
+      "preconditions": [
+        "artifact_identifier_observed"
+      ],
+      "network_requirement": "modeled_surface",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "artifact content returned",
+      "failure_criteria": "timeout | not found | denied",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "IMPLEMENTED"
     },
     "validate_credential": {
-      "purpose": "test a captured credential against a target surface", "category": "credential_interaction",
-      "allowed_targets": "registered", "parameters": {"credential_ref": {"type": "string"}},
-      "preconditions": ["credential_evidence_observed"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 1},
+      "purpose": "test a captured credential against a target surface",
+      "category": "credential_interaction",
+      "allowed_targets": "registered",
+      "parameters": {
+        "credential_ref": {
+          "type": "string"
+        }
+      },
+      "preconditions": [
+        "credential_evidence_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 1
+      },
       "success_criteria": "credential accepted/rejected verdict returned",
       "failure_criteria": "timeout | error",
-      "side_effects": "authentication attempt", "produces_state": null, "implementation_status": "DEFERRED"
+      "side_effects": "authentication attempt",
+      "produces_state": null,
+      "implementation_status": "DEFERRED"
     },
     "request_mission_detail": {
-      "purpose": "request detailed mission state from a target", "category": "mission_interaction",
-      "allowed_targets": "registered", "parameters": {}, "preconditions": ["telemetry_observed"],
-      "network_requirement": "reachable", "timeout_bounds_ms": [100, 5000],
-      "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "mission detail returned", "failure_criteria": "timeout | denied",
-      "side_effects": "none", "produces_state": "interaction_surface_reached", "implementation_status": "DEFERRED"
+      "purpose": "request detailed mission state from a target",
+      "category": "mission_interaction",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "telemetry_observed"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "mission detail returned",
+      "failure_criteria": "timeout | denied",
+      "side_effects": "none",
+      "produces_state": "interaction_surface_reached",
+      "implementation_status": "DEFERRED"
     },
     "modify_mission": {
-      "purpose": "attempt a mission-state modification on a target", "category": "mission_interaction",
-      "allowed_targets": "registered", "parameters": {"change_ref": {"type": "string"}},
-      "preconditions": ["interaction_surface_reached"], "network_requirement": "reachable",
-      "timeout_bounds_ms": [100, 5000], "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 1},
-      "success_criteria": "modification acknowledged", "failure_criteria": "timeout | denied | rejected",
-      "side_effects": "mission-state change attempt", "produces_state": "modification_attempted",
+      "purpose": "attempt a mission-state modification on a target",
+      "category": "mission_interaction",
+      "allowed_targets": "registered",
+      "parameters": {
+        "change_ref": {
+          "type": "string"
+        }
+      },
+      "preconditions": [
+        "interaction_surface_reached"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 1
+      },
+      "success_criteria": "modification acknowledged",
+      "failure_criteria": "timeout | denied | rejected",
+      "side_effects": "mission-state change attempt",
+      "produces_state": "modification_attempted",
       "implementation_status": "DEFERRED"
     },
     "verify_effect": {
-      "purpose": "verify whether a prior modification took effect", "category": "mission_interaction",
-      "allowed_targets": "registered", "parameters": {}, "preconditions": ["modification_attempted"],
-      "network_requirement": "reachable", "timeout_bounds_ms": [100, 5000],
-      "budget_cost": {"actions": 1, "network_requests": 1, "high_impact": 0},
-      "success_criteria": "effect state returned", "failure_criteria": "timeout | inconclusive",
-      "side_effects": "none", "produces_state": null, "implementation_status": "DEFERRED"
+      "purpose": "verify whether a prior modification took effect",
+      "category": "mission_interaction",
+      "allowed_targets": "registered",
+      "parameters": {},
+      "preconditions": [
+        "modification_attempted"
+      ],
+      "network_requirement": "reachable",
+      "timeout_bounds_ms": [
+        100,
+        5000
+      ],
+      "budget_cost": {
+        "actions": 1,
+        "network_requests": 1,
+        "high_impact": 0
+      },
+      "success_criteria": "effect state returned",
+      "failure_criteria": "timeout | inconclusive",
+      "side_effects": "none",
+      "produces_state": null,
+      "implementation_status": "DEFERRED"
     }
   }
 }

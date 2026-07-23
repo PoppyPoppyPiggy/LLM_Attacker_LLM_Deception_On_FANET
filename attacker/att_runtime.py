@@ -365,18 +365,22 @@ def _make_handler(runtime):
     return Handler
 
 
-def _load_att_action():
+def _load_module(rel, name):
     import importlib.util
-    p = pathlib.Path(__file__).resolve().parent / "att_action.py"
-    spec = importlib.util.spec_from_file_location("att_action", p)
+    p = pathlib.Path(__file__).resolve().parents[1] / rel
+    spec = importlib.util.spec_from_file_location(name, p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
 
 
+def _load_att_action():
+    return _load_module("attacker/att_action.py", "att_action")
+
+
 def build_runtime(targets_path, log_path, max_actions, provenance=None,
                   action_registry_path=None, action_schema_path=None,
-                  actions_log=None, results_log=None):
+                  actions_log=None, results_log=None, artifact_registry_path=None):
     doc = json.loads(pathlib.Path(targets_path).read_text())
     registry = TargetRegistry(doc)
     recorder = ObservationRecorder(log_path)
@@ -386,8 +390,13 @@ def build_runtime(targets_path, log_path, max_actions, provenance=None,
         aa = _load_att_action()
         areg = aa.load_registry(action_registry_path)
         aschema = aa.load_schema(action_schema_path) if action_schema_path else None
+        art_svc = None
+        if artifact_registry_path:
+            asvc = _load_module("dvd/runtime/uav_artifact_service.py", "uav_artifact_service")
+            art_svc = asvc.ArtifactService(asvc.load_registry(artifact_registry_path))
         pipeline = aa.Pipeline(areg, registry, None, budget=aa.Budget(), schema=aschema,
-                               provenance=provenance, actions_log=actions_log, results_log=results_log)
+                               provenance=provenance, actions_log=actions_log,
+                               results_log=results_log, artifact_service=art_svc)
     return AttRuntime(registry, recorder, budget, provenance, pipeline)
 
 
