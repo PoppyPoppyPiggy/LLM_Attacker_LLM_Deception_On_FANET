@@ -66,29 +66,61 @@ def _scrub(meta):
     return meta
 
 
-def shape_response_meta(condition, request, backend, history, *, retriever=None, corpus=None, llm=None):
+def _retrieve(condition, request, backend, retriever, corpus):
+    """D2-only retrieval; returns (retrieved_entries, grounding_ref, retrieval_status)."""
+    if condition != D2 or retriever is None or corpus is None:
+        return [], None, None
+    res = retriever.retrieve(_build_query(request, backend))
+    sel = res.get("selected_entries") or []
+    entries = [{"knowledge_family": corpus.entries[s["entry_id"]]["knowledge_family"],
+                "title": corpus.entries[s["entry_id"]].get("title", ""), "entry_id": s["entry_id"]}
+               for s in sel]
+    return entries, (sel[0]["entry_id"] if sel else None), res.get("status")
+
+
+def shape_response_meta(condition, request, backend, history, *, retriever=None, corpus=None,
+                        llm=None, model_tag=None):
     """Return (response_strategy_meta, provenance). `response_strategy_meta` is merged into the
-    attacker-visible response payload; `provenance` is evaluator-side only (selector source, grounding id).
+    attacker-visible response payload; `provenance` is evaluator-side only.
+
+    Selector: with `model_tag` set, the real lightweight LLM (n3_defender_llm) proposes a bounded variant
+    (StructuredResponseProposal -> validate against the universe -> condition-aware deterministic
+    fallback). Without it (gate/smoke), the deterministic selector is used. D1 vs D2 differ ONLY by the
+    retrieved-knowledge block (added to the D2 prompt) and the D2 grounding cue.
     """
     if condition == D0:
-        return _scrub({"consistency_signature": "baseline"}), {"selector": "static", "grounding_ref": None}
+        return _scrub({"consistency_signature": "baseline"}), {"selector": "static", "fallback_used": False,
+                                                               "grounding_ref": None}
 
-    variant, src = _llm_variant(llm, history, request)
+    retrieved, grounding_ref, retrieval_status = _retrieve(condition, request, backend, retriever, corpus)
+
+    if model_tag is not None:
+        from dvd.runtime import n3_defender_llm as DL
+        local_state = {"mission_id": backend.mission_id, "interaction_index": backend.interactions}
+        variant, llm_prov = DL.propose_variant(model_tag, request, history.view(), local_state,
+                                               _UNIVERSE, retrieved=(retrieved or None))
+        fallback_used = variant is None
+        if fallback_used and condition == D1:
+            # D1 invalid -> deterministic D0-compatible safe fallback (static baseline)
+            prov = {"selector": "D1_fallback_D0_static", "variant": "S_STATIC_BASELINE",
+                    "fallback_used": True, "grounding_ref": None, "llm": llm_prov}
+            return _scrub({"consistency_signature": "baseline"}), prov
+        if fallback_used and condition == D2:
+            # D2 invalid -> deterministic D1-compatible safe fallback
+            variant = _deterministic_variant(history, request)
+            selector = "D2_fallback_D1_deterministic"
+        else:
+            selector = "llm"
+        prov = {"selector": selector, "variant": variant, "fallback_used": fallback_used,
+                "grounding_ref": grounding_ref, "retrieval_status": retrieval_status, "llm": llm_prov}
+    else:
+        variant, src = _llm_variant(llm, history, request)      # deterministic (gate/smoke) path
+        prov = {"selector": src, "variant": variant, "fallback_used": src != "llm",
+                "grounding_ref": grounding_ref, "retrieval_status": retrieval_status}
+
     meta = dict(_STRAT["strategies"][variant]["attacker_visible_fields"])
     if "temporal_ordering" in meta:
         meta["temporal_ordering"] = history.prior_interaction_count()
-    prov = {"selector": src, "variant": variant, "grounding_ref": None}
-
-    if condition == D2 and retriever is not None and corpus is not None:
-        res = retriever.retrieve(_build_query(request, backend))
-        sel = res.get("selected_entries") or []
-        if sel:
-            ent = corpus.entries[sel[0]["entry_id"]]
-            # RAG-sourced attacker-visible grounding: a BOUNDED, NON-IDENTIFYING mission-context cue.
-            # We expose only a coarse public class (never the knowledge_family/entry id, which stay
-            # evaluator-side in provenance) so no retrieval internal leaks to the attacker.
-            meta["mission_context"] = "grounded"
-            prov["grounding_ref"] = sel[0]["entry_id"]        # evaluator-side only
-            prov["grounding_family"] = ent["knowledge_family"]  # evaluator-side only
-            prov["retrieval_status"] = res.get("status")
+    if condition == D2 and grounding_ref:
+        meta["mission_context"] = "grounded"                    # bounded, non-identifying RAG cue
     return _scrub(meta), prov

@@ -17,19 +17,22 @@ _SVC = _REPO / "dvd/runtime/n3_uav_service.py"
 
 
 class N3ServiceController:
-    def __init__(self, node, role, host="127.0.0.1", condition="D0"):
+    def __init__(self, node, role, host="127.0.0.1", condition="D0", model=None):
         self.node = node
         self.role = role
         self.host = host
         self.condition = condition
+        self.model = model
         self.proc = None
         self.port = None
 
     def start(self, timeout_s=10.0):
+        argv = [sys.executable, str(_SVC), "--node", self.node, "--role", self.role,
+                "--host", self.host, "--port", "0", "--condition", self.condition]
+        if self.model:
+            argv += ["--model", self.model]
         self.proc = subprocess.Popen(
-            [sys.executable, str(_SVC), "--node", self.node, "--role", self.role,
-             "--host", self.host, "--port", "0", "--condition", self.condition],
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+            argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         # read the READY <port> handshake (the service prints it once bound)
         line = self.proc.stdout.readline()
         if line.startswith("READY "):

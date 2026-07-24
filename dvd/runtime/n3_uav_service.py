@@ -35,7 +35,7 @@ def _load_retriever():
     return DR.Retriever(corpus, policy), corpus
 
 
-def serve(node, role, host, port, condition, ready_fd=None):
+def serve(node, role, host, port, condition, model_tag=None, ready_fd=None):
     from dvd.runtime.defender_observable_history import DefenderObservableHistory
     backend = BK.UavBackend.build(node, role, mission_id="M-%s-17" % node)
     history = DefenderObservableHistory()
@@ -72,8 +72,9 @@ def serve(node, role, host, port, condition, ready_fd=None):
                         artifact_id=(req.get("params") or {}).get("artifact_id"),
                         locally_successful=(payload.get("status") == "success"),
                         local_state={"deception_phase": "PROBED"})
+        eff_model = model_tag if role == BK.DECEPTION else None      # MD is static D0; only HD uses the LLM
         meta, _prov = DEF.shape_response_meta(eff_condition, req, backend, history,
-                                              retriever=retriever, corpus=corpus)
+                                              retriever=retriever, corpus=corpus, model_tag=eff_model)
         resp = {"responder_id": "%s-service" % node,      # proves WHICH service answered (not a role label)
                 "status": payload.get("status"), "action": action, "request_id": req.get("request_id"),
                 "payload": payload, "response_strategy_meta": meta,
@@ -89,8 +90,9 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
+    ap.add_argument("--model", default=None)          # lightweight LLM tag for D1/D2 (None => deterministic)
     a = ap.parse_args()
-    serve(a.node, a.role, a.host, a.port, a.condition)
+    serve(a.node, a.role, a.host, a.port, a.condition, model_tag=a.model)
 
 
 if __name__ == "__main__":
