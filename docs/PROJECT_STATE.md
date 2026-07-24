@@ -49,7 +49,7 @@ The full placement contract lives in
 | N3-0 (behavioral pilot) | **PASS-COMMITTED** — `653a897` (real 0.5B defender D0/D1/D2 + 7B attacker over GCS+MD1-4+HD1; D2>D0>D1 behaviorally; effective n=1/condition; ARCHITECTURE PILOT, not RAG-efficacy). `docs/N3_0_REAL_LLM_SWARM_BEHAVIORAL_PROOF.md`. |
 | Current activity | **PRE-N3-1 Lure Construct Validity Gate** — realistic lure/breadcrumb/narrative-consistency deception replacing experiment-specific metadata (`docs/N3_LURE_AND_ENGAGEMENT_DESIGN.md`, `docs/PRE_N3_1_LURE_ENGAGEMENT_VALIDITY_GATE.md`); no tuning on the favorable N3-0 D2 result |
 | Next planned phase | **Main N3 RQ experiment** — `BLOCKED` pending Lure Construct Validity Gate (LURE-RQ-READY) |
-| Repo tests | **640 pass** (0 fail) — committed baseline incl. N3-0 pilot (`653a897`); working tree adds the uncommitted PRE-N3 non-vacuity diagnostic (+8); repo validator exit 0; overlay drift clean |
+| Repo tests | **633 pass** (0 fail) — committed baseline incl. N3-0 pilot (`653a897`; the pilot added modules/runner, no committed tests); working tree **657** including the uncommitted PRE-N3 non-vacuity diagnostic (+8) and the PRE-N3-1 lure gate (+16); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
