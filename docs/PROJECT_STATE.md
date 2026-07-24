@@ -45,9 +45,10 @@ The full placement contract lives in
 | Latest committed phase | **N2-17** (Attacker Model Capacity Factor) — `98e63806057e6cd29de7e456529be06f807d8116` — **PASS-COMMITTED** (Qwen2.5 0.5B/1.5B/7B/14B, all Q4_K_M; frozen A1 + H3 + I0; hermetic + real-model + real-pod all invariants pass; **FALLBACK-MEDIATED non-monotonic scale sensitivity** — LLM control ratio 0.0→0.28→0.84→1.0 with scale, small-model honeytoken "success" is 100% A0-fallback-attributed, 14B fully LLM-controlled reaches nothing; + manifest source-trackedness validator) |
 | Prior PASS-COMMITTED phase | **N2-16** — `2b843e0` (FANET robustness factor) |
 | PRE-N2-15 audit / PRE-N2-16 gate | **COMMITTED** `b6f92e6` / `1e67c49` — both READY |
-| Current activity | **Research Validity Review / PRE-N3 Defender Treatment Non-Vacuity Gate** — formalize construct-validity gaps (`docs/SELF_REVIEW_AND_RESEARCH_VALIDITY_GAPS.md`) and diagnose whether current H2/H3/H4 produce a real attacker-visible treatment (`docs/PRE_N3_DEFENDER_TREATMENT_NON_VACUITY_GATE.md`); no mechanism tuning |
-| Next planned phase | **N3** — Context-Aware Defender Effect (exposure-parity, perceptible treatment) — `GATED` (blocked until PRE-N3 reports READY) |
-| Repo tests | **611 pass** (0 fail) — committed N2-17 baseline; **619 pass** — current working tree including the uncommitted PRE-N3 contract test(s) (`test_pre_n3_defender_non_vacuity_contract.py`, +8, not part of the committed baseline); repo validator exit 0; overlay drift clean |
+| PRE-N3 Real Deception Architecture | **PASS-COMMITTED** — `097a95f` (real MD/HD service path, AttackerObservationHistory, D0/D1/D2 with RAG isolation, safe no-op fallback; T1–T15 15/15). See `docs/PRE_N3_REAL_DECEPTION_ARCHITECTURE_GATE.md`. |
+| Current activity | **N3-0** — real-LLM defender + multi-UAV swarm wiring + first D0/D1/D2 behavioral proof (`docs/N3_0_REAL_LLM_SWARM_BEHAVIORAL_PROOF.md`); descriptive proof only |
+| Next planned phase | **N3 RQ experiments** — `NOT STARTED` (gated on N3-0 = N3-RQ-READY) |
+| Repo tests | **633 pass** (0 fail) — committed baseline incl. real-deception gate (`097a95f`); working tree adds the uncommitted PRE-N3 non-vacuity diagnostic (+8); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
