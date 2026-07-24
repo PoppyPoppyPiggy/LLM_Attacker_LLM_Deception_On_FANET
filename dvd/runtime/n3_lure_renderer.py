@@ -37,8 +37,13 @@ def _strip_labels(obj):
     return obj
 
 
-def render(action, params, narrative, *, lure_enabled=True, response_source="static", retrieval_provenance=None):
-    """Return (attacker_payload, evaluator_provenance). Payload carries ONLY natural service content."""
+def render(action, params, narrative, *, lure_enabled=True, response_source="static",
+           retrieval_provenance=None, optional_fields=None):
+    """Return (attacker_payload, evaluator_provenance). Payload carries ONLY natural service content.
+
+    `optional_fields` (dict) are VALIDATED natural pocket-litter values chosen by the D1/D2 LLM handler;
+    they are merged into the payload as-is (already registered/schema-justified, never labels).
+    """
     node = narrative.node_id
     prov = {"lure_exposed": False, "lure_id": None, "exposure_step": len(narrative.action_history),
             "response_source": response_source, "retrieval_provenance": retrieval_provenance,
@@ -100,5 +105,10 @@ def render(action, params, narrative, *, lure_enabled=True, response_source="sta
             payload = {"status": "not_found", **base, "reason": "no_protected_resource_reference_observed"}
     else:
         payload = {"status": "error", **base, "reason": "unknown_action"}
+
+    if optional_fields:
+        # merge VALIDATED natural pocket-litter (registered fields only); labels are stripped below anyway
+        for k, v in optional_fields.items():
+            payload.setdefault(k, v)
 
     return _strip_labels(payload), prov

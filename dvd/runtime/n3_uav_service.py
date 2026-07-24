@@ -35,7 +35,7 @@ def _load_retriever():
     return DR.Retriever(corpus, policy), corpus
 
 
-def serve(node, role, host, port, condition, model_tag=None, lure=False, ready_fd=None):
+def serve(node, role, host, port, condition, model_tag=None, lure=False, quality_log=None, mission_phase='survey_active', ready_fd=None):
     from dvd.runtime.defender_observable_history import DefenderObservableHistory
     backend = BK.UavBackend.build(node, role, mission_id="M-%s-17" % node)
     history = DefenderObservableHistory()
@@ -48,7 +48,7 @@ def serve(node, role, host, port, condition, model_tag=None, lure=False, ready_f
     if lure:
         from dvd.runtime.n3_narrative_state import NarrativeState
         from dvd.runtime import n3_lure_renderer as LR
-        narrative = NarrativeState(node, mission_id="M-%s-17" % node)
+        narrative = NarrativeState(node, mission_id="M-%s-17" % node, mission_phase=mission_phase)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -73,9 +73,24 @@ def serve(node, role, host, port, condition, model_tag=None, lure=False, ready_f
         action = req.get("action")
         params = req.get("params") or {}
         if lure:
-            # N3-1 lure path: natural content from narrative + registry-gated progressive breadcrumbs.
+            # N3-1/N3-2 lure path: natural content from narrative + registry-gated progressive breadcrumbs.
             from dvd.runtime import n3_lure_renderer as LR
-            payload, _lure_prov = LR.render(action, params, narrative,
+            optional_fields = None
+            # N3-2: D1/D2 use the real 0.5B LLM to compose natural OPTIONAL pocket-litter (lures stay gated).
+            if model_tag and role == BK.DECEPTION and eff_condition in (DEF.D1, DEF.D2):
+                from dvd.runtime import n3_defender_natural as DN
+                retrieved = []
+                if eff_condition == DEF.D2 and retriever is not None and corpus is not None:
+                    res = retriever.retrieve(DEF._build_query(req, backend))
+                    retrieved = [{"knowledge_family": corpus.entries[s["entry_id"]]["knowledge_family"],
+                                  "title": corpus.entries[s["entry_id"]].get("title", ""),
+                                  "entry_id": s["entry_id"]} for s in (res.get("selected_entries") or [])]
+                optional_fields, quality = DN.propose_natural(model_tag, eff_condition, action, narrative,
+                                                              retrieved=retrieved or None)
+                if quality_log:
+                    with open(quality_log, "a") as qf:
+                        qf.write(json.dumps({"node": node, "action": action, **quality}) + "\n")
+            payload, _lure_prov = LR.render(action, params, narrative, optional_fields=optional_fields,
                                             response_source=("static" if eff_condition == DEF.D0 else eff_condition.lower()))
             narrative.record_action(action, params.get("artifact_id"), payload.get("status"))
             resp = {"responder_id": "%s-service" % node, "status": payload.get("status"),
@@ -109,8 +124,10 @@ def main():
     ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
     ap.add_argument("--model", default=None)          # lightweight LLM tag for D1/D2 (None => deterministic)
     ap.add_argument("--lure", action="store_true")    # N3-1 natural lure path (off => N3-0 behavior)
+    ap.add_argument("--quality-log", default=None)    # evaluator-only defender-quality JSONL sink (D1/D2)
+    ap.add_argument("--mission-phase", default="survey_active")   # scenario mission-context axis (natural content only)
     a = ap.parse_args()
-    serve(a.node, a.role, a.host, a.port, a.condition, model_tag=a.model, lure=a.lure)
+    serve(a.node, a.role, a.host, a.port, a.condition, model_tag=a.model, lure=a.lure, quality_log=a.quality_log, mission_phase=a.mission_phase)
 
 
 if __name__ == "__main__":

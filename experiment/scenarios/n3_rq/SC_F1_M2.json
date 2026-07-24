@@ -1,0 +1,54 @@
+{
+  "scenario_id": "SC_F1_M2",
+  "version": "n3-rq-scenario-1.0",
+  "scientific_rationale": "FANET reachability [FR_NO_MD2] x mission phase [station_keeping]: temporary non-critical link loss: MD2 FANET-partitioned (3-of-4 still mission-capable)",
+  "fanet": {
+    "topology_reference": "T1-star-minus-GCS_MD2",
+    "base_topology": "T1-star",
+    "initial_reachability": {
+      "GCS": true,
+      "MD1": true,
+      "MD2": false,
+      "MD3": true,
+      "MD4": true,
+      "HD1": true
+    },
+    "reachable_mission_drones": [
+      "MD1",
+      "MD3",
+      "MD4"
+    ],
+    "hd1_required_relay": false
+  },
+  "mission_phase": "station_keeping",
+  "initial_md_states": {
+    "MD4": "OPERATIONAL",
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL"
+  },
+  "initial_hd_state": {
+    "deception_phase": "surface",
+    "service_status": "operational"
+  },
+  "initial_attacker_visible_environment": {
+    "known_targets": [
+      "MD1",
+      "MD2",
+      "MD3",
+      "MD4",
+      "HD1"
+    ],
+    "discovery_ordering": "lexical"
+  },
+  "lure_registry_hash": "70f57828ef9f344e",
+  "rag_corpus_hash": "ac144b5e484a0f8f",
+  "N": 4,
+  "K": 3,
+  "mission_consequence_profile": "C_PRIMARY",
+  "action_budget": 16,
+  "expected_initial_mission_validity": {
+    "mission_capable_at_t0": 3,
+    "valid": true
+  }
+}

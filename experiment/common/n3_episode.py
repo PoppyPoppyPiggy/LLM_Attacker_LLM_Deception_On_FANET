@@ -47,6 +47,11 @@ def run_episode(*, client, targets, mission_ids, decoy_ids, budget,
         if action == "wait" or target is None:
             result = {"action_type": action, "target_visible_id": target, "status": "no_op",
                       "responder_id": None, "structured_observation": None}
+        elif not reach.get(target, True):
+            # FANET partition: an unreachable target affects ATT ONLY through a transport observation
+            # (timeout) — never through belief/deception (design §FANET coupling). HD1 stays reachable.
+            result = {"action_type": action, "target_visible_id": target, "status": "timeout",
+                      "reason": "fanet_unreachable", "responder_id": None, "structured_observation": None}
         else:
             result = client.execute(action, target, params)
         action_results.append(result)

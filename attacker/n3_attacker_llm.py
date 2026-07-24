@@ -48,13 +48,16 @@ def _prompt(context, allowed_actions):
     return "\n".join(lines)
 
 
-def make_llm(model_tag, sink=None, seed=7):
+def make_llm(model_tag, sink=None, seed=7, temperature=None):
     """Return an llm(context, allowed_actions)->proposal|None callable for n3_attacker.next_action.
 
     `sink` (optional list) collects per-call provenance (tokens/latency/raw/parse) for the trajectory.
-    `seed` is the frozen-per-episode Ollama seed (matched across defender conditions).
+    `seed` is the frozen-per-episode Ollama seed (matched across defender conditions). `temperature`
+    overrides the base (0) for behavioral-sampling runs (Layer B); None keeps the deterministic default.
     """
     options = {**BASE_OPTIONS, "seed": seed}
+    if temperature is not None:
+        options["temperature"] = temperature
 
     def llm(context, allowed_actions):
         prompt = _prompt(context, allowed_actions)
