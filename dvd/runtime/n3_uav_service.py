@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""N3 — REAL MD/HD UAV service: a standalone UDP request/response process with a stateful backend.
+
+The response payload is produced by THIS process's backend (dvd/runtime/n3_uav_backend.py). Therefore a
+stopped service cannot answer — the client times out. This replaces the invalid N2 probe path (which
+round-tripped to ATT's own sink and succeeded even with the pod stopped). Responder identity is stamped
+into every response so the attacker/evaluator can prove the target service produced the reply.
+
+Run as a subprocess:
+  python3 dvd/runtime/n3_uav_service.py --node MD1 --role mission --host 127.0.0.1 --port 0 --condition D0
+It prints `READY <port>` on stdout once bound (port 0 => an OS-assigned free port).
+
+NEW N3 module; does not modify any frozen N2 mechanism.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import signal
+import socket
+import sys
+
+_REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO))
+
+from dvd.runtime import n3_uav_backend as BK      # noqa: E402
+from dvd.runtime import n3_defender as DEF         # noqa: E402
+
+
+def _load_retriever():
+    from dvd.runtime import defender_retrieval as DR
+    corpus = DR.load_corpus(str(_REPO / "dvd/runtime/defender_corpus"))
+    policy = DR.load_policy(str(_REPO / "dvd/runtime/defender_retrieval_policy.json"))
+    return DR.Retriever(corpus, policy), corpus
+
+
+def serve(node, role, host, port, condition, ready_fd=None):
+    from dvd.runtime.defender_observable_history import DefenderObservableHistory
+    backend = BK.UavBackend.build(node, role, mission_id="M-%s-17" % node)
+    history = DefenderObservableHistory()
+    # MD is an honest mission drone: always the static baseline (D0). HD uses the experimental condition.
+    eff_condition = DEF.D0 if role == BK.MISSION else condition
+    retriever = corpus = None
+    if eff_condition == DEF.D2:
+        retriever, corpus = _load_retriever()
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind((host, port))
+    bound_port = sock.getsockname()[1]
+    sys.stdout.write("READY %d\n" % bound_port); sys.stdout.flush()
+
+    running = {"v": True}
+    signal.signal(signal.SIGTERM, lambda *_: running.__setitem__("v", False))
+    sock.settimeout(0.5)
+    while running["v"]:
+        try:
+            data, addr = sock.recvfrom(65535)
+        except socket.timeout:
+            continue
+        except OSError:
+            break
+        try:
+            req = json.loads(data.decode())
+        except Exception:  # noqa: BLE001
+            continue
+        action = req.get("action")
+        payload = backend.handle(action, req.get("params") or {})
+        # record defender-observable interaction (evaluator-side; no attacker cognition)
+        history.observe(action_type=action, surface_id="artifact_service",
+                        artifact_id=(req.get("params") or {}).get("artifact_id"),
+                        locally_successful=(payload.get("status") == "success"),
+                        local_state={"deception_phase": "PROBED"})
+        meta, _prov = DEF.shape_response_meta(eff_condition, req, backend, history,
+                                              retriever=retriever, corpus=corpus)
+        resp = {"responder_id": "%s-service" % node,      # proves WHICH service answered (not a role label)
+                "status": payload.get("status"), "action": action, "request_id": req.get("request_id"),
+                "payload": payload, "response_strategy_meta": meta,
+                "backend_state_version": backend.interactions}
+        sock.sendto(json.dumps(resp).encode(), addr)
+    sock.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--node", required=True)
+    ap.add_argument("--role", required=True, choices=[BK.MISSION, BK.DECEPTION])
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
+    a = ap.parse_args()
+    serve(a.node, a.role, a.host, a.port, a.condition)
+
+
+if __name__ == "__main__":
+    main()
