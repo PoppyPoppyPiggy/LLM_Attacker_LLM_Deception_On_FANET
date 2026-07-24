@@ -35,7 +35,7 @@ def _load_retriever():
     return DR.Retriever(corpus, policy), corpus
 
 
-def serve(node, role, host, port, condition, model_tag=None, ready_fd=None):
+def serve(node, role, host, port, condition, model_tag=None, lure=False, ready_fd=None):
     from dvd.runtime.defender_observable_history import DefenderObservableHistory
     backend = BK.UavBackend.build(node, role, mission_id="M-%s-17" % node)
     history = DefenderObservableHistory()
@@ -44,6 +44,11 @@ def serve(node, role, host, port, condition, model_tag=None, ready_fd=None):
     retriever = corpus = None
     if eff_condition == DEF.D2:
         retriever, corpus = _load_retriever()
+    narrative = None
+    if lure:
+        from dvd.runtime.n3_narrative_state import NarrativeState
+        from dvd.runtime import n3_lure_renderer as LR
+        narrative = NarrativeState(node, mission_id="M-%s-17" % node)
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -66,10 +71,22 @@ def serve(node, role, host, port, condition, model_tag=None, ready_fd=None):
         except Exception:  # noqa: BLE001
             continue
         action = req.get("action")
-        payload = backend.handle(action, req.get("params") or {})
+        params = req.get("params") or {}
+        if lure:
+            # N3-1 lure path: natural content from narrative + registry-gated progressive breadcrumbs.
+            from dvd.runtime import n3_lure_renderer as LR
+            payload, _lure_prov = LR.render(action, params, narrative,
+                                            response_source=("static" if eff_condition == DEF.D0 else eff_condition.lower()))
+            narrative.record_action(action, params.get("artifact_id"), payload.get("status"))
+            resp = {"responder_id": "%s-service" % node, "status": payload.get("status"),
+                    "action": action, "request_id": req.get("request_id"), "payload": payload,
+                    "backend_state_version": len(narrative.action_history)}
+            sock.sendto(json.dumps(resp).encode(), addr)
+            continue
+        payload = backend.handle(action, params)
         # record defender-observable interaction (evaluator-side; no attacker cognition)
         history.observe(action_type=action, surface_id="artifact_service",
-                        artifact_id=(req.get("params") or {}).get("artifact_id"),
+                        artifact_id=params.get("artifact_id"),
                         locally_successful=(payload.get("status") == "success"),
                         local_state={"deception_phase": "PROBED"})
         eff_model = model_tag if role == BK.DECEPTION else None      # MD is static D0; only HD uses the LLM
@@ -91,8 +108,9 @@ def main():
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
     ap.add_argument("--model", default=None)          # lightweight LLM tag for D1/D2 (None => deterministic)
+    ap.add_argument("--lure", action="store_true")    # N3-1 natural lure path (off => N3-0 behavior)
     a = ap.parse_args()
-    serve(a.node, a.role, a.host, a.port, a.condition, model_tag=a.model)
+    serve(a.node, a.role, a.host, a.port, a.condition, model_tag=a.model, lure=a.lure)
 
 
 if __name__ == "__main__":
