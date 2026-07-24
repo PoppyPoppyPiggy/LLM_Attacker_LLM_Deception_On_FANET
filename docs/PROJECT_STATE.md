@@ -47,7 +47,7 @@ The full placement contract lives in
 | PRE-N2-15 audit / PRE-N2-16 gate | **COMMITTED** `b6f92e6` / `1e67c49` — both READY |
 | Current activity | **Research Validity Review / PRE-N3 Defender Treatment Non-Vacuity Gate** — formalize construct-validity gaps (`docs/SELF_REVIEW_AND_RESEARCH_VALIDITY_GAPS.md`) and diagnose whether current H2/H3/H4 produce a real attacker-visible treatment (`docs/PRE_N3_DEFENDER_TREATMENT_NON_VACUITY_GATE.md`); no mechanism tuning |
 | Next planned phase | **N3** — Context-Aware Defender Effect (exposure-parity, perceptible treatment) — `GATED` (blocked until PRE-N3 reports READY) |
-| Repo tests | 605 pass (0 fail); repo validator exit 0; overlay drift clean |
+| Repo tests | **611 pass** (0 fail) — committed N2-17 baseline; **619 pass** — current working tree including the uncommitted PRE-N3 contract test(s) (`test_pre_n3_defender_non_vacuity_contract.py`, +8, not part of the committed baseline); repo validator exit 0; overlay drift clean |
 
 > **N2-8 live gate closed:** both live experiments executed on real MD1/HD1 pods and passed (D1 clean sequential; D2 under a real M1-derived I2 FANET partition). Honest caveat: the M1-derived I2 schedule partitions the ATT→MD1 probe path (M1 mobility produced no ATT→HD1 partition); the deception surface is in-process/network-immune. See `docs/N2_8_STATEFUL_HONEYDRONE_DECEPTION.md` §12.
 
