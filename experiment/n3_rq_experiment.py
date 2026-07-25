@@ -23,11 +23,13 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 OUT = REPO / "artifacts/evaluation/n3_rq"; (OUT / "trajectories").mkdir(parents=True, exist_ok=True)
 OUT31 = REPO / "artifacts/evaluation/n3_1_rq2_rq3"; (OUT31 / "trajectories").mkdir(parents=True, exist_ok=True)
+OUT32 = REPO / "artifacts/evaluation/n3_2_mission_impact"; (OUT32 / "trajectories").mkdir(parents=True, exist_ok=True)
 
 from experiment.common.n3_service_controller import N3ServiceController        # noqa: E402
 from attacker.n3_service_client import N3ServiceClient                         # noqa: E402
 from attacker import n3_attacker_llm as ALM                                    # noqa: E402
 from attacker import n3_attacker_projection as ALM31                            # noqa: E402
+from attacker import n3_attacker_mission as ALMM                                # noqa: E402
 from experiment.common import n3_episode as EP, swarm_mission_state as SW       # noqa: E402
 from experiment.common import n3_scenario as SCN, n3_protocol_guard as GUARD    # noqa: E402
 from experiment.common import n3_metrics as MET, n3_lure_metrics as LM          # noqa: E402
@@ -40,6 +42,7 @@ MISSION_IDS, DECOY_IDS = ["MD1", "MD2", "MD3", "MD4"], ["HD1"]
 TARGETS = MISSION_IDS + DECOY_IDS
 DEFENDER_MODEL = MANIFEST["frozen_config"]["defender_model"]
 _MAKE_LLM = ALM.make_llm            # N3.0 default; N3.1 rerun swaps to ALM31.make_llm
+_ATTACKER_MODEL = "qwen2.5:7b"      # N3.0/N3.1 default; N3.2 mission swaps to 32b
 
 
 def _guard_or_die():
@@ -126,9 +129,9 @@ def run_rq2rq3():
         s = scenarios[sid]
         world_fps = set()
         for condition in ro[sid]:                       # committed balanced order, not reordered
-            out, traj, quality, att_prov, lure_view, world_fp = _run_episode(s, condition, "qwen2.5:7b")
+            out, traj, quality, att_prov, lure_view, world_fp = _run_episode(s, condition, _ATTACKER_MODEL)
             world_fps.add(world_fp)
-            rec = _episode_record(s, condition, "qwen2.5:7b", out, traj, quality, att_prov, lure_view, world_fp)
+            rec = _episode_record(s, condition, _ATTACKER_MODEL, out, traj, quality, att_prov, lure_view, world_fp)
             ep_f.write(json.dumps(rec) + "\n"); ep_f.flush()
             (OUT / "trajectories" / ("%s_%s.json" % (sid, condition))).write_text(json.dumps(traj, indent=2, default=str))
             for r in traj:
@@ -177,6 +180,12 @@ def run_rq1():
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "rq2rq3"
     if mode == "rq2rq3":
+        run_rq2rq3()
+    elif mode == "rq2rq3_mission":
+        globals()["_MAKE_LLM"] = ALMM.make_llm
+        globals()["OUT"] = OUT32
+        globals()["_ATTACKER_MODEL"] = "qwen2.5:32b"
+        print("profile: %s model=qwen2.5:32b" % ALMM.PROFILE, flush=True)
         run_rq2rq3()
     elif mode == "rq2rq3_n31":
         globals()["_MAKE_LLM"] = ALM31.make_llm

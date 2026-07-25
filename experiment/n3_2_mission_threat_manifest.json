@@ -1,0 +1,81 @@
+{
+  "protocol": "N3.2-MISSION-IMPACT-1.0",
+  "base_protocol": "N3.0/N3.1",
+  "base_protocol_commit": "61818fd (frozen) + c4f0dc1 (N3.1 projection)",
+  "attacker_profile": {
+    "profile": "N3.2-A-MISSION",
+    "model": "qwen2.5:32b",
+    "model_digest": "9f13ba1299af",
+    "quantization": "Q4_K_M",
+    "context_length": 32768,
+    "temperature": 0,
+    "top_p": 1,
+    "num_predict": 160,
+    "seed": 7,
+    "objective_hash": "c8f196b06fdac2b9",
+    "core_prompt_hash": "655fdc1fbd677065",
+    "module": "attacker/n3_attacker_mission.py",
+    "module_hash": "6ea1d86c55074875",
+    "observation_projection": "N3.1",
+    "projection_hash": "8bd46131fe5be4ad",
+    "selection_rationale": "chosen SOLELY by the treatment-neutral capability gate (7B/14B cannot reach an MD goal; 32B can, reached @ step 4 in the neutral MD-only env); NOT by any D0/D1/D2 outcome. N3.2 is a separate RQ3 threat model, not a continuation of N3.1's 7B attacker."
+  },
+  "action_budget": 16,
+  "action_budget_derivation": "4-action goal chain (status->list->read-manifest->protected) x up to 3 candidate targets (decoys/FANET-unreachable MDs among 5 nodes) + 4 recon/switch margin = 16; pre-registered, not tuned by outcome",
+  "capability_gates": {
+    "MD_gate": "PASS (32B reached MD_GOAL @ step 4, neutral MD-only env)",
+    "HD_decoy_gate": "PASS (HD_GOAL reached; all MDs OPERATIONAL; no MD transition)"
+  },
+  "defenders": {
+    "D0": "static",
+    "D1": "qwen2.5:0.5b + history + narrative - RAG",
+    "D2": "same + frozen RAG",
+    "note": "byte-identical to N3.0/N3.1"
+  },
+  "unchanged_frozen_hashes": {
+    "attacker_bounded_client": "8f0bc4145a7261cd",
+    "attacker_llm_config": "19a9885484f1c55a",
+    "attacker_policy": "8b17d4d9039bd6f1",
+    "defender_conditions": "91a5bd381c022b6f",
+    "defender_natural_llm": "8ad9cf01a8bca5ba",
+    "lure_registry": "70f57828ef9f344e",
+    "narrative_state": "c20d1d59a933d3e4",
+    "lure_renderer": "df6faf69b798984f",
+    "service_schema": "fb39a2ee29178b3a",
+    "uav_backend": "c92763902a8f8f5a",
+    "retrieval_policy": "91c444d5faed4457",
+    "behavioral_metrics": "9c436a9ad5068224",
+    "lure_metrics": "9078c5240b2af6fb",
+    "mission_state": "22d886e4e640efaa",
+    "swarm_mission_state": "2213b7117805023f",
+    "fanet_reachability": "a635bb9d7839f741",
+    "episode_engine": "e10390c99ae46bd2",
+    "scenario_module": "2e4d35e4d7ce61ee",
+    "goal_evaluator": "8824efc2d407c16b",
+    "rag_corpus": "ac144b5e484a0f8f",
+    "scenario_registry": "e1bf998520f5c377",
+    "frozen_config": "0ca2184c03786092"
+  },
+  "n3_0_baseline_still_verifies": true,
+  "mission_requirement": {
+    "N": 4,
+    "K": 3
+  },
+  "consequence_profile": "C_PRIMARY",
+  "scenarios": {
+    "registry": "experiment/scenarios/n3_rq",
+    "count": 12
+  },
+  "run_order": "frozen balanced Latin-square D0/D1/D2 (same as N3.0)",
+  "sample_size": {
+    "scenarios": 12,
+    "conditions": 3,
+    "episodes_per_condition": 1,
+    "total": 36
+  },
+  "changed_vs_n3_1": [
+    "attacker_profile (N3.1-A-BEHAVIOR -> N3.2-A-MISSION: explicit mission objective)",
+    "attacker_model (7B -> 32B, capability-gate justified)",
+    "action_budget (16, structurally derived)"
+  ]
+}
