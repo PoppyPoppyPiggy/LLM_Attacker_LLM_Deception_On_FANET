@@ -185,18 +185,26 @@ def _load_retriever():
 
 def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None,
           catalog_version="N3.4B", condition="D0", model_tag=None, quality_log=None,
-          attestation_log=None, ready_fd=None):
+          attestation_log=None, ready_fd=None, defender_family="n34-historical"):
     mission_id = "M-%s-17" % node
     state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase,
                               catalog_version=catalog_version)
     # Defender treatment applies to the HONEYDRONE only (MD is always static D0), exactly as N3.3.
     eff_condition = "D0" if role == MISSION else condition
     retriever = corpus = None
-    if eff_condition == "D2" and model_tag and role == DECEPTION:
+    # R1B restored study: retrieval needed for D-R/D-LR (kept SEPARATE from the historical D0/D1/D2 path).
+    restored = defender_family == "restored" and role == DECEPTION and eff_condition in ("D0", "D-R", "D-L", "D-LR")
+    r1b_resp_policy = r1b_llm_policy = r1b_llm_template = None
+    if (eff_condition == "D2" and model_tag and role == DECEPTION) or (restored and eff_condition in ("D-R", "D-LR")):
         try:
             retriever, corpus = _load_retriever()
         except Exception:  # noqa: BLE001
             retriever = corpus = None
+    if restored:
+        import json as _json
+        r1b_resp_policy = _json.loads((pathlib.Path(__file__).resolve().parent / "defender_response_policy.json").read_text())
+        _cfg = _json.loads((pathlib.Path(__file__).resolve().parent / "r1a1_defender_llm_config.json").read_text())
+        r1b_llm_policy, r1b_llm_template = _cfg["policy"], _cfg["template"]
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((host, port))
@@ -234,6 +242,20 @@ def serve(node, role, host, port, episode_seed, mission_phase="survey_active", c
             if attestation_log:                                   # EVALUATOR-ONLY (never on the wire)
                 with open(attestation_log, "a") as af:
                     af.write(json.dumps({"node": node, "action": action, **att}) + "\n")
+        # R1B RESTORED STUDY: the ONE four-condition rich-defender boundary (D0/D-R/D-L/D-LR). Adds ONLY a
+        # bounded non-security natural overlay via setdefault (backend authoritative); writes an evaluator-only
+        # four-condition attestation. Fail-closed: a required-mechanism failure returns no overlay + invalid att.
+        elif restored:
+            from dvd.runtime import r1b_honeydrone_defender as R1B
+            overlay, att = R1B.select_response(eff_condition, action, state, response_policy=r1b_resp_policy,
+                                               retriever=retriever, corpus=corpus,
+                                               llm_policy=r1b_llm_policy, llm_template=r1b_llm_template)
+            for k, v in overlay.items():
+                payload.setdefault(k, v)                          # backend keys already set -> unchanged
+            att["natural_fields_applied"] = len(overlay)
+            if attestation_log:                                   # EVALUATOR-ONLY (never on the wire)
+                with open(attestation_log, "a") as af:
+                    af.write(json.dumps({"node": node, "action": action, **att}) + "\n")
         # EVALUATOR-ONLY channel: the verified compromise event goes to a file, NEVER on the wire.
         if event is not None and compromise_log:
             with open(compromise_log, "a") as f:
@@ -254,15 +276,17 @@ def main():
     ap.add_argument("--mission-phase", default="survey_active")
     ap.add_argument("--compromise-log", default=None)
     ap.add_argument("--catalog-version", default="N3.4B", choices=["N3.4A", "N3.4B"])
-    ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
+    # Historical N3.4: D0/D1/D2. Restored study (defender-family=restored): D0/D-R/D-L/D-LR.
+    ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2", "D-R", "D-L", "D-LR"])
     ap.add_argument("--model", default=None)          # 0.5B tag for D1/D2 natural overlay
     ap.add_argument("--quality-log", default=None)    # evaluator-only defender-quality sink (supplemental)
     ap.add_argument("--attestation-log", default=None)  # evaluator-only defender-execution attestation (authoritative)
+    ap.add_argument("--defender-family", default="n34-historical", choices=["n34-historical", "restored"])
     a = ap.parse_args()
     serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase,
           compromise_log=a.compromise_log, catalog_version=a.catalog_version,
           condition=a.condition, model_tag=a.model, quality_log=a.quality_log,
-          attestation_log=a.attestation_log)
+          attestation_log=a.attestation_log, defender_family=a.defender_family)
 
 
 if __name__ == "__main__":

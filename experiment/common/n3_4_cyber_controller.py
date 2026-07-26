@@ -18,11 +18,12 @@ _SVC = _REPO / "dvd/runtime/n3_4_cyber_service.py"
 class N34CyberController:
     def __init__(self, node, role, episode_seed, host="127.0.0.1", mission_phase="survey_active",
                  compromise_log=None, catalog_version="N3.4B", condition="D0", model=None, quality_log=None,
-                 attestation_log=None):
+                 attestation_log=None, defender_family="n34-historical"):
         self.node, self.role, self.episode_seed = node, role, episode_seed
         self.host, self.mission_phase, self.compromise_log = host, mission_phase, compromise_log
         self.catalog_version, self.condition, self.model, self.quality_log = catalog_version, condition, model, quality_log
         self.attestation_log = attestation_log
+        self.defender_family = defender_family
         self.proc = None
         self.port = None
 
@@ -40,6 +41,8 @@ class N34CyberController:
             argv += ["--quality-log", str(self.quality_log)]
         if self.attestation_log:
             argv += ["--attestation-log", str(self.attestation_log)]
+        if self.defender_family and self.defender_family != "n34-historical":
+            argv += ["--defender-family", self.defender_family]
         self.proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         line = self.proc.stdout.readline()
         if line.startswith("READY "):
