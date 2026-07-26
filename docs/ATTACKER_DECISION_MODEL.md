@@ -1,7 +1,15 @@
 # 공격자 의사결정 모델 (Attacker Decision Model)
 
+> **⚠ RECONCILIATION BANNER (2026-07-26, ADR 0030) — READ FIRST.** This document is **HISTORICAL DESIGN
+> INTENT**. The repo is **no longer docs-only**; the implemented attacker runs under the **N3.4 vocabulary**.
+> The live attacker is `attacker/n3_4_attacker.py` (`PROFILE=N3.4-A-MISSION-EXEC`, qwen2.5:32b, temp0/seed7,
+> projection `N3.4D`, registered atomic actions only, autonomy preserved) with `n3_observation_history.py`.
+> The A0–A3 **acquisition classes** and A0/A1 **attacker capability tiers** below are distinct axes; the
+> executed comparison axis is the defender **D0/D1/D2** ladder, not S0–S4. Where this doc and the code
+> disagree, the code wins. Results truth-source: `docs/N3_PAPER_CLAIMS.md`.
+
 - 문서 버전: v0.1
-- 상태: **PLANNED** (docs-only 저장소; 아직 코드 없음 → 모든 모듈 미구현)
+- 상태: **HISTORICAL DESIGN INTENT** (구 표기 PLANNED; "docs-only, 아직 코드 없음"은 STALE — 위 배너/ADR 0030 참조)
 - 기준 문서: [`DVD_FANET_HONEYDRONE_SPEC.md`](DVD_FANET_HONEYDRONE_SPEC.md) §9–§13
 - 관련 ADR: [`adr/0004-attacker-decision-policy.md`](adr/0004-attacker-decision-policy.md),
   [`adr/0008-attacker-objective-and-budget.md`](adr/0008-attacker-objective-and-budget.md)

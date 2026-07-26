@@ -1,5 +1,14 @@
 # N3.4 — Executable-Compromise Efficacy Protocol (frozen before data)
 
+> **SCOPE STATUS (2026-07-26, ADR 0030): the 180-episode efficacy dataset is NOT collected — by DECISION, not
+> by blocker.** PRE-N3.4F cleared the earlier fail-closed block, so this protocol is technically re-runnable;
+> the project finalized at option B, where **N3.4 contributes construct/methodological validity only**
+> (executable synthetic-service compromise + autonomous 32B chain + fail-closed HD-conditional attestation),
+> and the paper's substantive results are **N3.1–N3.3** (`docs/N3_PAPER_CLAIMS.md`). A real 6-cell smoke
+> reproduces the same D0=D1=D2 null the N3.3 behavioral run established, so the 180 would upgrade only
+> compromise realism, not the RAG conclusion. Everything below stays frozen and re-runnable should scope
+> change (a new ADR superseding 0030). Do not report N3.4 as an efficacy result.
+
 > Pre-registered first defender-comparison experiment in which cyber compromise is decided by the
 > **executable backend** (not a semantic goal). **Frozen; the 180-episode dataset is NOT executed here.**
 > Manifest: `experiment/n3_4_executable_efficacy_manifest.json`. Gate:
@@ -109,6 +118,20 @@ contradiction) is legitimate and stays valid (§6). The runner writes `defender_
 (episode-scoped, bound to the composite key) and validates per-condition invariants (D0: no overlay; D1:
 overlay+0.5B, 0 retrieval; D2: +retrieval) BEFORE accepting an episode. Attestation is evaluator-only (never
 on the wire). Gate: `docs/PRE_N3_4E_DEFENDER_EXECUTION_ATTESTATION_GATE.md` (DA1–DA24).
+
+## HD-Conditional Attestation Validity (PRE-N3.4F — corrects the PRE-N3.4E rule)
+The PRE-N3.4E validity rule required the D1/D2 overlay to have executed in **every** episode, but the overlay
+only runs when the attacker actually contacts the Honeydrone. An acquisition-limited episode (attacker never
+reaches the HD — the majority outcome per N3.3) therefore ran no overlay and was **false-positive rejected**
+as `overlay_module_not_loaded` (reproduced: the first 180 attempt STOPPED at `SC_F0_M0_V2_D1`). PRE-N3.4F
+corrects the RULE (not the science): the runner supplies an **independent** `hd_contact_count` from the
+attacker trajectory (steps targeting the HD alias that got a real service response), and validity becomes
+HD-conditional — no HD contact + 0 records ⇒ **VALID** (`acquisition_limited_no_hd_contact`); HD contacted +
+0 records ⇒ **INVALID** (dead/skipped overlay, a case the old rule could not catch). Safe because the service
+writes one attestation record per contact **including execution failures**, so 0 records can only mean "no
+contact", never "silent failure". The legacy 2-arg strict path is unchanged (empty attestation still
+rejected). Gate: `docs/PRE_N3_4F_HD_CONDITIONAL_ATTESTATION_GATE.md` (DF1–DF8). Attacker/backend/RAG/Latin
+square/seeds UNCHANGED; outcome-neutral pre-data correction (§29).
 
 ## Dataset / Execution Guard
 `experiment/n3_4_executable_efficacy.py`: `smoke` = gate diagnostic; `full` (180) **refuses** unless

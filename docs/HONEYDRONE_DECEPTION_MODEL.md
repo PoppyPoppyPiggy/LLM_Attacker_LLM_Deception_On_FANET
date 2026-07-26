@@ -1,8 +1,18 @@
 # Honeydrone Deception Model — Honeytoken-guided Stateful LLM Honeydrone
 
+> **⚠ RECONCILIATION BANNER (2026-07-26, ADR 0030) — READ FIRST.** This document is **HISTORICAL DESIGN
+> INTENT**, not a description of the running system. The repo is **no longer docs-only**; the implemented
+> Honeydrone runs under the **N3.4 vocabulary**: defender axis **D0/D1/D2** (static / 0.5B / 0.5B+retrieval,
+> HD-only) — **not** the S0–S4/H0–H4 ladder or the L0–L4/D0–D6/`Q_t` scheme below — and post-hoc taxonomies
+> **A0–A3 / E0–E7 / CH0–CH7**. The **S3-vs-S4 LLM marginal-contribution headline was never executed and is out
+> of scope.** For the actual mechanisms see the code (`dvd/runtime/n3_lure_renderer.py`,
+> `n3_narrative_state.py`, `n3_defender_natural.py`, `n3_4_cyber_service.py`, `n3_4_defender_attestation.py`)
+> and the results truth-source `docs/N3_PAPER_CLAIMS.md`. Where this doc and the code disagree, the code wins.
+
 - 문서 버전: v0.2
-- 문서 상태(Document status): **PLANNED**
-- 구현 상태(Implementation status): **PLANNED** (Repo는 docs 전용이며 아직 코드가 없다 → 어떤 모듈도 IMPLEMENTED가 아니다)
+- 문서 상태(Document status): **HISTORICAL DESIGN INTENT** (구 표기 PLANNED; 실제 구현은 위 배너/ADR 0030 참조)
+- 구현 상태(Implementation status): **표기 STALE** — 원문 "docs 전용이며 아직 코드가 없다"는 더 이상 사실이 아니다.
+  실제 구현 시스템은 N3.4(D0/D1/D2 + A/E/CH)이며, 본 문서의 L0–L4/D0–D6/`Q_t`는 미실행 설계 어휘이다.
 - 최종 검증(Last verified): 2026-07-21
 - 기반 명세: [`DVD_FANET_HONEYDRONE_SPEC.md`](DVD_FANET_HONEYDRONE_SPEC.md) §14–§16
 - 프로젝트 핵심 기여: **Honeytoken-guided Stateful LLM Honeydrone + Cross-layer Evaluation Framework**. 본 문서가 그 핵심 방법론을 정의한다.

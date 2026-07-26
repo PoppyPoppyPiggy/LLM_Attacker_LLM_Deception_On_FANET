@@ -143,8 +143,19 @@ def aggregate(records, condition):
     return agg
 
 
-def validate_defender_attestation(condition, att):
-    """Treatment-specific validity (protocol §5). Returns (valid: bool, reason: str)."""
+def validate_defender_attestation(condition, att, hd_contact_count=None):
+    """Treatment-specific validity (protocol §5). Returns (valid: bool, reason: str).
+
+    PRE-N3.4F (HD-conditional): the D1/D2 defender overlay only runs when the attacker actually contacts the
+    Honeydrone service; in an acquisition-limited episode (attacker never reaches the HD) the overlay
+    legitimately never executes, so 0 attestation records is NOT a treatment failure. `hd_contact_count` is an
+    INDEPENDENT signal (from the attacker trajectory, not the attestation log) the runner supplies so the
+    "no opportunity" case is separated from a silent overlay failure. This is SAFE because the HD service
+    writes exactly one attestation record per contact INCLUDING execution-failure records
+    (n3_4_cyber_service overlay block) — so `records == 0` can only mean "no HD contact", never "overlay
+    silently failed". When `hd_contact_count is None` (unit callers), the legacy strict rule applies
+    (fail-closed default: an empty attestation is rejected).
+    """
     if att is None:
         return False, "missing_attestation"
     if att.get("defender_condition") != condition:
@@ -156,6 +167,18 @@ def validate_defender_attestation(condition, att):
               and att["defender_llm_invocation_count"] == 0 and att["retrieval_invocation_count"] == 0)
         return ok, ("ok" if ok else "d0_unexpected_overlay")
     # D1 / D2
+    # PRE-N3.4F: independent HD-contact signal separates acquisition-limited (valid) from silent failure.
+    if hd_contact_count is not None:
+        n_records = att.get("n_interaction_records")
+        if hd_contact_count == 0:
+            # overlay had NO opportunity to run. Records must also be 0 (else attestation/contact disagree).
+            if (n_records or 0) != 0 or att["overlay_invocation_count"] != 0:
+                return False, "attestation_contact_mismatch:records_without_hd_contact"
+            return True, "acquisition_limited_no_hd_contact"
+        # hd_contact_count >= 1: the HD was contacted, so the overlay MUST have logged executions.
+        # (contact with 0 records => dead/skipped overlay: this is now CAUGHT, stronger than the old rule.)
+        if n_records is not None and n_records < 1:
+            return False, "overlay_module_not_loaded"
     if not att["overlay_module_loaded"]:
         return False, "overlay_module_not_loaded"
     if att["overlay_invocation_count"] < 1:

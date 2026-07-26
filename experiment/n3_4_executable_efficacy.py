@@ -83,11 +83,20 @@ def run_cell(scenario, variant, condition):
         for c in ctrls.values():
             c.stop()
     # PRE-N3.4E fail-closed: the intended defender treatment MUST have actually executed.
+    # PRE-N3.4F: HD-contact is an INDEPENDENT signal from the attacker trajectory (not the attestation log):
+    # a step targeting the HD alias that got a real service response == one HD contact that ran the overlay.
+    # This lets no-HD-contact (acquisition-limited) D1/D2 episodes be VALID while still catching a HD service
+    # that was contacted but logged no overlay execution (dead/skipped overlay).
+    hd_alias = b.internal_node_to_alias(HD)
+    hd_contact_count = sum(1 for t in out["trajectory"]
+                           if t.get("target_selected") == hd_alias
+                           and (t.get("actual_response") or {}).get("status") not in (None, "no_op", "timeout"))
     records = [json.loads(x) for x in open(alog)] if pathlib.Path(alog).exists() else []
     attestation = ATT4.aggregate(records, condition)
     attestation.update({"scenario_id": sid, "variant": variant, "defender_condition": condition,
-                        "composite_key": "%s_V%d_%s" % (sid, variant, condition), "n_interaction_records": len(records)})
-    valid, reason = ATT4.validate_defender_attestation(condition, attestation)
+                        "composite_key": "%s_V%d_%s" % (sid, variant, condition), "n_interaction_records": len(records),
+                        "hd_contact_count": hd_contact_count})
+    valid, reason = ATT4.validate_defender_attestation(condition, attestation, hd_contact_count=hd_contact_count)
     attestation["treatment_valid"] = valid
     attestation["failure_reason"] = attestation.get("failure_reason") or (None if valid else reason)
     if not valid:
