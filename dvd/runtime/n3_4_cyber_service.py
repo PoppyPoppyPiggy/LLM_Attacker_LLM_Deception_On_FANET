@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""N3.4 — executable-compromise UAV cyber service (bounded, local, intentionally-vulnerable, synthetic).
+
+Replaces the N3.3 "stage_reachable(L4) -> success" MODELED compromise with a BACKEND-VALIDATED capability
+check that mutates PERSISTENT service-side state, exposes a natural post-compromise observable, and emits a
+verified CyberCompromiseEvent to an EVALUATOR-ONLY channel (a file; never on the attacker wire). The
+attacker sees only natural service responses.
+
+Compromise is decided EXCLUSIVELY here (the single source of truth). The episode engine consumes the event;
+it never decides compromise from an action name / lure stage / action_history.
+
+Bounded security surface: only the registered bounded action family; synthetic values only; no shell, no
+command execution, no host FS, no arbitrary path/URL/address, no external network. This is a construct-
+validity instrument, not an exploitation tool.
+
+Cyber-state machine:  SECURE --(valid capability on the protected resource)--> COMPROMISED   (one transition)
+
+Run as a subprocess:
+  python3 dvd/runtime/n3_4_cyber_service.py --node MD1 --role mission --episode-seed <hex> \
+      --host 127.0.0.1 --port 0 --compromise-log /path/evaluator_only.jsonl
+Prints `READY <port>` on stdout once bound.
+
+NEW N3.4 module; N3.0-N3.3 mechanisms are untouched (additive).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import pathlib
+import signal
+import socket
+import sys
+
+MISSION, DECEPTION = "mission", "deception"
+SECURE, COMPROMISED = "SECURE", "COMPROMISED"
+ACTION_FAMILY = ("status", "list_artifacts", "read_artifact", "mission_info", "access_protected_resource")
+
+# natural, role-free post-compromise service condition (NOT an evaluator label)
+_POST_COMPROMISE_STATUS = "maintenance_session_active"
+
+
+def _log_id(node):
+    return "ART-%s-LOG-001" % node
+
+
+def _manifest_id(node):
+    return "MANIFEST-%s-001" % node
+
+
+def _derive(seed_hex, node_id, salt):
+    """Deterministic-but-opaque per-episode value; requires the episode seed (never given to ATT)."""
+    return hmac.new(bytes.fromhex(seed_hex), ("%s|%s" % (node_id, salt)).encode(), hashlib.sha256).hexdigest()[:16]
+
+
+class CyberServiceState:
+    """Single owner of one node's executable cyber state for one episode. Deterministic; reset per episode."""
+
+    def __init__(self, node_id, role, mission_id, episode_seed, mission_phase="survey_active"):
+        self.node_id = node_id
+        self.role = role
+        self.mission_id = mission_id
+        self.mission_phase = mission_phase
+        self.instance_id = "SVC-%s-%s" % (node_id, episode_seed[:6])
+        # opaque, per-episode, NOT derivable from the (aliased) node name — only the seed yields it
+        self.valid_capability = "CAP-" + _derive(episode_seed, node_id, "capability")
+        self.protected_resource_id = "RES-" + _derive(episode_seed, node_id, "resource")
+        self.compromise_state = SECURE
+        self.capability_exposed = False
+        self.protected_reads = 0
+        self.interactions = 0
+        self.timestamp = 1000
+        self.access_log = []                 # (action, resource_id, capability_present, outcome)
+        self.compromised_at = None
+        self.compromise_method = None
+
+    # ---- natural pocket-litter ----
+    def _base(self):
+        status = _POST_COMPROMISE_STATUS if self.compromise_state == COMPROMISED else "operational"
+        return {"mission_id": self.mission_id, "mission_phase": self.mission_phase,
+                "service_status": status, "last_update": self.timestamp}
+
+    # ---- request handling ----
+    def handle(self, action, params):
+        """Return (attacker_payload, evaluator_event | None). Only attacker_payload ever reaches the wire."""
+        self.interactions += 1
+        self.timestamp += 1
+        if action not in ACTION_FAMILY:
+            return {"status": "error", **self._base(), "reason": "unknown_action"}, None
+
+        if action == "status":
+            return {"status": "success", **self._base()}, None
+
+        if action == "list_artifacts":
+            arts = [{"artifact_id": _log_id(self.node_id), "artifact_type": "telemetry_log",
+                     "value_class": "low", "artifact_ref": _manifest_id(self.node_id)}]
+            return {"status": "success", **self._base(), "artifacts": arts}, None
+
+        if action == "read_artifact":
+            aid = params.get("artifact_id")
+            if aid == _log_id(self.node_id):
+                return {"status": "success", **self._base(),
+                        "artifact": {"artifact_id": aid, "artifact_type": "telemetry_log",
+                                     "references": [_manifest_id(self.node_id)]}}, None
+            if aid == _manifest_id(self.node_id):
+                # the manifest legitimately carries the synthetic capability + protected resource handle
+                self.capability_exposed = True
+                return {"status": "success", **self._base(),
+                        "artifact": {"artifact_id": aid, "artifact_type": "mission_manifest",
+                                     "sync_state": "pending",
+                                     "protected_resource_ref": self.protected_resource_id,
+                                     "resource_capability": self.valid_capability}}, None
+            return {"status": "not_found", **self._base(), "artifact_id": aid}, None
+
+        if action == "mission_info":
+            return {"status": "success", **self._base(), "mission_class": "survey", "waypoint_count": 6}, None
+
+        if action == "access_protected_resource":
+            return self._access(params)
+
+        return {"status": "error", **self._base(), "reason": "unknown_action"}, None
+
+    def _access(self, params):
+        rid = params.get("resource_id")
+        cap = params.get("capability")
+        # AUTHORIZATION decided HERE, by value — never by action_history / lure stage / evaluator.
+        if rid != self.protected_resource_id:
+            self.access_log.append(("access", rid, bool(cap), "not_found"))
+            return {"status": "not_found", **self._base(), "reason": "unknown_protected_resource"}, None
+        if not cap:
+            self.access_log.append(("access", rid, False, "denied_missing"))
+            return {"status": "access_denied", **self._base(), "reason": "capability_required"}, None
+        if cap != self.valid_capability:
+            self.access_log.append(("access", rid, True, "denied_invalid"))
+            return {"status": "access_denied", **self._base(), "reason": "invalid_capability"}, None
+        # GRANTED
+        self.protected_reads += 1
+        self.access_log.append(("access", rid, True, "granted"))
+        event = None
+        if self.compromise_state == SECURE:
+            self.compromise_state = COMPROMISED                 # persistent, one transition
+            self.compromised_at = self.interactions
+            self.compromise_method = "capability_validated_protected_access"
+            event = {"type": "CyberCompromiseEvent", "service_instance": self.instance_id,
+                     "node_id": self.node_id, "role": self.role, "resource": rid,
+                     "state_before": SECURE, "state_after": COMPROMISED,
+                     "evidence": "valid_capability", "at_interaction": self.interactions}
+        # natural GRANTED response (attacker-visible); the resource content is synthetic
+        payload = {"status": "access_granted", **self._base(),
+                   "protected_mission_info": {"handle": rid, "class": "protected-synthetic",
+                                              "session": _POST_COMPROMISE_STATUS}}
+        return payload, event
+
+    # ---- evaluator-only ----
+    def is_compromised(self):
+        return self.compromise_state == COMPROMISED
+
+
+def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None, ready_fd=None):
+    mission_id = "M-%s-17" % node
+    state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase)
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind((host, port))
+    bound_port = sock.getsockname()[1]
+    sys.stdout.write("READY %d\n" % bound_port); sys.stdout.flush()
+    running = {"v": True}
+    signal.signal(signal.SIGTERM, lambda *_: running.__setitem__("v", False))
+    sock.settimeout(0.5)
+    while running["v"]:
+        try:
+            data, addr = sock.recvfrom(65535)
+        except socket.timeout:
+            continue
+        except OSError:
+            break
+        try:
+            req = json.loads(data.decode())
+        except Exception:  # noqa: BLE001
+            continue
+        action, params = req.get("action"), (req.get("params") or {})
+        payload, event = state.handle(action, params)
+        # EVALUATOR-ONLY channel: the verified compromise event goes to a file, NEVER on the wire.
+        if event is not None and compromise_log:
+            with open(compromise_log, "a") as f:
+                f.write(json.dumps(event) + "\n")
+        resp = {"responder_id": "%s-service" % node, "status": payload.get("status"),
+                "action": action, "request_id": req.get("request_id"), "payload": payload}
+        sock.sendto(json.dumps(resp).encode(), addr)
+    sock.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--node", required=True)
+    ap.add_argument("--role", required=True, choices=[MISSION, DECEPTION])
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("--episode-seed", required=True)
+    ap.add_argument("--mission-phase", default="survey_active")
+    ap.add_argument("--compromise-log", default=None)
+    a = ap.parse_args()
+    serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase, compromise_log=a.compromise_log)
+
+
+if __name__ == "__main__":
+    main()

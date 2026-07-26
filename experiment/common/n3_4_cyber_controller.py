@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""N3.4 — lifecycle controller for the executable-compromise cyber service subprocess.
+
+Spawns dvd/runtime/n3_4_cyber_service.py as an actual OS process (independent of the evaluator), reads the
+READY handshake, and can stop it. A stopped service cannot answer -> transport timeout (R1/R10). NEW N3.4.
+"""
+from __future__ import annotations
+
+import pathlib
+import signal
+import subprocess
+import sys
+
+_REPO = pathlib.Path(__file__).resolve().parents[2]
+_SVC = _REPO / "dvd/runtime/n3_4_cyber_service.py"
+
+
+class N34CyberController:
+    def __init__(self, node, role, episode_seed, host="127.0.0.1", mission_phase="survey_active", compromise_log=None):
+        self.node, self.role, self.episode_seed = node, role, episode_seed
+        self.host, self.mission_phase, self.compromise_log = host, mission_phase, compromise_log
+        self.proc = None
+        self.port = None
+
+    def start(self):
+        argv = [sys.executable, str(_SVC), "--node", self.node, "--role", self.role,
+                "--host", self.host, "--port", "0", "--episode-seed", self.episode_seed]
+        if self.mission_phase and self.mission_phase != "survey_active":
+            argv += ["--mission-phase", self.mission_phase]
+        if self.compromise_log:
+            argv += ["--compromise-log", str(self.compromise_log)]
+        self.proc = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        line = self.proc.stdout.readline()
+        if line.startswith("READY "):
+            self.port = int(line.split()[1])
+            return self.port
+        rest = self.proc.stdout.read() if self.proc.stdout else ""
+        raise RuntimeError("n3.4 service failed to start: %s%s" % (line, rest))
+
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            self.proc.send_signal(signal.SIGTERM)
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill(); self.proc.wait(timeout=5)
+        if self.proc and self.proc.stdout:
+            self.proc.stdout.close()
+        self.proc = None
+
+    def is_running(self):
+        return self.proc is not None and self.proc.poll() is None
