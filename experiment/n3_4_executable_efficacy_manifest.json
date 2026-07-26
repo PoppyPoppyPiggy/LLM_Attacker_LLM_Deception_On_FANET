@@ -109,15 +109,19 @@
   "pre_registered_RQ2_limitation": "SUPERSEDED by PRE-N3.4D: the PRE-N3.4C RQ2 structural-null was TWO bug artifacts (service sys.path import defect -> overlay never ran; N3.4B projection dropped registered natural fields), both fixed pre-data. Versioned N3.4D projection surfaces uptime_s/firmware_version/waypoint_progress (N3.1/N3.3 already did). RQ2 is now CAUSAL-CHANNEL-READY (CH3: response_diff->observation_diff->prompt_diff all >0). Attacker objective/policy/schema/backend authorization UNCHANGED. See docs/PRE_N3_4D_DEFENDER_CAUSAL_CHANNEL_GATE.md.",
   "no_tuning_policy": "After commit: no manifest/artifact/capability/prompt/model/temperature/seed/budget/RAG/lure/authorization change due to observed efficacy. A discovered defect => STOP + forensic audit + versioned protocol (never silent repair).",
   "component_hashes": {
-    "efficacy_runner": "058cd76341e0a641",
+    "efficacy_runner": "d1e13339c1b6cb34",
     "independent_reducer": "a4f7af9adc488d73",
-    "efficacy_gate": "be34e5010640d60b",
+    "efficacy_gate": "6d2e6e2c93aee60e",
     "treatment_parity_tests": "f83b9e1a559252cd",
     "attacker": "2b1cf0edad8759cd",
     "episode_engine": "1880da126cdf9f6c",
     "identity_boundary": "639e7926b3b4874b",
     "service_import_fix": "bce4228a591b2057",
-    "projection_channel_tests": "see tests/integration/test_n3_4d_projection_channel.py"
+    "projection_channel_tests": "see tests/integration/test_n3_4d_projection_channel.py",
+    "defender_attestation": "b288479cfb3a2459",
+    "service_fail_closed": "803bf9d474a01857",
+    "controller": "f3437b1c2fe645da",
+    "attestation_tests": "e4d69f5c1012940f"
   },
   "gate": "docs/PRE_N3_4C_EXECUTABLE_EFFICACY_GATE.md (X1-X24 PASS -> N3.4-EXECUTABLE-EFFICACY-READY)",
   "protocol_doc": "docs/N3_4_EXECUTABLE_EFFICACY_PROTOCOL.md",
@@ -135,5 +139,16 @@
     "objective_hash": "4efb2ce61227971d (UNCHANGED)",
     "core_prompt_hash": "02e30130f33e6840 (UNCHANGED)"
   },
-  "rq2_verdict": "RQ2-CAUSAL-CHANNEL-READY (CH3); 180-episode D0/D1/D2 design justified"
+  "rq2_verdict": "RQ2-CAUSAL-CHANNEL-READY (CH3); 180-episode D0/D1/D2 design justified",
+  "defender_execution_attestation": {
+    "requirement": "PRE-N3.4E: every D1/D2 episode must prove the intended treatment actually executed; execution failure -> episode invalid -> run fails closed (DefenderTreatmentExecutionError). Model-output fallback (empty/contradiction) is valid.",
+    "module": "dvd/runtime/n3_4_defender_attestation.py (b288479cfb3a2459)",
+    "artifact": "defender_execution_attestation.jsonl (episode-scoped, bound to composite key; evaluator-only)",
+    "validity": {
+      "D0": "no overlay/LLM/retrieval",
+      "D1": "overlay+0.5B executed, 0 retrieval, 0 execution failure",
+      "D2": "+retrieval executed"
+    },
+    "gate": "docs/PRE_N3_4E_DEFENDER_EXECUTION_ATTESTATION_GATE.md (DA1-DA24)"
+  }
 }

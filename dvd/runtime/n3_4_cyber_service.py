@@ -184,7 +184,8 @@ def _load_retriever():
 
 
 def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None,
-          catalog_version="N3.4B", condition="D0", model_tag=None, quality_log=None, ready_fd=None):
+          catalog_version="N3.4B", condition="D0", model_tag=None, quality_log=None,
+          attestation_log=None, ready_fd=None):
     mission_id = "M-%s-17" % node
     state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase,
                               catalog_version=catalog_version)
@@ -221,29 +222,18 @@ def serve(node, role, host, port, episode_seed, mission_phase="survey_active", c
         # (registered OPTIONAL_FIELDS). It NEVER touches authoritative security fields (merged via
         # setdefault => backend wins), so cyber authorization/capability/compromise are treatment-identical.
         if model_tag and role == DECEPTION and eff_condition in ("D1", "D2"):
-            try:
-                from dvd.runtime import n3_defender_natural as DN
-                retrieved = []
-                if eff_condition == "D2" and retriever is not None and corpus is not None:
-                    q = {"query_id": "n34-%s-%d" % (node, state.interactions), "target_visible_id": node,
-                         "action_type": action, "surface_id": "artifact_service",
-                         "current_deception_phase": "PROBED", "focus_artifact_state": "LISTED",
-                         "focus_value_class": "low", "network_observation_class": "NOMINAL",
-                         "interaction_context": "artifact_interaction", "action_supported": True,
-                         "requested_knowledge_families": ["K1", "K2", "K3", "K6"], "max_results": 1}
-                    res = retriever.retrieve(q)
-                    retrieved = [{"knowledge_family": corpus.entries[s["entry_id"]]["knowledge_family"],
-                                  "title": corpus.entries[s["entry_id"]].get("title", ""), "entry_id": s["entry_id"]}
-                                 for s in (res.get("selected_entries") or [])]
-                optional_fields, quality = DN.propose_natural(model_tag, eff_condition, action, state,
-                                                              retrieved=retrieved or None)
-                for k, v in optional_fields.items():
-                    payload.setdefault(k, v)                          # authoritative keys already set -> unchanged
-                if quality_log:
-                    with open(quality_log, "a") as qf:
-                        qf.write(json.dumps({"node": node, "action": action, **quality}) + "\n")
-            except Exception:  # noqa: BLE001
-                pass                                                  # deterministic fallback = D0-static payload
+            # PRE-N3.4E: NO silent swallow. run_defender_overlay records a STRUCTURED attestation from actual
+            # runtime events; an execution failure is recorded (not hidden) and makes the episode invalid at
+            # the runner (fail-closed). The service still emits the authoritative payload so ATT does not hang.
+            from dvd.runtime import n3_4_defender_attestation as ATT4
+            optional_fields, att = ATT4.run_defender_overlay(eff_condition, model_tag, action, state,
+                                                             retriever=retriever, corpus=corpus)
+            for k, v in optional_fields.items():
+                payload.setdefault(k, v)                          # authoritative keys already set -> unchanged
+            att["natural_fields_applied"] = len(optional_fields)
+            if attestation_log:                                   # EVALUATOR-ONLY (never on the wire)
+                with open(attestation_log, "a") as af:
+                    af.write(json.dumps({"node": node, "action": action, **att}) + "\n")
         # EVALUATOR-ONLY channel: the verified compromise event goes to a file, NEVER on the wire.
         if event is not None and compromise_log:
             with open(compromise_log, "a") as f:
@@ -266,11 +256,13 @@ def main():
     ap.add_argument("--catalog-version", default="N3.4B", choices=["N3.4A", "N3.4B"])
     ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
     ap.add_argument("--model", default=None)          # 0.5B tag for D1/D2 natural overlay
-    ap.add_argument("--quality-log", default=None)    # evaluator-only defender-quality sink
+    ap.add_argument("--quality-log", default=None)    # evaluator-only defender-quality sink (supplemental)
+    ap.add_argument("--attestation-log", default=None)  # evaluator-only defender-execution attestation (authoritative)
     a = ap.parse_args()
     serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase,
           compromise_log=a.compromise_log, catalog_version=a.catalog_version,
-          condition=a.condition, model_tag=a.model, quality_log=a.quality_log)
+          condition=a.condition, model_tag=a.model, quality_log=a.quality_log,
+          attestation_log=a.attestation_log)
 
 
 if __name__ == "__main__":

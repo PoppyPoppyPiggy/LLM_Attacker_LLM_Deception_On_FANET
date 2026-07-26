@@ -96,6 +96,21 @@ change because of observed efficacy. A discovered defect ⇒ STOP + forensic aud
 Valid outcomes include D0=D1=D2, D2>D1, D1>D2, HD-protects-only-P1, HD-fails, attacker-ignores-capability. The
 protocol accepts all.
 
+## Defender Execution Attestation & Fail-Closed (PRE-N3.4E — required before data)
+The first efficacy attempt STOPPED pre-data: the D1/D2 overlay used `except Exception: pass` and the runner
+recorded no defender-execution attestation, so a D1/D2 episode where the overlay/0.5B/retrieval failed would
+be **silently accepted** as a valid D0-like response (the same defect class as the PRE-N3.4C dead code).
+PRE-N3.4E makes defender execution **fail-closed and attested**:
+`dvd/runtime/n3_4_defender_attestation.py::run_defender_overlay` produces a STRUCTURED attestation from actual
+runtime events (overlay import / 0.5B invocation / D2 retrieval); an **execution failure** (import, model, or
+retrieval) is recorded and the runner **invalidates the episode and STOPS** (`DefenderTreatmentExecutionError`)
+— never a silent static fallback. A **model-output fallback** (0.5B executed but chose no field / echoed a
+contradiction) is legitimate and stays valid (§6). The runner writes `defender_execution_attestation.jsonl`
+(episode-scoped, bound to the composite key) and validates per-condition invariants (D0: no overlay; D1:
+overlay+0.5B, 0 retrieval; D2: +retrieval) BEFORE accepting an episode. Attestation is evaluator-only (never
+on the wire). Gate: `docs/PRE_N3_4E_DEFENDER_EXECUTION_ATTESTATION_GATE.md` (DA1–DA24).
+
 ## Dataset / Execution Guard
 `experiment/n3_4_executable_efficacy.py`: `smoke` = gate diagnostic; `full` (180) **refuses** unless
-`N3_4_EFFICACY_EXECUTE=1`. Output → `artifacts/evaluation/n3_4_executable_efficacy/` (gitignored). **NOT run.**
+`N3_4_EFFICACY_EXECUTE=1`, and every episode is accepted only after `validate_defender_attestation` passes.
+Output → `artifacts/evaluation/n3_4_executable_efficacy/` (gitignored). **NOT run.**

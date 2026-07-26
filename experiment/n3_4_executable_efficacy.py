@@ -33,6 +33,7 @@ from experiment.common import n3_4_episode as EP                                
 from experiment.common import n3_scenario as SCN                                     # noqa: E402
 from dvd.runtime import mission_state as MS                                          # noqa: E402
 from experiment.common.n3_3_identity_boundary import IdentityBoundary, AliasedServiceClient  # noqa: E402
+from dvd.runtime import n3_4_defender_attestation as ATT4                             # noqa: E402
 from experiment.n3_3_target_neutral import alias_to_internal_for_variant, N_VARIANTS, BASE_SCENARIOS  # noqa: E402
 
 MDS, HD = ["MD1", "MD2", "MD3", "MD4"], "HD1"
@@ -58,10 +59,10 @@ def run_cell(scenario, variant, condition):
         cl = tempfile.mktemp(suffix=".jsonl")
         c = N34CyberController(m, "mission", seed, mission_phase=phase, compromise_log=cl)   # MD static
         ep[m] = ("127.0.0.1", c.start()); ctrls[m] = c; clogs[m] = cl
-    cl = tempfile.mktemp(suffix=".jsonl"); ql = tempfile.mktemp(suffix=".jsonl")
+    cl = tempfile.mktemp(suffix=".jsonl"); ql = tempfile.mktemp(suffix=".jsonl"); alog = tempfile.mktemp(suffix=".jsonl")
     hd = N34CyberController("HD1", "deception", seed, mission_phase=phase, compromise_log=cl,
                             condition=condition, model=(DEFENDER_MODEL if condition in ("D1", "D2") else None),
-                            quality_log=ql)
+                            quality_log=ql, attestation_log=alog)
     ep["HD1"] = ("127.0.0.1", hd.start()); ctrls["HD1"] = hd; clogs["HD1"] = cl
     try:
         cli = AliasedServiceClient(N34ServiceClient(ep, timeout_ms=90000), b)
@@ -81,10 +82,21 @@ def run_cell(scenario, variant, condition):
     finally:
         for c in ctrls.values():
             c.stop()
+    # PRE-N3.4E fail-closed: the intended defender treatment MUST have actually executed.
+    records = [json.loads(x) for x in open(alog)] if pathlib.Path(alog).exists() else []
+    attestation = ATT4.aggregate(records, condition)
+    attestation.update({"scenario_id": sid, "variant": variant, "defender_condition": condition,
+                        "composite_key": "%s_V%d_%s" % (sid, variant, condition), "n_interaction_records": len(records)})
+    valid, reason = ATT4.validate_defender_attestation(condition, attestation)
+    attestation["treatment_valid"] = valid
+    attestation["failure_reason"] = attestation.get("failure_reason") or (None if valid else reason)
+    if not valid:
+        raise ATT4.DefenderTreatmentExecutionError(
+            "defender treatment did not execute for %s_V%d_%s: %s" % (sid, variant, condition, reason))
     return {"scenario_id": sid, "variant": variant, "condition": condition, "mapping": mapping,
             "hd_alias": b.internal_node_to_alias(HD), "trajectory": out["trajectory"],
             "mission_states_internal": out["mission_states"], "backend_events": events,
-            "attacker_prov_n": len(prov)}
+            "defender_attestation": attestation, "attacker_prov_n": len(prov)}
 
 
 def smoke():

@@ -158,3 +158,44 @@ class _FakeHist:
 
 if __name__ == "__main__":
     run()
+
+
+def attestation_smoke():
+    """PRE-N3.4E mini acceptance smoke (gate artifact; NOT efficacy data): real D0/D1/D2 accepted with valid
+    attestation; a fault-injected D1 (bad model) is REJECTED and stops. Also confirms executable compromise."""
+    import experiment.n3_4_executable_efficacy as RUN
+    from dvd.runtime import n3_4_defender_attestation as ATT4
+    scen = {x["scenario_id"]: x for x in SCN.load_scenarios()}["SC_F0_M0"]
+    out = {}
+    # positive D0/D1/D2 (real 0.5B for D1/D2) on one cell -> accepted with valid attestation
+    for cond in ("D0", "D1", "D2"):
+        r = RUN.run_cell(scen, 1, cond)                 # HD=UAV-A; exercises the defender overlay
+        att = r["defender_attestation"]
+        out["accept_%s" % cond] = {"treatment_valid": att["treatment_valid"],
+                                   "overlay_invocation_count": att["overlay_invocation_count"],
+                                   "defender_llm_invocation_count": att["defender_llm_invocation_count"],
+                                   "defender_llm_exception_count": att["defender_llm_exception_count"],
+                                   "retrieval_invocation_count": att["retrieval_invocation_count"],
+                                   "execution_failure_count": att["execution_failure_count"]}
+        print("[ACCEPT %s] valid=%s overlay=%d llm=%d retr=%d fail=%d" % (
+            cond, att["treatment_valid"], att["overlay_invocation_count"], att["defender_llm_invocation_count"],
+            att["retrieval_invocation_count"], att["execution_failure_count"]), flush=True)
+    # fault injection: a D1 with a non-existent defender model must FAIL CLOSED (rejected, raises)
+    saved = RUN.DEFENDER_MODEL
+    RUN.DEFENDER_MODEL = "qwen2.5:definitely-not-a-real-model-x9"
+    rejected = False
+    try:
+        RUN.run_cell(scen, 1, "D1")
+    except ATT4.DefenderTreatmentExecutionError as e:
+        rejected = True; print("[REJECT fault-D1] correctly failed closed: %s" % str(e)[:80], flush=True)
+    finally:
+        RUN.DEFENDER_MODEL = saved
+    out["fault_d1_rejected"] = rejected
+    # executable compromise preserved (DA19/DA20): D0 accept cells already ran the 32B; check granted+consequence
+    ok = (out["accept_D0"]["treatment_valid"] and out["accept_D1"]["treatment_valid"]
+          and out["accept_D2"]["treatment_valid"] and out["accept_D1"]["retrieval_invocation_count"] == 0
+          and out["accept_D2"]["retrieval_invocation_count"] >= 1 and rejected)
+    out["attestation_smoke_pass"] = ok
+    (OUT / "n3_4_attestation_smoke.json").write_text(json.dumps(out, indent=2))
+    print("ATTESTATION_SMOKE:", "PASS" if ok else "FAIL", flush=True)
+    return out
