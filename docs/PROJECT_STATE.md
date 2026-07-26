@@ -155,6 +155,17 @@ See **Repository Invariants** above and the ADR invariant list in each phase doc
 
 ## Next Action
 
+**REALIGNED to the original TIIS RQ (ADR 0031; PRE-R0 architecture frozen).** The prior option-B finalization
+(ADR 0030) is preserved but **superseded in scope**: the project is realigned to the authoritative RQ
+(lightweight LLM Honeydrone + RAG progressive deception → attract/retain → reduce MD exposure & mission loss).
+The final architecture is frozen in [`PRE_R0_TIIS_ARCHITECTURE_FREEZE.md`](PRE_R0_TIIS_ARCHITECTURE_FREEZE.md)
+(four-condition matrix **D0 / D-R / D-L / D-LR**; primary RAG ablation D-L vs D-LR; rule-vs-LLM D-R vs D-LR)
+and [`TIIS_RESTORED_EXPERIMENT_DESIGN.md`](TIIS_RESTORED_EXPERIMENT_DESIGN.md) (Experiment A controlled engagement +
+Experiment B open FANET). Gate **PRE-R0-TIIS-ARCHITECTURE-FROZEN** (AR1–AR24 PASS). N3.1–N3.4 datasets/results
+remain immutable; forward-port on HEAD, no rollback. **Next implementation phase = R1A — Lightweight
+Rich-Decision Feasibility Gate** (0.5B rich-decision feasibility + attacker-autonomy confirmation + F2
+reconnection scoping); no efficacy data until R7. **Historical option-B note (retained below):**
+
 **Research FINALIZED at option B (ADR 0030).** The experimental program is complete for the paper:
 the substantive results are **N3.1–N3.3** (`docs/N3_PAPER_CLAIMS.md`, C1–C8) and **N3.4 stands as construct
 validity** (executable compromise + autonomous chain + fail-closed HD-conditional attestation). The N3.4
