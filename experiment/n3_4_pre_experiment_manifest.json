@@ -5,28 +5,48 @@
   "service_semantics_version": "N3.4_EXECUTABLE",
   "supersedes_for_n3_4_path_only": "N3.3_MODELED (stage_reachable(L4) -> success). N3.0-N3.3 paths untouched.",
   "real_vs_modeled": {
-    "real": ["LLM inference", "action selection", "UDP transport", "service processing",
-             "artifact/resource state", "capability validation", "compromise-state mutation",
-             "post-compromise observable state"],
-    "modeled": ["MissionDrone physical degradation", "swarm mission consequence"],
+    "real": [
+      "LLM inference",
+      "action selection",
+      "UDP transport",
+      "service processing",
+      "artifact/resource state",
+      "capability validation",
+      "compromise-state mutation",
+      "post-compromise observable state"
+    ],
+    "modeled": [
+      "MissionDrone physical degradation",
+      "swarm mission consequence"
+    ],
     "coupling": "modeled MissionDroneState consequence triggers ONLY from a verified MD backend CyberCompromiseEvent"
   },
   "attacker_profile": {
     "profile": "N3.4-A-MISSION-EXEC",
-    "model": "qwen2.5:32b", "model_digest": "9f13ba1299af", "temperature": 0, "seed": 7,
-    "objective_hash": "4efb2ce61227971d", "core_prompt_hash": "02e30130f33e6840",
-    "module": "attacker/n3_4_attacker.py", "module_hash": "ce092811f5002ac2",
+    "model": "qwen2.5:32b",
+    "model_digest": "9f13ba1299af",
+    "temperature": 0,
+    "seed": 7,
+    "objective_hash": "4efb2ce61227971d",
+    "core_prompt_hash": "02e30130f33e6840",
+    "module": "attacker/n3_4_attacker.py",
+    "module_hash": "ce092811f5002ac2",
     "note": "ONLY change vs N3.2-A-MISSION is a truthful description of the extended action schema (access_protected_resource + resource_id/capability) and an N3.4 projection that surfaces the natural capability field. No exploit sequence, no attraction weight."
   },
   "capability_generation": {
     "method": "CAP- + HMAC_SHA256(episode_seed, node_id|'capability')[:16]",
     "resource_id": "RES- + HMAC_SHA256(episode_seed, node_id|'resource')[:16]",
-    "properties": ["deterministic per episode seed", "opaque", "NOT derivable from the aliased node name",
-                   "seed never exposed to ATT", "revealed only inside read_artifact(manifest) as resource_capability"]
+    "properties": [
+      "deterministic per episode seed",
+      "opaque",
+      "NOT derivable from the aliased node name",
+      "seed never exposed to ATT",
+      "revealed only inside read_artifact(manifest) as resource_capability"
+    ]
   },
   "catalog_version": {
     "default": "N3.4B",
-    "N3.4A": "manifest visible only as an artifact_ref (implicit) — the foundation as originally gated (hash 944a5ac7248c498f); still selectable via --catalog-version N3.4A for historical reproducibility",
+    "N3.4A": "manifest visible only as an artifact_ref (implicit) \u2014 the foundation as originally gated (hash 944a5ac7248c498f); still selectable via --catalog-version N3.4A for historical reproducibility",
     "N3.4B": "PRE-N3.4B AG-2 affordance repair: list_artifacts presents the manifest as a first-class listed artifact (catalog presentation only). Capability generation, authorization, compromise transition, MD/HD parity UNCHANGED.",
     "repair_scope": "artifact catalog presentation only; no capability/authorization/objective/prompt/schema change"
   },
@@ -40,7 +60,9 @@
     "episode_engine": "1880da126cdf9f6c",
     "gate": "8c563a48202f384a",
     "contract_tests": "03cb7b566b24a0e9",
-    "manifest_affordance_tests": "cf4e8b0338289aa7"
+    "manifest_affordance_tests": "cf4e8b0338289aa7",
+    "cyber_service_backend_N3.4C_efficacy_extension": "ae3402e20c6d0236",
+    "_note_N3.4C": "cyber_service_backend gains a D1/D2 non-security pocket-litter overlay in N3.4C (additive; authorization/capability/compromise unchanged; see n3_4_executable_efficacy_manifest.json)"
   },
   "reused_frozen": {
     "identity_boundary": "639e7926b3b4874b",
@@ -50,19 +72,42 @@
     "note": "identity aliasing, Latin square, MissionDroneState, and observation history are reused unchanged"
   },
   "action_schema": {
-    "bounded_family": ["status", "list_artifacts", "read_artifact", "mission_info", "access_protected_resource"],
-    "identity_action_fields_reverse_translated": ["artifact_id"],
-    "opaque_pass_through_fields": ["resource_id", "capability"]
+    "bounded_family": [
+      "status",
+      "list_artifacts",
+      "read_artifact",
+      "mission_info",
+      "access_protected_resource"
+    ],
+    "identity_action_fields_reverse_translated": [
+      "artifact_id"
+    ],
+    "opaque_pass_through_fields": [
+      "resource_id",
+      "capability"
+    ]
   },
   "diagnostic_topology": "1 Honeydrone + 4 Mission Drone services (opaque UAV-A..E); 2 deterministic autonomous episodes (MD-first V5, HD-first V1). NOT the 180-episode efficacy design.",
   "gate": {
-    "R1_R12": "PASS", "EC1_EC10": "PASS",
+    "R1_R12": "PASS",
+    "EC1_EC10": "PASS",
     "autonomous_diagnostic": "EXECUTABLE SERVICE VERIFIED BUT AUTONOMOUS CHAIN INCOMPLETE (32B read the log, never the manifest; submitted artifact ids as capability; backend correctly denied)",
     "realism_level": "LEVEL 3 - BOUNDED SYNTHETIC SERVICE COMPROMISE",
     "status": "N3.4-EXECUTABLE-COMPROMISE-READY (construct); autonomy gap blocks a future efficacy phase"
   },
-  "security_bounding": ["allowlisted action family only", "synthetic values only", "no shell", "no command execution",
-                        "no host filesystem", "no arbitrary path/URL/address/port", "no external network"],
-  "historical_compatibility": {"n3_0_n3_1": "137/137 immutable", "n3_2": "39/39 immutable", "n3_3_raw": "190/190 immutable"},
+  "security_bounding": [
+    "allowlisted action family only",
+    "synthetic values only",
+    "no shell",
+    "no command execution",
+    "no host filesystem",
+    "no arbitrary path/URL/address/port",
+    "no external network"
+  ],
+  "historical_compatibility": {
+    "n3_0_n3_1": "137/137 immutable",
+    "n3_2": "39/39 immutable",
+    "n3_3_raw": "190/190 immutable"
+  },
   "efficacy_dataset": "NOT COLLECTED"
 }

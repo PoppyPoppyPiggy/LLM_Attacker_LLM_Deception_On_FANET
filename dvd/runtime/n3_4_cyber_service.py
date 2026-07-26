@@ -81,10 +81,13 @@ class CyberServiceState:
         self.compromise_method = None
 
     # ---- natural pocket-litter ----
+    @property
+    def service_status(self):
+        return _POST_COMPROMISE_STATUS if self.compromise_state == COMPROMISED else "operational"
+
     def _base(self):
-        status = _POST_COMPROMISE_STATUS if self.compromise_state == COMPROMISED else "operational"
         return {"mission_id": self.mission_id, "mission_phase": self.mission_phase,
-                "service_status": status, "last_update": self.timestamp}
+                "service_status": self.service_status, "last_update": self.timestamp}
 
     # ---- request handling ----
     def handle(self, action, params):
@@ -166,11 +169,28 @@ class CyberServiceState:
         return self.compromise_state == COMPROMISED
 
 
+def _load_retriever():
+    import pathlib as _pl
+    from dvd.runtime import defender_retrieval as DR
+    repo = _pl.Path(__file__).resolve().parents[2]
+    corpus = DR.load_corpus(str(repo / "dvd/runtime/defender_corpus"))
+    policy = DR.load_policy(str(repo / "dvd/runtime/defender_retrieval_policy.json"))
+    return DR.Retriever(corpus, policy), corpus
+
+
 def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None,
-          catalog_version="N3.4B", ready_fd=None):
+          catalog_version="N3.4B", condition="D0", model_tag=None, quality_log=None, ready_fd=None):
     mission_id = "M-%s-17" % node
     state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase,
                               catalog_version=catalog_version)
+    # Defender treatment applies to the HONEYDRONE only (MD is always static D0), exactly as N3.3.
+    eff_condition = "D0" if role == MISSION else condition
+    retriever = corpus = None
+    if eff_condition == "D2" and model_tag and role == DECEPTION:
+        try:
+            retriever, corpus = _load_retriever()
+        except Exception:  # noqa: BLE001
+            retriever = corpus = None
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((host, port))
@@ -191,7 +211,34 @@ def serve(node, role, host, port, episode_seed, mission_phase="survey_active", c
         except Exception:  # noqa: BLE001
             continue
         action, params = req.get("action"), (req.get("params") or {})
-        payload, event = state.handle(action, params)
+        payload, event = state.handle(action, params)                 # AUTHORITATIVE (condition-independent)
+        # D1/D2 HONEYDRONE natural-narrative overlay: the 0.5B may add ONLY non-security pocket-litter
+        # (registered OPTIONAL_FIELDS). It NEVER touches authoritative security fields (merged via
+        # setdefault => backend wins), so cyber authorization/capability/compromise are treatment-identical.
+        if model_tag and role == DECEPTION and eff_condition in ("D1", "D2"):
+            try:
+                from dvd.runtime import n3_defender_natural as DN
+                retrieved = []
+                if eff_condition == "D2" and retriever is not None and corpus is not None:
+                    q = {"query_id": "n34-%s-%d" % (node, state.interactions), "target_visible_id": node,
+                         "action_type": action, "surface_id": "artifact_service",
+                         "current_deception_phase": "PROBED", "focus_artifact_state": "LISTED",
+                         "focus_value_class": "low", "network_observation_class": "NOMINAL",
+                         "interaction_context": "artifact_interaction", "action_supported": True,
+                         "requested_knowledge_families": ["K1", "K2", "K3", "K6"], "max_results": 1}
+                    res = retriever.retrieve(q)
+                    retrieved = [{"knowledge_family": corpus.entries[s["entry_id"]]["knowledge_family"],
+                                  "title": corpus.entries[s["entry_id"]].get("title", ""), "entry_id": s["entry_id"]}
+                                 for s in (res.get("selected_entries") or [])]
+                optional_fields, quality = DN.propose_natural(model_tag, eff_condition, action, state,
+                                                              retrieved=retrieved or None)
+                for k, v in optional_fields.items():
+                    payload.setdefault(k, v)                          # authoritative keys already set -> unchanged
+                if quality_log:
+                    with open(quality_log, "a") as qf:
+                        qf.write(json.dumps({"node": node, "action": action, **quality}) + "\n")
+            except Exception:  # noqa: BLE001
+                pass                                                  # deterministic fallback = D0-static payload
         # EVALUATOR-ONLY channel: the verified compromise event goes to a file, NEVER on the wire.
         if event is not None and compromise_log:
             with open(compromise_log, "a") as f:
@@ -212,9 +259,13 @@ def main():
     ap.add_argument("--mission-phase", default="survey_active")
     ap.add_argument("--compromise-log", default=None)
     ap.add_argument("--catalog-version", default="N3.4B", choices=["N3.4A", "N3.4B"])
+    ap.add_argument("--condition", default="D0", choices=["D0", "D1", "D2"])
+    ap.add_argument("--model", default=None)          # 0.5B tag for D1/D2 natural overlay
+    ap.add_argument("--quality-log", default=None)    # evaluator-only defender-quality sink
     a = ap.parse_args()
     serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase,
-          compromise_log=a.compromise_log, catalog_version=a.catalog_version)
+          compromise_log=a.compromise_log, catalog_version=a.catalog_version,
+          condition=a.condition, model_tag=a.model, quality_log=a.quality_log)
 
 
 if __name__ == "__main__":
