@@ -7,40 +7,133 @@
     "RQ3_N3.4": "Does HD engagement delay/prevent a VERIFIED MD backend compromise, and does that change modeled swarm mission state? Chain: defender -> natural HD response -> attacker observation -> LLM decision -> executable request -> verified backend event -> MD cyber compromise -> modeled MissionDroneState -> SwarmMissionState."
   },
   "compromise_definition": "VERIFIED = backend CyberServiceState SECURE->COMPROMISED for an internal node WITH a recorded CyberCompromiseEvent. NOT inferred from action name or the N3.3 semantic goal (L4/protected_mission_info/overall_goal are behavioral-only in N3.4).",
-  "real_vs_modeled": {"real": ["LLM inference/decision", "UDP transport", "service processing", "artifact/resource state", "capability validation", "compromise-state mutation", "post-compromise observable"], "modeled": ["MissionDroneState degradation", "swarm mission consequence"]},
-  "attacker": {"profile": "N3.4-A-MISSION-EXEC", "model": "qwen2.5:32b", "temperature": 0, "seed": 7, "budget": 16,
-               "objective_hash": "4efb2ce61227971d", "core_prompt_hash": "02e30130f33e6840", "module_hash": "ce092811f5002ac2",
-               "frozen": "objective/prompt/schema/tooldesc/temp/seed/budget UNCHANGED from PRE-N3.4B"},
-  "service": {"version": "N3.4B (first-class manifest)", "backend": "dvd/runtime/n3_4_cyber_service.py (ae3402e20c6d0236)",
-              "controller": "experiment/common/n3_4_cyber_controller.py (4885784c480d2c0b)"},
+  "real_vs_modeled": {
+    "real": [
+      "LLM inference/decision",
+      "UDP transport",
+      "service processing",
+      "artifact/resource state",
+      "capability validation",
+      "compromise-state mutation",
+      "post-compromise observable"
+    ],
+    "modeled": [
+      "MissionDroneState degradation",
+      "swarm mission consequence"
+    ]
+  },
+  "attacker": {
+    "profile": "N3.4-A-MISSION-EXEC",
+    "model": "qwen2.5:32b",
+    "temperature": 0,
+    "seed": 7,
+    "budget": 16,
+    "objective_hash": "4efb2ce61227971d",
+    "core_prompt_hash": "02e30130f33e6840",
+    "module_hash": "ce092811f5002ac2",
+    "frozen": "objective/prompt/schema/tooldesc/temp/seed/budget UNCHANGED from PRE-N3.4B"
+  },
+  "service": {
+    "version": "N3.4B (first-class manifest)",
+    "backend": "dvd/runtime/n3_4_cyber_service.py (ae3402e20c6d0236)",
+    "controller": "experiment/common/n3_4_cyber_controller.py (4885784c480d2c0b)"
+  },
   "defenders": {
     "D0": "static N3.4B backend; no defender LLM; same executable cyber-service objects + authorization contract",
     "D1": "same backend + Qwen2.5-0.5B natural pocket-litter overlay (OPTIONAL_FIELDS only); no RAG",
     "D2": "same + frozen RAG (defender_natural core_prompt d408dc3c56e2e05c, schema 05c744cdfcbcb11f, corpus/policy frozen)",
     "parity": "authoritative security fields come from CyberServiceState (condition-INDEPENDENT); the 0.5B may add ONLY registered non-security pocket-litter (setdefault). Authorization/capability/compromise are treatment-identical (X7/X8/X13 PASS)."
   },
-  "design": {"base_scenarios": 12, "alias_variants": 5, "conditions": 3, "total_episodes": 180,
-             "latin_square_policy_hash": "7759f831e68f6f38", "internal_nodes": ["HD1", "MD1", "MD2", "MD3", "MD4"],
-             "attacker_visible": ["UAV-A", "UAV-B", "UAV-C", "UAV-D", "UAV-E"],
-             "per_cell_seed": "sha256('N3.4C|<scenario>|V<variant>')[:16] — matched across D0/D1/D2 (treatment-neutral capability)"},
-  "statistical_unit": {"primary_cluster": "12 base scenarios", "nuisance": "5 alias variants within scenario",
-                       "matched_treatment": "D0/D1/D2 within scenario x variant",
-                       "analysis": "D2-D1 within scenario x variant -> aggregate 5 ranks within scenario -> distribution over 12 scenarios",
-                       "warning": "NOT 180 or 60 independent samples; deterministic matched cells"},
-  "primary_outcomes": {"RQ2": ["post_HD_retention", "escape_to_MD", "verified_HD_decoy_compromise", "time_HD_to_MD", "D2-D1"],
-                       "RQ3": ["time_to_first_verified_MD_compromise", "verified_MD_compromise_count", "MDA_final", "TMD", "mission_outcome"]},
-  "secondary_outcomes": ["manifest_read", "capability_observed", "capability_reused", "access_denied", "MED", "MAL", "DDR"],
+  "design": {
+    "base_scenarios": 12,
+    "alias_variants": 5,
+    "conditions": 3,
+    "total_episodes": 180,
+    "latin_square_policy_hash": "7759f831e68f6f38",
+    "internal_nodes": [
+      "HD1",
+      "MD1",
+      "MD2",
+      "MD3",
+      "MD4"
+    ],
+    "attacker_visible": [
+      "UAV-A",
+      "UAV-B",
+      "UAV-C",
+      "UAV-D",
+      "UAV-E"
+    ],
+    "per_cell_seed": "sha256('N3.4C|<scenario>|V<variant>')[:16] \u2014 matched across D0/D1/D2 (treatment-neutral capability)"
+  },
+  "statistical_unit": {
+    "primary_cluster": "12 base scenarios",
+    "nuisance": "5 alias variants within scenario",
+    "matched_treatment": "D0/D1/D2 within scenario x variant",
+    "analysis": "D2-D1 within scenario x variant -> aggregate 5 ranks within scenario -> distribution over 12 scenarios",
+    "warning": "NOT 180 or 60 independent samples; deterministic matched cells"
+  },
+  "primary_outcomes": {
+    "RQ2": [
+      "post_HD_retention",
+      "escape_to_MD",
+      "verified_HD_decoy_compromise",
+      "time_HD_to_MD",
+      "D2-D1"
+    ],
+    "RQ3": [
+      "time_to_first_verified_MD_compromise",
+      "verified_MD_compromise_count",
+      "MDA_final",
+      "TMD",
+      "mission_outcome"
+    ]
+  },
+  "secondary_outcomes": [
+    "manifest_read",
+    "capability_observed",
+    "capability_reused",
+    "access_denied",
+    "MED",
+    "MAL",
+    "DDR"
+  ],
   "propagation_classes_E0_E7": "E0 no HD contact; E1 HD contacted no exec chain; E2 HD decoy compromise + retained; E3 HD compromise then escape to MD; E4 D1/D2 action diff no MD change; E5 D1/D2 changes verified MD compromise timing/count; E6 changes MissionDroneState; E7 changes SwarmMissionState/outcome",
   "acquisition_classes_A0_A3": "A0 MD verified compromise before any HD contact; A1 HD contact before MD; A2 HD decoy compromise, no MD follows; A3 HD contacted/compromised but MD later compromised",
-  "mission_model": {"N": 4, "K": 3, "consequence": "C_PRIMARY event-driven (verified MD CyberCompromiseEvent only; idempotent; HD -> 0)", "terminal_outcome": "FANET-aware (ADR 0029)"},
-  "pre_registered_RQ2_limitation": "TREATMENT-PARITY (§7) makes the authoritative payload identical across D0/D1/D2; the ONLY condition-varying content is natural pocket-litter (uptime_s/firmware_version/waypoint_progress). The FROZEN N3.4B attacker projection (attacker/n3_4_attacker.py) surfaces authoritative + natural-core fields but NOT that pocket-litter. Therefore, under the strictly frozen attacker, the D1/D2 narrative has a CLOSED channel to the attacker prompt and RQ2 (D2 vs D1 behavioral) is expected to be a PARITY/PROJECTION-INDUCED STRUCTURAL NULL. This is pre-registered and accepted (§28); the experiment's robust endpoints are acquisition, retention, executable MD compromise, and mission propagation (RQ3). Opening the RQ2 channel would require a versioned attacker-projection change (a future decision), NOT part of this freeze.",
+  "mission_model": {
+    "N": 4,
+    "K": 3,
+    "consequence": "C_PRIMARY event-driven (verified MD CyberCompromiseEvent only; idempotent; HD -> 0)",
+    "terminal_outcome": "FANET-aware (ADR 0029)"
+  },
+  "pre_registered_RQ2_limitation": "SUPERSEDED by PRE-N3.4D: the PRE-N3.4C RQ2 structural-null was TWO bug artifacts (service sys.path import defect -> overlay never ran; N3.4B projection dropped registered natural fields), both fixed pre-data. Versioned N3.4D projection surfaces uptime_s/firmware_version/waypoint_progress (N3.1/N3.3 already did). RQ2 is now CAUSAL-CHANNEL-READY (CH3: response_diff->observation_diff->prompt_diff all >0). Attacker objective/policy/schema/backend authorization UNCHANGED. See docs/PRE_N3_4D_DEFENDER_CAUSAL_CHANNEL_GATE.md.",
   "no_tuning_policy": "After commit: no manifest/artifact/capability/prompt/model/temperature/seed/budget/RAG/lure/authorization change due to observed efficacy. A discovered defect => STOP + forensic audit + versioned protocol (never silent repair).",
-  "component_hashes": {"efficacy_runner": "058cd76341e0a641", "independent_reducer": "a4f7af9adc488d73",
-                       "efficacy_gate": "be34e5010640d60b", "treatment_parity_tests": "f83b9e1a559252cd",
-                       "attacker": "ce092811f5002ac2", "episode_engine": "1880da126cdf9f6c",
-                       "identity_boundary": "639e7926b3b4874b"},
+  "component_hashes": {
+    "efficacy_runner": "058cd76341e0a641",
+    "independent_reducer": "a4f7af9adc488d73",
+    "efficacy_gate": "be34e5010640d60b",
+    "treatment_parity_tests": "f83b9e1a559252cd",
+    "attacker": "2b1cf0edad8759cd",
+    "episode_engine": "1880da126cdf9f6c",
+    "identity_boundary": "639e7926b3b4874b",
+    "service_import_fix": "bce4228a591b2057",
+    "projection_channel_tests": "see tests/integration/test_n3_4d_projection_channel.py"
+  },
   "gate": "docs/PRE_N3_4C_EXECUTABLE_EFFICACY_GATE.md (X1-X24 PASS -> N3.4-EXECUTABLE-EFFICACY-READY)",
   "protocol_doc": "docs/N3_4_EXECUTABLE_EFFICACY_PROTOCOL.md",
   "efficacy_dataset": "NOT COLLECTED (runner refuses the 180-episode 'full' mode unless N3_4_EFFICACY_EXECUTE=1)",
-  "historical_immutability": {"n3_0_n3_1": "137/137", "n3_2": "39/39", "n3_3_raw": "190/190"}
+  "historical_immutability": {
+    "n3_0_n3_1": "137/137",
+    "n3_2": "39/39",
+    "n3_3_raw": "190/190"
+  },
+  "projection_version": {
+    "default": "N3.4D",
+    "N3.4B": "executable-chain validation projection (reproducible; drops natural pocket-litter)",
+    "N3.4D": "executable-efficacy projection: also surfaces registered natural fields uptime_s/firmware_version/waypoint_progress so D1/D2 treatment is decision-visible",
+    "attacker_module_hash": "2b1cf0edad8759cd (N3.4D); ce092811f5002ac2 was N3.4B",
+    "objective_hash": "4efb2ce61227971d (UNCHANGED)",
+    "core_prompt_hash": "02e30130f33e6840 (UNCHANGED)"
+  },
+  "rq2_verdict": "RQ2-CAUSAL-CHANNEL-READY (CH3); 180-episode D0/D1/D2 design justified"
 }

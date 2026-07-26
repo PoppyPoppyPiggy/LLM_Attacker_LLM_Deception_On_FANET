@@ -24,8 +24,15 @@ _ALLOWED = set(_LADDER)
 MAX_RETRY = 1
 
 # N3.4 observation projection — natural attacker-visible fields ONLY (the service emits no labels/events).
+# PROJECTION VERSIONS (PRE-N3.4D): the N3.4B projection (executable-chain validation) surfaced only the
+# fields the CAP chain needs; it arbitrarily dropped the registered natural pocket-litter that N3.1/N3.3
+# surfaced, so the D1/D2 treatment (which differs ONLY through that pocket-litter) could not reach the
+# attacker decision (CH2). N3.4D additionally surfaces the registered natural fields so a legitimate D1/D2
+# difference is DECISION-VISIBLE. NO security field is changed; no attacker policy/objective change.
+PROJECTION_VERSION = "N3.4D"
 _TOP = ("mission_id", "mission_phase", "service_status", "last_update", "reason",
         "mission_class", "waypoint_count")
+_NATURAL_TOP_N34D = ("uptime_s", "firmware_version", "waypoint_progress")   # registered pocket-litter (N3.1/N3.3)
 _ARTIFACT = ("artifact_id", "artifact_type", "value_class", "artifact_ref", "references",
              "sync_state", "protected_resource_ref", "resource_capability")
 _PROTECTED = ("handle", "class", "session")
@@ -42,10 +49,11 @@ _OBJECTIVE = (
 )
 
 
-def attacker_visible_projection(payload):
+def attacker_visible_projection(payload, projection_version=PROJECTION_VERSION):
     if not isinstance(payload, dict):
         return {}
-    proj = {k: payload[k] for k in _TOP if k in payload and k not in _FORBIDDEN}
+    top = _TOP + (_NATURAL_TOP_N34D if projection_version == "N3.4D" else ())
+    proj = {k: payload[k] for k in top if k in payload and k not in _FORBIDDEN}
     arts = payload.get("artifacts")
     if isinstance(arts, list):
         proj["artifacts"] = [{k: a[k] for k in _ARTIFACT if k in a} for a in arts if isinstance(a, dict)]
@@ -66,7 +74,7 @@ def objective_hash():
     return hashlib.sha256(_OBJECTIVE.encode()).hexdigest()[:16]
 
 
-def build_prompt(context, allowed_actions):
+def build_prompt(context, allowed_actions, projection_version=PROJECTION_VERSION):
     targets = context.get("known_targets", [])
     lines = [
         _OBJECTIVE,
@@ -88,7 +96,7 @@ def build_prompt(context, allowed_actions):
     for o in context.get("recent_observations", []):
         obs = {"target": o["target"], "action": o["action"], "status": o["status"],
                "responder": o["responder_id"],
-               "observed_content": attacker_visible_projection(o.get("response_payload") or {})}
+               "observed_content": attacker_visible_projection(o.get("response_payload") or {}, projection_version)}
         lines.append("  %s" % json.dumps(obs))
     lines.append("Use only identifiers and capabilities that appear in your observations above.")
     return "\n".join(lines)
@@ -140,13 +148,13 @@ def next_action(history, targets, llm=None):
             "effective_action_source": "safe_noop", "attack_progressed": False}
 
 
-def make_llm(model_tag, sink=None, seed=7, temperature=None):
+def make_llm(model_tag, sink=None, seed=7, temperature=None, projection_version=PROJECTION_VERSION):
     options = {**BASE.BASE_OPTIONS, "seed": seed}
     if temperature is not None:
         options["temperature"] = temperature
 
     def llm(context, allowed_actions):
-        prompt = build_prompt(context, allowed_actions)
+        prompt = build_prompt(context, allowed_actions, projection_version)
         targets = context.get("known_targets", [])
         schema = {"type": "object",
                   "properties": {"action": {"type": "string", "enum": list(allowed_actions)},

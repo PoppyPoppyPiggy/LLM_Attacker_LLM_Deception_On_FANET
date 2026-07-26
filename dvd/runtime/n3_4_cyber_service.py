@@ -33,6 +33,11 @@ import signal
 import socket
 import sys
 
+# PRE-N3.4D fix: when run as a subprocess the script dir is dvd/runtime/, so `from dvd.runtime import ...`
+# fails and the D1/D2 defender overlay was silently skipped (import swallowed) -> D1==D2==D0 natural
+# responses. Add the repo root to sys.path (as n3_uav_service.py does) so the overlay actually executes.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
 MISSION, DECEPTION = "mission", "deception"
 SECURE, COMPROMISED = "SECURE", "COMPROMISED"
 ACTION_FAMILY = ("status", "list_artifacts", "read_artifact", "mission_info", "access_protected_resource")

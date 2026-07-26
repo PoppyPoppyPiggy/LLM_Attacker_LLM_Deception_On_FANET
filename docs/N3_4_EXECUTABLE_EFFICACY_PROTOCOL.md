@@ -72,13 +72,17 @@ attempts. Mission (N=4/K=3, FANET-aware terminal per ADR 0029): MissionDroneStat
 Machine-defined in `experiment/n3_4_efficacy_analyze.py` (E0 no-HD … E7 swarm-state diff; A0 MD-before-HD …
 A3 HD-then-MD). Separates placement/acquisition from defender treatment.
 
-## Pre-Registered RQ2 Limitation (honest)
-Because authorization is treatment-identical and the **frozen** N3.4B attacker projection surfaces authoritative
-+ natural-core fields but **not** the D1/D2 pocket-litter, the D1/D2 narrative has a **closed channel** to the
-attacker's prompt. **RQ2 (D2 vs D1 behavioral) is therefore pre-registered as an expected parity/projection
-structural null.** The robust endpoints are acquisition, retention, executable MD compromise, and mission
-propagation (RQ3). Opening the RQ2 channel would require a **versioned attacker-projection change** — a future
-decision, explicitly NOT part of this freeze, never an outcome-driven edit.
+## RQ2 Causal Channel (corrected by PRE-N3.4D — supersedes the PRE-N3.4C limitation)
+PRE-N3.4C pre-registered RQ2 as a likely parity/projection structural null. The PRE-N3.4D pre-data audit
+(`docs/PRE_N3_4D_DEFENDER_CAUSAL_CHANNEL_GATE.md`) found the observed D1=D2=D0 was **two bug artifacts**, not a
+treatment null: (1) the service subprocess never added the repo root to `sys.path`, so the D1/D2 overlay
+silently failed (import swallowed) → identical natural responses; (2) the N3.4B projection dropped the
+registered natural pocket-litter. Both are fixed pre-data (import fix; **versioned N3.4D projection** surfacing
+`uptime_s`/`firmware_version`/`waypoint_progress`, which N3.1/N3.3 already surfaced). Attacker objective/policy/
+schema/temp/seed/budget and all backend authorization/CAP/compromise semantics are UNCHANGED. Result: a
+legitimate D1-vs-D2 natural difference is now **decision-visible (CH3)** — `response_diff→observation_diff→
+prompt_diff` all > 0. **RQ2 is now estimable** (whether D2 changes the *action* remains empirical). The
+projection is `projection_version` default **N3.4D**; N3.4B stays reproducible.
 
 ## Independent Reducer / Runner Agreement
 `experiment/n3_4_efficacy_analyze.py` reconstructs all metrics + A/E classes from raw evidence
