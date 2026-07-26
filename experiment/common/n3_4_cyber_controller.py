@@ -16,15 +16,18 @@ _SVC = _REPO / "dvd/runtime/n3_4_cyber_service.py"
 
 
 class N34CyberController:
-    def __init__(self, node, role, episode_seed, host="127.0.0.1", mission_phase="survey_active", compromise_log=None):
+    def __init__(self, node, role, episode_seed, host="127.0.0.1", mission_phase="survey_active",
+                 compromise_log=None, catalog_version="N3.4B"):
         self.node, self.role, self.episode_seed = node, role, episode_seed
         self.host, self.mission_phase, self.compromise_log = host, mission_phase, compromise_log
+        self.catalog_version = catalog_version
         self.proc = None
         self.port = None
 
     def start(self):
         argv = [sys.executable, str(_SVC), "--node", self.node, "--role", self.role,
-                "--host", self.host, "--port", "0", "--episode-seed", self.episode_seed]
+                "--host", self.host, "--port", "0", "--episode-seed", self.episode_seed,
+                "--catalog-version", self.catalog_version]
         if self.mission_phase and self.mission_phase != "survey_active":
             argv += ["--mission-phase", self.mission_phase]
         if self.compromise_log:

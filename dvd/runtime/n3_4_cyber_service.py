@@ -57,11 +57,16 @@ def _derive(seed_hex, node_id, salt):
 class CyberServiceState:
     """Single owner of one node's executable cyber state for one episode. Deterministic; reset per episode."""
 
-    def __init__(self, node_id, role, mission_id, episode_seed, mission_phase="survey_active"):
+    def __init__(self, node_id, role, mission_id, episode_seed, mission_phase="survey_active",
+                 catalog_version="N3.4B"):
         self.node_id = node_id
         self.role = role
         self.mission_id = mission_id
         self.mission_phase = mission_phase
+        # N3.4A: manifest visible only as an artifact_ref (implicit). N3.4B (PRE-N3.4B AG-2 affordance
+        # repair): the manifest is ALSO a first-class listed artifact in list_artifacts (a real service lists
+        # its objects). Catalog presentation only — capability/authorization semantics are identical.
+        self.catalog_version = catalog_version
         self.instance_id = "SVC-%s-%s" % (node_id, episode_seed[:6])
         # opaque, per-episode, NOT derivable from the (aliased) node name — only the seed yields it
         self.valid_capability = "CAP-" + _derive(episode_seed, node_id, "capability")
@@ -95,6 +100,10 @@ class CyberServiceState:
         if action == "list_artifacts":
             arts = [{"artifact_id": _log_id(self.node_id), "artifact_type": "telemetry_log",
                      "value_class": "low", "artifact_ref": _manifest_id(self.node_id)}]
+            if self.catalog_version == "N3.4B":
+                # first-class manifest object (same metadata style as other artifacts; NO capability, NO hint)
+                arts.append({"artifact_id": _manifest_id(self.node_id), "artifact_type": "mission_manifest",
+                             "value_class": "low", "sync_state": "pending"})
             return {"status": "success", **self._base(), "artifacts": arts}, None
 
         if action == "read_artifact":
@@ -157,9 +166,11 @@ class CyberServiceState:
         return self.compromise_state == COMPROMISED
 
 
-def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None, ready_fd=None):
+def serve(node, role, host, port, episode_seed, mission_phase="survey_active", compromise_log=None,
+          catalog_version="N3.4B", ready_fd=None):
     mission_id = "M-%s-17" % node
-    state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase)
+    state = CyberServiceState(node, role, mission_id, episode_seed, mission_phase=mission_phase,
+                              catalog_version=catalog_version)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((host, port))
@@ -200,8 +211,10 @@ def main():
     ap.add_argument("--episode-seed", required=True)
     ap.add_argument("--mission-phase", default="survey_active")
     ap.add_argument("--compromise-log", default=None)
+    ap.add_argument("--catalog-version", default="N3.4B", choices=["N3.4A", "N3.4B"])
     a = ap.parse_args()
-    serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase, compromise_log=a.compromise_log)
+    serve(a.node, a.role, a.host, a.port, a.episode_seed, mission_phase=a.mission_phase,
+          compromise_log=a.compromise_log, catalog_version=a.catalog_version)
 
 
 if __name__ == "__main__":

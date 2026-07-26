@@ -24,15 +24,23 @@
     "properties": ["deterministic per episode seed", "opaque", "NOT derivable from the aliased node name",
                    "seed never exposed to ATT", "revealed only inside read_artifact(manifest) as resource_capability"]
   },
+  "catalog_version": {
+    "default": "N3.4B",
+    "N3.4A": "manifest visible only as an artifact_ref (implicit) — the foundation as originally gated (hash 944a5ac7248c498f); still selectable via --catalog-version N3.4A for historical reproducibility",
+    "N3.4B": "PRE-N3.4B AG-2 affordance repair: list_artifacts presents the manifest as a first-class listed artifact (catalog presentation only). Capability generation, authorization, compromise transition, MD/HD parity UNCHANGED.",
+    "repair_scope": "artifact catalog presentation only; no capability/authorization/objective/prompt/schema change"
+  },
   "component_hashes": {
-    "cyber_service_backend": "944a5ac7248c498f",
+    "cyber_service_backend": "40dc8e4abc8015a6",
+    "cyber_service_backend_N3.4A_foundation": "944a5ac7248c498f",
     "cyber_state_owner": "CyberServiceState (in n3_4_cyber_service.py)",
-    "service_controller": "f018b406c1751381",
+    "service_controller": "6ab9ea0f3b87dc25",
     "service_client": "9953716c18f5b6ee",
     "attacker": "ce092811f5002ac2",
     "episode_engine": "1880da126cdf9f6c",
     "gate": "8c563a48202f384a",
-    "contract_tests": "03cb7b566b24a0e9"
+    "contract_tests": "03cb7b566b24a0e9",
+    "manifest_affordance_tests": "cf4e8b0338289aa7"
   },
   "reused_frozen": {
     "identity_boundary": "639e7926b3b4874b",
