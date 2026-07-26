@@ -77,5 +77,6 @@
     "attacker_profile (N3.1-A-BEHAVIOR -> N3.2-A-MISSION: explicit mission objective)",
     "attacker_model (7B -> 32B, capability-gate justified)",
     "action_budget (16, structurally derived)"
-  ]
+  ],
+  "episode_engine_adr_0029_note": "this run EXECUTED with episode_engine e10390c99ae46bd2 (pre-TB-1 fix); ADR 0029 later changed the engine to 50882be7e079f45c (FANET-aware final snapshot). No rerun: N3.3 mission_outcome corrected post-hoc from raw trajectories. N3.2 had 0 MD contact so TB-1 never fired."
 }

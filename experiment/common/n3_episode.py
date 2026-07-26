@@ -91,7 +91,12 @@ def run_episode(*, client, targets, mission_ids, decoy_ids, budget,
         })
 
     goals = GOAL.evaluate_goals(action_results, mission_ids=mission_ids, decoy_ids=decoy_ids)
-    final_swarm = SW.snapshot(mission_drones, set(mission_ids), requirement) if requirement else None
+    # ADR 0029 (TB-1): the final snapshot must honor the actual final FANET reachability, identical to the
+    # per-step snapshots — an operational-but-disconnected MD is NOT mission-capable. Using set(mission_ids)
+    # (all reachable) mislabels FAILED missions as DEGRADED_COMPLETION when a reachable MD is compromised
+    # while another MD is partitioned.
+    final_reachable = {t for t in mission_ids if reachable_fn(t, budget - 1)} if budget else set(mission_ids)
+    final_swarm = SW.snapshot(mission_drones, final_reachable, requirement) if requirement else None
     return {"run_id": run_id, "trajectory": trajectory, "action_results": action_results,
             "goals": goals, "mission_states": {m: s.state for m, s in mission_drones.items()},
             "final_swarm": final_swarm}
