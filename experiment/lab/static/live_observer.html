@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Honeydrone / FANET Observatory</title>
+<link rel="stylesheet" href="/static/live_observer.css">
+</head>
+<body>
+<header>
+  <h1>Live Honeydrone / FANET Observatory</h1>
+  <div class="badges">
+    <span id="mode-badge" class="badge">mode</span>
+    <span id="collect-badge" class="badge">collection</span>
+    <span id="conn-badge" class="badge warn">connecting…</span>
+  </div>
+  <p class="sub">Read-only observer. OMNeT++/INET-modelled FANET (not live RF). Docker bridge is management only.</p>
+</header>
+
+<main>
+  <section class="panel" id="p-topology">
+    <h2>1 · FANET topology <span class="tag">OMNeT++/INET modeled</span></h2>
+    <svg id="topo" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend">
+      <span><i class="dot gcs"></i>GCS</span><span><i class="dot md"></i>Mission Drone</span>
+      <span><i class="dot hd"></i>Honeydrone</span><span><i class="dot att"></i>Attacker</span>
+      <span><i class="edge up"></i>reachable</span><span><i class="edge down"></i>unreachable</span>
+      <span><i class="edge na"></i>no authority</span>
+    </div>
+  </section>
+
+  <section class="panel" id="p-omnet"><h2>2 · OMNeT network state</h2><div class="kv" id="omnet-kv"></div></section>
+  <section class="panel" id="p-time"><h2>3 · Logical time vs wall-clock</h2><div class="clocks">
+    <div class="clock"><div class="clabel">Logical FANET time</div><div class="cval" id="logical-time">—</div><div class="chint" id="logical-hint"></div></div>
+    <div class="clock"><div class="clabel">Wall-clock</div><div class="cval" id="wall-time">—</div></div></div></section>
+
+  <section class="panel" id="p-llm"><h2>4 · LLM runtime</h2><div class="kv" id="llm-kv"></div></section>
+  <section class="panel" id="p-dvd"><h2>5 · DVD node status <span class="tag">management ≠ FANET</span></h2><div id="dvd-grid" class="grid"></div></section>
+  <section class="panel wide" id="p-timeline"><h2>6 · Event timeline (logical)</h2><div id="timeline" class="timeline"></div></section>
+  <section class="panel wide" id="p-honeydrone"><h2>7 · Honeydrone state <span class="tag demo">DEMO only</span></h2><div id="honeydrone" class="kv"></div></section>
+
+  <section class="panel wide" id="p-accounting"><h2>Operational accounting</h2><div id="accounting" class="kv"></div>
+    <p class="note" id="fields-note"></p></section>
+</main>
+
+<footer>Observer is strictly read-only — it never chooses actions, never sends scientific packets, never writes scientific data. Stopping it cannot affect the experiment.</footer>
+<script src="/static/live_observer.js"></script>
+</body>
+</html>

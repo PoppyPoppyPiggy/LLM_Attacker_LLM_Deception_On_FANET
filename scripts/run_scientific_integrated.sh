@@ -28,6 +28,12 @@ KEEP_DVD_UP_ON_FAILURE="${KEEP_DVD_UP_ON_FAILURE:-0}"
 DVD_HEALTH_RETRIES="${DVD_HEALTH_RETRIES:-18}"     # health-check retries only (NOT scientific-cell retries)
 DVD_HEALTH_SLEEP="${DVD_HEALTH_SLEEP:-5}"
 
+# Live observer (read-only dashboard). Operational only; a crash here cannot affect science.
+START_LIVE_OBSERVER="${START_LIVE_OBSERVER:-0}"
+LIVE_OBSERVER_HOST="${LIVE_OBSERVER_HOST:-127.0.0.1}"
+LIVE_OBSERVER_PORT="${LIVE_OBSERVER_PORT:-8765}"
+LIVE_OBSERVER_OPEN_BROWSER="${LIVE_OBSERVER_OPEN_BROWSER:-0}"
+
 # Scientific-baseline freeze (the pre-run-ready HEAD). Only OPERATIONAL descendants (wrapper/docs/tests +
 # labctl operational commands, none of which are in freeze_hashes) are permitted. Scientific identity is
 # attested by the canonical `experiment verify` frozen hashes, NOT by an exact HEAD match.
@@ -179,6 +185,30 @@ print_plan() {
   labctl experiment plan "$rq"
 }
 
+# ------------------------------------------------------------ live observer (read-only; never affects science)
+observe_fg() {
+  local mode="$1"
+  log "starting READ-ONLY observer ($mode) on http://$LIVE_OBSERVER_HOST:$LIVE_OBSERVER_PORT  (Ctrl+C to stop; experiment unaffected)"
+  [[ "$LIVE_OBSERVER_OPEN_BROWSER" == "1" ]] && command -v xdg-open >/dev/null 2>&1 && xdg-open "http://$LIVE_OBSERVER_HOST:$LIVE_OBSERVER_PORT" >/dev/null 2>&1 || true
+  exec "$PY" experiment/lab/live_observer.py --mode "$mode" --host "$LIVE_OBSERVER_HOST" --port "$LIVE_OBSERVER_PORT"
+}
+demo_observe() {
+  # DEMO is only for scientific_episode=false data; refuse if any scientific dataset exists
+  if "$PY" -c "import sys;sys.path.insert(0,'.');from experiment.lab import live_observer_state as S;sys.exit(1 if S.any_scientific_present() else 0)"; then
+    log "generating a non-scientific rehearsal record for DEMO (fixture actor; scientific_episode=false)"
+    "$PY" -c "import sys;sys.path.insert(0,'.');from experiment.lab import live_observer_state as S;print(S.demo_rehearse())"
+    observe_fg demo
+  else
+    die "REFUSING demo-observe: an active scientific_episode=true dataset exists (fail-safe redaction)"
+  fi
+}
+maybe_start_observer_bg() {
+  [[ "$START_LIVE_OBSERVER" == "1" ]] || return 0
+  log "launching background READ-ONLY observer (safe mode) — a crash here cannot affect the experiment"
+  ( "$PY" experiment/lab/live_observer.py --mode safe --host "$LIVE_OBSERVER_HOST" --port "$LIVE_OBSERVER_PORT" \
+      >"$OPERATOR_LOG_DIR/observer_$(_ts).log" 2>&1 & echo "observer pid $!" ) || log "observer failed to start (ignored; science continues)"
+}
+
 preflight() { load_environment; verify_repository; verify_dependencies; verify_network; experiment_verify; ok "PREFLIGHT PASS (0 scientific episodes generated)"; }
 
 do_all() {
@@ -205,6 +235,8 @@ Usage: $(basename "$0") <mode>
   integrity        validate collected data (never executes a cell)
   reduce           frozen deterministic reducer
   analyze          frozen exact clusterwise sign-flip analysis (RQ2 primary)
+  observe          READ-ONLY scientific-safe live dashboard (http://127.0.0.1:8765)
+  demo-observe     READ-ONLY DEMO dashboard (scientific_episode=false only; refuses if a scientific dataset exists)
   --print-plan rq2 show operational plan without executing science
 Operational settings: experiment/scientific_integrated_runtime.env (copy from .example). Scientific params are frozen.
 EOF
@@ -214,9 +246,11 @@ main() {
   local mode="${1:-}"
   case "$mode" in
     preflight) preflight ;;
-    rq2)       preflight; dvd_up; run_rq2; verify_integrity rq2; run_reducer; print_summary ;;
-    rq1)       preflight; dvd_up; run_rq1; verify_integrity rq1; run_reducer; print_summary ;;
+    rq2)       preflight; dvd_up; maybe_start_observer_bg; run_rq2; verify_integrity rq2; run_reducer; print_summary ;;
+    rq1)       preflight; dvd_up; maybe_start_observer_bg; run_rq1; verify_integrity rq1; run_reducer; print_summary ;;
     all)       do_all ;;
+    observe)      load_environment; observe_fg safe ;;
+    demo-observe) load_environment; demo_observe ;;
     status)    load_environment; labctl experiment status ;;
     integrity) load_environment; labctl experiment integrity ;;
     reduce)    load_environment; labctl experiment reduce ;;

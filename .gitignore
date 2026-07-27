@@ -59,3 +59,4 @@ simulators/omnetpp/fanet/generated/
 
 # LAB-V1 diagnostic / provenance / service / network output (generated)
 artifacts/lab/
+artifacts/live_observer/

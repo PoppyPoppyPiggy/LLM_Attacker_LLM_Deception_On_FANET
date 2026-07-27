@@ -52,3 +52,14 @@ contact / max turns / stopping rule / endpoint / censoring / reducer / statistic
 192 cells (RQ2 96 + RQ1 96), each a real multi-turn LLM×DVD×OMNeT episode — a multi-hour batch; run under
 tmux/nohup. DVD-derived nodes MD1–MD4 + HD1 (companion cyber service); GCS is a modeled FANET/mission node
 (no headless GUI required).
+
+## Live observatory (read-only)
+```bash
+./scripts/run_scientific_integrated.sh observe        # scientific-safe dashboard -> http://127.0.0.1:8765
+./scripts/run_scientific_integrated.sh demo-observe   # rich DEMO (scientific_episode=false; refuses if a scientific dataset exists)
+# during collection, set START_LIVE_OBSERVER=1 to auto-launch the safe observer in the background
+```
+The observer is strictly READ-ONLY: it never chooses actions, sends scientific packets, or writes scientific
+data; it reads frozen OMNeT traces/registries + append-only episode records + Docker/Ollama health. SCIENTIFIC-SAFE
+mode (default) hides all treatment/efficacy panels (primary endpoint, D-LR vs D-L, interim statistics). A crash in
+the observer cannot affect the experiment (separate process; the runner never imports it). Binds 127.0.0.1 only.
