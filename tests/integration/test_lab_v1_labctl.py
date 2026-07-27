@@ -45,14 +45,20 @@ def test_F_experiment_verify_reports_no_integrated_manifest():
 def test_F_network_list_profiles():
     r = _run("network", "list")
     d = json.loads(r.stdout)
-    assert d["profiles"]["N0"]["status"] == "available"
-    assert d["profiles"]["N1"]["status"].startswith("candidate")   # honest: not faked
+    for p in ("N0", "N1", "N2", "N3"):                              # LAB-V1.1: all four executable
+        assert d["profiles"][p]["status"] == "available"
     assert set(d["phases"]) == {"ingress", "survey_active", "station_keeping"}
+    assert d["distinct_network_realizations"] == 8 and d["scenario_contexts"] == 24
 
 
-def test_F_network_generate_refuses_unregistered_profile():
-    r = _run("network", "generate", "--profile", "N3", "--seed", "0")
+def test_F_network_generate_refuses_unknown_profile():
+    r = _run("network", "generate", "--profile", "N9", "--seed", "0")
     assert r.returncode == 2 and "REFUSING" in r.stderr
+
+
+def test_K_network_matrix():
+    d = json.loads(_run("network", "matrix").stdout)
+    assert d["distinct_network_realizations"] == 8 and d["scenario_contexts"] == 24 and d["all_ready"] is True
 
 
 @pytest.mark.parametrize("rq", ["rq1", "rq2", "rq3"])

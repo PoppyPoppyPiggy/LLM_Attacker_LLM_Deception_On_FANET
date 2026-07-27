@@ -33,14 +33,12 @@ DVD_PIN = "d757a31aa7da091c1ee1d649efcd0b3d6ba28580"
 INET_COMMIT = "0a1d4097331b6731639fd07dd742bd560470c720"
 REQUIRED_MODELS = {"qwen2.5:7b": "845dbda0ea48", "qwen2.5:0.5b": "a8b0c5157701"}
 
-# Network profiles (§12). N0 executable via the validated N1-1 model; N1-N3 registered candidates whose OMNeT
-# impairment/partition configs are pending (not faked) — see docs/LAB_V1_..._ARCHITECTURE.md.
-PROFILES = {
-    "N0": {"config": "T3-M0-AODV", "status": "available", "desc": "nominal (static T3, links available)"},
-    "N1": {"config": None, "status": "candidate_pending_omnet_config", "desc": "intermittent degradation"},
-    "N2": {"config": None, "status": "candidate_pending_omnet_config", "desc": "route churn / temporary loss"},
-    "N3": {"config": None, "status": "candidate_pending_omnet_config", "desc": "partition / recovery"},
-}
+# Network profiles (§12). All four executable via real OMNeT (LAB-V1.1): N0/N2 in the base ini, N1/N3 in
+# dynamic.ini. Construct discriminant recorded in experiment/scenarios/lab_v1_1/diversity_audit.json.
+from experiment.lab import fanet_trace as FT2          # noqa: E402
+from experiment.lab import scenario_registry as SR      # noqa: E402
+PROFILES = {p: {"config": FT2.PROFILES[p]["config"], "status": "available", "desc": FT2.PROFILES[p]["construct"]}
+            for p in ("N0", "N1", "N2", "N3")}
 PHASES = ("ingress", "survey_active", "station_keeping")
 
 
@@ -116,6 +114,10 @@ def cmd_doctor(_):
 
 
 # ---------------- network ----------------
+def _ctx_by_id(cid):
+    return next((c for c in SR.load_contexts() if c["scenario_context_id"] == cid), None)
+
+
 def cmd_network(a):
     if a.network_cmd == "doctor":
         opp = shutil.which("opp_run")
@@ -123,33 +125,69 @@ def cmd_network(a):
         print(json.dumps({"opp_run": opp, "inet_lib": lib, "ready": bool(opp and lib)}, indent=1))
         sys.exit(0 if (opp and lib) else 1)
     if a.network_cmd == "list":
+        reals = SR.load_realizations()
         print(json.dumps({"profiles": PROFILES, "phases": list(PHASES),
-                          "note": "N0 executable; N1-N3 candidate (OMNeT impairment configs pending)"}, indent=1))
+                          "distinct_network_realizations": len(reals), "scenario_contexts": len(SR.load_contexts()),
+                          "registered_seeds": list(SR.REGISTERED_SEEDS)}, indent=1))
+        return
+    if a.network_cmd == "matrix":
+        reals = {r["network_realization_id"]: r for r in SR.load_realizations()}
+        rows = []
+        for prof in ("N0", "N1", "N2", "N3"):
+            for ri in (1, 2):
+                rid = "NR-%s-R%d" % (prof, ri)
+                r = reals.get(rid)
+                for phase in PHASES:
+                    cid = "%s-%s-R%d" % (prof, SR._PHASE_ID[phase], ri)
+                    rows.append({"profile": prof, "realization": ri, "phase": phase, "scenario_context_id": cid,
+                                 "status": ("READY" if r else "MISSING"),
+                                 "trace_id": (r["trace_id"] if r else None)})
+        print(json.dumps({"matrix_dims": "4 profiles x 2 realizations x 3 phases",
+                          "distinct_network_realizations": len(reals), "scenario_contexts": len(rows),
+                          "all_ready": all(x["status"] == "READY" for x in rows), "cells": rows}, indent=1))
         return
     if a.network_cmd == "generate":
-        prof = PROFILES.get(a.profile)
-        if not prof or prof["config"] is None:
-            print("REFUSING: profile %r has no registered OMNeT config yet (candidate; not faked)." % a.profile,
-                  file=sys.stderr)
-            sys.exit(2)
-        d = FT.generate(prof["config"], a.seed)
-        d["profile"], d["phase"] = a.profile, a.phase
-        print(json.dumps({k: d[k] for k in ("trace_id", "config", "seed", "profile", "phase", "provenance")}, indent=1))
+        if a.profile not in PROFILES:
+            print("REFUSING: unknown profile %r" % a.profile, file=sys.stderr); sys.exit(2)
+        d = FT.generate_profile(a.profile, a.seed)
+        d["phase"] = a.phase
+        print(json.dumps({k: d[k] for k in ("trace_id", "profile", "construct", "config", "seed", "provenance")}, indent=1))
         return
-    if a.network_cmd in ("inspect", "verify"):
-        # scenario == trace_id or config; recompute/compare
-        cfg = PROFILES.get("N0")["config"]
-        d = FT.generate(cfg, a.seed if hasattr(a, "seed") and a.seed is not None else 0)
-        if a.network_cmd == "inspect":
-            print(json.dumps({"trace_id": d["trace_id"], "provenance": d["provenance"],
-                              "reach_ATT_HD1": FT.reachable(d["trace_dir"], "ATT", "HD1"),
-                              "reach_ATT_GCS": FT.reachable(d["trace_dir"], "ATT", "GCS")}, indent=1))
-        else:
-            h1 = d["provenance"]["normalized_trace"]
-            d2 = FT.generate(cfg, 0, force=True)
-            print(json.dumps({"trace_id": d["trace_id"], "reproducible": h1 == d2["provenance"]["normalized_trace"],
-                              "normalized_trace_hash": h1}, indent=1))
+    if a.network_cmd == "inspect":
+        c = _ctx_by_id(a.scenario)
+        if not c:
+            print("unknown scenario context %r (see `network matrix`)" % a.scenario, file=sys.stderr); sys.exit(2)
+        r = next(x for x in SR.load_realizations() if x["network_realization_id"] == c["network_realization_id"])
+        td = FT.OUT_ROOT / c["trace_id"]
+        timeline = []
+        if td.exists():
+            for st in [10 + 2 * t for t in range(17)]:
+                timeline.append({"sim_t": st, "ATT->HD1": FT.reachable_dynamic(td, "ATT", "HD1", st)["reachable"]})
+        print(json.dumps({"scenario_context": c["scenario_context_id"], "network_realization": c["network_realization_id"],
+                          "profile": c["network_profile"], "construct": r["construct"], "mission_phase": c["mission_phase"],
+                          "seed": r["omnet_seed"], "trace_hash": c["normalized_trace_hash"],
+                          "characterization": r["characterization"], "ATT->HD1_reachability_timeline": timeline,
+                          "mission_context": {"waypoint_progress": c["waypoint_progress"], "t0_valid": c["t0_valid"]}},
+                         indent=1))
         return
+    if a.network_cmd == "verify":
+        targets = SR.load_contexts() if getattr(a, "all", False) else [c for c in SR.load_contexts()
+                                                                       if c["scenario_context_id"] == a.scenario]
+        if not targets:
+            print("no matching scenario context", file=sys.stderr); sys.exit(2)
+        # verify each referenced realization's trace reconstructs to the frozen normalized hash
+        seen, results = {}, []
+        for c in targets:
+            r = next(x for x in SR.load_realizations() if x["network_realization_id"] == c["network_realization_id"])
+            if r["network_realization_id"] not in seen:
+                d = FT.generate_profile(r["network_profile"], r["omnet_seed"], force=True)
+                seen[r["network_realization_id"]] = d["provenance"]["normalized_trace"] == r["normalized_trace_hash"]
+            results.append({"scenario_context_id": c["scenario_context_id"],
+                            "network_realization_id": r["network_realization_id"],
+                            "trace_reconstructs": seen[r["network_realization_id"]]})
+        ok = all(x["trace_reconstructs"] for x in results)
+        print(json.dumps({"verified": ok, "n": len(results), "results": results}, indent=1))
+        sys.exit(0 if ok else 1)
 
 
 # ---------------- dvd ----------------
@@ -220,10 +258,10 @@ def build_parser():
     sub.add_parser("doctor").set_defaults(func=cmd_doctor)
 
     n = sub.add_parser("network"); ns = n.add_subparsers(dest="network_cmd", required=True)
-    ns.add_parser("doctor"); ns.add_parser("list")
+    ns.add_parser("doctor"); ns.add_parser("list"); ns.add_parser("matrix")
     g = ns.add_parser("generate"); g.add_argument("--profile", required=True); g.add_argument("--phase", default="survey_active"); g.add_argument("--seed", type=int, default=0)
-    i = ns.add_parser("inspect"); i.add_argument("--scenario"); i.add_argument("--seed", type=int, default=0)
-    v = ns.add_parser("verify"); v.add_argument("--scenario"); v.add_argument("--seed", type=int, default=0)
+    i = ns.add_parser("inspect"); i.add_argument("--scenario", required=True)
+    v = ns.add_parser("verify"); v.add_argument("--scenario"); v.add_argument("--all", action="store_true")
     n.set_defaults(func=cmd_network)
 
     d = sub.add_parser("dvd"); dd = d.add_subparsers(dest="dvd_cmd", required=True)
