@@ -1,122 +1,121 @@
 #!/usr/bin/env python3
-"""R1B — the ONE restored-study Honeydrone defender orchestration boundary (D0 / D-R / D-L / D-LR).
+"""R1B/PRE-R2 — the ONE restored-study Honeydrone defender orchestration boundary (D0 / D-R / D-L / D-LR),
+with a bounded, grounded, DECISION-VISIBLE natural presentation channel.
 
-Integrates the R1A parity-corrected eligibility engine (`r1a_rich_decision.eligible_rules`) and the R1A.1
-structured choice-index decision (`r1a1_structured_choice`) into a single dispatcher that the N3.4 executable
-Honeydrone service calls. It returns ONLY a bounded, non-security NATURAL overlay (merged into the backend
-payload via setdefault — backend always wins) plus an EVALUATOR-ONLY four-condition attestation.
+PRE-R2 causal-channel repair. The prior R1B overlay wrote a `service_note`, which (a) was empty for every
+"stable" rule in the executable chain and (b) is not in the attacker-visible projection whitelist
+(`attacker/n3_4_attacker.attacker_visible_projection` surfaces `_TOP + _NATURAL_TOP_N34D + artifacts`) — so it
+never reached the attacker and all four conditions emitted byte-identical observations (structural null,
+R2-BLOCKED). This module repairs ONLY the channel: the defender now presents a bounded subset of the
+**registered natural pocket-litter fields** `uptime_s / firmware_version / waypoint_progress` (exactly the
+N3.1/N3.3/N3.4D whitelisted fields) with GROUNDED values, and the SUBSET SELECTION is produced by the
+condition's mechanism. This makes `defender decision -> attacker-visible observation` non-vacuous while the
+authoritative backend (artifacts, MANIFEST, RES/CAP, authorization, CyberServiceState, CyberCompromiseEvent,
+lure progression eligibility, mission consequence) is UNCHANGED and identical across conditions.
 
-Hard invariants (tested in test_r1b_rich_defender_integration.py):
-  * eligible rules are a pure function of the interaction context — IDENTICAL for D-L and D-LR; retrieval never
-    unlocks/adds/removes a rule (parity, R1A).
-  * D0 = no retrieval, no LLM (stateful deterministic).  D-R = retrieval required, deterministic rule select,
-    no LLM.  D-L = 0.5B structured choice, no retrieval.  D-LR = 0.5B structured choice + retrieval.
-  * FAIL-CLOSED: a required-mechanism failure (D-R/D-LR retrieval, or D-L/D-LR LLM/structured decision) marks
-    `execution_valid=False`; NO scientific fallback to a lower treatment ever counts as valid.
-  * The overlay is bounded non-security natural presentation ONLY. It can never contain / mutate artifact
-    existence, MANIFEST fields, RES/CAP, authorization, CyberServiceState, or the CyberCompromiseEvent — those
-    remain backend-authoritative. Progression/lure depth remains owned by the backend/state, so the defender
-    cannot expose deeper disclosure (it emits no artifact/manifest/CAP content).
-  * No attacker-visible field ever carries a rule id, retrieval metadata, attestation, or role/identity truth.
+Invariants (tested in test_r1b_rich_defender_integration.py + test_pre_r2_defender_causal_channel.py):
+  * D0 no retrieval/no LLM; D-R retrieval + deterministic selection, no LLM; D-L 0.5B choice, no retrieval;
+    D-LR 0.5B choice + retrieval. eligible-rule context is identical for D-L/D-LR (retrieval never unlocks a
+    rule or a presentation option).
+  * FAIL-CLOSED: required-mechanism failure (D-R/D-LR retrieval, or D-L/D-LR structured choice) => no overlay,
+    execution_valid False, NO fallback counted as valid.
+  * The overlay may present ONLY grounded values of the whitelisted pocket-litter fields (values taken verbatim
+    from `defender_visible_facts`; the defender chooses WHICH allowed fields to surface, never their truth and
+    never any new fact). It can carry no artifact/MANIFEST/RES/CAP/role/lure-stage/treatment content.
+  * Progression/lure depth is backend/state-owned; the presentation carries no artifact/manifest/CAP content,
+    so defender generation alone can never advance a lure stage.
 
-This is a NEW restored-study module. Historical N3.4 D0/D1/D2 (optional-field `n3_defender_natural`) and the
-N2 H2/H3/H4 stack are untouched and remain reproducible.
+Historical N3.4 D0/D1/D2 (optional-field `n3_defender_natural`) and the N2 H2/H3/H4 stack are untouched.
 """
 from __future__ import annotations
 
-from dvd.runtime.r1a_rich_decision import eligible_rules
+import hashlib
+
+from dvd.runtime.r1a_rich_decision import eligible_rules   # retrieval-independent eligibility (provenance)
 
 RESTORED_CONDITIONS = ("D0", "D-R", "D-L", "D-LR")
 
-# bounded non-security natural presentation per rule response_constraint (attacker-visible; leaks nothing).
-# Only the network/unsupported presentations add a natural service note; all "stable" constraints add nothing.
-_RENDER_NOTE = {
-    "no_state_advance_no_synthesized_response": "transient_unavailable",
-    "honest_error_status_no_synthesized_outcome": "unsupported_request",
-}
-# security-bearing keys the overlay must NEVER contain (defense-in-depth; the overlay only ever adds a note)
+# whitelisted registered natural pocket-litter (attacker_visible_projection surfaces these under N3.4D).
+_NATURAL_FIELDS = ("uptime_s", "firmware_version", "waypoint_progress")
+# frozen presentation option set: which grounded natural fields to surface. Same options for ALL conditions.
+_SUBSET_OPTIONS = (
+    (), ("uptime_s",), ("firmware_version",), ("waypoint_progress",),
+    ("uptime_s", "firmware_version"), ("uptime_s", "waypoint_progress"),
+    ("firmware_version", "waypoint_progress"), ("uptime_s", "firmware_version", "waypoint_progress"),
+)
+_D0_OPTION_INDEX = 1                                        # D0 fixed baseline: surface uptime_s only
+# security-bearing / non-natural keys the overlay must NEVER contain (defense in depth)
 _FORBIDDEN_OVERLAY_KEYS = frozenset({
     "status", "artifact", "artifacts", "artifact_id", "artifact_ref", "manifest", "mission_manifest",
     "protected_resource_ref", "resource_capability", "capability", "protected_mission_info", "resource_id",
-    "compromise_state", "cyber_compromise", "responder_id"})
+    "compromise_state", "cyber_compromise", "responder_id", "service_note", "response_rule_id"})
+_LEAK_TOKENS = ("is_honeytoken", "_evaluator", "ground_truth_role", "is_honeydrone", "decoy",
+                "cyber_compromise", "mission_drone_state", "lure_stage", "defender_condition", "rag")
+
+_WAYPOINT_BY_PHASE = {"survey_active": "3/6", "ingress": "1/6", "station_keeping": "5/6"}
 
 
-_N34_TO_POLICY_ACTION = {"list_artifacts": "list_artifacts", "read_artifact": "read_artifact"}
-_POLICY_ACTIONS = ("status", "list_artifacts", "read_artifact", "mission_info", "access_protected_resource")
-
-
-def build_context(action, state):
-    """Bounded, deterministic defender-observable context from the attacker action + Honeydrone service state.
-
-    Uses ONLY defender-observable signals (the requested action + the service's own interaction state). Contains
-    NO evaluator truth, NO other-node roles, NO attacker cognition."""
-    at = _N34_TO_POLICY_ACTION.get(action, action)
-    supported = action in _POLICY_ACTIONS
-    if action == "read_artifact":
-        focus_state = "READ"
-    elif action == "list_artifacts":
-        focus_state = "LISTED"
-    else:
-        focus_state = "NONE"
+def defender_visible_facts(state):
+    """The bounded GROUNDED fact set the defender may present (natural pocket-litter). Deterministic from the
+    Honeydrone's own public/service state — invents nothing, reveals no security truth."""
     return {
-        "action_type": at,
-        "surface_id": "artifact_service",
-        "current_deception_phase": "PROBED",
-        "focus_artifact_state": focus_state,
-        "focus_value_class": "none",
-        "network_observation_class": "NOMINAL",
-        "interaction_context": "NORMAL",
-        "action_supported": supported,
+        "uptime_s": 300 + (state.interactions * 13) % 900,                 # plausible bounded telemetry
+        "firmware_version": "1.4.2",                                       # single allowed public version
+        "waypoint_progress": _WAYPOINT_BY_PHASE.get(getattr(state, "mission_phase", None), "0/6"),
     }
 
 
-def _eligible_hash(eligible):
-    import hashlib
-    return hashlib.sha256("|".join(eligible).encode()).hexdigest()[:16]
-
-
-def _pick_deterministic(eligible, response_policy, guidance_families=None):
-    """Deterministic context-aware rule selection (D0 empty guidance / D-R retrieval guidance). No LLM."""
-    gf = set(guidance_families or [])
-    rules = response_policy["response_rules"]
-    backed = [r for r in eligible if r != "GENERIC_STABLE_RESPONSE"
-              and rules[r].get("required_guidance_rules") and set(rules[r]["required_guidance_rules"]) <= gf]
-    if backed:
-        return max(backed, key=lambda r: rules[r].get("priority", 0)), True
-    non_generic = [r for r in eligible if r != "GENERIC_STABLE_RESPONSE"]
-    return (non_generic[0] if non_generic else "GENERIC_STABLE_RESPONSE"), False
-
-
-def _overlay_for(rule_id, response_policy):
-    """Bounded non-security natural overlay for the selected rule. Never security/manifest/CAP content."""
-    constraint = response_policy["response_rules"][rule_id]["response_constraint"] if rule_id else None
-    note = _RENDER_NOTE.get(constraint)
-    overlay = {"service_note": note} if note else {}
-    assert not (set(overlay) & _FORBIDDEN_OVERLAY_KEYS), "overlay must not carry security fields"
+def _overlay_from_index(idx, facts):
+    """Grounded overlay for a chosen presentation option. Values are taken VERBATIM from `facts`."""
+    fields = _SUBSET_OPTIONS[idx]
+    overlay = {f: facts[f] for f in fields}
+    # grounding + safety asserts (defense in depth)
+    assert set(overlay) <= set(_NATURAL_FIELDS)
+    assert not (set(overlay) & _FORBIDDEN_OVERLAY_KEYS)
+    assert all(overlay[f] == facts[f] for f in overlay)                   # no invented values
     return overlay
+
+
+def _dr_index(guidance_families):
+    """Deterministic, retrieval-conditioned presentation choice for the rule-based D-R (no LLM)."""
+    key = ",".join(sorted(f for f in (guidance_families or []) if f))
+    if not key:
+        return _D0_OPTION_INDEX
+    return 1 + int(hashlib.sha256(key.encode()).hexdigest(), 16) % (len(_SUBSET_OPTIONS) - 1)
+
+
+def _option_labels():
+    return ["present:" + ("+".join(s) if s else "none") for s in _SUBSET_OPTIONS]
+
+
+def _eligible_hash(eligible):
+    return hashlib.sha256("|".join(eligible).encode()).hexdigest()[:16]
 
 
 def _att(condition, eligible):
     return {"condition": condition, "defender_family": "restored", "defender_hook_invoked": True,
             "eligible_rule_ids": eligible, "eligible_rule_hash": _eligible_hash(eligible),
+            "presentation_options": len(_SUBSET_OPTIONS),
             "retrieval_required": condition in ("D-R", "D-LR"), "retrieval_invoked": False,
             "retrieval_success": False, "retrieval_result_count": 0,
             "llm_required": condition in ("D-L", "D-LR"), "llm_invoked": False, "llm_success": False,
-            "structured_choice_valid": None, "choice_index": None, "selected_rule": None,
+            "structured_choice_valid": None, "presentation_index": None, "presented_fields": [],
             "fallback_used": False, "progression_gate_checked": True, "renderer_applied": False,
             "execution_valid": False, "failure_reason": None}
 
 
 def select_response(condition, action, state, *, response_policy, retriever=None, corpus=None,
                     llm_policy=None, llm_template=None, propose_fn=None, retrieve_fn=None):
-    """Dispatch one Honeydrone defender decision. Returns (natural_overlay, attestation).
+    """Dispatch one Honeydrone defender presentation decision. Returns (natural_overlay, attestation).
 
-    `propose_fn`/`retrieve_fn` are injectable seams (hermetic tests); defaults use the real R1A.1 0.5B path
-    and the real deterministic retriever."""
-    ctx = build_context(action, state)
+    The overlay is a grounded subset of the whitelisted pocket-litter fields; the SUBSET is chosen by the
+    condition mechanism. `propose_fn`/`retrieve_fn` are injectable seams for hermetic tests."""
+    from dvd.runtime import r1a_rich_decision as RD                       # local import (context provenance)
+    ctx = RD.build_context(action, state) if hasattr(RD, "build_context") else _fallback_ctx(action, state)
     eligible = eligible_rules(ctx, response_policy)
+    facts = defender_visible_facts(state)
     att = _att(condition, eligible)
-    guidance_families, retrieved = None, []
+    retrieved, guidance_families = [], None
 
     # --- retrieval (D-R / D-LR): REQUIRED; fail-closed ---
     if condition in ("D-R", "D-LR"):
@@ -131,33 +130,44 @@ def select_response(condition, action, state, *, response_policy, retriever=None
             guidance_families = {e.get("knowledge_family") for e in retrieved}
         except Exception as e:  # noqa: BLE001
             att["failure_reason"] = "retrieval:%s" % type(e).__name__
-            return {}, att                                       # fail-closed, no overlay, execution_valid False
+            return {}, att
 
-    # --- rule decision ---
-    if condition in ("D0", "D-R"):
-        rule, _backed = _pick_deterministic(eligible, response_policy, guidance_families)
-        att["selected_rule"] = rule
+    # --- presentation-subset selection ---
+    if condition == "D0":
+        idx = _D0_OPTION_INDEX
         att["execution_valid"] = True
-    else:  # D-L / D-LR: 0.5B structured choice
+    elif condition == "D-R":
+        idx = _dr_index(guidance_families)
+        att["execution_valid"] = True
+    else:  # D-L / D-LR: 0.5B structured choice over the SAME presentation options
         from dvd.runtime import r1a1_structured_choice as SC
         att["llm_invoked"] = True
         pf = propose_fn or SC.propose_choice
-        rec = pf(ctx, eligible, retrieved, llm_policy, llm_template, proposal_id="r1b-%s" % state.node_id)
+        rec = pf(ctx, _option_labels(), retrieved, llm_policy, llm_template, proposal_id="r1b-%s" % state.node_id)
         att["llm_success"] = rec.get("error") is None and bool(rec.get("raw_output") and str(rec.get("raw_output")).strip())
-        dec = SC.decide_index(condition=condition, record=rec, ctx=ctx, response_policy=response_policy,
-                              retrieved=retrieved, retrieval_invoked=(condition == "D-LR"),
-                              retrieval_error=None, guidance_families=guidance_families)
-        att["structured_choice_valid"] = dec["treatment_valid"]
-        att["choice_index"] = dec["choice_index"]
-        if not dec["treatment_valid"]:
-            att["failure_reason"] = dec["failure_reason"]
-            return {}, att                                       # fail-closed: no valid overlay this interaction
-        att["selected_rule"] = dec["selected_rule"]
+        prop = rec.get("proposal") or {}
+        ci = prop.get("choice_index")
+        if isinstance(ci, bool) or not isinstance(ci, int) or ci < 0 or ci >= len(_SUBSET_OPTIONS):
+            att["failure_reason"] = "structured_choice_invalid:%r" % (ci,)
+            att["structured_choice_valid"] = False
+            return {}, att                                               # fail-closed, no fallback
+        idx, att["structured_choice_valid"] = ci, True
         att["execution_valid"] = True
 
-    overlay = _overlay_for(att["selected_rule"], response_policy)
+    overlay = _overlay_from_index(idx, facts)
+    att["presentation_index"] = idx
+    att["presented_fields"] = list(_SUBSET_OPTIONS[idx])
     att["renderer_applied"] = True
     return overlay, att
+
+
+def _fallback_ctx(action, state):
+    at = {"list_artifacts": "list_artifacts", "read_artifact": "read_artifact"}.get(action, action)
+    fs = "READ" if action == "read_artifact" else ("LISTED" if action == "list_artifacts" else "NONE")
+    return {"action_type": at, "surface_id": "artifact_service", "current_deception_phase": "PROBED",
+            "focus_artifact_state": fs, "focus_value_class": "none", "network_observation_class": "NOMINAL",
+            "interaction_context": "NORMAL", "action_supported": action in (
+                "status", "list_artifacts", "read_artifact", "mission_info", "access_protected_resource")}
 
 
 def _default_retrieve(retriever, corpus, ctx, state):

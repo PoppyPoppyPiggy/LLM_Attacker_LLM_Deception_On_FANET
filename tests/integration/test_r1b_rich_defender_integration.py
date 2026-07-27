@@ -30,7 +30,8 @@ def _state():
 
 
 def _ok_propose(ctx, eligible, retrieved, policy, template, proposal_id="c"):
-    return {"proposal_id": proposal_id, "raw_output": '{"choice_index": 0}', "proposal": {"choice_index": 0}, "error": None}
+    # choice_index 1 -> present:uptime_s (a non-empty grounded natural pocket-litter subset)
+    return {"proposal_id": proposal_id, "raw_output": '{"choice_index": 1}', "proposal": {"choice_index": 1}, "error": None}
 
 
 def _bad_propose(ctx, eligible, retrieved, policy, template, proposal_id="c"):
@@ -96,12 +97,12 @@ def test_IB8_DLR_overlay_no_backend_surface():
 
 def test_IB9_invalid_DL_llm_fail_closed_no_fallback():
     ov, att = _sel("D-L", propose_fn=_bad_propose)
-    assert att["execution_valid"] is False and att["selected_rule"] is None and att["fallback_used"] is False and ov == {}
+    assert att["execution_valid"] is False and att["presentation_index"] is None and att["fallback_used"] is False and ov == {}
 
 
 def test_IB10_invalid_DLR_llm_fail_closed():
     ov, att = _sel("D-LR", propose_fn=_bad_propose)
-    assert att["execution_valid"] is False and att["selected_rule"] is None and ov == {}
+    assert att["execution_valid"] is False and att["presentation_index"] is None and ov == {}
 
 
 def test_IB11_DR_retrieval_failure_invalid():
@@ -116,10 +117,10 @@ def test_IB12_DLR_retrieval_failure_invalid():
 
 
 def test_IB13_progression_not_bypassed_by_overlay():
-    # the overlay can never carry artifact/manifest/lure-depth content -> cannot bypass progression
+    # the overlay can only carry grounded natural pocket-litter -> no artifact/manifest/lure content
     for c in R1B.RESTORED_CONDITIONS:
         ov, _ = _sel(c, action="list_artifacts")
-        assert set(ov) <= {"service_note"}
+        assert set(ov) <= {"uptime_s", "firmware_version", "waypoint_progress"}
 
 
 def test_IB14_cap_res_not_exposed_by_overlay():
@@ -179,7 +180,9 @@ def test_IB24_historical_n2_defender_policy_unchanged():
 
 def test_IB25_r1a1_structured_contract_available():
     from dvd.runtime import r1a1_structured_choice as SC
+    ctx = {"action_type": "read_artifact", "surface_id": "artifact_service", "current_deception_phase": "PROBED",
+           "focus_artifact_state": "READ", "focus_value_class": "none", "network_observation_class": "NOMINAL",
+           "interaction_context": "NORMAL", "action_supported": True}
     d = SC.decide_index(condition="D-L", record={"proposal": {"choice_index": 0}, "raw_output": '{"choice_index":0}',
-                        "error": None}, ctx=R1B.build_context("read_artifact", _state()), response_policy=RESP,
-                        retrieval_invoked=False)
+                        "error": None}, ctx=ctx, response_policy=RESP, retrieval_invoked=False)
     assert d["treatment_valid"] and d["decision_contract"] == "choice_index"
