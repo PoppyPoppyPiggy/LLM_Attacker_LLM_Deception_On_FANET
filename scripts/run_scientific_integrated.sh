@@ -131,8 +131,8 @@ dvd_up() {
   log "starting DVD-derived runtime (MD1-4, HD1; GCS is a modeled FANET/mission node)"
   labctl dvd up >/dev/null 2>&1 || die "labctl dvd up failed"
   local i n; for ((i=1;i<=DVD_HEALTH_RETRIES;i++)); do            # bounded HEALTH-CHECK retries only
-    n="$(labctl dvd status | "$PY" -c "import sys,json;d=json.load(sys.stdin);print(sum(1 for k in ('MD1','MD2','MD3','MD4','HD1') if d.get(k,{}).get('running')))" 2>/dev/null || echo 0)"
-    [[ "$n" == "5" ]] && { ok "DVD swarm healthy (5/5 nodes)"; return 0; }
+    n="$(labctl dvd status | "$PY" -c "import sys,json;d=json.load(sys.stdin);print(sum(1 for k in ('MD1','MD2','MD3','MD4','HD1') if d.get(k,{}).get('running') and d.get(k,{}).get('cyber_surface_http')))" 2>/dev/null || echo 0)"
+    [[ "$n" == "5" ]] && { ok "DVD swarm healthy (5/5 nodes; Flask service + DB ready)"; return 0; }
     log "waiting for DVD nodes ($n/5) ... ($i/$DVD_HEALTH_RETRIES)"; sleep "$DVD_HEALTH_SLEEP"
   done
   die "DVD swarm did not become healthy within $((DVD_HEALTH_RETRIES*DVD_HEALTH_SLEEP))s"
@@ -141,7 +141,8 @@ dvd_status() { labctl dvd status; }
 
 # ------------------------------------------------------------ scientific run (frozen runner; authorization scoped)
 _run_rq() {
-  local rq="$1" logf="$OPERATOR_LOG_DIR/${rq}_$(_ts).log"
+  local rq="$1"                                                  # split from logf: `local a=$1 b=${a}` is unbound under set -u
+  local logf="$OPERATOR_LOG_DIR/${rq}_$(_ts).log"
   local sched; sched="$(labctl experiment plan "$rq" | jqget "['scheduled_cells']")"
   log "$rq scientific design: scheduled_cells=$sched (24 contexts x 4 arms). Executing frozen manifest order."
   log "operator log: $logf (NOT scientific raw data)"
