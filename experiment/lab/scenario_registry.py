@@ -63,17 +63,16 @@ def _characterize(trace_dir, profile):
             mx = max(mx, run)
         return {"transitions": transitions, "max_unreachable_run_s": round(mx * ADR0033["step_dt_s"], 1)}
 
-    def route_transitions(s, d):
-        seq = [r["route_state"] for r in sorted((x for x in rows if x["source"] == s and x["destination"] == d),
-                                                key=lambda x: x["timestamp"])]
-        return sum(1 for i in range(1, len(seq)) if seq[i] != seq[i - 1])
-
     hd1 = reach_profile("HD1")
+    md3 = reach_profile("MD3")                                        # N2 transient loss shows on the moving relay
+    hd1_probes = FT._packet_outcomes(td).get(("ATT", "HD1"), [])
     return {
-        "att_md1_nexthop_churn": nexthop_churn("ATT", "MD1"),         # N1 signal (path degradation, MD1 edge)
-        "md3_gcs_route_transitions": route_transitions("MD3", "GCS") + route_transitions("GCS", "MD3"),  # N2 (relay churn)
+        "att_md1_nexthop_churn": nexthop_churn("ATT", "MD1"),         # N1 signal (path instability, MD1 edge)
+        "att_md3_reach_transitions": md3["transitions"],              # N2 signal (transient loss + recovery)
+        "att_md3_max_loss_s": md3["max_unreachable_run_s"],           # N2 transient (short) vs N3 sustained
         "att_hd1_max_partition_s": hd1["max_unreachable_run_s"],      # N3 signal (sustained partition)
-        "att_hd1_delivery_count": len(FT._delivery(td).get(("ATT", "HD1"), [])),
+        "att_hd1_delivered_probes": sum(1 for p in hd1_probes if p["delivered"]),
+        "att_hd1_dropped_probes": sum(1 for p in hd1_probes if not p["delivered"]),
     }
 
 

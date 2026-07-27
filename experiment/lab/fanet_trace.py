@@ -33,7 +33,7 @@ INET_TAG = "v4.5.4"
 INET_COMMIT = "0a1d4097331b6731639fd07dd742bd560470c720"
 
 _NORMALIZED = ("mobility_trace.jsonl", "link_trace.jsonl", "neighbor_trace.jsonl",
-               "route_trace.jsonl", "packet_trace.jsonl", "flow_trace.jsonl", "delivery_trace.jsonl")
+               "route_trace.jsonl", "packet_trace.jsonl", "flow_trace.jsonl", "packet_outcome_trace.jsonl")
 
 
 def _sha16(b: bytes) -> str:
@@ -59,13 +59,38 @@ def _inet_lib() -> pathlib.Path:
     raise RuntimeError("libINET.so not found under %s (source ~/.honeydrone_sim_env first)" % INET_ROOT)
 
 
-# LAB-V1.1 network profiles -> (ini file, OMNeT config). N0/N2 in the frozen base ini; N1/N3 in dynamic.ini.
+# LAB-V1.1 network profiles -> (ini file, OMNeT config). ALL use lab_scientific.ini (base omnetpp.ini + N1/N3
+# mobility + ATT scientific reachability probes to all 5 targets, aligned to ADR 0033). Base ini byte-unchanged.
 PROFILES = {
-    "N0": {"ini": "omnetpp.ini", "config": "T3-M0-AODV", "construct": "nominal (stable connectivity)"},
-    "N1": {"ini": "dynamic.ini", "config": "N1-EDGE-INSTABILITY", "construct": "intermittent path degradation"},
-    "N2": {"ini": "omnetpp.ini", "config": "T3-M1-AODV-DVD", "construct": "route churn / temp loss / recovery"},
-    "N3": {"ini": "dynamic.ini", "config": "N3-PARTITION-RECOVERY", "construct": "sustained partial partition / recovery"},
+    "N0": {"ini": "lab_scientific.ini", "config": "LAB-N0", "construct": "nominal (stable connectivity)"},
+    "N1": {"ini": "lab_scientific.ini", "config": "LAB-N1", "construct": "path instability / next-hop churn (connectivity retained)"},
+    "N2": {"ini": "lab_scientific.ini", "config": "LAB-N2", "construct": "route churn / temp loss / recovery"},
+    "N3": {"ini": "lab_scientific.ini", "config": "LAB-N3", "construct": "sustained partial partition / recovery"},
 }
+# Attested scientific ATT probe flows (§6): dst -> (probe port, sink module, start_time). MUST match
+# lab_scientific.ini; verify_probe_registry() fails closed on any drift. sendInterval = STEP_DT (2 s).
+SCIENTIFIC_PROBES = {
+    "MD1": {"port": 6011, "sink": "MD1.app[3]", "start": 10.0},
+    "MD2": {"port": 6012, "sink": "MD2.app[1]", "start": 10.2},
+    "MD3": {"port": 6013, "sink": "MD3.app[0]", "start": 10.4},
+    "MD4": {"port": 6014, "sink": "MD4.app[0]", "start": 10.6},
+    "HD1": {"port": 6099, "sink": "HD1.app[1]", "start": 10.8},
+}
+PROBE_INTERVAL_S = 2.0
+PROBE_STOP_S = 44.0
+_MATCH_TOL_S = 0.25            # packet-correlation tolerance only (send_time = recv - delay); << STEP_DT (§4)
+
+
+def verify_probe_registry():
+    """Attest SCIENTIFIC_PROBES against lab_scientific.ini (§6). Returns (ok, drift)."""
+    ini = (FANET / "lab_scientific.ini").read_text()
+    drift = {}
+    for dst, p in SCIENTIFIC_PROBES.items():
+        if ('destAddresses = "%s"' % dst) not in ini or ("destPort = %d" % p["port"]) not in ini:
+            drift[dst] = "probe app for %s:%d not found in lab_scientific.ini" % (dst, p["port"])
+        if ("localPort = %d" % p["port"]) not in ini:
+            drift[dst] = "sink localPort %d not found" % p["port"]
+    return (not drift), drift
 
 
 def _model_hashes(ini: str = "omnetpp.ini") -> dict:
@@ -135,7 +160,7 @@ def generate(config: str = "T3-M0-AODV", seed: int = 0, comm_range: int = 250,
     if rt:
         exp += ["--rt", rt]
     subprocess.run(exp, check=True, capture_output=True, text=True, timeout=120)
-    _export_delivery(tdir, resdir)                                  # packet-delivery reachability signal (N2/N3)
+    _export_packet_outcomes(tdir, resdir)  # packet-delivery reachability signal (N2/N3)
 
     prov = _model_hashes(ini)
     prov.update({"raw_sca": _hash_file(pathlib.Path(sca)), "raw_rt": (_hash_file(pathlib.Path(rt)) if rt else None),
@@ -216,84 +241,84 @@ def reachable(trace_dir, src: str, dst: str, logical_time_s=None) -> dict:
 
 
 # Scientific/telemetry UDP flows (from the frozen omnetpp.ini app defs): destPort -> (src, dst).
-# Used to attribute delivered-packet times (endToEndDelay:vector) at each sink to a (src,dst) pair, giving a
-# packet-DELIVERY reachability signal that captures sustained partition (N3) which AODV route-table state misses.
-_PORT_FLOW = {5011: ("GCS", "MD1"), 5012: ("MD1", "GCS"), 5013: ("GCS", "MD2"),
-              5014: ("ATT", "MD1"), 5015: ("ATT", "HD1")}
+class FanetAuthorityUnavailable(RuntimeError):
+    """Raised when the required OMNeT packet-outcome authority is missing/corrupt (fail-closed; §5)."""
 
 
-def _export_delivery(trace_dir, native_dir):
-    """Export per-sink delivered-packet times (endToEndDelay:vector) -> delivery_trace.jsonl. Best-effort:
-    if opp_scavetool is unavailable the file is written empty and reachability falls back to route state."""
+def _export_packet_outcomes(trace_dir, native_dir):
+    """Build per-probe CAUSAL packet outcomes for each ATT scientific flow (§2). For each SCHEDULED send
+    (deterministic: start + i*interval within [start, PROBE_STOP)), determine delivered/dropped from the sink's
+    endToEndDelay vector (a delivered packet's true send_time = receive_time - delay). A scheduled send with no
+    matching delivery is a real DROP (distinguished from no-send). Writes packet_outcome_trace.jsonl. Raises
+    FanetAuthorityUnavailable if opp_scavetool export fails (NO best-effort fallback)."""
     import csv
     import io
     trace_dir, native_dir = pathlib.Path(trace_dir), pathlib.Path(native_dir)
     vecs = sorted(glob.glob(str(native_dir / "*.vec")))
+    if not vecs:
+        raise FanetAuthorityUnavailable("no .vec output in %s" % native_dir)
+    csvp = native_dir / "e2e.csv"
+    try:
+        subprocess.run(["opp_scavetool", "x", vecs[0], "-f", "name=~endToEndDelay*", "-F", "CSV-R",
+                        "-o", str(csvp)], check=True, capture_output=True, text=True, timeout=120)
+    except Exception as e:  # noqa: BLE001
+        raise FanetAuthorityUnavailable("opp_scavetool export failed: %s" % e)
+    # sink module -> delivered (send_time, receive_time, delay) triples
+    delivered_by_sink = {}
+    for row in csv.DictReader(io.StringIO(csvp.read_text())):
+        if row.get("type") != "vector" or not row.get("vectime"):
+            continue
+        mod = row["module"].replace("FanetT3Network.", "")
+        rts = [float(t) for t in row["vectime"].split() if t]
+        dls = [float(v) for v in row["vecvalue"].split() if v]
+        delivered_by_sink[mod] = [(round(rt - dl, 3), round(rt, 3), round(dl, 6)) for rt, dl in zip(rts, dls)]
     out = []
-    if vecs:
-        # app index -> localPort, from the .vci/.sca config lines (e.g. `config *.MD1.app[2].localPort 5014`)
-        port_of = {}
-        for meta in glob.glob(str(native_dir / "*.vci")) + glob.glob(str(native_dir / "*.sca")):
-            for ln in pathlib.Path(meta).read_text(errors="ignore").splitlines():
-                if ".localPort" in ln and ln.strip().startswith("config"):
-                    parts = ln.split()
-                    mod = parts[1].replace("*.", "").replace(".localPort", "")
-                    try:
-                        port_of[mod] = int(parts[2])
-                    except (ValueError, IndexError):
-                        pass
-        try:
-            csvp = native_dir / "e2e.csv"
-            subprocess.run(["opp_scavetool", "x", vecs[0], "-f", "name=~endToEndDelay*", "-F", "CSV-R",
-                            "-o", str(csvp)], check=True, capture_output=True, text=True, timeout=120)
-            by_flow = {}
-            for row in csv.DictReader(io.StringIO(csvp.read_text())):
-                if row.get("type") != "vector" or not row.get("vectime"):
-                    continue
-                mod = row["module"].replace("FanetT3Network.", "")           # e.g. HD1.app[0]
-                node = mod.split(".")[0]
-                app = mod.split(".")[-1]                                      # app[k]
-                port = port_of.get("%s.%s" % (node, app))
-                flow = _PORT_FLOW.get(port)
-                if not flow:
-                    continue
-                times = [round(float(t), 3) for t in row["vectime"].split() if t]
-                by_flow.setdefault(flow, []).extend(times)
-            out = [{"src": s, "dst": d, "delivered_times": sorted(v)} for (s, d), v in by_flow.items()]
-        except Exception:  # noqa: BLE001  (opp_scavetool absent / export failed -> route-only fallback)
-            out = []
-    (trace_dir / "delivery_trace.jsonl").write_text("\n".join(json.dumps(r) for r in out) + ("\n" if out else ""))
+    for dst, p in SCIENTIFIC_PROBES.items():
+        delivered = delivered_by_sink.get(p["sink"], [])
+        scheduled, t = [], p["start"]
+        while t < PROBE_STOP_S:
+            scheduled.append(round(t, 3)); t += PROBE_INTERVAL_S
+        probes = []
+        for s in scheduled:
+            match = next((d for d in delivered if abs(d[0] - s) <= _MATCH_TOL_S), None)
+            probes.append({"send_time": s, "delivered": match is not None,
+                           "receive_time": (match[1] if match else None),
+                           "delay": (match[2] if match else None)})
+        out.append({"src": "ATT", "dst": dst, "flow_port": p["port"], "sink": p["sink"], "probes": probes})
+    (trace_dir / "packet_outcome_trace.jsonl").write_text("\n".join(json.dumps(r) for r in out) + "\n")
     return out
 
 
-def _delivery(trace_dir):
-    p = pathlib.Path(trace_dir) / "delivery_trace.jsonl"
+def _packet_outcomes(trace_dir):
+    p = pathlib.Path(trace_dir) / "packet_outcome_trace.jsonl"
     if not p.exists():
         return {}
-    return {(r["src"], r["dst"]): r["delivered_times"] for r in
+    return {(r["src"], r["dst"]): r["probes"] for r in
             (json.loads(l) for l in p.read_text().splitlines() if l.strip())}
 
 
-def reachable_delivery(trace_dir, src, dst, sim_time, window=3.0):
-    """OMNeT-authoritative reachability from actual packet DELIVERY: reachable iff a packet on the (src,dst)
-    scientific/telemetry flow was delivered within +/- window of sim_time. Captures sustained partition (N3)
-    and route churn (N2). window=3 s derived from the 2 s ATT send interval (1.5x). Returns dict incl. `has_flow`."""
-    times = _delivery(trace_dir).get((src, dst))
-    if times is None:
-        return {"reachable": None, "has_flow": False, "authority": "no-delivery-flow"}
-    hit = any(abs(t - sim_time) <= window for t in times)
-    return {"reachable": bool(hit), "has_flow": True, "nearest": (min(times, key=lambda t: abs(t - sim_time)) if times else None),
-            "authority": "omnet-packet-delivery"}
-
-
 def reachable_dynamic(trace_dir, src, dst, sim_time):
-    """Authoritative time-varying reachability for DYNAMIC profiles: prefer packet-delivery where the (src,dst)
-    flow exists (captures N3 partition + N2 churn); otherwise fall back to AODV route state (reachable_route)."""
-    dv = reachable_delivery(trace_dir, src, dst, sim_time)
-    if dv["has_flow"]:
-        return {**dv, "signal": "delivery"}
-    rr = reachable_route(trace_dir, src, dst, sim_time)
-    return {**rr, "signal": "route", "has_flow": False}
+    """THE scientific dynamic-transport authority (§10). CAUSAL packet-outcome: the LATEST probe with
+    send_time <= sim_time governs sim_time (no future packet influences an earlier logical time, §1/§3).
+    Returns structured evidence. FAIL-CLOSED (raises FanetAuthorityUnavailable) if there is no probe flow for
+    (src,dst) or the authority is missing — NEVER a silent route fallback (§5/§7). Treatment-independent (§14)."""
+    outcomes = _packet_outcomes(trace_dir)
+    probes = outcomes.get((src, dst))
+    if probes is None:
+        raise FanetAuthorityUnavailable("no scientific probe flow for %s->%s (FANET-AUTHORITY-UNAVAILABLE)" % (src, dst))
+    governing = None
+    for pr in probes:                                              # probes are send-time ordered
+        if pr["send_time"] <= sim_time:
+            governing = pr
+        else:
+            break
+    if governing is None:                                          # sim_time precedes the first probe
+        return {"reachable": False, "authority": "omnet-packet-outcome", "probe_send_time": None,
+                "probe_delivered": False, "receive_time": None, "modeled_delay": None,
+                "reason": "pre_probe_window", "sim_time": sim_time}
+    return {"reachable": bool(governing["delivered"]), "authority": "omnet-packet-outcome",
+            "probe_send_time": governing["send_time"], "probe_delivered": governing["delivered"],
+            "receive_time": governing["receive_time"], "modeled_delay": governing["delay"], "sim_time": sim_time}
 
 
 def generate_profile(profile: str, seed: int = 0, comm_range: int = 250, *, force: bool = False) -> dict:

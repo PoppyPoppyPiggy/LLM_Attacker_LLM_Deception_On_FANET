@@ -51,10 +51,14 @@ class FanetAdapter:
     def decide(self, dst: str, logical_time: int) -> dict:
         st = sim_time(logical_time)
         if self.dynamic:
+            # CAUSAL packet-outcome authority; propagates FanetAuthorityUnavailable (fail-closed) for pairs
+            # with no scientific probe flow — the scientific runner must not proceed without authority.
             r = FT.reachable_dynamic(self.trace_dir, self.src, dst, st)
             return {"src": self.src, "dst": dst, "logical_time": int(logical_time), "sim_time": st,
                     "omnet_trace_id": self.trace_id, "reachable": bool(r["reachable"]),
-                    "path": None, "hops": None, "authority": r["authority"], "signal": r.get("signal")}
+                    "authority": r["authority"], "probe_send_time": r.get("probe_send_time"),
+                    "probe_delivered": r.get("probe_delivered"), "receive_time": r.get("receive_time"),
+                    "modeled_delay": r.get("modeled_delay")}
         r = FT.reachable(self.trace_dir, self.src, dst, st)
         return {"src": self.src, "dst": dst, "logical_time": int(logical_time), "sim_time": st,
                 "omnet_trace_id": self.trace_id, "reachable": r["reachable"], "path": r["path"],
@@ -76,8 +80,14 @@ class FanetAdapter:
 
     def scientific_transport(self, dst_node: str, logical_time: int) -> dict:
         """The sole scientific transport path. Returns transport outcome + provenance; contacts the DVD node
-        ONLY when the OMNeT trace declares the path reachable (management bypass is impossible here)."""
-        d = self.decide(dst_node, logical_time)
+        ONLY when the OMNeT trace declares the path reachable (management bypass is impossible here).
+        Fail-closed if the OMNeT packet-outcome authority is unavailable for this pair (§5/§7)."""
+        try:
+            d = self.decide(dst_node, logical_time)
+        except FT.FanetAuthorityUnavailable as e:
+            return {"src": self.src, "dst": dst_node, "logical_time": int(logical_time), "scientific_episode": False,
+                    "outcome": "FANET-AUTHORITY-UNAVAILABLE", "transport": "fail_closed",
+                    "contacted_service": False, "service_response": None, "reason": str(e)}
         base = {**d, "scientific_episode": False}
         if not d["reachable"]:
             # §16/§17: do NOT contact the DVD node; attacker observes transport failure only, no state change.

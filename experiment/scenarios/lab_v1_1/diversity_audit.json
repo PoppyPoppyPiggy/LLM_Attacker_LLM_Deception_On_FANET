@@ -5,22 +5,26 @@
    1
   ],
   "normalized_hashes": [
-   "b748ba2668e7196a",
-   "e4a3f531cae49851"
+   "9d92555eee7972a6",
+   "0a065fb80bde89ef"
   ],
   "distinct": true,
   "characterizations": [
    {
     "att_md1_nexthop_churn": 0,
-    "md3_gcs_route_transitions": 0,
-    "att_hd1_max_partition_s": 2.0,
-    "att_hd1_delivery_count": 13
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    },
    {
     "att_md1_nexthop_churn": 0,
-    "md3_gcs_route_transitions": 0,
-    "att_hd1_max_partition_s": 2.0,
-    "att_hd1_delivery_count": 13
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    }
   ]
  },
@@ -30,22 +34,26 @@
    1
   ],
   "normalized_hashes": [
-   "7a6932d833c6567d",
-   "200ba643b392c9c9"
+   "44b6cbd063fb81d7",
+   "8e54da80d26f6521"
   ],
   "distinct": true,
   "characterizations": [
    {
-    "att_md1_nexthop_churn": 9,
-    "md3_gcs_route_transitions": 0,
+    "att_md1_nexthop_churn": 4,
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
     "att_hd1_max_partition_s": 0.0,
-    "att_hd1_delivery_count": 15
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    },
    {
     "att_md1_nexthop_churn": 3,
-    "md3_gcs_route_transitions": 0,
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
     "att_hd1_max_partition_s": 0.0,
-    "att_hd1_delivery_count": 15
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    }
   ]
  },
@@ -55,22 +63,26 @@
    1
   ],
   "normalized_hashes": [
-   "fad11112a5b013de",
-   "6fc56ad5fe202efb"
+   "12e96f222c7fa742",
+   "51a58ad78a5c278f"
   ],
   "distinct": true,
   "characterizations": [
    {
-    "att_md1_nexthop_churn": 2,
-    "md3_gcs_route_transitions": 4,
+    "att_md1_nexthop_churn": 0,
+    "att_md3_reach_transitions": 2,
+    "att_md3_max_loss_s": 4.0,
     "att_hd1_max_partition_s": 0.0,
-    "att_hd1_delivery_count": 28
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    },
    {
     "att_md1_nexthop_churn": 0,
-    "md3_gcs_route_transitions": 1,
+    "att_md3_reach_transitions": 4,
+    "att_md3_max_loss_s": 2.0,
     "att_hd1_max_partition_s": 0.0,
-    "att_hd1_delivery_count": 28
+    "att_hd1_delivered_probes": 17,
+    "att_hd1_dropped_probes": 0
    }
   ]
  },
@@ -80,22 +92,26 @@
    1
   ],
   "normalized_hashes": [
-   "0e53ca0c37c83ce0",
-   "6e3eaf70e163cd7d"
+   "aa50432decebcb88",
+   "4c5463b837525a64"
   ],
   "distinct": true,
   "characterizations": [
    {
     "att_md1_nexthop_churn": 0,
-    "md3_gcs_route_transitions": 0,
-    "att_hd1_max_partition_s": 8.0,
-    "att_hd1_delivery_count": 9
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
+    "att_hd1_max_partition_s": 14.0,
+    "att_hd1_delivered_probes": 10,
+    "att_hd1_dropped_probes": 7
    },
    {
     "att_md1_nexthop_churn": 0,
-    "md3_gcs_route_transitions": 0,
-    "att_hd1_max_partition_s": 10.0,
-    "att_hd1_delivery_count": 7
+    "att_md3_reach_transitions": 0,
+    "att_md3_max_loss_s": 0.0,
+    "att_hd1_max_partition_s": 14.0,
+    "att_hd1_delivered_probes": 10,
+    "att_hd1_dropped_probes": 7
    }
   ]
  }

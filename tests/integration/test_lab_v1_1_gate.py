@@ -73,12 +73,13 @@ def test_V11_19_t0_valid_and_swarm():
 # ---- construct discrimination: V11-05..09 (N1 != weak N3) ----
 def test_V11_05_09_construct_discrimination():
     ch = {p: AUDIT[p]["characterizations"][0] for p in ("N0", "N1", "N2", "N3")}
-    assert ch["N1"]["att_md1_nexthop_churn"] >= 3                    # N1 real path degradation
-    assert ch["N2"]["md3_gcs_route_transitions"] >= 2               # N2 real route churn/recovery
+    assert ch["N1"]["att_md1_nexthop_churn"] >= 3                    # N1 real path instability (next-hop churn)
+    assert ch["N2"]["att_md3_reach_transitions"] >= 2               # N2 real transient loss + recovery
     assert ch["N3"]["att_hd1_max_partition_s"] >= 4                  # N3 sustained partition
-    # discrimination: N1 has churn but NO sustained partition; N3 has partition but NO relay churn
+    # discrimination: N1 churns path but NO delivery loss; N2 transient loss (short); N3 sustained partition
     assert ch["N1"]["att_hd1_max_partition_s"] < 4 and ch["N3"]["att_md1_nexthop_churn"] < 3
-    assert ch["N0"]["att_md1_nexthop_churn"] == 0 and ch["N0"]["md3_gcs_route_transitions"] == 0
+    assert ch["N2"]["att_md3_max_loss_s"] < ch["N3"]["att_hd1_max_partition_s"]   # N2 transient << N3 sustained
+    assert ch["N0"]["att_md1_nexthop_churn"] == 0 and ch["N0"]["att_md3_reach_transitions"] == 0
 
 
 # ---- LAB-68: every context references a reconstructable real trace ----

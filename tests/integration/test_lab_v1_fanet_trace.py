@@ -133,48 +133,79 @@ def test_I_real_m1_route_churn():
     assert FT.reachable_route(td, "ATT", "GCS", 40)["reachable"] is False
 
 
-# ---- J1: packet-delivery reachability (captures N3 partition that route state misses) ----
-def _write_delivery(tmp, flows):
+# ---- J1-CORRECTION: causal OMNeT packet-outcome authority (J1-C01..C14) ----
+def _write_outcomes(tmp, flows):
+    """flows: [(src, dst, [(send_time, delivered, recv_or_None, delay_or_None), ...])] -> packet_outcome_trace."""
     tmp.mkdir(parents=True, exist_ok=True)
-    (tmp / "delivery_trace.jsonl").write_text(
-        "\n".join(json.dumps({"src": s, "dst": d, "delivered_times": ts}) for (s, d, ts) in flows) + "\n")
+    recs = [{"src": s, "dst": d, "flow_port": 0, "sink": "x",
+             "probes": [{"send_time": st, "delivered": dl, "receive_time": rt, "delay": dy}
+                        for (st, dl, rt, dy) in pr]} for (s, d, pr) in flows]
+    (tmp / "packet_outcome_trace.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
     return tmp
 
 
-def test_J1_delivery_reachable_in_window(tmp_path):
-    d = _write_delivery(tmp_path, [("ATT", "HD1", [14.0, 16.0, 30.0, 32.0])])   # gap [16,30] = partition
-    assert FT.reachable_delivery(d, "ATT", "HD1", 15)["reachable"] is True
-    assert FT.reachable_delivery(d, "ATT", "HD1", 23)["reachable"] is False     # in the delivery gap
-    assert FT.reachable_delivery(d, "ATT", "HD1", 31)["reachable"] is True      # recovered
+def test_J1C01_no_future_delivery_affects_earlier_time(tmp_path):
+    # probe@12 dropped, probe@20 delivered; at sim_time 14 the governing probe is @12 (dropped) -> unreachable.
+    d = _write_outcomes(tmp_path, [("ATT", "HD1", [(12.0, False, None, None), (20.0, True, 20.01, 0.01)])])
+    r = FT.reachable_dynamic(d, "ATT", "HD1", 14)
+    assert r["reachable"] is False and r["probe_send_time"] == 12.0          # future @20 does NOT leak back
 
 
-def test_J1_delivery_no_flow(tmp_path):
-    d = _write_delivery(tmp_path, [("ATT", "HD1", [14.0])])
-    assert FT.reachable_delivery(d, "ATT", "MD3", 20)["has_flow"] is False       # no probe flow for this pair
+def test_J1C02_send_no_receive_is_drop(tmp_path):
+    d = _write_outcomes(tmp_path, [("ATT", "HD1", [(16.0, False, None, None)])])
+    assert FT.reachable_dynamic(d, "ATT", "HD1", 16)["reachable"] is False   # scheduled send + no delivery = drop
 
 
-def test_J1_reachable_dynamic_prefers_delivery(tmp_path):
-    _write_delivery(tmp_path, [("ATT", "HD1", [14.0, 32.0])])
-    (tmp_path / "route_trace.jsonl").write_text(                                 # stale route says established
-        json.dumps({"timestamp": 10.0, "source": "ATT", "destination": "HD1", "next_hop": "HD1",
-                    "route_state": "established"}) + "\n")
-    r = FT.reachable_dynamic(tmp_path, "ATT", "HD1", 23)
-    assert r["signal"] == "delivery" and r["reachable"] is False                 # delivery wins over stale route
+def test_J1C03_no_probe_flow_raises_not_drop(tmp_path):
+    d = _write_outcomes(tmp_path, [("ATT", "HD1", [(16.0, True, 16.01, 0.01)])])
+    with pytest.raises(FT.FanetAuthorityUnavailable):                        # no ATT->MD2 flow => authority unavailable
+        FT.reachable_dynamic(d, "ATT", "MD2", 16)
 
 
-def test_J1_reachable_dynamic_route_fallback(tmp_path):
-    _write_delivery(tmp_path, [("ATT", "HD1", [14.0])])                          # no flow for ATT->MD2
-    (tmp_path / "route_trace.jsonl").write_text(
-        json.dumps({"timestamp": 10.0, "source": "ATT", "destination": "MD2", "next_hop": "MD1",
-                    "route_state": "established"}) + "\n")
-    r = FT.reachable_dynamic(tmp_path, "ATT", "MD2", 20)
-    assert r["signal"] == "route" and r["reachable"] is True
+def test_J1C04_missing_outcome_trace_fails_closed(tmp_path):
+    tmp_path.mkdir(exist_ok=True)                                            # no packet_outcome_trace.jsonl at all
+    with pytest.raises(FT.FanetAuthorityUnavailable):
+        FT.reachable_dynamic(tmp_path, "ATT", "HD1", 16)
+
+
+def test_J1C05_authority_is_packet_outcome_never_route(tmp_path):
+    d = _write_outcomes(tmp_path, [("ATT", "HD1", [(16.0, True, 16.01, 0.01)])])
+    assert FT.reachable_dynamic(d, "ATT", "HD1", 16)["authority"] == "omnet-packet-outcome"
+
+
+def test_J1C06_flow_mapping_attested():
+    if not _HAVE_OMNET:
+        pytest.skip("needs lab_scientific.ini")
+    ok, drift = FT.verify_probe_registry()
+    assert ok is True and drift == {}
+
+
+def test_J1C13_deterministic_decision(tmp_path):
+    d = _write_outcomes(tmp_path, [("ATT", "HD1", [(16.0, False, None, None), (18.0, True, 18.02, 0.02)])])
+    a = FT.reachable_dynamic(d, "ATT", "HD1", 17); b = FT.reachable_dynamic(d, "ATT", "HD1", 17)
+    assert a == b                                                            # same trace+time => identical
+
+
+def test_J1C14_no_treatment_in_signature():
+    import inspect
+    params = list(inspect.signature(FT.reachable_dynamic).parameters)
+    assert params == ["trace_dir", "src", "dst", "sim_time"]                 # no defender/condition input
 
 
 @pytest.mark.skipif(not _HAVE_OMNET, reason="OMNeT++/INET toolchain not available")
-def test_J1_real_n3_partition_via_delivery():
-    d = FT.generate_profile("N3", 0)                                             # real N3 OMNeT run
+def test_J1C07_unsupported_att_target_fails_closed():
+    d = FT.generate_profile("N3", 0)
+    with pytest.raises(FT.FanetAuthorityUnavailable):                        # ATT->GCS has no scientific probe
+        FT.reachable_dynamic(d["trace_dir"], "ATT", "GCS", 20)
+
+
+@pytest.mark.skipif(not _HAVE_OMNET, reason="OMNeT++/INET toolchain not available")
+def test_J1C08_09_10_n3_partition_window_specific():
+    d = FT.generate_profile("N3", 0)
     td = d["trace_dir"]
-    assert FT.reachable_dynamic(td, "ATT", "HD1", 16)["reachable"] is True        # before partition
-    assert FT.reachable_dynamic(td, "ATT", "HD1", 24)["reachable"] is False       # sustained partition [18,28]
-    assert FT.reachable_dynamic(td, "ATT", "HD1", 34)["reachable"] is True        # recovered
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 14)["reachable"] is True    # C08 pre-partition delivered
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 24)["reachable"] is False   # C09 partition dropped
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 40)["reachable"] is True    # C10 recovered
+    # all five ATT targets have authority (probe flows exist)
+    for tgt in ("MD1", "MD2", "MD3", "MD4", "HD1"):
+        FT.reachable_dynamic(td, "ATT", tgt, 40)                              # no raise
