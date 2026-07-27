@@ -229,18 +229,85 @@ def cmd_plan(a):
     print(json.dumps({"scenarios": scenarios, "plan": plans[a.rq], "NOTE": "PLANNING ONLY — not executed"}, indent=1))
 
 
-# ---------------- experiment (fail-closed) ----------------
+# ---------------- experiment (EXPERIMENT-DESIGN-V2; fail-closed) ----------------
+def _live_digests():
+    import urllib.request
+    out = {}
+    try:
+        with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=6) as r:
+            for m in json.load(r).get("models", []):
+                out[m["name"]] = m["digest"]
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _load_v2():
+    from experiment import experiment_v2_freeze as V2F
+    p1 = REPO / "experiment/experiment_v2_rq1_manifest.json"
+    p2 = REPO / "experiment/experiment_v2_rq2_manifest.json"
+    return V2F, (json.loads(p1.read_text()) if p1.exists() else None), (json.loads(p2.read_text()) if p2.exists() else None)
+
+
 def cmd_experiment(a):
-    if a.exp_cmd == "verify":
-        exec_manifest = REPO / "experiment/experiment_a_execution_manifest.json"
-        print(json.dumps({"exp_a_1_1_execution_manifest": exec_manifest.exists(),
-                          "integrated_frozen_manifest": False,
-                          "note": "no frozen INTEGRATED (DVD+OMNeT) manifest yet -> scientific run stays closed"},
+    V2F, rq1, rq2 = _load_v2()
+    if a.exp_cmd == "show":
+        m = rq1 if a.rq == "rq1" else rq2
+        keys = ("protocol_version", "research_question", "units", "primary_endpoint", "primary_contrast",
+                "conditions", "attacker_models", "reference_condition", "reference", "no_belief_observer")
+        print(json.dumps({k: m[k] for k in keys if k in m}, indent=1))
+        return
+    if a.exp_cmd == "plan":
+        m = rq1 if a.rq == "rq1" else rq2
+        print(json.dumps({"protocol": m["protocol_version"], "scheduled_cells": len(m["run_order"]),
+                          "position_balance": m["position_balance"], "NOTE": "PLANNING ONLY — not executed"}, indent=1))
+        return
+    if a.exp_cmd == "estimate":
+        # planning estimate from NON-scientific diagnostic timing (7B ~6s, 0.5B ~1s, budget 16) — not from cells
+        cells = len(rq1["run_order"]) + len(rq2["run_order"])
+        print(json.dumps({"scheduled_cells_total": cells, "assumed_turns_per_cell": 16,
+                          "assumed_attacker_s_per_turn": {"0.5b": 1, "1.5b": 2, "7b": 6, "14b": 11},
+                          "note": "rough planning only from prior non-scientific diagnostics; NOT from scientific runs"},
                          indent=1))
         return
-    print("REFUSING: scientific efficacy execution is FAIL-CLOSED in LAB-V1.", file=sys.stderr)
-    print("A future separately-frozen integrated (DVD+OMNeT) protocol manifest must authorize it.", file=sys.stderr)
-    sys.exit(2)
+    if a.exp_cmd == "verify":
+        report = {"branch_ok": _sh("git", "-C", str(REPO), "branch", "--show-current") == "feat/a3-multi-uav"}
+        live = V2F.freeze_hashes()
+        digests = _live_digests()
+        checks = {}
+        for name, m in (("rq1", rq1), ("rq2", rq2)):
+            if m is None:
+                checks[name] = {"present": False}; continue
+            hash_ok = m["freeze_hashes"] == live                      # ANY mismatch -> fail
+            drift = {k: {"frozen": m["freeze_hashes"].get(k), "live": live.get(k)}
+                     for k in set(live) | set(m["freeze_hashes"]) if m["freeze_hashes"].get(k) != live.get(k)}
+            md = m.get("model_digests") or {m.get("attacker_model"): m.get("attacker_digest"),
+                                            m.get("defender_model"): m.get("defender_digest")}
+            digest_ok = all(digests.get(k, "").startswith(v[:16]) or digests.get(k) == v for k, v in md.items() if k)
+            checks[name] = {"present": True, "freeze_hashes_ok": hash_ok, "hash_drift": drift,
+                            "model_digests_ok": digest_ok, "scheduled_cells": len(m["run_order"])}
+        dvd_ok = _sh("git", "-C", str(REPO / "upstream/Damn-Vulnerable-Drone"), "rev-parse", "HEAD") == \
+            "d757a31aa7da091c1ee1d649efcd0b3d6ba28580"
+        opp = shutil.which("opp_run") is not None
+        all_ok = (report["branch_ok"] and dvd_ok and opp and all(
+            c.get("present") and c.get("freeze_hashes_ok") and c.get("model_digests_ok") for c in checks.values()))
+        report.update({"dvd_pristine": dvd_ok, "omnet_available": opp, "manifests": checks,
+                       "output_dir_empty": not list((REPO / "artifacts/evaluation").glob("exp_v2_*"))
+                       if (REPO / "artifacts/evaluation").exists() else True,
+                       "VERIFY_PASS": bool(all_ok)})
+        print(json.dumps(report, indent=1))
+        sys.exit(0 if all_ok else 1)                                  # HARD fail-close on any mismatch
+    # run
+    if a.exp_cmd == "run":
+        import os
+        if os.environ.get("SCIENTIFIC_EXECUTE") != "1":
+            print("REFUSING: scientific efficacy execution is FAIL-CLOSED.", file=sys.stderr)
+            print("Requires SCIENTIFIC_EXECUTE=1 AND `experiment verify` PASS AND explicit researcher authorization.",
+                  file=sys.stderr)
+            sys.exit(2)
+        print("REFUSING: V2 scientific execution is not enabled in the freeze phase (no runner activation).",
+              file=sys.stderr)
+        sys.exit(2)
 
 
 def cmd_diagnostic(a):
@@ -285,8 +352,9 @@ def build_parser():
     pl.set_defaults(func=cmd_plan)
 
     e = sub.add_parser("experiment"); es = e.add_subparsers(dest="exp_cmd", required=True)
-    for c in ("verify", "run"):
-        es.add_parser(c)
+    es.add_parser("verify"); es.add_parser("run"); es.add_parser("estimate")
+    sh = es.add_parser("show"); sh.add_argument("rq", choices=["rq1", "rq2"])
+    pn = es.add_parser("plan"); pn.add_argument("rq", choices=["rq1", "rq2"])
     e.set_defaults(func=cmd_experiment)
     return p
 

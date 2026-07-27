@@ -1,0 +1,31 @@
+{
+ "schema_version": "exp-v2-raw-1.0",
+ "note": "Frozen versioned scientific raw-event schema (EXPERIMENT-DESIGN-V2). Lossless append-only per episode; the reducer derives all metrics from these. Evaluator-only truth stays under _evaluator and never enters attacker-visible sections.",
+ "common": ["protocol_version", "dataset_type", "scientific_episode", "experiment_id", "lab_session_id",
+            "network_realization_id", "scenario_context_id", "episode_id", "attempt_id", "turn_id", "action_id",
+            "request_id", "condition_or_model", "logical_time", "wall_time", "event_type"],
+ "sections": {
+  "network": ["omnet_version", "inet_tag", "inet_commit", "trace_id", "normalized_trace_hash", "omnet_seed",
+              "sim_time", "src", "dst", "reachability", "route_or_delivery_signal", "applied_impairment",
+              "transport_outcome"],
+  "dvd": ["logical_node", "runtime_container", "dvd_component_origin", "service", "endpoint", "responder_identity"],
+  "attacker": ["model", "digest", "prompt_input_hash", "raw_proposal", "parse_result", "validation",
+               "executed_action", "effective_params", "effective_action_source"],
+  "defender": ["condition", "model", "digest", "history_hash", "history_len", "exposed_fact_ledger",
+               "allowed_fact_set_hash", "retrieval_invoked", "retrieved_entry_ids", "presentation_index",
+               "fallback_used"],
+  "deception": ["lure_state_before", "clue_exposed", "clue_id", "qualifying_follow_relation", "actual_follow",
+                "lure_state_after", "decoy_goal"],
+  "mission": ["cyber_compromise_event", "md_state_before", "md_state_after", "fanet_reachability",
+              "swarm_state_before", "swarm_state_after"],
+  "cost": ["attacker_tokens", "defender_tokens", "retrieval_latency_ms", "attacker_inference_latency_ms",
+           "defender_inference_latency_ms", "modeled_network_delay_ms", "end_to_end_service_latency_ms"],
+  "termination": ["reason", "autonomous_action_count"]
+ },
+ "evaluator_only": ["is_honeytoken", "ground_truth_role", "lure_stage_id", "hidden_route_cause", "expected_action"],
+ "layers": {
+  "layer1_raw_events": "lossless append-only episode event streams",
+  "layer2_episode_summary": "one deterministic summary record per valid episode (reducer)",
+  "layer3_matched_analysis": "scenario-context matched tables, reducer-only, cluster by network_realization_id"
+ }
+}

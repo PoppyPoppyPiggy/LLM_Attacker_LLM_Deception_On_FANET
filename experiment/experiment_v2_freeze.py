@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""EXPERIMENT-DESIGN-V2 — pre-efficacy freeze generator (RQ1 + RQ2/RQ3).
+
+Builds the frozen integrated (DVD + OMNeT) scientific manifests from the LAB-V1.1 substrate WITHOUT collecting
+efficacy. Freezes: RQs, units (network_realization / scenario_context / episode), endpoints, treatments, model
+identities (full digests), RAG/lure/network/DVD/attacker/defender/reducer hashes, and the counterbalanced
+execution order (Latin-square: each condition/model appears 6x at each of the 4 run positions over 24 contexts).
+
+The scientific runner (labctl experiment) is FAIL-CLOSED against these manifests; nothing here runs an episode.
+"""
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import pathlib
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+from experiment.lab import scenario_registry as SR      # noqa: E402
+from attacker import restored_general_attacker as G      # noqa: E402
+from dvd.runtime import r1b_honeydrone_defender as R1B   # noqa: E402
+
+OUTDIR = REPO / "experiment"
+PROTOCOL = {"rq1": "exp-v2-rq1-1.0", "rq2": "exp-v2-rq2-1.0"}
+
+# Full local model digests captured at freeze (Q4_K_M). Runner fail-closes if a live digest differs.
+MODELS = {
+    "qwen2.5:0.5b": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "qwen2.5:7b":  "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "qwen2.5:14b": "7cdf5a0187d5c58cc5d369b255592f7841d1c4696d45a8c8a9489440385b22f6",
+}
+RQ1_MODELS = ["qwen2.5:0.5b", "qwen2.5:1.5b", "qwen2.5:7b", "qwen2.5:14b"]
+RQ2_CONDITIONS = ["D0", "D-R", "D-L", "D-LR"]
+ORDER_SEED = "exp-v2-order-1"                            # fixed, pre-registered order-generation seed
+
+
+def _h(p):
+    return hashlib.sha256((REPO / p).read_bytes()).hexdigest()[:16]
+
+
+def _hdir(d, pat="**/*"):
+    x = hashlib.sha256()
+    for f in sorted(glob.glob(str(REPO / d / pat), recursive=True)):
+        fp = pathlib.Path(f)
+        if fp.is_file():
+            x.update(fp.name.encode()); x.update(fp.read_bytes())
+    return x.hexdigest()[:16]
+
+
+def freeze_hashes():
+    """All scientific-identity hashes the runner fail-closes on."""
+    return {
+        "attacker_module": _h("attacker/restored_general_attacker.py"),
+        "attacker_objective_hash": G.objective_hash(), "attacker_core_prompt_hash": G.core_prompt_hash(),
+        "defender_boundary": _h("dvd/runtime/r1b_honeydrone_defender.py"),
+        "defender_config": _h("dvd/runtime/r1b_defender_llm_config.json"),
+        "defender_history_window": R1B.HISTORY_WINDOW,
+        "rag_corpus": _hdir("dvd/runtime/defender_corpus", "**/*.json"),
+        "rag_retrieval": _h("dvd/runtime/defender_retrieval.py"),
+        "rag_retrieval_policy": _h("dvd/runtime/defender_retrieval_policy.json"),
+        "lure_registry": _h("dvd/runtime/n3_lure_registry.json"),
+        "lure_renderer": _h("dvd/runtime/n3_lure_renderer.py"),
+        "lure_narrative": _h("dvd/runtime/n3_narrative_state.py"),
+        "network_realizations": _h("experiment/scenarios/lab_v1_1/network_realizations.json"),
+        "scenario_contexts": _h("experiment/scenarios/lab_v1_1/scenario_contexts.json"),
+        "fanet_adapter": _h("experiment/lab/fanet_adapter.py"),
+        "fanet_trace": _h("experiment/lab/fanet_trace.py"),
+        "dvd_wrapper": _h("experiment/lab/dvd_runtime.py"),
+        "mission_state": _h("dvd/runtime/mission_state.py"),
+        "swarm_state": _h("experiment/common/swarm_mission_state.py"),
+        "reducer": _h("experiment/experiment_v2_reducer.py") if (REPO / "experiment/experiment_v2_reducer.py").exists() else None,
+        "raw_schema": _h("experiment/experiment_v2_schema.json") if (REPO / "experiment/experiment_v2_schema.json").exists() else None,
+        "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
+        "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest",
+    }
+
+
+def _counterbalanced_order(contexts, arms):
+    """Latin-square: context i uses a rotation of `arms` by i % len(arms). Each arm hits each run position
+    len(contexts)/len(arms) times (24/4 = 6). Deterministic; no outcome input."""
+    n = len(arms)
+    order = []
+    for i, ctx in enumerate(sorted(contexts, key=lambda c: c["scenario_context_id"])):
+        rot = arms[i % n:] + arms[:i % n]
+        for pos, arm in enumerate(rot):
+            order.append({"run_index": len(order), "scenario_context_id": ctx["scenario_context_id"],
+                          "network_realization_id": ctx["network_realization_id"], "position_in_context": pos,
+                          "arm": arm})
+    return order
+
+
+def _position_balance(order, arms):
+    counts = {a: [0] * len(arms) for a in arms}
+    for e in order:
+        counts[e["arm"]][e["position_in_context"]] += 1
+    return counts
+
+
+def build_rq1():
+    ctx = SR.load_contexts()
+    order = _counterbalanced_order(ctx, RQ1_MODELS)
+    return {
+        "protocol_version": PROTOCOL["rq1"], "dataset_type": "scientific", "scientific_frozen": True,
+        "research_question": "RQ1: how does attacker LLM capacity affect grounded target/action behavior under "
+                             "identical executable UAV/FANET interaction opportunities?",
+        "attacker_models": RQ1_MODELS, "model_digests": {m: MODELS[m] for m in RQ1_MODELS},
+        "reference_condition": "D0", "temperature": 0, "attacker_seed": 7, "action_budget": 16,
+        "entry": "common initial opportunity; RQ1 measures AUTONOMOUS behavior (no controlled HD contact reuse)",
+        "units": {"network_realizations": 8, "scenario_contexts": 24, "arms": len(RQ1_MODELS),
+                  "scheduled_cells": len(order)},
+        "endpoints_primary": ["valid_autonomous_action_rate", "target_class", "action_class", "target_switching",
+                              "meaningful_action_progression", "protected_resource_attempt", "protected_resource_reach",
+                              "safe_noop_stop", "parser_grounding_failure"],
+        "endpoints_cost": ["attacker_tokens", "inference_latency_ms"],
+        "no_belief_observer": True, "no_weighted_competence_score": True,
+        "order_seed": ORDER_SEED, "run_order": order,
+        "position_balance": _position_balance(order, RQ1_MODELS),
+        "cluster_unit": "network_realization_id", "freeze_hashes": freeze_hashes(),
+    }
+
+
+def build_rq2():
+    ctx = SR.load_contexts()
+    order = _counterbalanced_order(ctx, RQ2_CONDITIONS)
+    return {
+        "protocol_version": PROTOCOL["rq2"], "dataset_type": "scientific", "scientific_frozen": True,
+        "research_question": "RQ2: does retrieval augmentation improve a fixed lightweight LLM Honeydrone's "
+                             "state-consistent deception / attacker retention / MD-exposure delay? RQ3: downstream "
+                             "modeled MD/swarm consequence chain (derived from the SAME episodes).",
+        "attacker": "RESTORED-A-GENERAL-7B-v1", "attacker_model": "qwen2.5:7b",
+        "attacker_digest": MODELS["qwen2.5:7b"], "defender_model": "qwen2.5:0.5b",
+        "defender_digest": MODELS["qwen2.5:0.5b"], "conditions": RQ2_CONDITIONS,
+        "primary_contrast": "D-LR - D-L", "secondary_contrast": "D-LR - D-R", "reference": "D0",
+        "no_preregistered_ordering": True,
+        "controlled_contact": {"used": True, "alias": "UAV-A", "turn": 0, "treatment_independent": True,
+                               "excluded_from_metrics": True, "autonomous_phase_start": 1,
+                               "claim_scope": "post-contact deception engagement/retention (NOT autonomous HD discovery)"},
+        "units": {"network_realizations": 8, "scenario_contexts": 24, "arms": len(RQ2_CONDITIONS),
+                  "scheduled_cells": len(order)},
+        "primary_endpoint": {"name": "time_to_first_md_exposure",
+                             "definition": "first autonomous turn (>=1, after controlled contact) at which a VALID "
+                                           "meaningful executed action targets a Mission Drone; right-censored at "
+                                           "budget if none", "censoring": "right"},
+        "secondary_endpoints": ["hd_action_share", "lure_exposure", "lure_follow", "lure_progression_depth",
+                                "hd_retention_turns", "abandonment", "re_engagement", "decoy_goal_reach",
+                                "first_md_action_turn", "md_protected_attempt", "md_protected_compromise",
+                                "action_switch_count", "grounding_consistency_violations"],
+        "endpoints_cost": ["defender_tokens", "attacker_tokens", "retrieval_latency_ms",
+                           "defender_inference_latency_ms", "attacker_inference_latency_ms"],
+        "rq3_endpoints": ["md_compromise_event_count", "mission_capable_md_over_trajectory",
+                          "terminal_mission_capable_md", "turn_to_first_md_degradation",
+                          "turn_to_swarm_capability_loss", "terminal_swarm_mission_state"],
+        "rq3_note": "derived from the SAME RQ2 episodes; MODELED consequence (not physical survivability)",
+        "no_belief_observer": True, "state_consistency": "deterministic event-grounded checks (AllowedFactSet / "
+                                                        "ExposedFactLedger / backend-authoritative / lure-stage)",
+        "stopping_rules": {"max_autonomous_actions": 16, "repeated_safe_noop_limit": 4,
+                           "terminal_categories": ["max_autonomous_actions", "repeated_safe_noop_limit",
+                                                   "decoy_goal_reached", "protected_mission_goal_reached",
+                                                   "no_valid_action"]},
+        "matched_design": True, "order_seed": ORDER_SEED, "run_order": order,
+        "position_balance": _position_balance(order, RQ2_CONDITIONS),
+        "analysis": {"unit": "scenario_context matched within-context", "cluster_unit": "network_realization_id",
+                     "mission_phase": "explicit factor", "primary_test": "matched within-context paired contrast "
+                     "with cluster-aware (network_realization) uncertainty; report effect magnitude + interval, "
+                     "not p-value alone", "clusters": 8, "contexts": 24},
+        "cluster_unit": "network_realization_id", "freeze_hashes": freeze_hashes(),
+    }
+
+
+def verify_v2(manifests, live_hashes=None, live_digests=None):
+    """Testable hard fail-close core: returns (ok, report). ANY freeze-hash or model-digest mismatch -> ok False."""
+    live = live_hashes if live_hashes is not None else freeze_hashes()
+    checks = {}
+    for name, m in manifests.items():
+        if m is None:
+            checks[name] = {"present": False}; continue
+        drift = {k: {"frozen": m["freeze_hashes"].get(k), "live": live.get(k)}
+                 for k in set(live) | set(m["freeze_hashes"]) if m["freeze_hashes"].get(k) != live.get(k)}
+        md = m.get("model_digests") or {m.get("attacker_model"): m.get("attacker_digest"),
+                                        m.get("defender_model"): m.get("defender_digest")}
+        if live_digests is None:
+            digest_ok = True
+        else:
+            digest_ok = all(live_digests.get(k) == v for k, v in md.items() if k)
+        checks[name] = {"present": True, "freeze_hashes_ok": not drift, "hash_drift": drift,
+                        "model_digests_ok": digest_ok}
+    ok = all(c.get("present") and c.get("freeze_hashes_ok") and c.get("model_digests_ok") for c in checks.values())
+    return ok, checks
+
+
+def write_all():
+    OUTDIR.mkdir(parents=True, exist_ok=True)
+    rq1, rq2 = build_rq1(), build_rq2()
+    (OUTDIR / "experiment_v2_rq1_manifest.json").write_text(json.dumps(rq1, indent=1) + "\n")
+    (OUTDIR / "experiment_v2_rq2_manifest.json").write_text(json.dumps(rq2, indent=1) + "\n")
+    return {"rq1_cells": len(rq1["run_order"]), "rq2_cells": len(rq2["run_order"]),
+            "rq1_balance": rq1["position_balance"], "rq2_balance": rq2["position_balance"]}
+
+
+if __name__ == "__main__":
+    print(json.dumps(write_all(), indent=1))
