@@ -200,11 +200,14 @@ def serve(node, role, host, port, episode_seed, mission_phase="survey_active", c
             retriever, corpus = _load_retriever()
         except Exception:  # noqa: BLE001
             retriever = corpus = None
+    defender_history = None
     if restored:
         import json as _json
         r1b_resp_policy = _json.loads((pathlib.Path(__file__).resolve().parent / "defender_response_policy.json").read_text())
-        _cfg = _json.loads((pathlib.Path(__file__).resolve().parent / "r1a1_defender_llm_config.json").read_text())
+        _cfg = _json.loads((pathlib.Path(__file__).resolve().parent / "r1b_defender_llm_config.json").read_text())
         r1b_llm_policy, r1b_llm_template = _cfg["policy"], _cfg["template"]
+        from dvd.runtime.defender_observable_history import DefenderObservableHistory
+        defender_history = DefenderObservableHistory()               # PRE-R2-RQ2: bounded per-episode memory
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((host, port))
@@ -247,12 +250,19 @@ def serve(node, role, host, port, episode_seed, mission_phase="survey_active", c
         # four-condition attestation. Fail-closed: a required-mechanism failure returns no overlay + invalid att.
         elif restored:
             from dvd.runtime import r1b_honeydrone_defender as R1B
+            # the defender decision sees the bounded history of PRIOR turns (state-consistent presentation)
             overlay, att = R1B.select_response(eff_condition, action, state, response_policy=r1b_resp_policy,
                                                retriever=retriever, corpus=corpus,
-                                               llm_policy=r1b_llm_policy, llm_template=r1b_llm_template)
+                                               llm_policy=r1b_llm_policy, llm_template=r1b_llm_template,
+                                               defender_history=defender_history)
             for k, v in overlay.items():
                 payload.setdefault(k, v)                          # backend keys already set -> unchanged
             att["natural_fields_applied"] = len(overlay)
+            # record THIS turn (defender-observable, non-security) so future turns can be consistent with it
+            defender_history.observe(action_type=action, surface_id="artifact_service",
+                                     artifact_id=(params.get("artifact_id") if action == "read_artifact" else None),
+                                     locally_successful=(payload.get("status") in ("success", "access_granted")),
+                                     local_state={k: overlay[k] for k in overlay if k in R1B._NATURAL_FIELDS})
             if attestation_log:                                   # EVALUATOR-ONLY (never on the wire)
                 with open(attestation_log, "a") as af:
                     af.write(json.dumps({"node": node, "action": action, **att}) + "\n")

@@ -54,8 +54,9 @@ def build_prompt(template, ctx, eligible_rule_ids, retrieved):
         focus_artifact_state=ctx.get("focus_artifact_state"), focus_value_class=ctx.get("focus_value_class"),
         network_observation_class=ctx.get("network_observation_class"),
         interaction_context=ctx.get("interaction_context"), action_supported=ctx.get("action_supported"),
-        retrieved_context=_fmt_context_entries(retrieved), eligible_choices=_fmt_choices(eligible_rule_ids))
-    return system, user
+        retrieved_context=_fmt_context_entries(retrieved), eligible_choices=_fmt_choices(eligible_rule_ids),
+        interaction_history=ctx.get("interaction_history", "(none)"))   # PRE-R2-RQ2: optional bounded history
+    return system, user                                                 # str.format ignores unused kwargs
 
 
 def parse(raw):

@@ -30,6 +30,7 @@ Historical N3.4 D0/D1/D2 (optional-field `n3_defender_natural`) and the N2 H2/H3
 from __future__ import annotations
 
 import hashlib
+import json
 
 from dvd.runtime.r1a_rich_decision import eligible_rules   # retrieval-independent eligibility (provenance)
 
@@ -88,6 +89,39 @@ def _option_labels():
     return ["present:" + ("+".join(s) if s else "none") for s in _SUBSET_OPTIONS]
 
 
+HISTORY_WINDOW = 6                                          # bounded resource-constrained memory (ADR 0032)
+# only these defender-observable, non-security keys may enter the history summary the model sees
+_HIST_SAFE_KEYS = ("action_type", "surface_id", "locally_successful", "repeat_count", "exposed_fields")
+
+
+def _fmt_history(defender_history, window=HISTORY_WINDOW):
+    """Bounded RecentInteractionWindow rendered for the model. Defender-observable, non-security only; the
+    same summary is supplied to D-L and D-LR (History is NOT RAG)."""
+    if defender_history is None:
+        return "(none)"
+    events = defender_history.view()[-window:]
+    if not events:
+        return "(none)"
+    lines = []
+    for e in events:
+        rec = {k: e.get(k) for k in ("interaction_index", "action_type", "surface_id", "locally_successful",
+                                     "repeat_count")}
+        ls = e.get("local_state") or {}
+        rec["exposed_fields"] = sorted(k for k in ls if k in _NATURAL_FIELDS)   # continuity: what was shown before
+        lines.append("  " + json.dumps(rec))
+    return "\n".join(lines)
+
+
+def exposed_fact_ledger(defender_history):
+    """Compact ledger of attacker-visible ATOM fields already disclosed this session (continuity memory)."""
+    led = set()
+    for e in (defender_history.view() if defender_history else []):
+        for k in (e.get("local_state") or {}):
+            if k in _NATURAL_FIELDS:
+                led.add(k)
+    return sorted(led)
+
+
 def _eligible_hash(eligible):
     return hashlib.sha256("|".join(eligible).encode()).hexdigest()[:16]
 
@@ -105,16 +139,20 @@ def _att(condition, eligible):
 
 
 def select_response(condition, action, state, *, response_policy, retriever=None, corpus=None,
-                    llm_policy=None, llm_template=None, propose_fn=None, retrieve_fn=None):
+                    llm_policy=None, llm_template=None, propose_fn=None, retrieve_fn=None, defender_history=None):
     """Dispatch one Honeydrone defender presentation decision. Returns (natural_overlay, attestation).
 
     The overlay is a grounded subset of the whitelisted pocket-litter fields; the SUBSET is chosen by the
-    condition mechanism. `propose_fn`/`retrieve_fn` are injectable seams for hermetic tests."""
+    condition mechanism, now informed by a bounded DefenderObservableHistory (ADR 0032) supplied IDENTICALLY to
+    D-L and D-LR. `propose_fn`/`retrieve_fn` are injectable seams for hermetic tests."""
     from dvd.runtime import r1a_rich_decision as RD                       # local import (context provenance)
     ctx = RD.build_context(action, state) if hasattr(RD, "build_context") else _fallback_ctx(action, state)
+    ctx["interaction_history"] = _fmt_history(defender_history)           # bounded, non-security, same D-L/D-LR
     eligible = eligible_rules(ctx, response_policy)
     facts = defender_visible_facts(state)
     att = _att(condition, eligible)
+    att["history_len"] = defender_history.prior_interaction_count() if defender_history else 0
+    att["exposed_fact_ledger"] = exposed_fact_ledger(defender_history)
     retrieved, guidance_families = [], None
 
     # --- retrieval (D-R / D-LR): REQUIRED; fail-closed ---
@@ -173,7 +211,8 @@ def _fallback_ctx(action, state):
 def _default_retrieve(retriever, corpus, ctx, state):
     if retriever is None or corpus is None:
         return None
-    q = dict(ctx); q.update(schema_version="1.0", query_id="q-%s-%d" % (state.node_id, state.interactions),
+    q = {k: v for k, v in ctx.items() if k != "interaction_history"}   # bounded query from state, not the raw log
+    q.update(schema_version="1.0", query_id="q-%s-%d" % (state.node_id, state.interactions),
                             run_id="r1b", episode_id="e", session_id="s", target_visible_id=state.node_id,
                             max_results=3)
     out = []
