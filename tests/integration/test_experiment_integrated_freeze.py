@@ -10,11 +10,11 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO))
-from experiment import experiment_v2_freeze as V2F     # noqa: E402
-from experiment import experiment_v2_reducer as RED    # noqa: E402
+from experiment import experiment_integrated_freeze as V2F     # noqa: E402
+from experiment import experiment_integrated_reducer as RED    # noqa: E402
 
-RQ1 = json.loads((REPO / "experiment/experiment_v2_rq1_manifest.json").read_text())
-RQ2 = json.loads((REPO / "experiment/experiment_v2_rq2_manifest.json").read_text())
+RQ1 = json.loads((REPO / "experiment/experiment_integrated_rq1_manifest.json").read_text())
+RQ2 = json.loads((REPO / "experiment/experiment_integrated_rq2_manifest.json").read_text())
 
 
 # ---- V2-PROTOCOL ----
@@ -80,7 +80,7 @@ def test_V2_order_covers_all_contexts():
 
 # ---- V2-DATA (schema + reducer) ----
 def test_V2_schema_present_and_versioned():
-    s = json.loads((REPO / "experiment/experiment_v2_schema.json").read_text())
+    s = json.loads((REPO / "experiment/experiment_integrated_schema.json").read_text())
     assert s["schema_version"] == "exp-v2-raw-1.0" and "network_realization_id" in s["common"]
     assert "is_honeytoken" in s["evaluator_only"]
 

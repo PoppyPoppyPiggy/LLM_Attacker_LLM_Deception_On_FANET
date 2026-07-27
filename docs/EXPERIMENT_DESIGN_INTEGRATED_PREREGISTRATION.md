@@ -3,7 +3,7 @@
 Frozen integrated (DVD + OMNeT) scientific protocol. **Zero efficacy episodes collected.** Base:
 `feat/a3-multi-uav`. Substrate: `LAB-V1.1-DYNAMIC-FANET-CANDIDATES-READY`. This preregistration fixes the RQs,
 units, endpoints, treatments, order, analysis, and exclusions **before** any data. Manifests:
-`experiment/experiment_v2_rq1_manifest.json`, `experiment/experiment_v2_rq2_manifest.json`.
+`experiment/experiment_integrated_rq1_manifest.json`, `experiment/experiment_integrated_rq2_manifest.json`.
 
 ## Canonical claim (§21)
 In an OMNeT++/INET-**modeled** FANET replayed over an **executable DVD-derived** UAV cyber/service environment,

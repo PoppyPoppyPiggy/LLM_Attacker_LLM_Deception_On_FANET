@@ -71,8 +71,8 @@ def freeze_hashes():
         "dvd_wrapper": _h("experiment/lab/dvd_runtime.py"),
         "mission_state": _h("dvd/runtime/mission_state.py"),
         "swarm_state": _h("experiment/common/swarm_mission_state.py"),
-        "reducer": _h("experiment/experiment_v2_reducer.py") if (REPO / "experiment/experiment_v2_reducer.py").exists() else None,
-        "raw_schema": _h("experiment/experiment_v2_schema.json") if (REPO / "experiment/experiment_v2_schema.json").exists() else None,
+        "reducer": _h("experiment/experiment_integrated_reducer.py") if (REPO / "experiment/experiment_integrated_reducer.py").exists() else None,
+        "raw_schema": _h("experiment/experiment_integrated_schema.json") if (REPO / "experiment/experiment_integrated_schema.json").exists() else None,
         "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
         "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest",
     }
@@ -194,8 +194,8 @@ def verify_v2(manifests, live_hashes=None, live_digests=None):
 def write_all():
     OUTDIR.mkdir(parents=True, exist_ok=True)
     rq1, rq2 = build_rq1(), build_rq2()
-    (OUTDIR / "experiment_v2_rq1_manifest.json").write_text(json.dumps(rq1, indent=1) + "\n")
-    (OUTDIR / "experiment_v2_rq2_manifest.json").write_text(json.dumps(rq2, indent=1) + "\n")
+    (OUTDIR / "experiment_integrated_rq1_manifest.json").write_text(json.dumps(rq1, indent=1) + "\n")
+    (OUTDIR / "experiment_integrated_rq2_manifest.json").write_text(json.dumps(rq2, indent=1) + "\n")
     return {"rq1_cells": len(rq1["run_order"]), "rq2_cells": len(rq2["run_order"]),
             "rq1_balance": rq1["position_balance"], "rq2_balance": rq2["position_balance"]}
 

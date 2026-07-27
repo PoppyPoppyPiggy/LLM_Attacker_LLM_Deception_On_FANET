@@ -36,10 +36,11 @@ def test_F_experiment_run_fail_closed():
     assert r.returncode == 2 and "FAIL-CLOSED" in r.stderr
 
 
-def test_F_experiment_verify_reports_no_integrated_manifest():
-    r = _run("experiment", "verify")
-    d = json.loads(r.stdout)
-    assert d["integrated_frozen_manifest"] is False
+def test_F_experiment_show_and_plan():
+    d = json.loads(_run("experiment", "show", "rq2").stdout)
+    assert d["primary_endpoint"]["name"] == "time_to_first_md_exposure"
+    p = json.loads(_run("experiment", "plan", "rq1").stdout)
+    assert p["scheduled_cells"] == 96 and "PLANNING ONLY" in p["NOTE"]
 
 
 def test_F_network_list_profiles():

@@ -243,9 +243,9 @@ def _live_digests():
 
 
 def _load_v2():
-    from experiment import experiment_v2_freeze as V2F
-    p1 = REPO / "experiment/experiment_v2_rq1_manifest.json"
-    p2 = REPO / "experiment/experiment_v2_rq2_manifest.json"
+    from experiment import experiment_integrated_freeze as V2F
+    p1 = REPO / "experiment/experiment_integrated_rq1_manifest.json"
+    p2 = REPO / "experiment/experiment_integrated_rq2_manifest.json"
     return V2F, (json.loads(p1.read_text()) if p1.exists() else None), (json.loads(p2.read_text()) if p2.exists() else None)
 
 
