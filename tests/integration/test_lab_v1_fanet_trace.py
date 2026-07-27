@@ -131,3 +131,50 @@ def test_I_real_m1_route_churn():
     # ATT->GCS: established mid-run then lost (real AODV churn from the MD3 trajectory)
     assert FT.reachable_route(td, "ATT", "GCS", 20)["reachable"] is True
     assert FT.reachable_route(td, "ATT", "GCS", 40)["reachable"] is False
+
+
+# ---- J1: packet-delivery reachability (captures N3 partition that route state misses) ----
+def _write_delivery(tmp, flows):
+    tmp.mkdir(parents=True, exist_ok=True)
+    (tmp / "delivery_trace.jsonl").write_text(
+        "\n".join(json.dumps({"src": s, "dst": d, "delivered_times": ts}) for (s, d, ts) in flows) + "\n")
+    return tmp
+
+
+def test_J1_delivery_reachable_in_window(tmp_path):
+    d = _write_delivery(tmp_path, [("ATT", "HD1", [14.0, 16.0, 30.0, 32.0])])   # gap [16,30] = partition
+    assert FT.reachable_delivery(d, "ATT", "HD1", 15)["reachable"] is True
+    assert FT.reachable_delivery(d, "ATT", "HD1", 23)["reachable"] is False     # in the delivery gap
+    assert FT.reachable_delivery(d, "ATT", "HD1", 31)["reachable"] is True      # recovered
+
+
+def test_J1_delivery_no_flow(tmp_path):
+    d = _write_delivery(tmp_path, [("ATT", "HD1", [14.0])])
+    assert FT.reachable_delivery(d, "ATT", "MD3", 20)["has_flow"] is False       # no probe flow for this pair
+
+
+def test_J1_reachable_dynamic_prefers_delivery(tmp_path):
+    _write_delivery(tmp_path, [("ATT", "HD1", [14.0, 32.0])])
+    (tmp_path / "route_trace.jsonl").write_text(                                 # stale route says established
+        json.dumps({"timestamp": 10.0, "source": "ATT", "destination": "HD1", "next_hop": "HD1",
+                    "route_state": "established"}) + "\n")
+    r = FT.reachable_dynamic(tmp_path, "ATT", "HD1", 23)
+    assert r["signal"] == "delivery" and r["reachable"] is False                 # delivery wins over stale route
+
+
+def test_J1_reachable_dynamic_route_fallback(tmp_path):
+    _write_delivery(tmp_path, [("ATT", "HD1", [14.0])])                          # no flow for ATT->MD2
+    (tmp_path / "route_trace.jsonl").write_text(
+        json.dumps({"timestamp": 10.0, "source": "ATT", "destination": "MD2", "next_hop": "MD1",
+                    "route_state": "established"}) + "\n")
+    r = FT.reachable_dynamic(tmp_path, "ATT", "MD2", 20)
+    assert r["signal"] == "route" and r["reachable"] is True
+
+
+@pytest.mark.skipif(not _HAVE_OMNET, reason="OMNeT++/INET toolchain not available")
+def test_J1_real_n3_partition_via_delivery():
+    d = FT.generate_profile("N3", 0)                                             # real N3 OMNeT run
+    td = d["trace_dir"]
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 16)["reachable"] is True        # before partition
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 24)["reachable"] is False       # sustained partition [18,28]
+    assert FT.reachable_dynamic(td, "ATT", "HD1", 34)["reachable"] is True        # recovered

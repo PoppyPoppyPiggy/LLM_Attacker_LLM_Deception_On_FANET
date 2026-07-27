@@ -39,15 +39,22 @@ def sim_time(logical_time: int) -> float:
 class FanetAdapter:
     """Gates scientific traffic to DVD-derived nodes using an OMNeT-authoritative trace."""
 
-    def __init__(self, trace_descriptor: dict, *, src: str = "ATT"):
+    def __init__(self, trace_descriptor: dict, *, src: str = "ATT", dynamic: bool = False):
         self.trace = trace_descriptor
         self.trace_dir = trace_descriptor["trace_dir"]
         self.trace_id = trace_descriptor["trace_id"]
         self.src = src
+        # dynamic=True -> time-varying delivery/route authority (N1/N2/N3); False -> static link graph (N0/back-compat)
+        self.dynamic = dynamic
 
     # -- network authority (OMNeT trace only) --
     def decide(self, dst: str, logical_time: int) -> dict:
         st = sim_time(logical_time)
+        if self.dynamic:
+            r = FT.reachable_dynamic(self.trace_dir, self.src, dst, st)
+            return {"src": self.src, "dst": dst, "logical_time": int(logical_time), "sim_time": st,
+                    "omnet_trace_id": self.trace_id, "reachable": bool(r["reachable"]),
+                    "path": None, "hops": None, "authority": r["authority"], "signal": r.get("signal")}
         r = FT.reachable(self.trace_dir, self.src, dst, st)
         return {"src": self.src, "dst": dst, "logical_time": int(logical_time), "sim_time": st,
                 "omnet_trace_id": self.trace_id, "reachable": r["reachable"], "path": r["path"],
