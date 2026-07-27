@@ -103,7 +103,8 @@ def generate(config: str = "T3-M0-AODV", seed: int = 0, comm_range: int = 250,
            "-u", "Cmdenv", "-c", config, "-r", str(seed), "--result-dir=%s" % resdir,
            "--**.wlan[*].radio.transmitter.communicationRange=%dm" % comm_range, str(FANET / "omnetpp.ini")]
     with open(resdir / "run.log", "w") as log:
-        subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=600, env=env)
+        # cwd = model dir so relative mobility assets (e.g. generated/*.bonnmotion for dynamic configs) resolve
+        subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=600, env=env, cwd=str(FANET))
 
     sca = sorted(glob.glob(str(resdir / "*.sca")))[0]
     rts = sorted(glob.glob(str(resdir / "*.rt")))
@@ -194,6 +195,41 @@ def reachable(trace_dir, src: str, dst: str, logical_time_s=None) -> dict:
     return {"reachable": dst in seen, "path": path, "hops": (len(path) - 1 if path else None),
             "snapshot_time": (snaps[-1][0] if (logical_time_s is None and snaps) else logical_time_s),
             "authority": "omnet-modeled-link-graph"}
+
+
+def _route_events(trace_dir):
+    """{(src,dst): [(t, established_bool)]} sorted, from the OMNeT AODV routing-table recorder (route_trace)."""
+    by = {}
+    p = pathlib.Path(trace_dir) / "route_trace.jsonl"
+    if not p.exists():
+        return by
+    for line in p.read_text().splitlines():
+        if not line.strip():
+            continue
+        r = json.loads(line)
+        by.setdefault((r["source"], r["destination"]), []).append(
+            (round(float(r["timestamp"]), 3), r.get("route_state") == "established"))
+    for k in by:
+        by[k].sort()
+    return by
+
+
+def reachable_route(trace_dir, src, dst, sim_time):
+    """OMNeT-authoritative TIME-VARYING reachability for DYNAMIC profiles: the latest AODV route-state for
+    (src,dst) at time <= sim_time. Captures established/lost/recovery churn that the static link derivation
+    cannot. Returns {reachable, route_state_time, authority}."""
+    if src == dst:
+        return {"reachable": True, "route_state_time": None, "authority": "self"}
+    ev = _route_events(trace_dir).get((src, dst), [])
+    latest = None
+    for t, est in ev:
+        if t <= sim_time:
+            latest = (t, est)
+        else:
+            break
+    return {"reachable": bool(latest[1]) if latest else False,
+            "route_state_time": (latest[0] if latest else None),
+            "authority": "omnet-aodv-route-trace"}
 
 
 if __name__ == "__main__":

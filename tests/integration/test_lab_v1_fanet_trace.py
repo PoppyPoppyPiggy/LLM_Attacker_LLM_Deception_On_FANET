@@ -98,3 +98,36 @@ def test_B_d1_same_seed_reproducible():
     h1 = FT.generate("T3-M0-AODV", 0)["provenance"]["normalized_trace"]
     h2 = FT.generate("T3-M0-AODV", 0)["provenance"]["normalized_trace"]   # cached -> identical
     assert h1 == h2
+
+
+# ---- LAB-V1.1: route-based time-varying reachability (dynamic profiles) ----
+def _write_routes(tmp, events):
+    """events: [(t, src, dst, established_bool)] -> synthetic route_trace.jsonl"""
+    tmp.mkdir(parents=True, exist_ok=True)
+    lines = [json.dumps({"timestamp": t, "source": s, "destination": d,
+                         "next_hop": d, "route_state": ("established" if e else "lost")}) for (t, s, d, e) in events]
+    (tmp / "route_trace.jsonl").write_text("\n".join(lines) + "\n")
+    return tmp
+
+
+def test_I_route_reachability_established_then_lost(tmp_path):
+    d = _write_routes(tmp_path, [(10.3, "ATT", "GCS", True), (30.6, "ATT", "GCS", False)])
+    assert FT.reachable_route(d, "ATT", "GCS", 9)["reachable"] is False    # before establishment
+    assert FT.reachable_route(d, "ATT", "GCS", 20)["reachable"] is True    # established window
+    assert FT.reachable_route(d, "ATT", "GCS", 34)["reachable"] is False   # after route loss (churn)
+
+
+def test_I_route_reachability_recovery(tmp_path):
+    d = _write_routes(tmp_path, [(10, "MD3", "GCS", True), (35, "MD3", "GCS", False), (40, "MD3", "GCS", True)])
+    assert FT.reachable_route(d, "MD3", "GCS", 30)["reachable"] is True
+    assert FT.reachable_route(d, "MD3", "GCS", 37)["reachable"] is False   # temporary loss
+    assert FT.reachable_route(d, "MD3", "GCS", 45)["reachable"] is True    # recovered
+
+
+@pytest.mark.skipif(not _HAVE_OMNET, reason="OMNeT++/INET toolchain not available")
+def test_I_real_m1_route_churn():
+    d = FT.generate("T3-M1-AODV-DVD", 0)                                   # real dynamic OMNeT run
+    td = d["trace_dir"]
+    # ATT->GCS: established mid-run then lost (real AODV churn from the MD3 trajectory)
+    assert FT.reachable_route(td, "ATT", "GCS", 20)["reachable"] is True
+    assert FT.reachable_route(td, "ATT", "GCS", 40)["reachable"] is False
