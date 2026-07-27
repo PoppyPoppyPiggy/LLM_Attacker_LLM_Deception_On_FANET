@@ -305,6 +305,73 @@ def cmd_experiment(a):
                        "VERIFY_PASS": bool(all_ok)})
         print(json.dumps(report, indent=1))
         sys.exit(0 if all_ok else 1)                                  # HARD fail-close on any mismatch
+    # ---- operational accounting / reduction / analysis (thin wrappers over FROZEN modules; not scientific design) ----
+    if a.exp_cmd in ("status", "integrity", "reduce", "analyze"):
+        out_root = REPO / "artifacts/evaluation/experiment_integrated"
+
+        def scheduled(rq):
+            m = rq1 if rq == "rq1" else rq2
+            return [(c["scenario_context_id"], c["arm"]) for c in m["run_order"]]
+
+        def collected(rq):
+            d = out_root / rq
+            return sorted(d.glob("*.json")) if d.exists() else []
+
+        if a.exp_cmd == "status":
+            rep = {"head": _sh("git", "-C", str(REPO), "rev-parse", "HEAD"), "disk_free_gb": round(
+                __import__("shutil").disk_usage(str(REPO)).free / 1e9, 1)}
+            try:
+                rep["dvd"] = {k: v.get("running") for k, v in DR.status().items() if k in DR.NODES}
+            except Exception:  # noqa: BLE001
+                rep["dvd"] = {}
+            for rq in ("rq2", "rq1"):
+                files = collected(rq)
+                rep[rq] = {"scheduled": len(scheduled(rq)), "collected": len(files)}
+            print(json.dumps(rep, indent=1, default=str))
+            return
+        if a.exp_cmd == "integrity":
+            targets = [a.rq] if getattr(a, "rq", None) else ["rq2", "rq1"]
+            report, ok = {}, True
+            for rq in targets:
+                sched = scheduled(rq); files = collected(rq)
+                episodes = [json.loads(p.read_text()) for p in files]
+                got = [(e.get("scenario_context_id"), e.get("condition_or_model")) for e in episodes]
+                dup = len(got) != len(set(got))
+                valid = sum(1 for e in episodes if e.get("scientific_episode") and not e.get("invalid_reason"))
+                invalid = sum(1 for e in episodes if e.get("invalid_reason"))
+                missing = sorted(set(sched) - set(got))
+                schema_ok = all(e.get("schema_version") == "exp-v2-raw-1.0" for e in episodes)
+                r = {"scheduled": len(sched), "collected": len(files), "valid": valid,
+                     "technically_invalid": invalid, "missing": len(missing), "duplicate": dup,
+                     "schema_ok": schema_ok,
+                     "integrity_pass": (len(files) == len(sched) and not dup and schema_ok and not missing)}
+                report[rq] = r; ok = ok and (r["integrity_pass"] or len(files) == 0)
+            report["INTEGRITY_PASS"] = ok
+            print(json.dumps(report, indent=1))
+            sys.exit(0 if ok else 1)
+        if a.exp_cmd == "reduce":
+            from experiment import experiment_integrated_reducer as RED
+            targets = [a.rq] if getattr(a, "rq", None) else ["rq2", "rq1"]
+            out = {}
+            for rq in targets:
+                episodes = [json.loads(p.read_text()) for p in collected(rq)]
+                rows = RED.reduce_dataset(episodes)
+                rdir = out_root / rq / "reduced"; rdir.mkdir(parents=True, exist_ok=True)
+                (rdir / "episode_summary.json").write_text(json.dumps(rows, indent=1))
+                out[rq] = {"reduced_rows": len(rows), "path": str(rdir / "episode_summary.json")}
+            print(json.dumps({"reduced": out, "note": "frozen deterministic reducer; Layer-2 summary"}, indent=1))
+            return
+        if a.exp_cmd == "analyze":
+            from experiment import experiment_integrated_reducer as RED
+            from experiment import experiment_integrated_analysis as AN
+            episodes = [json.loads(p.read_text()) for p in collected("rq2")]
+            if not episodes:
+                print(json.dumps({"note": "no RQ2 episodes collected yet; nothing to analyze"}, indent=1)); return
+            rows = RED.reduce_dataset(episodes)
+            primary = AN.primary_rq2(rows)
+            print(json.dumps({"rq2_primary": primary,
+                              "procedure": "exact-clusterwise-paired-sign-flip-v1 (frozen)"}, indent=1, default=str))
+            return
     if a.exp_cmd == "rehearse":
         # NON-efficacy technical rehearsal (fixture actor) — proves the runner executes end-to-end. Never efficacy.
         from experiment import experiment_integrated_runner as RUN
@@ -378,6 +445,10 @@ def build_parser():
     rh = es.add_parser("rehearse"); rh.add_argument("rq", nargs="?", choices=["rq1", "rq2"], default="rq2")
     sh = es.add_parser("show"); sh.add_argument("rq", choices=["rq1", "rq2"])
     pn = es.add_parser("plan"); pn.add_argument("rq", choices=["rq1", "rq2"])
+    es.add_parser("status")
+    ig = es.add_parser("integrity"); ig.add_argument("rq", nargs="?", choices=["rq1", "rq2"])
+    rd = es.add_parser("reduce"); rd.add_argument("rq", nargs="?", choices=["rq1", "rq2"])
+    es.add_parser("analyze")
     e.set_defaults(func=cmd_experiment)
     return p
 
