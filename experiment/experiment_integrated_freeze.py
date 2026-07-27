@@ -72,6 +72,8 @@ def freeze_hashes():
         "mission_state": _h("dvd/runtime/mission_state.py"),
         "swarm_state": _h("experiment/common/swarm_mission_state.py"),
         "reducer": _h("experiment/experiment_integrated_reducer.py") if (REPO / "experiment/experiment_integrated_reducer.py").exists() else None,
+        "analysis_impl": _h("experiment/experiment_integrated_analysis.py") if (REPO / "experiment/experiment_integrated_analysis.py").exists() else None,
+        "scientific_runner": _h("experiment/experiment_integrated_runner.py") if (REPO / "experiment/experiment_integrated_runner.py").exists() else None,
         "raw_schema": _h("experiment/experiment_integrated_schema.json") if (REPO / "experiment/experiment_integrated_schema.json").exists() else None,
         "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
         "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest",
@@ -162,10 +164,22 @@ def build_rq2():
                                                    "no_valid_action"]},
         "matched_design": True, "order_seed": ORDER_SEED, "run_order": order,
         "position_balance": _position_balance(order, RQ2_CONDITIONS),
-        "analysis": {"unit": "scenario_context matched within-context", "cluster_unit": "network_realization_id",
-                     "mission_phase": "explicit factor", "primary_test": "matched within-context paired contrast "
-                     "with cluster-aware (network_realization) uncertainty; report effect magnitude + interval, "
-                     "not p-value alone", "clusters": 8, "contexts": 24},
+        "analysis": {
+            "unit": "scenario_context matched within-context", "cluster_unit": "network_realization_id",
+            "mission_phase": "explicit factor", "clusters": 8, "contexts": 24,
+            "primary_procedure_id": "exact-clusterwise-paired-sign-flip-v1",
+            "primary_procedure_impl": "experiment/experiment_integrated_analysis.py::primary_rq2",
+            "primary_test": "EXACT clusterwise paired sign-flip permutation test on D-LR - D-L. d[r,p] = "
+                            "Y[D-LR]-Y[D-L] with Y=min(time_to_first_md_exposure,16) right-censored; D[r] = mean "
+                            "over the 3 mission phases; statistic = mean of the 8 cluster effects; enumerate ALL "
+                            "2^8=256 clusterwise sign configurations (all 3 phases of a realization swap together); "
+                            "two-sided exact p = share with |null|>=|observed|. NO large-sample cluster-robust SE "
+                            "is used as the sole primary inference.",
+            "ci_method": "95% CI by exhaustive sign-flip inversion under a constant additive shift "
+                         "(deterministic grid step 0.01 turns); seed-free (exhaustive).",
+            "small_cluster_valid": True, "large_sample_crse_as_sole_primary": False,
+            "report_requires": ["effect_magnitude", "interval", "8_cluster_effects", "24_context_diffs",
+                                 "censoring_counts"]},
         "cluster_unit": "network_realization_id", "freeze_hashes": freeze_hashes(),
     }
 
@@ -187,7 +201,17 @@ def verify_v2(manifests, live_hashes=None, live_digests=None):
             digest_ok = all(live_digests.get(k) == v for k, v in md.items() if k)
         checks[name] = {"present": True, "freeze_hashes_ok": not drift, "hash_drift": drift,
                         "model_digests_ok": digest_ok}
-    ok = all(c.get("present") and c.get("freeze_hashes_ok") and c.get("model_digests_ok") for c in checks.values())
+    # Pre-run STATISTICAL-SPECIFICATION gate (Blocker-1): with 8 clusters the primary must pin a small-cluster-valid
+    # procedure and NOT rely on large-sample CRSE as sole inference. Fail-closed if the spec is ambiguous.
+    rq2 = manifests.get("rq2")
+    stat_ok = True
+    if rq2 is not None:
+        an = rq2.get("analysis", {})
+        stat_ok = (an.get("small_cluster_valid") is True and an.get("large_sample_crse_as_sole_primary") is False
+                   and bool(an.get("primary_procedure_id")) and an.get("clusters") == 8)
+    checks["statistical_specification_ok"] = stat_ok
+    ok = stat_ok and all(c.get("present") and c.get("freeze_hashes_ok") and c.get("model_digests_ok")
+                         for k, c in checks.items() if isinstance(c, dict) and "present" in c)
     return ok, checks
 
 

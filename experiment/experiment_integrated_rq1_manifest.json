@@ -766,6 +766,8 @@
   "mission_state": "22d886e4e640efaa",
   "swarm_state": "2213b7117805023f",
   "reducer": "d159ba40cebd99b4",
+  "analysis_impl": "0c2454857a6ecc68",
+  "scientific_runner": "f37966599ba18acd",
   "raw_schema": "dd4daeacc51fb033",
   "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
   "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest"

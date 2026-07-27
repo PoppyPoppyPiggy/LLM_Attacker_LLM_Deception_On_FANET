@@ -53,11 +53,14 @@ Latin-square by context index (fixed seed `exp-v2-order-1`): each condition/mode
 run positions** across the 24 contexts (24/4 = 6). Verified for both 96-cell matrices. Order manifests frozen +
 hashed pre-data.
 
-## Analysis (§48 — pre-registered)
-Primary: matched within-`scenario_context` paired contrast (D-LR − D-L), **cluster-aware by
-`network_realization_id`** (8 clusters), mission phase an explicit factor; report effect magnitude + interval,
-not p-value alone; right-censoring per the frozen definition. No test chosen from observed distributions. No
-sample-size expansion after data. If the intended inference needs more network realizations, that is a pre-data
+## Analysis (§48 — pre-registered; small-cluster-valid, see EXPERIMENT_INTEGRATED_PRE_RUN_REVISION.md)
+Primary procedure `exact-clusterwise-paired-sign-flip-v1` (`experiment/experiment_integrated_analysis.py`):
+endpoint `time_to_first_md_exposure`, `Y = min(T,16)` right-censored; `d[r,p]=Y[D-LR]−Y[D-L]` (positive ⇒ D-LR
+delays exposure); `D[r]=mean over 3 phases` ⇒ **8 cluster effects**; statistic = mean of the 8; **exhaustive 2⁸=256
+clusterwise sign-flips** (all 3 phases of a realization swap together); two-sided exact p; **seed-free**. 95% CI by
+exhaustive sign-flip inversion (deterministic grid 0.01). Report effect + interval + 8 cluster effects + 24 context
+diffs + censoring — never p-value alone; **never large-sample CRSE as sole primary** (invalid at 8 clusters). No
+test chosen from observed distributions. No sample-size expansion after data. If the intended inference needs more network realizations, that is a pre-data
 `EXPERIMENT-DESIGN-V2-SAMPLE-STRUCTURE-REVIEW`, not a post-hoc expansion.
 
 ## Stopping / invalid episodes (§33/§34)

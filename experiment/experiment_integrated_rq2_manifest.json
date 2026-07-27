@@ -788,9 +788,21 @@
   "unit": "scenario_context matched within-context",
   "cluster_unit": "network_realization_id",
   "mission_phase": "explicit factor",
-  "primary_test": "matched within-context paired contrast with cluster-aware (network_realization) uncertainty; report effect magnitude + interval, not p-value alone",
   "clusters": 8,
-  "contexts": 24
+  "contexts": 24,
+  "primary_procedure_id": "exact-clusterwise-paired-sign-flip-v1",
+  "primary_procedure_impl": "experiment/experiment_integrated_analysis.py::primary_rq2",
+  "primary_test": "EXACT clusterwise paired sign-flip permutation test on D-LR - D-L. d[r,p] = Y[D-LR]-Y[D-L] with Y=min(time_to_first_md_exposure,16) right-censored; D[r] = mean over the 3 mission phases; statistic = mean of the 8 cluster effects; enumerate ALL 2^8=256 clusterwise sign configurations (all 3 phases of a realization swap together); two-sided exact p = share with |null|>=|observed|. NO large-sample cluster-robust SE is used as the sole primary inference.",
+  "ci_method": "95% CI by exhaustive sign-flip inversion under a constant additive shift (deterministic grid step 0.01 turns); seed-free (exhaustive).",
+  "small_cluster_valid": true,
+  "large_sample_crse_as_sole_primary": false,
+  "report_requires": [
+   "effect_magnitude",
+   "interval",
+   "8_cluster_effects",
+   "24_context_diffs",
+   "censoring_counts"
+  ]
  },
  "cluster_unit": "network_realization_id",
  "freeze_hashes": {
@@ -814,6 +826,8 @@
   "mission_state": "22d886e4e640efaa",
   "swarm_state": "2213b7117805023f",
   "reducer": "d159ba40cebd99b4",
+  "analysis_impl": "0c2454857a6ecc68",
+  "scientific_runner": "f37966599ba18acd",
   "raw_schema": "dd4daeacc51fb033",
   "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
   "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest"

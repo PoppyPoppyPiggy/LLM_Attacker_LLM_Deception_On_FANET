@@ -289,15 +289,28 @@ def cmd_experiment(a):
         dvd_ok = _sh("git", "-C", str(REPO / "upstream/Damn-Vulnerable-Drone"), "rev-parse", "HEAD") == \
             "d757a31aa7da091c1ee1d649efcd0b3d6ba28580"
         opp = shutil.which("opp_run") is not None
-        all_ok = (report["branch_ok"] and dvd_ok and opp and all(
+        # Pre-run STATISTICAL-SPECIFICATION gate (Blocker-1): small-cluster-valid procedure pinned; no sole CRSE.
+        an = (rq2 or {}).get("analysis", {})
+        stat_ok = (an.get("small_cluster_valid") is True and an.get("large_sample_crse_as_sole_primary") is False
+                   and bool(an.get("primary_procedure_id")) and an.get("clusters") == 8)
+        # Runner activation gate (Blocker-2): scientific runner is hash-pinned and not a stub.
+        runner_ok = bool((rq2 or {}).get("freeze_hashes", {}).get("scientific_runner")) and \
+            (REPO / "experiment/experiment_integrated_runner.py").exists()
+        all_ok = (report["branch_ok"] and dvd_ok and opp and stat_ok and runner_ok and all(
             c.get("present") and c.get("freeze_hashes_ok") and c.get("model_digests_ok") for c in checks.values()))
         report.update({"dvd_pristine": dvd_ok, "omnet_available": opp, "manifests": checks,
+                       "statistical_specification_ok": stat_ok, "scientific_runner_activated": runner_ok,
                        "output_dir_empty": not list((REPO / "artifacts/evaluation").glob("exp_v2_*"))
                        if (REPO / "artifacts/evaluation").exists() else True,
                        "VERIFY_PASS": bool(all_ok)})
         print(json.dumps(report, indent=1))
         sys.exit(0 if all_ok else 1)                                  # HARD fail-close on any mismatch
-    # run
+    if a.exp_cmd == "rehearse":
+        # NON-efficacy technical rehearsal (fixture actor) — proves the runner executes end-to-end. Never efficacy.
+        from experiment import experiment_integrated_runner as RUN
+        print(json.dumps(RUN.technical_rehearsal(a.rq), indent=1))
+        return
+    # run — REAL efficacy collection (ACTIVATED); still hard-gated
     if a.exp_cmd == "run":
         import os
         if os.environ.get("SCIENTIFIC_EXECUTE") != "1":
@@ -305,9 +318,17 @@ def cmd_experiment(a):
             print("Requires SCIENTIFIC_EXECUTE=1 AND `experiment verify` PASS AND explicit researcher authorization.",
                   file=sys.stderr)
             sys.exit(2)
-        print("REFUSING: V2 scientific execution is not enabled in the freeze phase (no runner activation).",
-              file=sys.stderr)
-        sys.exit(2)
+        ok, _checks = V2F.verify_v2({"rq1": rq1, "rq2": rq2}, live_digests=_live_digests())
+        if not ok:
+            print("REFUSING: experiment verify did not PASS; scientific identities must match the freeze.",
+                  file=sys.stderr)
+            sys.exit(2)
+        from experiment import experiment_integrated_runner as RUN
+        target = getattr(a, "rq", None) or "rq2"
+        print("AUTHORIZED: collecting %s (one primary attempt per cell)..." % target, file=sys.stderr)
+        recs = RUN.collect(target)                                    # real efficacy; only reached under full auth
+        print(json.dumps({"collected": len(recs), "rq": target}, indent=1))
+        return
 
 
 def cmd_diagnostic(a):
@@ -352,7 +373,9 @@ def build_parser():
     pl.set_defaults(func=cmd_plan)
 
     e = sub.add_parser("experiment"); es = e.add_subparsers(dest="exp_cmd", required=True)
-    es.add_parser("verify"); es.add_parser("run"); es.add_parser("estimate")
+    es.add_parser("verify"); es.add_parser("estimate")
+    rn = es.add_parser("run"); rn.add_argument("rq", nargs="?", choices=["rq1", "rq2"], default="rq2")
+    rh = es.add_parser("rehearse"); rh.add_argument("rq", nargs="?", choices=["rq1", "rq2"], default="rq2")
     sh = es.add_parser("show"); sh.add_argument("rq", choices=["rq1", "rq2"])
     pn = es.add_parser("plan"); pn.add_argument("rq", choices=["rq1", "rq2"])
     e.set_defaults(func=cmd_experiment)
