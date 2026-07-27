@@ -133,5 +133,8 @@ def test_B2_run_fail_closed_without_auth():
 def test_B2_runner_is_not_a_stub():
     src = (REPO / "experiment/experiment_integrated_runner.py").read_text()
     assert "def run_cell" in src and "def collect" in src and "FanetAuthorityUnavailable" in src
-    # runner reuses frozen exp-a-1.1 engagement + FANET adapter (no treatment redefinition)
-    assert "from experiment.experiment_a_engagement import _spawn" in src and "FanetAdapter" in src
+    # corrected V2 (exp-v2-*-1.1): real DVD-backed path via the service client + FANET adapter; NO synthetic
+    # responder / no exp-a _spawn on the scientific chain (A1 correction).
+    assert "dvd_service_client" in src and "FanetAdapter" in src
+    assert "experiment_a_engagement import _spawn" not in src and "n3_4_cyber_service" not in src.replace(
+        "historical synthetic `dvd/runtime/n3_4_cyber_service`", "")

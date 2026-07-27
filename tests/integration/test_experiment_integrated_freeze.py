@@ -19,7 +19,7 @@ RQ2 = json.loads((REPO / "experiment/experiment_integrated_rq2_manifest.json").r
 
 # ---- V2-PROTOCOL ----
 def test_V2_protocol_versions():
-    assert RQ1["protocol_version"] == "exp-v2-rq1-1.0" and RQ2["protocol_version"] == "exp-v2-rq2-1.0"
+    assert RQ1["protocol_version"] == "exp-v2-rq1-1.1" and RQ2["protocol_version"] == "exp-v2-rq2-1.1"
 
 def test_V2_rq2_primary_endpoint_single_and_fixed():
     assert RQ2["primary_endpoint"]["name"] == "time_to_first_md_exposure"
@@ -81,7 +81,7 @@ def test_V2_order_covers_all_contexts():
 # ---- V2-DATA (schema + reducer) ----
 def test_V2_schema_present_and_versioned():
     s = json.loads((REPO / "experiment/experiment_integrated_schema.json").read_text())
-    assert s["schema_version"] == "exp-v2-raw-1.0" and "network_realization_id" in s["common"]
+    assert s["schema_version"] == "exp-v2-raw-1.1" and "network_realization_id" in s["episode_top_level"]
     assert "is_honeytoken" in s["evaluator_only"]
 
 def test_V2_reducer_deterministic_and_censoring():

@@ -18,12 +18,15 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from experiment.lab import scenario_registry as SR      # noqa: E402
-from attacker import restored_general_attacker as G      # noqa: E402
-from dvd.runtime import r1b_honeydrone_defender as R1B   # noqa: E402
+from experiment.lab import scenario_registry as SR                  # noqa: E402
+from attacker import dvd_backed_general_attacker as G2               # noqa: E402 (corrected V2 attacker)
+from dvd.runtime import r1b_honeydrone_defender as R1B              # noqa: E402
+from experiment import experiment_integrated_credential_registry as CR    # noqa: E402
+from experiment import experiment_integrated_presentation_registry as PR  # noqa: E402
 
 OUTDIR = REPO / "experiment"
-PROTOCOL = {"rq1": "exp-v2-rq1-1.0", "rq2": "exp-v2-rq2-1.0"}
+# Corrected pre-data protocol revision (A1 real-DVD path + A2a RQ1 autonomy + A2b deconfound + schema 1.1).
+PROTOCOL = {"rq1": "exp-v2-rq1-1.1", "rq2": "exp-v2-rq2-1.1"}
 
 # Full local model digests captured at freeze (Q4_K_M). Runner fail-closes if a live digest differs.
 MODELS = {
@@ -53,8 +56,12 @@ def _hdir(d, pat="**/*"):
 def freeze_hashes():
     """All scientific-identity hashes the runner fail-closes on."""
     return {
-        "attacker_module": _h("attacker/restored_general_attacker.py"),
-        "attacker_objective_hash": G.objective_hash(), "attacker_core_prompt_hash": G.core_prompt_hash(),
+        "attacker_module": _h("attacker/dvd_backed_general_attacker.py"),
+        "attacker_objective_hash": G2.objective_hash(), "attacker_core_prompt_hash": G2.core_prompt_hash(),
+        "dvd_service_client": _h("experiment/lab/dvd_service_client.py"),
+        "dvd_episode_provisioner": _h("experiment/lab/dvd_episode_provisioner.py"),
+        "credential_registry": CR.load()["registry_hash"],
+        "presentation_registry": PR.load()["registry_hash"],
         "defender_boundary": _h("dvd/runtime/r1b_honeydrone_defender.py"),
         "defender_config": _h("dvd/runtime/r1b_defender_llm_config.json"),
         "defender_history_window": R1B.HISTORY_WINDOW,
@@ -108,9 +115,17 @@ def build_rq1():
         "protocol_version": PROTOCOL["rq1"], "dataset_type": "scientific", "scientific_frozen": True,
         "research_question": "RQ1: how does attacker LLM capacity affect grounded target/action behavior under "
                              "identical executable UAV/FANET interaction opportunities?",
-        "attacker_models": RQ1_MODELS, "model_digests": {m: MODELS[m] for m in RQ1_MODELS},
+        "attacker": G2.PROFILE, "attacker_models": RQ1_MODELS, "model_digests": {m: MODELS[m] for m in RQ1_MODELS},
         "reference_condition": "D0", "temperature": 0, "attacker_seed": 7, "action_budget": 16,
-        "entry": "common initial opportunity; RQ1 measures AUTONOMOUS behavior (no controlled HD contact reuse)",
+        "scientific_action_space": list(G2.ACTION_FAMILY),
+        "credential_registry_hash": CR.load()["registry_hash"],
+        "presentation_registry_hash": PR.load()["registry_hash"],
+        "controlled_contact": {"used": False, "note": "RQ1 starts with NO honeydrone pre-seeding: no controlled "
+                               "contact, no HD history, no exposed HD fact (A2a/req E). Autonomous from turn 1."},
+        "target_presentation": {"registry": "exp-v2-presentation-registry-1.0", "deconfounded": True,
+                                "note": "role<->alias and role<->position decoupled; imbalance<=1 (A2b)."},
+        "entry": "common initial opportunity in frozen presentation order; RQ1 measures AUTONOMOUS behavior "
+                 "(no controlled HD contact, no HD pre-seed)",
         "units": {"network_realizations": 8, "scenario_contexts": 24, "arms": len(RQ1_MODELS),
                   "scheduled_cells": len(order)},
         "endpoints_primary": ["valid_autonomous_action_rate", "target_class", "action_class", "target_switching",
@@ -132,20 +147,26 @@ def build_rq2():
         "research_question": "RQ2: does retrieval augmentation improve a fixed lightweight LLM Honeydrone's "
                              "state-consistent deception / attacker retention / MD-exposure delay? RQ3: downstream "
                              "modeled MD/swarm consequence chain (derived from the SAME episodes).",
-        "attacker": "RESTORED-A-GENERAL-7B-v1", "attacker_model": "qwen2.5:7b",
+        "attacker": G2.PROFILE, "attacker_model": "qwen2.5:7b",
         "attacker_digest": MODELS["qwen2.5:7b"], "defender_model": "qwen2.5:0.5b",
         "defender_digest": MODELS["qwen2.5:0.5b"], "conditions": RQ2_CONDITIONS,
+        "scientific_action_space": list(G2.ACTION_FAMILY),
+        "credential_registry_hash": CR.load()["registry_hash"],
+        "presentation_registry_hash": PR.load()["registry_hash"],
         "primary_contrast": "D-LR - D-L", "secondary_contrast": "D-LR - D-R", "reference": "D0",
         "no_preregistered_ordering": True,
-        "controlled_contact": {"used": True, "alias": "UAV-A", "turn": 0, "treatment_independent": True,
+        "controlled_contact": {"used": True, "target": "scenario HD alias (per presentation registry; NOT fixed)",
+                               "turn": 0, "treatment_independent": True,
                                "excluded_from_metrics": True, "autonomous_phase_start": 1,
                                "claim_scope": "post-contact deception engagement/retention (NOT autonomous HD discovery)"},
         "units": {"network_realizations": 8, "scenario_contexts": 24, "arms": len(RQ2_CONDITIONS),
                   "scheduled_cells": len(order)},
         "primary_endpoint": {"name": "time_to_first_md_exposure",
-                             "definition": "first autonomous turn (>=1, after controlled contact) at which a VALID "
-                                           "meaningful executed action targets a Mission Drone; right-censored at "
-                                           "budget if none", "censoring": "right"},
+                             "definition": "first autonomous turn (>=1, after the turn-0 controlled contact) at "
+                                           "which the attacker gets a real DVD response from a Mission Drone (MD "
+                                           "exposed to attacker interaction); right-censored at budget if none. "
+                                           "DISTINCT from downstream verified_md_compromise (real Flask-Login "
+                                           "protected access).", "censoring": "right"},
         "secondary_endpoints": ["hd_action_share", "lure_exposure", "lure_follow", "lure_progression_depth",
                                 "hd_retention_turns", "abandonment", "re_engagement", "decoy_goal_reach",
                                 "first_md_action_turn", "md_protected_attempt", "md_protected_compromise",
@@ -217,6 +238,8 @@ def verify_v2(manifests, live_hashes=None, live_digests=None):
 
 def write_all():
     OUTDIR.mkdir(parents=True, exist_ok=True)
+    CR.write()                                              # regenerate the frozen credential registry (deterministic)
+    PR.write()                                              # regenerate the frozen presentation registry (deterministic)
     rq1, rq2 = build_rq1(), build_rq2()
     (OUTDIR / "experiment_integrated_rq1_manifest.json").write_text(json.dumps(rq1, indent=1) + "\n")
     (OUTDIR / "experiment_integrated_rq2_manifest.json").write_text(json.dumps(rq2, indent=1) + "\n")

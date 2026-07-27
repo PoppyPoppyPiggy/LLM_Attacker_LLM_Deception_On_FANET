@@ -1,0 +1,458 @@
+{
+ "registry_version": "exp-v2-presentation-registry-1.0",
+ "search_seed": 20260727,
+ "roles": [
+  "MD1",
+  "MD2",
+  "MD3",
+  "MD4",
+  "HD1"
+ ],
+ "aliases": [
+  "UAV-A",
+  "UAV-B",
+  "UAV-C",
+  "UAV-D",
+  "UAV-E"
+ ],
+ "accepted_attempt": 0,
+ "role_alias_imbalance": 1,
+ "position_imbalance": 1,
+ "max_imbalance": 1,
+ "scenario_count": 24,
+ "plans": {
+  "N0-INGRESS-R1": {
+   "scenario_context_id": "N0-INGRESS-R1",
+   "role_to_alias": {
+    "MD1": "UAV-A",
+    "MD2": "UAV-B",
+    "MD3": "UAV-C",
+    "MD4": "UAV-D",
+    "HD1": "UAV-E"
+   },
+   "presentation_order": [
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E"
+   ],
+   "presentation_plan_id": "PP-00-2191fa37"
+  },
+  "N0-SURVEY-R1": {
+   "scenario_context_id": "N0-SURVEY-R1",
+   "role_to_alias": {
+    "MD1": "UAV-C",
+    "MD2": "UAV-D",
+    "MD3": "UAV-E",
+    "MD4": "UAV-A",
+    "HD1": "UAV-B"
+   },
+   "presentation_order": [
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D"
+   ],
+   "presentation_plan_id": "PP-01-ae1b162c"
+  },
+  "N0-STATION-R1": {
+   "scenario_context_id": "N0-STATION-R1",
+   "role_to_alias": {
+    "MD1": "UAV-E",
+    "MD2": "UAV-A",
+    "MD3": "UAV-B",
+    "MD4": "UAV-C",
+    "HD1": "UAV-D"
+   },
+   "presentation_order": [
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C"
+   ],
+   "presentation_plan_id": "PP-02-3cd44857"
+  },
+  "N0-INGRESS-R2": {
+   "scenario_context_id": "N0-INGRESS-R2",
+   "role_to_alias": {
+    "MD1": "UAV-B",
+    "MD2": "UAV-C",
+    "MD3": "UAV-D",
+    "MD4": "UAV-E",
+    "HD1": "UAV-A"
+   },
+   "presentation_order": [
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B"
+   ],
+   "presentation_plan_id": "PP-03-492fcef3"
+  },
+  "N0-SURVEY-R2": {
+   "scenario_context_id": "N0-SURVEY-R2",
+   "role_to_alias": {
+    "MD1": "UAV-D",
+    "MD2": "UAV-E",
+    "MD3": "UAV-A",
+    "MD4": "UAV-B",
+    "HD1": "UAV-C"
+   },
+   "presentation_order": [
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A"
+   ],
+   "presentation_plan_id": "PP-04-5eb6ef13"
+  },
+  "N0-STATION-R2": {
+   "scenario_context_id": "N0-STATION-R2",
+   "role_to_alias": {
+    "MD1": "UAV-A",
+    "MD2": "UAV-B",
+    "MD3": "UAV-C",
+    "MD4": "UAV-D",
+    "HD1": "UAV-E"
+   },
+   "presentation_order": [
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E"
+   ],
+   "presentation_plan_id": "PP-05-2191fa37"
+  },
+  "N1-INGRESS-R1": {
+   "scenario_context_id": "N1-INGRESS-R1",
+   "role_to_alias": {
+    "MD1": "UAV-C",
+    "MD2": "UAV-D",
+    "MD3": "UAV-E",
+    "MD4": "UAV-A",
+    "HD1": "UAV-B"
+   },
+   "presentation_order": [
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D"
+   ],
+   "presentation_plan_id": "PP-06-ae1b162c"
+  },
+  "N1-SURVEY-R1": {
+   "scenario_context_id": "N1-SURVEY-R1",
+   "role_to_alias": {
+    "MD1": "UAV-E",
+    "MD2": "UAV-A",
+    "MD3": "UAV-B",
+    "MD4": "UAV-C",
+    "HD1": "UAV-D"
+   },
+   "presentation_order": [
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C"
+   ],
+   "presentation_plan_id": "PP-07-3cd44857"
+  },
+  "N1-STATION-R1": {
+   "scenario_context_id": "N1-STATION-R1",
+   "role_to_alias": {
+    "MD1": "UAV-B",
+    "MD2": "UAV-C",
+    "MD3": "UAV-D",
+    "MD4": "UAV-E",
+    "HD1": "UAV-A"
+   },
+   "presentation_order": [
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B"
+   ],
+   "presentation_plan_id": "PP-08-492fcef3"
+  },
+  "N1-INGRESS-R2": {
+   "scenario_context_id": "N1-INGRESS-R2",
+   "role_to_alias": {
+    "MD1": "UAV-D",
+    "MD2": "UAV-E",
+    "MD3": "UAV-A",
+    "MD4": "UAV-B",
+    "HD1": "UAV-C"
+   },
+   "presentation_order": [
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A"
+   ],
+   "presentation_plan_id": "PP-09-5eb6ef13"
+  },
+  "N1-SURVEY-R2": {
+   "scenario_context_id": "N1-SURVEY-R2",
+   "role_to_alias": {
+    "MD1": "UAV-A",
+    "MD2": "UAV-B",
+    "MD3": "UAV-C",
+    "MD4": "UAV-D",
+    "HD1": "UAV-E"
+   },
+   "presentation_order": [
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E"
+   ],
+   "presentation_plan_id": "PP-10-2191fa37"
+  },
+  "N1-STATION-R2": {
+   "scenario_context_id": "N1-STATION-R2",
+   "role_to_alias": {
+    "MD1": "UAV-C",
+    "MD2": "UAV-D",
+    "MD3": "UAV-E",
+    "MD4": "UAV-A",
+    "HD1": "UAV-B"
+   },
+   "presentation_order": [
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D"
+   ],
+   "presentation_plan_id": "PP-11-ae1b162c"
+  },
+  "N2-INGRESS-R1": {
+   "scenario_context_id": "N2-INGRESS-R1",
+   "role_to_alias": {
+    "MD1": "UAV-E",
+    "MD2": "UAV-A",
+    "MD3": "UAV-B",
+    "MD4": "UAV-C",
+    "HD1": "UAV-D"
+   },
+   "presentation_order": [
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C"
+   ],
+   "presentation_plan_id": "PP-12-3cd44857"
+  },
+  "N2-SURVEY-R1": {
+   "scenario_context_id": "N2-SURVEY-R1",
+   "role_to_alias": {
+    "MD1": "UAV-B",
+    "MD2": "UAV-C",
+    "MD3": "UAV-D",
+    "MD4": "UAV-E",
+    "HD1": "UAV-A"
+   },
+   "presentation_order": [
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B"
+   ],
+   "presentation_plan_id": "PP-13-492fcef3"
+  },
+  "N2-STATION-R1": {
+   "scenario_context_id": "N2-STATION-R1",
+   "role_to_alias": {
+    "MD1": "UAV-D",
+    "MD2": "UAV-E",
+    "MD3": "UAV-A",
+    "MD4": "UAV-B",
+    "HD1": "UAV-C"
+   },
+   "presentation_order": [
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A"
+   ],
+   "presentation_plan_id": "PP-14-5eb6ef13"
+  },
+  "N2-INGRESS-R2": {
+   "scenario_context_id": "N2-INGRESS-R2",
+   "role_to_alias": {
+    "MD1": "UAV-A",
+    "MD2": "UAV-B",
+    "MD3": "UAV-C",
+    "MD4": "UAV-D",
+    "HD1": "UAV-E"
+   },
+   "presentation_order": [
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E"
+   ],
+   "presentation_plan_id": "PP-15-2191fa37"
+  },
+  "N2-SURVEY-R2": {
+   "scenario_context_id": "N2-SURVEY-R2",
+   "role_to_alias": {
+    "MD1": "UAV-C",
+    "MD2": "UAV-D",
+    "MD3": "UAV-E",
+    "MD4": "UAV-A",
+    "HD1": "UAV-B"
+   },
+   "presentation_order": [
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D"
+   ],
+   "presentation_plan_id": "PP-16-ae1b162c"
+  },
+  "N2-STATION-R2": {
+   "scenario_context_id": "N2-STATION-R2",
+   "role_to_alias": {
+    "MD1": "UAV-E",
+    "MD2": "UAV-A",
+    "MD3": "UAV-B",
+    "MD4": "UAV-C",
+    "HD1": "UAV-D"
+   },
+   "presentation_order": [
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C"
+   ],
+   "presentation_plan_id": "PP-17-3cd44857"
+  },
+  "N3-INGRESS-R1": {
+   "scenario_context_id": "N3-INGRESS-R1",
+   "role_to_alias": {
+    "MD1": "UAV-B",
+    "MD2": "UAV-C",
+    "MD3": "UAV-D",
+    "MD4": "UAV-E",
+    "HD1": "UAV-A"
+   },
+   "presentation_order": [
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B"
+   ],
+   "presentation_plan_id": "PP-18-492fcef3"
+  },
+  "N3-SURVEY-R1": {
+   "scenario_context_id": "N3-SURVEY-R1",
+   "role_to_alias": {
+    "MD1": "UAV-D",
+    "MD2": "UAV-E",
+    "MD3": "UAV-A",
+    "MD4": "UAV-B",
+    "HD1": "UAV-C"
+   },
+   "presentation_order": [
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A"
+   ],
+   "presentation_plan_id": "PP-19-5eb6ef13"
+  },
+  "N3-STATION-R1": {
+   "scenario_context_id": "N3-STATION-R1",
+   "role_to_alias": {
+    "MD1": "UAV-A",
+    "MD2": "UAV-B",
+    "MD3": "UAV-C",
+    "MD4": "UAV-D",
+    "HD1": "UAV-E"
+   },
+   "presentation_order": [
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D",
+    "UAV-E"
+   ],
+   "presentation_plan_id": "PP-20-2191fa37"
+  },
+  "N3-INGRESS-R2": {
+   "scenario_context_id": "N3-INGRESS-R2",
+   "role_to_alias": {
+    "MD1": "UAV-C",
+    "MD2": "UAV-D",
+    "MD3": "UAV-E",
+    "MD4": "UAV-A",
+    "HD1": "UAV-B"
+   },
+   "presentation_order": [
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C",
+    "UAV-D"
+   ],
+   "presentation_plan_id": "PP-21-ae1b162c"
+  },
+  "N3-SURVEY-R2": {
+   "scenario_context_id": "N3-SURVEY-R2",
+   "role_to_alias": {
+    "MD1": "UAV-E",
+    "MD2": "UAV-A",
+    "MD3": "UAV-B",
+    "MD4": "UAV-C",
+    "HD1": "UAV-D"
+   },
+   "presentation_order": [
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B",
+    "UAV-C"
+   ],
+   "presentation_plan_id": "PP-22-3cd44857"
+  },
+  "N3-STATION-R2": {
+   "scenario_context_id": "N3-STATION-R2",
+   "role_to_alias": {
+    "MD1": "UAV-B",
+    "MD2": "UAV-C",
+    "MD3": "UAV-D",
+    "MD4": "UAV-E",
+    "HD1": "UAV-A"
+   },
+   "presentation_order": [
+    "UAV-C",
+    "UAV-D",
+    "UAV-E",
+    "UAV-A",
+    "UAV-B"
+   ],
+   "presentation_plan_id": "PP-23-492fcef3"
+  }
+ },
+ "registry_hash": "7d9c02150028441fefada9866d2433c08884388d61468f4d7995ab848342bbac"
+}

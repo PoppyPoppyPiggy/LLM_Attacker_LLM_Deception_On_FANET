@@ -113,3 +113,18 @@ def primary_rq2(rows):
         "censored_counts": cens,
         "note": "8 clusters -> exact permutation is primary; NO large-sample cluster-robust SE used as sole inference",
     }
+
+
+# ---- PREREGISTERED mission-threshold sensitivity (secondary / model-robustness; frozen pre-data) ----
+def swarm_threshold_sensitivity(final_md_states, reachable_ids):
+    """Deterministic terminal swarm-capability outcome for ALL feasible integer thresholds K in {1,2,3,4}.
+
+    MODEL-ASSUMPTION robustness (docs/PRE_DATA_CORRECTION_PARAMETER_AND_NETWORK_RECONCILIATION.md §2): the primary
+    endpoint does NOT depend on K; this only characterizes the modeled downstream swarm requirement. Frozen
+    pre-data; thresholds never selected after data. `final_md_states` = {MD: state}; `reachable_ids` = set of
+    FANET-reachable MDs at horizon."""
+    from dvd.runtime import mission_state as _MS
+    capable = {m for m, st in final_md_states.items() if st == _MS.OPERATIONAL and m in set(reachable_ids)}
+    n_capable = len(capable)
+    return {"n_capable_mds": n_capable, "reachable_ids": sorted(reachable_ids),
+            "meets_requirement_by_K": {K: (n_capable >= K) for K in (1, 2, 3, 4)}}

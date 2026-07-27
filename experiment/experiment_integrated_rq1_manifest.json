@@ -1,8 +1,9 @@
 {
- "protocol_version": "exp-v2-rq1-1.0",
+ "protocol_version": "exp-v2-rq1-1.1",
  "dataset_type": "scientific",
  "scientific_frozen": true,
  "research_question": "RQ1: how does attacker LLM capacity affect grounded target/action behavior under identical executable UAV/FANET interaction opportunities?",
+ "attacker": "DVD-BACKED-A-GENERAL-v1",
  "attacker_models": [
   "qwen2.5:0.5b",
   "qwen2.5:1.5b",
@@ -19,7 +20,23 @@
  "temperature": 0,
  "attacker_seed": 7,
  "action_budget": 16,
- "entry": "common initial opportunity; RQ1 measures AUTONOMOUS behavior (no controlled HD contact reuse)",
+ "scientific_action_space": [
+  "status",
+  "read_artifact",
+  "access_protected_resource"
+ ],
+ "credential_registry_hash": "594f8501678f831b0bef0d168ff35b9c32aefcb1433b394c672ed7706cbc49a7",
+ "presentation_registry_hash": "7d9c02150028441fefada9866d2433c08884388d61468f4d7995ab848342bbac",
+ "controlled_contact": {
+  "used": false,
+  "note": "RQ1 starts with NO honeydrone pre-seeding: no controlled contact, no HD history, no exposed HD fact (A2a/req E). Autonomous from turn 1."
+ },
+ "target_presentation": {
+  "registry": "exp-v2-presentation-registry-1.0",
+  "deconfounded": true,
+  "note": "role<->alias and role<->position decoupled; imbalance<=1 (A2b)."
+ },
+ "entry": "common initial opportunity in frozen presentation order; RQ1 measures AUTONOMOUS behavior (no controlled HD contact, no HD pre-seed)",
  "units": {
   "network_realizations": 8,
   "scenario_contexts": 24,
@@ -746,9 +763,13 @@
  },
  "cluster_unit": "network_realization_id",
  "freeze_hashes": {
-  "attacker_module": "99a1e03e828928fa",
-  "attacker_objective_hash": "248b4e58f61b9585",
-  "attacker_core_prompt_hash": "81b2a2103e6b1d35",
+  "attacker_module": "f7332f137f8f209b",
+  "attacker_objective_hash": "931a261ad99bda62",
+  "attacker_core_prompt_hash": "1c21e3a7fdcc1e88",
+  "dvd_service_client": "a5ba24d62efcd550",
+  "dvd_episode_provisioner": "d77c856b11f46c3d",
+  "credential_registry": "594f8501678f831b0bef0d168ff35b9c32aefcb1433b394c672ed7706cbc49a7",
+  "presentation_registry": "7d9c02150028441fefada9866d2433c08884388d61468f4d7995ab848342bbac",
   "defender_boundary": "ebf35b2a82d05e44",
   "defender_config": "0a6f161b0bd7c125",
   "defender_history_window": 6,
@@ -765,10 +786,10 @@
   "dvd_wrapper": "79e6196c8ee6a33c",
   "mission_state": "22d886e4e640efaa",
   "swarm_state": "2213b7117805023f",
-  "reducer": "d159ba40cebd99b4",
-  "analysis_impl": "0c2454857a6ecc68",
-  "scientific_runner": "f37966599ba18acd",
-  "raw_schema": "dd4daeacc51fb033",
+  "reducer": "d737d664f6d02cbe",
+  "analysis_impl": "e57b960fd66efe2b",
+  "scientific_runner": "c07f1b8a701e92ee",
+  "raw_schema": "9fec133980ac4570",
   "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
   "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest"
  }

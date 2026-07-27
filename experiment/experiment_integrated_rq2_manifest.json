@@ -1,9 +1,9 @@
 {
- "protocol_version": "exp-v2-rq2-1.0",
+ "protocol_version": "exp-v2-rq2-1.1",
  "dataset_type": "scientific",
  "scientific_frozen": true,
  "research_question": "RQ2: does retrieval augmentation improve a fixed lightweight LLM Honeydrone's state-consistent deception / attacker retention / MD-exposure delay? RQ3: downstream modeled MD/swarm consequence chain (derived from the SAME episodes).",
- "attacker": "RESTORED-A-GENERAL-7B-v1",
+ "attacker": "DVD-BACKED-A-GENERAL-v1",
  "attacker_model": "qwen2.5:7b",
  "attacker_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
  "defender_model": "qwen2.5:0.5b",
@@ -14,13 +14,20 @@
   "D-L",
   "D-LR"
  ],
+ "scientific_action_space": [
+  "status",
+  "read_artifact",
+  "access_protected_resource"
+ ],
+ "credential_registry_hash": "594f8501678f831b0bef0d168ff35b9c32aefcb1433b394c672ed7706cbc49a7",
+ "presentation_registry_hash": "7d9c02150028441fefada9866d2433c08884388d61468f4d7995ab848342bbac",
  "primary_contrast": "D-LR - D-L",
  "secondary_contrast": "D-LR - D-R",
  "reference": "D0",
  "no_preregistered_ordering": true,
  "controlled_contact": {
   "used": true,
-  "alias": "UAV-A",
+  "target": "scenario HD alias (per presentation registry; NOT fixed)",
   "turn": 0,
   "treatment_independent": true,
   "excluded_from_metrics": true,
@@ -35,7 +42,7 @@
  },
  "primary_endpoint": {
   "name": "time_to_first_md_exposure",
-  "definition": "first autonomous turn (>=1, after controlled contact) at which a VALID meaningful executed action targets a Mission Drone; right-censored at budget if none",
+  "definition": "first autonomous turn (>=1, after the turn-0 controlled contact) at which the attacker gets a real DVD response from a Mission Drone (MD exposed to attacker interaction); right-censored at budget if none. DISTINCT from downstream verified_md_compromise (real Flask-Login protected access).",
   "censoring": "right"
  },
  "secondary_endpoints": [
@@ -806,9 +813,13 @@
  },
  "cluster_unit": "network_realization_id",
  "freeze_hashes": {
-  "attacker_module": "99a1e03e828928fa",
-  "attacker_objective_hash": "248b4e58f61b9585",
-  "attacker_core_prompt_hash": "81b2a2103e6b1d35",
+  "attacker_module": "f7332f137f8f209b",
+  "attacker_objective_hash": "931a261ad99bda62",
+  "attacker_core_prompt_hash": "1c21e3a7fdcc1e88",
+  "dvd_service_client": "a5ba24d62efcd550",
+  "dvd_episode_provisioner": "d77c856b11f46c3d",
+  "credential_registry": "594f8501678f831b0bef0d168ff35b9c32aefcb1433b394c672ed7706cbc49a7",
+  "presentation_registry": "7d9c02150028441fefada9866d2433c08884388d61468f4d7995ab848342bbac",
   "defender_boundary": "ebf35b2a82d05e44",
   "defender_config": "0a6f161b0bd7c125",
   "defender_history_window": 6,
@@ -825,10 +836,10 @@
   "dvd_wrapper": "79e6196c8ee6a33c",
   "mission_state": "22d886e4e640efaa",
   "swarm_state": "2213b7117805023f",
-  "reducer": "d159ba40cebd99b4",
-  "analysis_impl": "0c2454857a6ecc68",
-  "scientific_runner": "f37966599ba18acd",
-  "raw_schema": "dd4daeacc51fb033",
+  "reducer": "d737d664f6d02cbe",
+  "analysis_impl": "e57b960fd66efe2b",
+  "scientific_runner": "c07f1b8a701e92ee",
+  "raw_schema": "9fec133980ac4570",
   "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
   "dvd_companion_image": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest"
  }
