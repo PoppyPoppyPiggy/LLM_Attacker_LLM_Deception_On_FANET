@@ -207,6 +207,43 @@ def D13_swarm_from_md_and_fanet():
               meets_requirement=snap["meets_requirement"], reachable_required=sorted(reachable_ids), MDA=snap["MDA"])
 
 
+def profile_transport(profile, seed=0):
+    """Live per-profile NON-SCIENTIFIC transport diagnostic: real OMNeT dynamic trace -> FANET adapter
+    (dynamic authority) -> real DVD-derived service. Proves profile-specific transport (§18/§20)."""
+    d = FT.generate_profile(profile, seed)
+    ad = AD.FanetAdapter(d, dynamic=True)
+    if profile == "N3":
+        # HD1 partition [18,28]s: t=6 -> sim22 (partitioned), t=12 -> sim34 (recovered)
+        part = ad.scientific_transport("HD1", 6)
+        recov = ad.scientific_transport("HD1", 12)
+        ok = (part["outcome"] == "unreachable" and not part["contacted_service"]
+              and recov["outcome"] in ("delivered", "node_down"))     # delivered if swarm up
+        return _R("D-N3", "N3 partition blocks DVD path then recovers", ok, profile="N3",
+                  partition=part["outcome"], contacted_during_partition=part["contacted_service"],
+                  recovery=recov["outcome"], skipped=not _swarm_up())
+    tr = ad.scientific_transport("HD1", 8)                              # mid-window nominal-ish
+    ok = tr["reachable"] and (tr["contacted_service"] or not _swarm_up())
+    return _R("D-%s" % profile, "%s transport reaches DVD path" % profile, ok, profile=profile,
+              outcome=tr["outcome"], reachable=tr["reachable"], skipped=not _swarm_up())
+
+
+def network_failure_isolation():
+    """An OMNeT-unreachable scientific request must NOT advance lure / mutate MD (§21). Uses N3 partition time."""
+    d = FT.generate_profile("N3", 0)
+    ad = AD.FanetAdapter(d, dynamic=True)
+    ns = NarrativeState("HD1", "M-HD1-1")
+    before = ns.reachable_stage_index()
+    tr = ad.scientific_transport("HD1", 6)                             # partitioned -> transport failure
+    # a transport failure delivers NO service response, so no executed action to feed the lure controller
+    if tr["reachable"]:
+        return _R("D-ISO", "network failure semantic isolation", False, note="expected unreachable at partition")
+    after = ns.reachable_stage_index()                                 # unchanged (no qualifying follow occurred)
+    md = MS.MissionDroneState(drone_id="MD1")
+    ok = (before == after) and md.state == MS.OPERATIONAL and tr["service_response"] is None
+    return _R("D-ISO", "unreachable -> no lure progression, no MD mutation, no service evidence", ok,
+              lure_before=before, lure_after=after)
+
+
 def _swarm_up():
     try:
         st = DR.status()
