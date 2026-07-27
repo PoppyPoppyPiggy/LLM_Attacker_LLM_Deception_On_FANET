@@ -340,7 +340,8 @@ def cmd_experiment(a):
                 valid = sum(1 for e in episodes if e.get("scientific_episode") and not e.get("invalid_reason"))
                 invalid = sum(1 for e in episodes if e.get("invalid_reason"))
                 missing = sorted(set(sched) - set(got))
-                schema_ok = all(e.get("schema_version") == "exp-v2-raw-1.0" for e in episodes)
+                _frozen_schema = json.loads((REPO / "experiment/experiment_integrated_schema.json").read_text())["schema_version"]
+                schema_ok = all(e.get("schema_version") == _frozen_schema for e in episodes)
                 r = {"scheduled": len(sched), "collected": len(files), "valid": valid,
                      "technically_invalid": invalid, "missing": len(missing), "duplicate": dup,
                      "schema_ok": schema_ok,
