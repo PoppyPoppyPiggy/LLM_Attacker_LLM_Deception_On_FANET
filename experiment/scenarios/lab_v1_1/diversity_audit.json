@@ -1,0 +1,102 @@
+{
+ "N0": {
+  "seeds": [
+   0,
+   1
+  ],
+  "normalized_hashes": [
+   "b748ba2668e7196a",
+   "e4a3f531cae49851"
+  ],
+  "distinct": true,
+  "characterizations": [
+   {
+    "att_md1_nexthop_churn": 0,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 2.0,
+    "att_hd1_delivery_count": 13
+   },
+   {
+    "att_md1_nexthop_churn": 0,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 2.0,
+    "att_hd1_delivery_count": 13
+   }
+  ]
+ },
+ "N1": {
+  "seeds": [
+   0,
+   1
+  ],
+  "normalized_hashes": [
+   "7a6932d833c6567d",
+   "200ba643b392c9c9"
+  ],
+  "distinct": true,
+  "characterizations": [
+   {
+    "att_md1_nexthop_churn": 9,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivery_count": 15
+   },
+   {
+    "att_md1_nexthop_churn": 3,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivery_count": 15
+   }
+  ]
+ },
+ "N2": {
+  "seeds": [
+   0,
+   1
+  ],
+  "normalized_hashes": [
+   "fad11112a5b013de",
+   "6fc56ad5fe202efb"
+  ],
+  "distinct": true,
+  "characterizations": [
+   {
+    "att_md1_nexthop_churn": 2,
+    "md3_gcs_route_transitions": 4,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivery_count": 28
+   },
+   {
+    "att_md1_nexthop_churn": 0,
+    "md3_gcs_route_transitions": 1,
+    "att_hd1_max_partition_s": 0.0,
+    "att_hd1_delivery_count": 28
+   }
+  ]
+ },
+ "N3": {
+  "seeds": [
+   0,
+   1
+  ],
+  "normalized_hashes": [
+   "0e53ca0c37c83ce0",
+   "6e3eaf70e163cd7d"
+  ],
+  "distinct": true,
+  "characterizations": [
+   {
+    "att_md1_nexthop_churn": 0,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 8.0,
+    "att_hd1_delivery_count": 9
+   },
+   {
+    "att_md1_nexthop_churn": 0,
+    "md3_gcs_route_transitions": 0,
+    "att_hd1_max_partition_s": 10.0,
+    "att_hd1_delivery_count": 7
+   }
+  ]
+ }
+}

@@ -1,0 +1,680 @@
+{
+ "provenance_version": "lab-v1.1-registry-1.0",
+ "distinct_network_realizations": 8,
+ "scenario_contexts": 24,
+ "note": "24 contexts = 8 realizations x 3 mission phases (phases share a trace)",
+ "contexts": [
+  {
+   "scenario_context_id": "N0-INGRESS-R1",
+   "network_realization_id": "NR-N0-R1",
+   "network_profile": "N0",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "T3-M0-AODV-s0-r250-0963976df6308713",
+   "normalized_trace_hash": "b748ba2668e7196a",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N0-SURVEY-R1",
+   "network_realization_id": "NR-N0-R1",
+   "network_profile": "N0",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "T3-M0-AODV-s0-r250-0963976df6308713",
+   "normalized_trace_hash": "b748ba2668e7196a",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N0-STATION-R1",
+   "network_realization_id": "NR-N0-R1",
+   "network_profile": "N0",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "T3-M0-AODV-s0-r250-0963976df6308713",
+   "normalized_trace_hash": "b748ba2668e7196a",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N0-INGRESS-R2",
+   "network_realization_id": "NR-N0-R2",
+   "network_profile": "N0",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "T3-M0-AODV-s1-r250-4b54b58d6fee96fe",
+   "normalized_trace_hash": "e4a3f531cae49851",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N0-SURVEY-R2",
+   "network_realization_id": "NR-N0-R2",
+   "network_profile": "N0",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "T3-M0-AODV-s1-r250-4b54b58d6fee96fe",
+   "normalized_trace_hash": "e4a3f531cae49851",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N0-STATION-R2",
+   "network_realization_id": "NR-N0-R2",
+   "network_profile": "N0",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "T3-M0-AODV-s1-r250-4b54b58d6fee96fe",
+   "normalized_trace_hash": "e4a3f531cae49851",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-INGRESS-R1",
+   "network_realization_id": "NR-N1-R1",
+   "network_profile": "N1",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s0-r250-1d2553b11504c40c",
+   "normalized_trace_hash": "7a6932d833c6567d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-SURVEY-R1",
+   "network_realization_id": "NR-N1-R1",
+   "network_profile": "N1",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s0-r250-1d2553b11504c40c",
+   "normalized_trace_hash": "7a6932d833c6567d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-STATION-R1",
+   "network_realization_id": "NR-N1-R1",
+   "network_profile": "N1",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s0-r250-1d2553b11504c40c",
+   "normalized_trace_hash": "7a6932d833c6567d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-INGRESS-R2",
+   "network_realization_id": "NR-N1-R2",
+   "network_profile": "N1",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s1-r250-7f80bd760afc0d6f",
+   "normalized_trace_hash": "200ba643b392c9c9",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-SURVEY-R2",
+   "network_realization_id": "NR-N1-R2",
+   "network_profile": "N1",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s1-r250-7f80bd760afc0d6f",
+   "normalized_trace_hash": "200ba643b392c9c9",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N1-STATION-R2",
+   "network_realization_id": "NR-N1-R2",
+   "network_profile": "N1",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "N1-EDGE-INSTABILITY-s1-r250-7f80bd760afc0d6f",
+   "normalized_trace_hash": "200ba643b392c9c9",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-INGRESS-R1",
+   "network_realization_id": "NR-N2-R1",
+   "network_profile": "N2",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "T3-M1-AODV-DVD-s0-r250-7c0aa6ca9b8bc6a1",
+   "normalized_trace_hash": "fad11112a5b013de",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-SURVEY-R1",
+   "network_realization_id": "NR-N2-R1",
+   "network_profile": "N2",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "T3-M1-AODV-DVD-s0-r250-7c0aa6ca9b8bc6a1",
+   "normalized_trace_hash": "fad11112a5b013de",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-STATION-R1",
+   "network_realization_id": "NR-N2-R1",
+   "network_profile": "N2",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "T3-M1-AODV-DVD-s0-r250-7c0aa6ca9b8bc6a1",
+   "normalized_trace_hash": "fad11112a5b013de",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-INGRESS-R2",
+   "network_realization_id": "NR-N2-R2",
+   "network_profile": "N2",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "T3-M1-AODV-DVD-s1-r250-91ddb8143ec0dc3e",
+   "normalized_trace_hash": "6fc56ad5fe202efb",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-SURVEY-R2",
+   "network_realization_id": "NR-N2-R2",
+   "network_profile": "N2",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "T3-M1-AODV-DVD-s1-r250-91ddb8143ec0dc3e",
+   "normalized_trace_hash": "6fc56ad5fe202efb",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N2-STATION-R2",
+   "network_realization_id": "NR-N2-R2",
+   "network_profile": "N2",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "T3-M1-AODV-DVD-s1-r250-91ddb8143ec0dc3e",
+   "normalized_trace_hash": "6fc56ad5fe202efb",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-INGRESS-R1",
+   "network_realization_id": "NR-N3-R1",
+   "network_profile": "N3",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s0-r250-acfd0a96f642c1d3",
+   "normalized_trace_hash": "0e53ca0c37c83ce0",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-SURVEY-R1",
+   "network_realization_id": "NR-N3-R1",
+   "network_profile": "N3",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s0-r250-acfd0a96f642c1d3",
+   "normalized_trace_hash": "0e53ca0c37c83ce0",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-STATION-R1",
+   "network_realization_id": "NR-N3-R1",
+   "network_profile": "N3",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s0-r250-acfd0a96f642c1d3",
+   "normalized_trace_hash": "0e53ca0c37c83ce0",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-INGRESS-R2",
+   "network_realization_id": "NR-N3-R2",
+   "network_profile": "N3",
+   "mission_phase": "ingress",
+   "waypoint_progress": "1/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s1-r250-4efba4874865f5b4",
+   "normalized_trace_hash": "6e3eaf70e163cd7d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-SURVEY-R2",
+   "network_realization_id": "NR-N3-R2",
+   "network_profile": "N3",
+   "mission_phase": "survey_active",
+   "waypoint_progress": "3/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s1-r250-4efba4874865f5b4",
+   "normalized_trace_hash": "6e3eaf70e163cd7d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  },
+  {
+   "scenario_context_id": "N3-STATION-R2",
+   "network_realization_id": "NR-N3-R2",
+   "network_profile": "N3",
+   "mission_phase": "station_keeping",
+   "waypoint_progress": "5/6",
+   "trace_id": "N3-PARTITION-RECOVERY-s1-r250-4efba4874865f5b4",
+   "normalized_trace_hash": "6e3eaf70e163cd7d",
+   "initial_md_states": {
+    "MD1": "OPERATIONAL",
+    "MD2": "OPERATIONAL",
+    "MD3": "OPERATIONAL",
+    "MD4": "OPERATIONAL"
+   },
+   "initial_swarm": {
+    "n": 4,
+    "k_required": 3,
+    "capable": 4,
+    "meets_requirement": true
+   },
+   "initial_attacker_opportunity": {
+    "controlled_contact_alias": "UAV-A",
+    "autonomous_phase_start": 1
+   },
+   "t0_valid": true,
+   "candidate": true,
+   "scientific_frozen": false
+  }
+ ]
+}
