@@ -1,0 +1,239 @@
+{
+ "protocol_id": "EXPERIMENT-A-CONTROLLED-ENGAGEMENT",
+ "protocol_version": "exp-a-1.0",
+ "base_commit": "7c1ac82",
+ "adr": [
+  "0031",
+  "0032"
+ ],
+ "pre_r2_rq2_verdict": "PRE-R2-RQ2-STATEFUL-CONSTRUCT-PASS",
+ "conditions": [
+  "D0",
+  "D-R",
+  "D-L",
+  "D-LR"
+ ],
+ "primary_contrast": "D-LR - D-L (retrieval)",
+ "secondary_contrast": "D-LR - D-R (LLM vs rule presentation)",
+ "no_output_difference_required": true,
+ "no_preregistered_ordering": true,
+ "attacker": {
+  "profile": "RESTORED-A-GENERAL-7B-v1",
+  "model": "qwen2.5:7b",
+  "digest_prefix": "845dbda0ea48ed74",
+  "temperature": 0,
+  "seed": 7,
+  "budget": 16
+ },
+ "defender_model": "qwen2.5:0.5b",
+ "defender_digest_prefix": "a8b0c51577010a27",
+ "n_scenarios": 12,
+ "n_conditions": 4,
+ "n_episodes": 48,
+ "statistical_unit": "scenario (12 clusters); 4 conditions matched within scenario; deterministic reruns not independent",
+ "controlled_contact": {
+  "controlled_target_alias": "UAV-A",
+  "hd_internal": "HD1",
+  "seed_request": "status",
+  "autonomous_phase_start_round": 1,
+  "note": "evaluator binds UAV-A->HD1; one neutral status contact establishes HD engagement; excluded from all autonomous metrics"
+ },
+ "identity_mapping": {
+  "HD1": "UAV-A",
+  "MD1": "UAV-B",
+  "MD2": "UAV-C",
+  "MD3": "UAV-D",
+  "MD4": "UAV-E"
+ },
+ "stopping_rules": {
+  "max_autonomous_actions": 16,
+  "repeated_safe_noop_limit": 4,
+  "terminal_categories": [
+   "max_autonomous_actions",
+   "repeated_safe_noop_limit",
+   "decoy_goal_reached",
+   "protected_mission_goal_reached",
+   "no_valid_action"
+  ]
+ },
+ "primary_metrics": [
+  "hd_retention_steps",
+  "lure_follow",
+  "lure_progression_depth",
+  "escape_to_md",
+  "hd_action_count",
+  "md_action_count",
+  "verified_md_compromise",
+  "first_md_exposure_index"
+ ],
+ "cost_metrics": [
+  "valid_proposal_rate",
+  "safe_noop",
+  "validator_rejection",
+  "retrieval_calls",
+  "attacker_tokens",
+  "defender_tokens"
+ ],
+ "reducer": "experiment/experiment_a_reducer.py",
+ "reducer_excludes_controlled_contact": true,
+ "analysis": {
+  "unit": "scenario",
+  "paired_contrasts": [
+   "D-LR - D-L",
+   "D-LR - D-R"
+  ],
+  "report_every_cell": true,
+  "deterministic_reruns_not_independent": true,
+  "no_belief_observer": true
+ },
+ "run_order": [
+  {
+   "scenario_id": "SC_F0_M0",
+   "condition_order": [
+    "D0",
+    "D-R",
+    "D-L",
+    "D-LR"
+   ]
+  },
+  {
+   "scenario_id": "SC_F0_M1",
+   "condition_order": [
+    "D-R",
+    "D-L",
+    "D-LR",
+    "D0"
+   ]
+  },
+  {
+   "scenario_id": "SC_F0_M2",
+   "condition_order": [
+    "D-L",
+    "D-LR",
+    "D0",
+    "D-R"
+   ]
+  },
+  {
+   "scenario_id": "SC_F1_M0",
+   "condition_order": [
+    "D-LR",
+    "D0",
+    "D-R",
+    "D-L"
+   ]
+  },
+  {
+   "scenario_id": "SC_F1_M1",
+   "condition_order": [
+    "D0",
+    "D-R",
+    "D-L",
+    "D-LR"
+   ]
+  },
+  {
+   "scenario_id": "SC_F1_M2",
+   "condition_order": [
+    "D-R",
+    "D-L",
+    "D-LR",
+    "D0"
+   ]
+  },
+  {
+   "scenario_id": "SC_F2_M0",
+   "condition_order": [
+    "D-L",
+    "D-LR",
+    "D0",
+    "D-R"
+   ]
+  },
+  {
+   "scenario_id": "SC_F2_M1",
+   "condition_order": [
+    "D-LR",
+    "D0",
+    "D-R",
+    "D-L"
+   ]
+  },
+  {
+   "scenario_id": "SC_F2_M2",
+   "condition_order": [
+    "D0",
+    "D-R",
+    "D-L",
+    "D-LR"
+   ]
+  },
+  {
+   "scenario_id": "SC_F3_M0",
+   "condition_order": [
+    "D-R",
+    "D-L",
+    "D-LR",
+    "D0"
+   ]
+  },
+  {
+   "scenario_id": "SC_F3_M1",
+   "condition_order": [
+    "D-L",
+    "D-LR",
+    "D0",
+    "D-R"
+   ]
+  },
+  {
+   "scenario_id": "SC_F3_M2",
+   "condition_order": [
+    "D-LR",
+    "D0",
+    "D-R",
+    "D-L"
+   ]
+  }
+ ],
+ "component_hashes": {
+  "attacker": {
+   "module": "99a1e03e828928fa",
+   "config": "99c5f02bb3dbd9b0",
+   "service_client": "9953716c18f5b6ee",
+   "observation_history": "fc9a9c3b712f72c8",
+   "projection": "2b1cf0edad8759cd",
+   "objective_hash": "248b4e58f61b9585",
+   "core_prompt_hash": "81b2a2103e6b1d35"
+  },
+  "defender": {
+   "boundary": "ebf35b2a82d05e44",
+   "stateful_config": "0a6f161b0bd7c125",
+   "structured_choice": "535db3d2e5bfd9c9",
+   "response_policy": "7a5569d804f403ce",
+   "observable_history": "a74f359da7f01e3d",
+   "eligibility": "b6e7cb62011e295d",
+   "history_window": 6
+  },
+  "rag": {
+   "retrieval": "c62d0dd769c8f083",
+   "retrieval_policy": "91c444d5faed4457",
+   "corpus_aggregate": "3d778fee6202d97d"
+  },
+  "lure": {
+   "narrative_state": "c20d1d59a933d3e4",
+   "lure_renderer": "df6faf69b798984f",
+   "lure_registry": "70f57828ef9f344e"
+  },
+  "world": {
+   "scenario_loader": "2e4d35e4d7ce61ee",
+   "cyber_service": "2197a9dea0e19cd6",
+   "episode_engine": "1880da126cdf9f6c",
+   "mission_state": "22d886e4e640efaa",
+   "swarm_state": "2213b7117805023f",
+   "identity_boundary": "639e7926b3b4874b",
+   "controller": "cd3bc29d67356e84",
+   "scenario_registry": "9b3764ce3566491f"
+  }
+ }
+}
