@@ -1,39 +1,37 @@
-# Makefile — convenience entry points for the DVD-FANET-Honeydrone testbed.
-# Phase 0 targets only. See docs/IMPLEMENTATION_PLAN.md for later phases.
-
+# FANET Honeydrone — minimal commands for the clean foundation.
+# Nothing here fakes a PASS: OMNeT/DVD targets only print static info because
+# neither is runnable/started in this environment.
 SHELL := /bin/bash
+PY ?= python3
+OLLAMA_HOST ?= http://127.0.0.1:11434
 
-.DEFAULT_GOAL := help
+.PHONY: help test compile ollama-check omnet-info dvd-info
 
-.PHONY: help check bootstrap audit lint-scripts docs-check status repo-audit
+help:
+	@echo "make test         - run the skeleton test suite (pytest)"
+	@echo "make compile      - byte-compile src/fanet_honeydrone"
+	@echo "make ollama-check - probe the local Ollama endpoint (real)"
+	@echo "make omnet-info   - static info about the OMNeT project (STATIC ONLY)"
+	@echo "make dvd-info      - static info about the DVD overlay (STATIC ONLY)"
 
-help: ## Show available targets
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
-		| awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n", $$1, $$2}'
+test:
+	$(PY) -m pytest -q
 
-check: ## Read-only host prerequisite check (installs nothing)
-	@bash scripts/check_prerequisites.sh
+compile:
+	$(PY) -m compileall -q src/fanet_honeydrone
 
-bootstrap: ## Clone + pin upstream DVD submodule (network required, one time)
-	@bash scripts/bootstrap_upstream.sh
+ollama-check:
+	@echo "Probing $(OLLAMA_HOST)/api/tags ..."
+	@curl -sS -m 5 $(OLLAMA_HOST)/api/tags \
+		&& echo "" || echo "Ollama NOT reachable (NOT RUN)"
 
-audit: ## Print key audit facts (see docs/REPO_AUDIT.md for full detail)
-	@echo "Kernel:  $$(uname -r)"
-	@echo "Docker:  $$(docker --version 2>/dev/null || echo missing)"
-	@echo "Compose: $$(docker compose version 2>/dev/null | head -n1 || echo missing)"
-	@echo "Python:  $$(python3 --version 2>/dev/null || echo missing)"
-	@echo "DVD pin: d757a31aa7da091c1ee1d649efcd0b3d6ba28580 (master)"
-	@echo "See docs/STATUS.md for current phase and blockers."
+omnet-info:
+	@echo "OMNeT project: simulators/omnetpp/fanet (STATIC ONLY — no opp_run here)"
+	@echo "Network/ini:"; ls simulators/omnetpp/fanet/*.ini simulators/omnetpp/fanet/ned/*.ned
+	@command -v opp_run >/dev/null 2>&1 && echo "opp_run: present" || echo "opp_run: ABSENT (cannot build/run)"
 
-lint-scripts: ## Syntax-check shell scripts (bash -n; shellcheck if present)
-	@for f in scripts/*.sh; do echo "bash -n $$f"; bash -n "$$f"; done
-	@if command -v shellcheck >/dev/null 2>&1; then shellcheck scripts/*.sh; \
-	 else echo "shellcheck not installed — skipped (bash -n only)"; fi
-
-docs-check: ## Report-only repo structure/naming validation (no auto-fix)
-	@bash scripts/validate_repository.sh
-
-repo-audit: audit ## Alias for audit (see docs/REPO_AUDIT.md)
-
-status: ## Show current project status (docs/STATUS.md)
-	@sed -n '1,40p' docs/STATUS.md
+dvd-info:
+	@echo "DVD: upstream/Damn-Vulnerable-Drone (pinned) + dvd/ overlay (STATIC ONLY — not started)"
+	@echo "Overlay compose: dvd/compose/docker-compose.runtime-overlay.yaml"
+	@echo "Pre-apply drift check: bash scripts/verify_dvd_overlay_target.sh"
+	@command -v docker >/dev/null 2>&1 && docker --version || echo "docker: ABSENT"

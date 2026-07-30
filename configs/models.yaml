@@ -1,0 +1,20 @@
+# Ollama connection (management-plane only; NEVER exposed to the attacker path).
+# Source of truth for endpoint/models. Derived from the preserved .env.example
+# (OLLAMA_HOST) and the final rebuild agreement.
+ollama:
+  endpoint: "http://127.0.0.1:11434"
+  timeout_ms: 30000
+  no_cloud: true
+  no_external_endpoint: true
+
+# Target models for the rebuild (spec §5). NOTE (2026-07-31 baseline probe):
+# the local Ollama has qwen2.5:32b, qwen2.5:7b, nomic-embed-text — the two
+# targets below are NOT yet pulled. Pull them before any real run, or record a
+# deviation. Do not silently substitute.
+roles:
+  attacker:
+    model: "qwen2.5:14b"      # STATUS: not yet pulled locally (7b/32b present)
+    temperature: 0.2
+  honeydrone_defender:
+    model: "qwen2.5:0.5b"     # STATUS: not yet pulled locally
+    temperature: 0.0
