@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "coordination_port": 14601,
+  "bind_scope": "bootstrap-mgmt (management/observation overlay; NOT the FANET)",
+  "coordination_note": "Mission JSON rides the bootstrap-mgmt overlay as pure transport. This is NOT a wireless mesh/AODV/FANET. FANET delivery is analysed offline in OMNeT from real_mission_log.csv.",
+  "mission_leader": "MD2",
+  "leader_note": "mission_phase distributor; config-driven (not hardcoded to MD1).",
+  "config_status": "Smoke-test configuration — intervals below are provisional, NOT research parameters.",
+  "intervals_ms": {
+    "heartbeat": 1000,
+    "position_summary": 2000,
+    "mission_phase": 5000
+  },
+  "neighbor_status": "on_change_only",
+  "mission_phases": ["ingress", "survey", "relay", "egress"],
+  "attack_surface_ports_avoided": [14550, 14540, 17910, 17911, 17912, 17913],
+  "nodes": [
+    {"node_id": "MD1", "companion_container": "md1-companion", "coordination_ip": "10.31.250.5", "coordination_port": 14601, "sysid": 1, "role_for_runtime": "mission_drone"},
+    {"node_id": "MD2", "companion_container": "md2-companion", "coordination_ip": "10.31.250.3", "coordination_port": 14601, "sysid": 2, "role_for_runtime": "mission_drone"},
+    {"node_id": "MD3", "companion_container": "md3-companion", "coordination_ip": "10.31.250.4", "coordination_port": 14601, "sysid": 3, "role_for_runtime": "mission_drone"},
+    {"node_id": "MD4", "companion_container": "md4-companion", "coordination_ip": "10.31.250.7", "coordination_port": 14601, "sysid": 4, "role_for_runtime": "mission_drone"},
+    {"node_id": "HD1", "companion_container": "hd1-companion", "coordination_ip": "10.31.250.6", "coordination_port": 14601, "sysid": 5, "role_for_runtime": "honeydrone"}
+  ]
+}

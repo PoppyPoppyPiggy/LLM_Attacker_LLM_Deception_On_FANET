@@ -1,0 +1,21 @@
+{
+  "counters": {
+    "application_offered": 356,
+    "docker_delivered": 356,
+    "startup_excluded": 60,
+    "invalid": 0,
+    "duplicate": 0,
+    "startup_window_end_ms": 104.757,
+    "sent_total_incl_startup": 416,
+    "hash_ok": 416,
+    "hash_bad": 0,
+    "docker_pdr": 1.0
+  },
+  "first_send_ms_by_node": {
+    "HD1": 104.757,
+    "MD1": 22.563,
+    "MD2": 74.398,
+    "MD3": 64.389,
+    "MD4": 18.0
+  }
+}
