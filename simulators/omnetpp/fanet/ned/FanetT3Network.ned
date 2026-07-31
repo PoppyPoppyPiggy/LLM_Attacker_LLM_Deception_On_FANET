@@ -12,6 +12,8 @@ import inet.node.aodv.AodvRouter;
 import inet.networklayer.configurator.ipv4.Ipv4NetworkConfigurator;
 import inet.networklayer.ipv4.RoutingTableRecorder;
 import inet.physicallayer.wireless.unitdisk.UnitDiskRadioMedium;
+import inet.node.inet.StandardHost;
+import inet.node.ethernet.Eth100M;
 
 network FanetT3Network
 {
@@ -23,7 +25,11 @@ network FanetT3Network
         }
         configurator: Ipv4NetworkConfigurator {
             // Assign the N0 FANET identities (10.20.0.x). Forwarding is set per role in the .ini.
-            config = xml("<config>"
+            // NOTE: `default(...)` (not a hard assignment) so the emulation config
+            // (FanetT3EmuNetwork / emulation.ini) can REPLACE this with its own
+            // wlan0+eth0 address map. Standalone T3-M0/M1 configs do NOT override,
+            // so they receive this exact value — their addressing is UNCHANGED.
+            config = default(xml("<config>"
                 + "<interface hosts='GCS' address='10.20.0.1'   netmask='255.255.255.0'/>"
                 + "<interface hosts='MD1' address='10.20.0.11'  netmask='255.255.255.0'/>"
                 + "<interface hosts='MD2' address='10.20.0.12'  netmask='255.255.255.0'/>"
@@ -31,7 +37,7 @@ network FanetT3Network
                 + "<interface hosts='MD4' address='10.20.0.14'  netmask='255.255.255.0'/>"
                 + "<interface hosts='HD1' address='10.20.0.99'  netmask='255.255.255.0'/>"
                 + "<interface hosts='ATT' address='10.20.0.200' netmask='255.255.255.0'/>"
-                + "</config>");
+                + "</config>"));
             @display("p=60,120;is=s");
         }
         routingTableRecorder: RoutingTableRecorder {
@@ -45,4 +51,27 @@ network FanetT3Network
         MD4: AodvRouter { @display("p=390,450;i=misc/drone"); }
         HD1: AodvRouter { @display("p=460,150;i=misc/drone"); }
         ATT: AodvRouter { @display("p=300,0;i=misc/node"); }
+    // Wireless-only network: nodes communicate over the radio medium, not NED
+    // links. `allowunconnected` permits the external `ethg` gates that appear ONLY
+    // when an emulation config sets numEthInterfaces>0 (emulation.ini); the M0/M1
+    // standalone configs add no such gates, so this has no effect on them.
+    connections allowunconnected:
+}
+
+//
+// Emulation variant: adds two boundary endpoint hosts (md1Ext, gcsExt) connected by
+// a simulated Ethernet link to the AODV gateway nodes MD1 (uav[0]) and GCS. The
+// endpoints carry real host/TAP traffic into the simulation (their eth[0] is set to
+// ExtUpperEthernetInterface in emulation.ini); MD1/GCS get a normal Ethernet
+// interface (eth[0]) here via the ethg++ connection and forward IP eth0<->wlan0.
+// The standalone FanetT3Network above is UNCHANGED (used by the M0/M1 configs).
+//
+network FanetT3EmuNetwork extends FanetT3Network
+{
+    submodules:
+        md1Ext: StandardHost { @display("p=60,150;i=device/pc"); }
+        gcsExt: StandardHost { @display("p=200,600;i=device/pc"); }
+    connections:
+        MD1.ethg++ <--> Eth100M <--> md1Ext.ethg++;
+        GCS.ethg++ <--> Eth100M <--> gcsExt.ethg++;
 }
