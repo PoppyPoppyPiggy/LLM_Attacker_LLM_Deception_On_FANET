@@ -10,20 +10,24 @@
 #   results/fanet_events.jsonl                      (per-flow observations)
 #
 # Usage: scripts/fanet_measure.sh <PROFILE> [run_id] [seed]
-#   PROFILE: N0|N1|N2|N3  (mapped to an existing config below)
+#   PROFILE: T3-M0-AODV | T3-M0-AODV-NO-HD1 | T3-M1-AODV-DVD  (an OMNeT config name)
+#
+# N-SERIES RETIRED (docs/audit/N_SERIES_RETIRED.md). This script used to accept N0..N3 and map
+# them onto configs, but the mapping was not a profile series: N3 was a literal placeholder
+# pointing at the same T3-M0-AODV config as N0, so two "profiles" were the same run. Pass the
+# OMNeT config name directly instead; the N aliases are refused.
 set -u
-PROFILE="${1:-N0}"; RUN_ID="${2:-R-${PROFILE}-D0-S00}"; SEED="${3:-0}"
+PROFILE="${1:-T3-M0-AODV}"; RUN_ID="${2:-R-${PROFILE}-S00}"; SEED="${3:-0}"
 REPO=/home/user/honeydrone
 FANET="$REPO/simulators/omnetpp/fanet"
 OUT="$REPO/results"; mkdir -p "$OUT"
 
-# profile -> config (all use real INET 802.11/AODV; synthetic UDP flows already defined)
+# config name is passed through verbatim — no profile aliasing
 case "$PROFILE" in
-  N0) CFG=T3-M0-AODV ;;          # static formation
-  N1) CFG=T3-M1-AODV-DVD ;;      # M1 mobility (ArduPilot trajectory replay -> link degrade/route repair)
-  N2) CFG=T3-M0-AODV-NO-HD1 ;;   # HD1 off-air (reduced connectivity) — stand-in for degraded profile
-  N3) CFG=T3-M0-AODV ;;          # placeholder until a partition profile config exists
-  *)  echo "unknown profile $PROFILE"; exit 2 ;;
+  T3-M0-AODV|T3-M0-AODV-NO-HD1|T3-M1-AODV-DVD) CFG="$PROFILE" ;;
+  N0|N1|N2|N3) echo "REFUSED: profile '$PROFILE' is retired (N3 was an alias of N0)." \
+                    "See docs/audit/N_SERIES_RETIRED.md. Pass an OMNeT config name." >&2; exit 2 ;;
+  *)  echo "unknown config $PROFILE"; exit 2 ;;
 esac
 
 cd "$FANET"

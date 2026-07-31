@@ -4,15 +4,17 @@
 VERIFICATION ONLY — it re-runs the EXISTING pipeline (mission_plane.gen-replay + opp_run)
 without changing it, and records what the network actually did. It answers:
 
-  * is the N0 loss real network loss, truncation at sim-time-limit, or an extraction artifact?
-  * do the N0..N3 profiles differ by more than seed noise?
+  * is the loss real network loss, truncation at sim-time-limit, or an extraction artifact?
   * which drop reasons does OMNeT actually report?
 
-Every profile replays the SAME omnet_mission_schedule.csv (same message_ids, sizes, send
-times) and the SAME sim-time-limit, so only the network condition varies.
+The N0..N3 profile comparison this script was written for is RETIRED
+(docs/audit/N_SERIES_RETIRED.md); only the STATIC condition is runnable now.
+
+Every run replays the SAME omnet_mission_schedule.csv (same message_ids, sizes, send times)
+and the SAME sim-time-limit, so only the seed varies.
 
 Out: results/mission_network_validation.csv   (scope=omnet_replay rows)
-Usage: mission_network_validate.py [--limits 12,20] [--seeds 7,11,23,...] [--profiles N0,N1,N2,N3]
+Usage: mission_network_validate.py [--limits 20] [--seeds 7,11,23,...] [--profiles STATIC]
 """
 import os, sys, csv, json, math, glob, subprocess, hashlib, collections, statistics as st
 
@@ -31,18 +33,11 @@ POS = {"MD1": (140, 150), "MD2": (300, 300), "MD3": (210, 450),
 RANGE_M = 250.0
 MISSION_NODES = list(POS)
 
-# Mobility overrides per profile — copied verbatim from scripts/mission_replay_pilot.sh
-PROFILE_NET = {
-    "N0": [],
-    "N1": ['*.MD3.mobility.typename = "LinearMobility"',
-           '*.MD3.mobility.speed = 8mps', '*.MD3.mobility.angle = 40deg'],
-    "N2": ['*.MD3.mobility.typename = "LinearMobility"',
-           '*.MD3.mobility.speed = 16mps', '*.MD3.mobility.angle = 40deg',
-           '*.MD4.mobility.typename = "LinearMobility"',
-           '*.MD4.mobility.speed = 14mps', '*.MD4.mobility.angle = 200deg'],
-    "N3": ['*.HD1.mobility.typename = "LinearMobility"',
-           '*.HD1.mobility.speed = 22mps', '*.HD1.mobility.angle = 70deg'],
-}
+# N-SERIES RETIRED — see docs/audit/N_SERIES_RETIRED.md. The mobility overrides that used to
+# live here are gone: N1 crossed no link threshold inside the measurement window at all, N3's
+# "partition" was actually a rewiring (HD1 gains MD4 before losing MD2), and the seed spread
+# exceeded every between-profile difference. Only the static condition remains.
+PROFILE_NET = {"STATIC": []}
 
 
 def hop_map():
@@ -124,14 +119,18 @@ def run_one(profile, seed, limit, env):
 
 
 def main():
-    args = dict(limits="12,20", seeds="7,11,23,31,37,41,43,47,53,59",
-                profiles="N0,N1,N2,N3")
+    args = dict(limits="20", seeds="7,11,23,31,37,41,43,47,53,59",
+                profiles="STATIC")
     for a in sys.argv[1:]:
         if a.startswith("--") and "=" in a:
             k, v = a[2:].split("=", 1); args[k] = v
     limits = [int(x) for x in args["limits"].split(",")]
     seeds = [int(x) for x in args["seeds"].split(",")]
     profiles = args["profiles"].split(",")
+    retired = [p for p in profiles if p not in PROFILE_NET]
+    if retired:
+        sys.exit(f"REFUSED: profile(s) {retired} are retired. "
+                 "See docs/audit/N_SERIES_RETIRED.md")
 
     os.makedirs(f"{W}/results", exist_ok=True)
     env = dict(os.environ)

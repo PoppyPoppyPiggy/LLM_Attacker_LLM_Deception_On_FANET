@@ -240,12 +240,16 @@ def extract_results(vec_csv, appmap_path, sched_csv, run_id, profile, seed, out_
           f"({dv/max(1,len(out))*100:.1f}%) -> {out_csv}")
 
 def profile_partition(profile, t_s):
-    """coarse partition_state annotation per profile phase (for N3 recovery metric)."""
-    if profile=="N3":
-        return "partitioned" if 8.0<=t_s<18.0 else "connected"
-    if profile=="N2":
-        return "loss" if 10.0<=t_s<15.0 else "connected"
-    return "connected"
+    """partition_state annotation — DISABLED (see docs/audit/N_SERIES_RETIRED.md).
+
+    This used to stamp "partitioned" on N3 rows for 8<=t<18s and "loss" on N2 rows for
+    10<=t<15s. Both were hardcoded per profile NAME and contradicted the actual geometry:
+    propagating the N3 mobility against communicationRange shows HD1 GAINS a link to MD4
+    at t=4s before losing MD2, so it is never partitioned. Emitting a state we have not
+    computed is worse than emitting none, so this returns "" until partition_state is
+    derived from node positions.
+    """
+    return ""
 
 if __name__=="__main__":
     cmd=sys.argv[1]

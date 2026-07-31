@@ -1,12 +1,26 @@
 #!/usr/bin/env bash
 # mission_replay_pilot.sh — Measurement-driven pilot. Replays ONE fixed Docker measurement
-# schedule (results/omnet_mission_schedule.csv) across N0..N3 x seeds in the verified OMNeT
+# schedule (results/omnet_mission_schedule.csv) across seeds in the verified OMNeT
 # AODV FANET, preserving message_id, then computes mission metrics per run.
 # Same measurement log for every network condition (so the network effect is isolated).
 #
-# Usage: mission_replay_pilot.sh "N0 N1 N2 N3" "7 11 23"
+#
+# N-SERIES RETIRED (docs/audit/N_SERIES_RETIRED.md): the mobility profiles never crossed a
+# link threshold inside the measurement window (N1: 0% of messages), and the replay is
+# airtime-dominated so the seed spread exceeded every between-profile difference. Only the
+# static condition remains; a profile argument other than STATIC is refused rather than
+# silently producing a differently-labelled copy of the same run.
+#
+# Usage: mission_replay_pilot.sh [STATIC] "7 11 23 31 37 41 43 47 53 59"
 set -u
-PROFILES="${1:-N0 N1 N2 N3}"; SEEDS="${2:-7 11 23}"
+PROFILES="${1:-STATIC}"; SEEDS="${2:-7 11 23 31 37 41 43 47 53 59}"
+for P in $PROFILES; do
+  case "$P" in
+    STATIC) ;;
+    N0|N1|N2|N3) echo "REFUSED: profile '$P' is retired. See docs/audit/N_SERIES_RETIRED.md" >&2; exit 2 ;;
+    *) echo "REFUSED: unknown profile '$P'" >&2; exit 2 ;;
+  esac
+done
 REPO=/home/user/honeydrone; FANET="$REPO/simulators/omnetpp/fanet"
 MP="$REPO/src/fanet_honeydrone/mission_plane.py"
 SCHED="$REPO/results/omnet_mission_schedule.csv"
@@ -18,20 +32,15 @@ cd "$FANET"
 
 python3 "$MP" gen-replay "$SCHED" "$W/apps.txt" "$W/appmap.json"
 
-profile_net() {
-  case "$1" in
-    N0) : ;;
-    N1) echo '*.MD3.mobility.typename = "LinearMobility"'; echo '*.MD3.mobility.speed = 8mps'; echo '*.MD3.mobility.angle = 40deg';;
-    N2) echo '*.MD3.mobility.typename = "LinearMobility"'; echo '*.MD3.mobility.speed = 16mps'; echo '*.MD3.mobility.angle = 40deg';
-        echo '*.MD4.mobility.typename = "LinearMobility"'; echo '*.MD4.mobility.speed = 14mps'; echo '*.MD4.mobility.angle = 200deg';;
-    N3) echo '*.HD1.mobility.typename = "LinearMobility"'; echo '*.HD1.mobility.speed = 22mps'; echo '*.HD1.mobility.angle = 70deg';;
-  esac
-}
+# Mobility overrides removed with the N series. Nodes keep the omnetpp.ini static formation.
+profile_net() { : ; }
 
 for P in $PROFILES; do
  for S in $SEEDS; do
   RUN="R-${P}-D0-S$(printf %02d "$S")"
-  { echo "[Config MISSION-$P]"; echo "sim-time-limit = 12s";
+  # 20s, not 12s: the schedule's last send is ~11.5s and 12s truncated in-flight packets
+  # (12s -> 20s recovered ~+0.05 PDR; nothing changes beyond 20s). See N_SERIES_RETIRED.md.
+  { echo "[Config MISSION-$P]"; echo "sim-time-limit = 20s";
     echo '*.scenarioManager.script = xml("<scenario/>")';
     profile_net "$P"; cat "$W/apps.txt"; } > "$W/run.ini"
   rm -f "$W/results/MISSION-$P-"*
