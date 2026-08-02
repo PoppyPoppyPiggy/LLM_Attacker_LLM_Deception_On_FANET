@@ -61,7 +61,7 @@ services:
     hostname: md1-companion
     depends_on: [md1-flight-controller]
     environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
-    volumes: [md1-serial:/sockets, ../overlay/swarm/params/md1.parm:/overlay/sysid.parm:ro]
+    volumes: [md1-serial:/sockets, ../overlay/swarm/params/md1.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3001:3000"]
     networks: [md1-backplane, bootstrap-mgmt]
   md1-simulator:
@@ -86,7 +86,7 @@ services:
     hostname: md2-companion
     depends_on: [md2-flight-controller]
     environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
-    volumes: [md2-serial:/sockets, ../overlay/swarm/params/md2.parm:/overlay/sysid.parm:ro]
+    volumes: [md2-serial:/sockets, ../overlay/swarm/params/md2.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3002:3000"]
     networks: [md2-backplane, bootstrap-mgmt]
   md2-simulator:
@@ -111,7 +111,7 @@ services:
     hostname: md3-companion
     depends_on: [md3-flight-controller]
     environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
-    volumes: [md3-serial:/sockets, ../overlay/swarm/params/md3.parm:/overlay/sysid.parm:ro]
+    volumes: [md3-serial:/sockets, ../overlay/swarm/params/md3.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3003:3000"]
     networks: [md3-backplane, bootstrap-mgmt]
   md3-simulator:
@@ -136,7 +136,7 @@ services:
     hostname: md4-companion
     depends_on: [md4-flight-controller]
     environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
-    volumes: [md4-serial:/sockets, ../overlay/swarm/params/md4.parm:/overlay/sysid.parm:ro]
+    volumes: [md4-serial:/sockets, ../overlay/swarm/params/md4.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3004:3000"]
     networks: [md4-backplane, bootstrap-mgmt]
   md4-simulator:
@@ -161,7 +161,7 @@ services:
     hostname: hd1-companion
     depends_on: [hd1-flight-controller]
     environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
-    volumes: [hd1-serial:/sockets, ../overlay/swarm/params/hd1.parm:/overlay/sysid.parm:ro]
+    volumes: [hd1-serial:/sockets, ../overlay/swarm/params/hd1.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3005:3000"]
     networks: [hd1-backplane, bootstrap-mgmt]
   hd1-simulator:

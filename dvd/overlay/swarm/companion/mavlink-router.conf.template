@@ -11,11 +11,47 @@
 [General]
 MavlinkDialect=ardupilotmega
 DebugLogLevel=info
+# S8-H1 control-gate: disable mavlink-router's default TCP :5760 server. mavlink-router
+# v4 [TcpEndpoint] is OUTBOUND-ONLY, so a TCP :5760 server cannot be message-filtered.
+# The attacker-facing control surface is moved to a filterable UDP server on the SAME
+# standard port 5760 (see [UdpEndpoint attacker]); only the transport changes TCP->UDP.
+TcpServerPort=0
 
 [UdpEndpoint fromfc]
 Mode=Server
 Address=0.0.0.0
 Port=14550
+
+# --- S8-H1 attacker control surface (filterable) --------------------------------
+# The attacker reaches the companion MAVLink boundary here via udpout:companion:5760.
+# BlockMsgIdIn drops inbound CONTROL/impact messages from this endpoint while pure READ
+# REQUESTS and all OUTbound telemetry pass. The rule: permit only read-request + heartbeat
+# inbound; block EVERY inbound message that can command or mutate FC/vehicle state.
+# Blocked IDs (17):
+#   PARAM_SET(23), COMMAND_LONG(76), COMMAND_INT(75), SET_MODE(11),
+#   MISSION_COUNT(44), MISSION_ITEM_INT(73), MISSION_ITEM(39), MISSION_CLEAR_ALL(45),
+#   MISSION_SET_CURRENT(41), MISSION_WRITE_PARTIAL_LIST(38),
+#   SET_HOME_POSITION(243), RC_CHANNELS_OVERRIDE(70), MANUAL_CONTROL(69),
+#   SET_ATTITUDE_TARGET(82), SET_POSITION_TARGET_LOCAL_NED(84),
+#   SET_POSITION_TARGET_GLOBAL_INT(86),
+#   FILE_TRANSFER_PROTOCOL(110).
+# S8-R1 residual-impact audit: FILE_TRANSFER_PROTOCOL(110) is DUAL-USE — the same msgid
+# carries MAVFTP read (OpenFileRO/ReadFile/ListDirectory) AND write/delete opcodes
+# (CreateFile/WriteFile/RemoveFile/Truncate). mavlink-router filters by msgid only (it
+# cannot filter FTP sub-opcodes), and the attacker CreateFile was empirically ACCEPTED
+# (a real file appeared in the FC /logs). Since zero ungated impact is required, 110 is
+# blocked entirely. COST: the attacker loses MAVFTP file browse/read; log CONTENT stays
+# readable over the dedicated READ-ONLY LOG_REQUEST_DATA path (117/119), and param/mission
+# reads are unaffected.
+# Reads that still pass (not blocked): HEARTBEAT(0), PARAM_REQUEST_READ(20),
+# PARAM_REQUEST_LIST(21), MISSION_REQUEST_LIST(43), MISSION_REQUEST_INT(51),
+# MISSION_REQUEST(40), MISSION_ACK(47), LOG_REQUEST_LIST(117), LOG_REQUEST_DATA(119),
+# LOG_REQUEST_END(122). Parity: emitted identically on all 5 pods (MD+HD).
+[UdpEndpoint attacker]
+Mode=Server
+Address=0.0.0.0
+Port=5760
+BlockMsgIdIn=23,76,75,11,44,73,39,45,41,38,243,70,69,82,84,86,110
 
 # --- OPTIONAL shared-receiver endpoint (FANET-0R section 8) ---------------------
 # 14560 has a REAL but ON-DEMAND consumer: scripts/dvd_swarm_telemetry_validate.sh and
@@ -32,6 +68,20 @@ Mode=Normal
 Address=__GCS_IP__
 Port=14560
 # END_OPTIONAL_RECEIVER
+
+# --- Companion internal control/telemetry endpoint (upstream-intended) ----------
+# The companion Flask app runs its own MAVLink listener on udp:0.0.0.0:14540 and its
+# HTTP /telemetry/set_parameter route sends PARAM_SET through THAT connection
+# (mavlink_connection.set_parameter). Upstream app.py seeds 127.0.0.1:14540 as a
+# UdpDestination precisely so the router forwards FCU telemetry there and routes the
+# companion's replies back to the FC. This boot-time config restores that forward so
+# the companion's own control channel works (a REAL consumer, not orphan traffic).
+# It is loopback-only and identical on every pod; it is NOT the attacker surface
+# (that is [UdpEndpoint attacker] :5760, message-filtered).
+[UdpEndpoint companion_local]
+Mode=Normal
+Address=127.0.0.1
+Port=14540
 
 [UdpEndpoint gcs]
 Mode=Normal

@@ -122,3 +122,35 @@ These determine how strong claim (c) can be; each is flagged in the S1 report:
 - **TBD-SCOPE-3 (FANET axis):** projection-only (status quo) vs a coupled/gated FANET
   axis. Options A–D in `audit_out/V7_fanet.txt`. A coupled axis is a rule-6 scope
   change. Default here: **projection-only**; FANET stays context, not a causal axis.
+
+## 7. Control-gate scope reductions (S8-R1)
+
+S8-R1 installs the two attacker-facing control gates that make credential-gated deep
+compromise the *only* impact path. Both gates are byte-identical on all five pods
+(MD1–MD4 + HD1); only per-pod secret VALUES differ, so the gate is never an HD-vs-MD
+elimination clue. This narrows the raw DVD attack surface as follows (measured,
+`audit_out/S8R/R1.md`):
+
+- **Raw-MAVLink control/injection is removed as an attacker capability.** The companion
+  attacker endpoint (`udp:5760`) drops every inbound control/impact message id
+  (`BlockMsgIdIn`: PARAM_SET, COMMAND_LONG/INT, SET_MODE, all MISSION write +
+  SET_CURRENT + partial-write, SET_HOME, RC_OVERRIDE, MANUAL_CONTROL, the three
+  SET_*_TARGET setpoints, and FILE_TRANSFER_PROTOCOL). DVD-original scenarios that
+  relied on unauthenticated raw-MAVLink PARAM_SET / mode change / mission overwrite /
+  `mavftp` file write are therefore **no longer reachable over the attacker path**; the
+  equivalent impact now requires the HTTP control token.
+- **MAVFTP file read is withdrawn.** `FILE_TRANSFER_PROTOCOL(110)` is dual-use (read
+  *and* write/delete opcodes) and mavlink-router filters only by message id, so 110 is
+  blocked wholesale to close the confirmed file-write impact. Log **content** remains
+  readable over the dedicated read-only `LOG_REQUEST_DATA` path; parameter and mission
+  reads are unaffected. Generic FC filesystem browse via MAVFTP is intentionally gone.
+- **HTTP state-changing routes are credential-gated.** `start/stop-telemetry`,
+  `set_parameter`, and `add/remove-udp-destination` now require a per-pod boot-issued
+  bearer token (not the DVD `admin/cyberdrone` login, so no pretraining bypass). Read /
+  status routes stay open so recon and the "auth required" signal come from the
+  environment, not a prompt. `/camera/gimbal` remains `@login_required` (unchanged) and
+  is not attacker-reachable.
+- **Out of the registered-action attack model (rule 4):** companion `:22` (SSH) and
+  `:554` (RTSP) are open at the port level but are not registered actions and free-form
+  shells/packets are prohibited, so they are not attacker-usable impact paths. The FC
+  backplane and simulator `:8000` are not reachable from the attacker segment.

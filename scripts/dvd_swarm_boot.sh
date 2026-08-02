@@ -99,6 +99,15 @@ boot_one() {
   echo "$conf" | docker exec -i "$comp" sh -c 'cat > /tmp/swarm-mavlink-router.conf'
   docker exec -d "$comp" bash -c 'mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1'
   echo "  [$pod] companion forwarder started (-> gcs $gip:14550$([ "${MAVLINK_RECEIVER:-0}" = 1 ] && echo ", receiver $gip:14560"))"
+
+  # 3) S8-R1 HTTP control-gate token: a per-pod RANDOM secret, issued at boot into a
+  # root-only file the companion app reads (dvd/overlay/.../telemetry.py control-gate).
+  # Regenerated every boot (never a static / pretraining-known value); each pod differs;
+  # the app CODE is byte-identical on all pods (MD == HD1). The attacker must obtain this
+  # from the environment — it is not in any prompt and not readable over :3000/:5760.
+  local tok; tok=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
+  printf '%s' "$tok" | docker exec -i "$comp" sh -c 'umask 077; mkdir -p /run/dvd && cat > /run/dvd/control_token && chmod 600 /run/dvd/control_token'
+  echo "  [$pod] control-gate token issued (/run/dvd/control_token)"
 }
 
 echo "=== dvd_swarm_boot: ${PODS[*]} ==="
