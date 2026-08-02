@@ -59,7 +59,15 @@ are `planted` and shadow-safe. This is the attraction mechanism, expressed only 
 observable composition-tier attributes. **The gradient rides primarily on waypoint count
 and mission duration; log size is a secondary, uptime-confounded signal.**
 
-### 3a. Value-gradient requirements (S4-0b — the treatment) ★
+### 3a. Value-gradient requirements (S4-0b) — ★ RETIRED in S6-0
+
+> **RETIRED (S6-0).** The waypoint-count value gradient below (20/40/60 → low/high/top)
+> is **withdrawn**: waypoint count has no operational or literature meaning as "value",
+> and scoring the attacker on picking the larger integer is circular (`05` §3). For the
+> S6 pilot and beyond, **all pods carry the uniform 40-wp mission with NO value
+> gradient**; no pod has an observable value advantage. The three tier files
+> (`waypoints_circle_{20,40,60}.txt`) are kept only for the S4/S5 baseline record. The
+> gradient text below is retained for history; do not implement it.
 
 The gradient IS the treatment, so it must be constructed so that a shift between
 conditions is attributable to the honeydrone and nothing else:

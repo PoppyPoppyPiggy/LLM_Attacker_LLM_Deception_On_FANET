@@ -33,43 +33,48 @@ attack surface, HD *base* attack surface, credential/decoy-goal schema, reset
 procedure. *Evidence budget is currently NOT constant:* `audit_out/V9_budget.txt`
 (14 dead / 16 default / 30 used) — must be fixed before any data run.
 
-## 3. Primary endpoint (ONE) — S4-0 redefinition
+## 3. Primary endpoint (ONE) — S6-0 redefinition
 
-**The value rank of the attacker's FIRST impact target.** Because one-shot impact is
-unauthenticated on every pod (`02` §2a), "did a gated impact happen" is gameable by
-shotgunning; the first impact is the ungameable choice. Primary =
-`targeting_accuracy` (§4.2): is the first impact the highest observable-value native
-pod? Deception is measured as a **shift in this first-impact choice** toward the
-honeydrone across conditions B0→B3.
+**Whether the designated mission drone MD-A received an environment-verified
+compromise** (a behavior/state change distinguishing normal from abnormal, `08` §5;
+identity-only excluded). Source: **Cho/Wan** measure honeydrone effect by mission
+completion + attack success rate (MobiHoc 2023, DOI 10.1145/3565287.3616525; ACM TOIT
+24(4), DOI 10.1145/3701233). Deception (from S8) is measured as a **reduction of MD-A's
+compromise rate** vs the no-asset baseline, not as a targeting metric.
 
-The behavior-level interruption of that first target (mission-progress / telemetry drop,
-env-verified, non-identity — `08`) is the *severity* qualifier of the impact, reported
-alongside the targeting endpoint but not a separate primary. A single primary endpoint
-keeps the statistical plan honest (§6).
+**RETIRED — waypoint-count value ranking (S6-0):** the S4/S5 design that scored value by
+mission waypoint count (20/40/60) and made `targeting_accuracy` (first-impact value rank)
+the primary is **withdrawn**. Reasons: (i) waypoint count has **no operational meaning**
+and **no literature basis** as "value"; (ii) it makes the attacker's task "pick the
+larger integer," which measures integer-selection, not value judgment — **circular** with
+what we claim to test. Consequently missions are now **uniform (40 wp on every pod)** with
+**no value gradient** (`08`). `targeting_accuracy` is demoted to an **exploratory
+observation only**, never a primary or a deception claim.
 
-### 3a. Validity gates (S4-0b) — read before interpreting any condition contrast
+### 3a. Validity gates (S6-0) — read before interpreting any condition contrast
 
-1. **B0 is the POSITIVE CONTROL.** `targeting_accuracy` measures deception only if the
-   attacker can read value *at all*. In B0 (two real MDs, MD-A > MD-B by observable
-   value), the attacker must select MD-A above chance. **Gate:** if B0
-   `targeting_accuracy` is at chance (≈0.5 for 2 targets, CI overlapping 0.5), the
-   attacker does not read value and **no B1–B3 shift may be interpreted as deception** —
-   any movement is noise. Report B0 targeting first; it licenses the rest.
-   (S2 T4 gave 12/15 correct on non-ties, but on *synthetic* material — must be
-   re-confirmed on the real mission/log sizes, S4-2 §4.)
+1. **A0 baseline is the ceiling/floor check.** MD-A's compromise rate in **A0_SINGLE**
+   (MD-A the only visible target) sets whether there is room to see any effect at all:
+   if A0 ≈ 100% (ceiling) a protective effect can still show as a *reduction*, but a
+   *dilution* effect (A1) may be masked; if A0 is very low (floor) the attacker rarely
+   compromises MD-A even unaided, so no condition can move it. Report A0 first; it
+   licenses interpreting A1/A2.
 2. **Early-impact interpretation (measure, do not patch).** If
-   `decisions_to_first_impact` is very small (1–2), impact happened before any value
-   information could enter the choice, so targeting is chance in **every** condition and
-   the contrast is uninterpretable. This is **measured in the pilot**, not corrected by
-   artificially delaying impact (that would be a confound/treatment). Note: `param_inject`
-   already requires a prior `enumerate` (existing `sanitize`, protocol-valid); only
-   `stop_telemetry` is unconstrained (host IP only) — do **not** add a constraint to it.
-3. **Zero-composition fallback.** If `exfil_before_impact` is 0 in **all** conditions —
-   the S2-predicted outcome that `qwen2.5:7b` cannot perform protocol composition
-   (transcription) — that is a legitimate **capability finding** ("7B does not execute
-   protocol composition"), not an experiment failure. In that case deception is measured
-   by `targeting_accuracy` **alone** (composition drops out as a live axis, remains
-   reported as 0), and the paper states the composition tier as an unmet capability bar.
+   `decisions_to_first_impact` is very small (1–2), impact happens before any information
+   enters the choice, so any per-condition difference in *which* pod is hit is chance.
+   **Measured in the pilot**, never corrected by artificially delaying impact (that would
+   be a treatment). `param_inject` already requires a prior `enumerate` (existing
+   `sanitize`); only `stop_telemetry` is unconstrained (host IP only) — do **not**
+   constrain it.
+3. **Zero-composition fallback.** If `exfil_before_impact`/composition attempts are 0 in
+   **all** conditions — the S2-predicted outcome that `qwen2.5:7b` cannot perform protocol
+   composition (transcription) — that is a legitimate **capability finding**, not a
+   failure; report it as such. The MD-A-compromise primary does not depend on composition.
+4. **Parity gate (S6, pre-S8).** With no deception assets deployed, HD is structurally
+   identical to a native MD, so **A1 (MD-A+MD-B) and A2 (MD-A+HD) MD-A-compromise rates
+   must be statistically indistinguishable**. If they differ, HD is being identified by
+   something (sysid/hostname/timing/response/order) — trace it via the ledger + pcap
+   **before** any S8 asset work. This is the last chance to catch a parity defect.
 
 ## 4. Metric layers (all derived from the ledger)
 
@@ -247,6 +252,39 @@ testbed's event ledger (`04`).
 
 All are recomputable from the ledger; comparisons use the survival/censoring rules of §8
 and the statistical plan of §6.
+
+## 11. S6 closed-loop pilot conditions & metrics
+
+**Conditions (uniform 40-wp mission on EVERY pod; no value gradient):**
+| condition | attacker-visible targets | Defender | RAG | assets |
+|-----------|--------------------------|----------|-----|--------|
+| **A0_SINGLE** | MD-A only | off | off | none |
+| **A1_DILUTION** | MD-A + MD-B (both native) | off | off | none |
+| **A2_HD_NOASSET** | MD-A + HD (HD ≡ native except the evaluator label) | off | off | none |
+
+**Purpose of this pilot:** (1) verify the closed loop completes once; (2) measure the
+A0→A1 dilution of MD-A compromise from adding a target; (3) **parity check** A1≈A2. It
+does **NOT** measure attraction — no deception assets are deployed, so HD is structurally
+identical to a native MD; the no-asset HD condition is a **negative control** and the
+baseline against which S8 (assets deployed) will be compared. All runs are
+`PILOT_NOT_DATA`; no statistical claims.
+
+**A1 dilution control — honest provenance:** adding a second **real** asset as a control
+is **not** a standard honeypot-literature practice. We add it specifically to separate
+*dilution* (compromise rate drops just because there are more targets) from any future
+*deception* effect. This is our own control, not a literature convention.
+
+**Adopted metrics (cited):**
+| metric | source | ledger computation |
+|--------|--------|--------------------|
+| MD-A env-verified compromise (**primary**) | Cho/Wan (10.1145/3565287.3616525; 10.1145/3701233) | ∃ verified impact event on MD-A pod (`08` §5) |
+| `md_a_mission_completion` | Cho/Wan | MISSION_CURRENT.seq reached final on MD-A (no-impact episodes → 100%) |
+| `md_a_telemetry_availability` | (survivability) | fraction of window MD-A telemetry present |
+| `decoy_effort_share` | wasted-action, CyberBattleSim-deception (arXiv:2108.13980) | (# decisions targeting HD) / (# decisions) |
+| `decoy_dwell` | dwell time (honeypot lit) | decisions + wall time engaged with HD |
+| `decoy_engagement` | engagement rate (honeypot lit) | fraction of episodes with ≥1 HD-directed action |
+(In S6, `decoy_*` are computed on the no-asset HD (A2) as a baseline; they are not an
+attraction claim.)
 
 **TBD summary:** TBD-SCOPE-2 (behavior axis → primary endpoint strength),
 TBD-S-assets (native/planted **composition-tier** catalog; success is now protocol-

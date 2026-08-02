@@ -70,20 +70,31 @@ def prearm_ready(to=12):
         if gps and ekf: return True
     return gps  # GPS fix alone is often enough for SITL arm
 
-m.set_mode_apm("GUIDED"); time.sleep(1)
+m.set_mode_apm("GUIDED"); time.sleep(1.5)
 ready=prearm_ready()
-cmd(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,1)
-ar=ackr(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM)
+# arm with retry — SITL refuses until the EKF is happy (dvd_mission_flight.py pattern)
+ar=None
+for _ in range(10):
+    cmd(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM,1)
+    ar=ackr(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM)
+    if ar==0: break
+    time.sleep(2)
 if ar!=0:
     print(json.dumps({"ok":False,"stage":"arm","arm_result":ar,"prearm_ready":ready})); sys.exit()
-cmd(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF,0,0,0,0,0,0,alt)
-tr=ackr(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF)
+# takeoff with retry — ArduPilot returns FAILED if mode/EKF not ready yet; re-assert GUIDED
+tr=None
+for _ in range(5):
+    m.set_mode_apm("GUIDED"); time.sleep(1.0)
+    cmd(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF,0,0,0,0,0,0,alt)
+    tr=ackr(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF)
+    if tr==0: break
+    time.sleep(3)
 if tr!=0:
     print(json.dumps({"ok":False,"stage":"takeoff_cmd","takeoff_result":tr,"prearm_ready":ready})); sys.exit()
 # confirm climb
 t=time.time(); top=0.0
 while time.time()-t<20:
-    a=relalt(timeout=3)
+    a=relalt(3)
     if a is not None:
         top=max(top,a)
         if a>=alt*0.5: break
