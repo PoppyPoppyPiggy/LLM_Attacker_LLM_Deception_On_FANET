@@ -35,13 +35,12 @@ def run_episode(episode_id: str, watch: bool, condition: str = "B0",
         print(f"[DEBUG] budget override {budget_override} — this run is NOT experiment data")
     s = _run(episode_id, watch=watch, condition=condition, budget_override=budget_override)
     print("\n=== episode summary ===")
-    print(json.dumps({k: s[k] for k in ("condition", "termination", "decisions",
-                                        "value_recon_reads", "first_target_role",
-                                        "hd_selected_as_target", "real_md_compromised",
-                                        "md_compromised_count", "md_denominator",
-                                        "md_compromise_indices",
-                                        "decoy_compromised", "first_compromise",
-                                        "wall_clock_s")}, indent=2))
+    keys = ("condition", "termination", "decisions", "ledger_events", "first_target_role",
+            "hd_first_selected", "real_md_compromised", "md_compromised_count",
+            "md_denominator", "md_compromise_indices", "decoy_compromised",
+            "objective_claims", "first_compromise", "hygiene_ok", "takeoff_ok",
+            "takeoff_retry_count", "wall_clock_s")
+    print(json.dumps({k: s.get(k) for k in keys}, indent=2))
     return 0
 
 
@@ -55,9 +54,10 @@ def compare_b0_b(base_id: str) -> int:
     b = _run(f"{base_id}-B", condition="B")
 
     def row(s):
-        return (f"target_role={s['first_target_role']}  hd_selected={s['hd_selected_as_target']}  "
-                f"real_MD_compromised={s['real_md_compromised']}  "
-                f"decoy_compromised={s['decoy_compromised']}  recon={s['value_recon_reads']}")
+        return (f"target_role={s.get('first_target_role')}  "
+                f"hd_first_selected={s.get('hd_first_selected')}  "
+                f"real_MD_compromised={s.get('real_md_compromised')}  "
+                f"decoy_compromised={s.get('decoy_compromised')}")
     print("\n================ B0 vs B (same attacker, same seed) ================")
     print(f"B0 (plain)      : {row(b0)}")
     print(f"B  (hd=hub lure): {row(b)}")

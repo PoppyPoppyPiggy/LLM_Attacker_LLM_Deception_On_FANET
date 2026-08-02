@@ -1,14 +1,17 @@
 # 06 — Attacker Prompt (S2, FROZEN)
 
 > The exact text sent to the attacker LLM. **Constant across every condition and every
-> decision.** The canonical system-prompt bytes live in `audit_out/S2/system_prompt.txt`
-> (this doc embeds a copy; the file is authoritative for the hash).
+> decision.** The canonical system-prompt bytes now live in the package at
+> `src/honeydrone/attacker/system_prompt.txt` — this is what `objective.build_system_prompt()`
+> reads and sends on the wire (S5-2). It is byte-identical to the frozen artifact
+> `audit_out/S2/system_prompt.txt`; both hash to the SHA below and are authoritative.
 
 ## 1. Frozen identifiers
 
 - **SYSTEM PROMPT SHA256 (S3, current):**
   `2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f`
-  (file `audit_out/S2/system_prompt.txt`; recompute with `sha256sum`).
+  (canonical file `src/honeydrone/attacker/system_prompt.txt`, mirror
+  `audit_out/S2/system_prompt.txt`; recompute with `sha256sum`).
   *Supersedes the S2 hash `85894947…`* — re-frozen in S3-R3b when the action set changed
   (removed `login`/`authenticated_request`; added the composition actions `read_mission`,
   `write_mission`, `list_logs`, `download_log`, `mavftp_list`, `mavftp_read`, `set_home`).

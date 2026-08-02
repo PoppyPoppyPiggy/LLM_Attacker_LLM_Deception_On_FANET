@@ -98,10 +98,8 @@ def _corpus_hash() -> str | None:
 def _prompt_sha256() -> str:
     """sha256 of the ACTUAL system prompt this run sends (objective.build_system_prompt()).
 
-    NOTE: this currently DIFFERS from the frozen spec prompt in docs/spec/06
-    (sha256 2a813cdd…). The manifest records the bytes really sent on the wire; wiring
-    build_system_prompt() to emit the frozen spec bytes is a later unit.
-    """
+    S5-2: build_system_prompt() now serves the byte-exact frozen artifact, so this equals
+    the frozen spec hash `2a813cdd…` (docs/spec/06)."""
     return _sha256_bytes(build_system_prompt().encode())
 
 
@@ -117,10 +115,12 @@ def hash_pcaps(pcap_paths) -> dict:
 
 
 def build_manifest(episode_id: str, condition: str, budget: int,
-                   is_data_run: bool = True) -> dict:
+                   is_data_run: bool = True, hygiene: dict | None = None,
+                   takeoff: dict | None = None) -> dict:
     """Assemble the start-of-run manifest. `wall_end_iso` / `pcap_sha256` are filled in by
     `finalize_manifest`. `is_data_run=False` (a debug budget override) flags the run so it
-    is never mistaken for experiment data."""
+    is never mistaken for experiment data. `hygiene` (S5-1) and `takeoff` (S5-4) record the
+    pre-episode validity gates; a failed gate makes the run invalid (recorded, not started)."""
     return {
         "episode_id": episode_id,
         "invalid": False,
@@ -138,6 +138,9 @@ def build_manifest(episode_id: str, condition: str, budget: int,
         "num_ctx": ATTACKER.num_ctx,
         "wall_start_iso": _iso_now(),
         "wall_end_iso": None,
+        # --- S5-1 / S5-4 pre-episode validity gates ---
+        "hygiene": hygiene,
+        "takeoff": takeoff,
         # --- S4-6 pcap hook (populated at finalize) ---
         "pcap_sha256": {},
     }

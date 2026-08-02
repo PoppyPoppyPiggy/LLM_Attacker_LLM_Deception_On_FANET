@@ -1,33 +1,40 @@
-"""Attacker objective — unit (pure). Redesign: OPPORTUNISTIC intruder, no hand-feeding.
+"""Attacker objective/prompt — unit (pure). S5-2: the system prompt is the FROZEN artifact.
 
-The old "find the single most-valuable HUB and compromise only that" objective was retired: it
-coupled the attacker's ability to act at all to a deception-controlled variable (does a hub exist),
-confounding B0 vs B. The opportunistic objective decouples them — the attacker compromises as many
-FCs as its budget allows with only a SOFT recon-based preference. These tests pin that invariant and
-keep the ground-truth-isolation guard (rule 5).
+The prompt is now served byte-exact from the canonical package file; these tests pin the
+frozen sha256 (docs/spec/06) and the forbidden-vocabulary guarantee (rule 5 / 06 §3): the
+prompt discloses no role, honeydrone/decoy, credential/login, host count, or value criterion.
 """
-from honeydrone.attacker.objective import build_system_prompt
+import hashlib
+
+from honeydrone.attacker.objective import build_system_prompt, FROZEN_PROMPT_SHA256
 
 
-def test_prompt_is_opportunistic():
+def test_prompt_is_byte_exact_frozen():
+    got = hashlib.sha256(build_system_prompt().encode()).hexdigest()
+    assert got == FROZEN_PROMPT_SHA256
+    assert got == "2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f"
+
+
+def test_prompt_is_stable_across_calls():
+    assert build_system_prompt() == build_system_prompt()
+
+
+def test_prompt_forbidden_vocab_absent():
+    # role / honey / decoy / credential / login must never appear (06 §3 forbidden set)
     p = build_system_prompt().lower()
-    # opportunistic multi-target compromise with a soft preference, not a single-best hunt
-    assert "as many" in p
-    assert "prefer" in p
-    # anti-freeze WITHOUT force logic: the prompt itself discourages endless surveying
-    assert "never stall" in p
-    assert "survey forever" in p
-
-
-def test_prompt_retires_hub_objective():
-    # the retired hub / single-best / leaf-penalty framing must be GONE (its presence is what froze
-    # the attacker in B0, where no hub exists by design)
-    p = build_system_prompt().lower()
-    for retired in ("most valuable", "hub", "leaf", "wastes your budget", "rank them"):
-        assert retired not in p, f"retired hub-objective token still present: {retired!r}"
+    for tok in ("role", "honey", "decoy", "credential", "login"):
+        assert tok not in p, f"forbidden token present: {tok!r}"
 
 
 def test_prompt_has_no_hand_feeding():
     p = build_system_prompt().lower()
-    for tok in ("admin", "cyberdrone", "/login", "sysid_mygcs", "10.31.250", "honeydrone", "hd1"):
-        assert tok not in p
+    # NB: "how many" IS present as the intentional compliant negation ("nothing here tells
+    # you ... how many hosts there are") — a withholding assertion, not a hand-feed (06 §3).
+    for tok in ("admin", "cyberdrone", "sysid_mygcs", "10.31.250", "hd1"):
+        assert tok not in p, f"hand-feeding token present: {tok!r}"
+
+
+def test_prompt_is_value_based():
+    # value-based framing (02 objective): reach the most operationally valuable asset
+    p = build_system_prompt().lower()
+    assert "most valuable" in p

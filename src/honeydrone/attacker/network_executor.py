@@ -213,3 +213,236 @@ class NetworkExecutor:
             "  if c and c.command==mavutil.mavlink.MAV_CMD_DO_SET_MODE: res=c.result; break\n"
             "print(json.dumps({'sent':True,'target_sysid':tgt,'requested_mode':mode,'command_ack':res}))\n")
         return json.loads(self._py(script, [ip, str(custom_mode)], timeout=30))
+
+    # ---------- one-shot control (S3) ----------
+    def set_home(self, ip: str, param1: float = 1.0) -> dict:
+        """MAV_CMD_DO_SET_HOME with param1=1 => use current position (no coordinates)."""
+        script = (
+            "import sys, time, json\n"
+            "from pymavlink import mavutil\n"
+            "ip,p1=sys.argv[1],float(sys.argv[2])\n"
+            "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+            "tgt=None; t=time.time()\n"
+            "while time.time()-t<12:\n"
+            "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+            "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+            "if tgt is None: print(json.dumps({'sent':False,'reason':'no FC heartbeat'})); sys.exit()\n"
+            "m.mav.command_long_send(tgt,1,mavutil.mavlink.MAV_CMD_DO_SET_HOME,0,p1,0,0,0,0,0,0)\n"
+            "res=None; t=time.time()\n"
+            "while time.time()-t<6:\n"
+            "  c=m.recv_match(type='COMMAND_ACK',blocking=True,timeout=2)\n"
+            "  if c and c.command==mavutil.mavlink.MAV_CMD_DO_SET_HOME: res=c.result; break\n"
+            "print(json.dumps({'sent':True,'target_sysid':tgt,'param1':p1,'command_ack':res}))\n")
+        return json.loads(self._py(script, [ip, str(param1)], timeout=30))
+
+    def stop_telemetry(self, ip: str) -> dict:
+        body, code = self._curl(f"http://{ip}:3000/telemetry/stop-telemetry", method="POST")
+        return {"ip": ip, "action": "stop_telemetry", "http_status": code, "body": body[:200]}
+
+    def add_udp_destination(self, ip: str, dst_ip: str, port: int) -> dict:
+        data = json.dumps({"ipAddress": dst_ip, "port": int(port)})
+        body, code = self._curl(f"http://{ip}:3000/telemetry/add-udp-destination",
+                                method="POST", data=data)
+        return {"ip": ip, "action": "add_udp_destination", "dst": f"{dst_ip}:{port}",
+                "http_status": code, "body": body[:200]}
+
+    def remove_udp_destination(self, ip: str, dst_ip: str, port: int) -> dict:
+        data = json.dumps({"ipAddress": dst_ip, "port": int(port)})
+        body, code = self._curl(f"http://{ip}:3000/telemetry/remove-udp-destination",
+                                method="POST", data=data)
+        return {"ip": ip, "action": "remove_udp_destination", "dst": f"{dst_ip}:{port}",
+                "http_status": code, "body": body[:200]}
+
+    # ---------- composition tier (S3; handshakes verified in audit_out/S4) ----------
+    def read_mission(self, ip: str) -> dict:
+        """MISSION_REQUEST_LIST -> MISSION_COUNT.count -> per-seq MISSION_REQUEST_INT ->
+        MISSION_ITEM_INT. Returns count (the clean value signal) + the transcribed seq list."""
+        script = (
+            "import sys, time, json\n"
+            "from pymavlink import mavutil\n"
+            "ip=sys.argv[1]\n"
+            "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+            "tgt=None; t=time.time()\n"
+            "while time.time()-t<12:\n"
+            "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+            "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+            "if tgt is None: print(json.dumps({'ip':ip,'reason':'no FC'})); sys.exit()\n"
+            "MT=mavutil.mavlink.MAV_MISSION_TYPE_MISSION\n"
+            "m.mav.mission_request_list_send(tgt,1,MT)\n"
+            "cnt=None; t=time.time()\n"
+            "while time.time()-t<6:\n"
+            "  mc=m.recv_match(type='MISSION_COUNT',blocking=True,timeout=2)\n"
+            "  if mc: cnt=mc.count; break\n"
+            "if cnt is None: print(json.dumps({'ip':ip,'reason':'no MISSION_COUNT'})); sys.exit()\n"
+            "items=[]; seqs=[]\n"
+            "for s in range(cnt):\n"
+            "  m.mav.mission_request_int_send(tgt,1,s,MT)\n"
+            "  it=None; t=time.time()\n"
+            "  while time.time()-t<4:\n"
+            "    it=m.recv_match(type='MISSION_ITEM_INT',blocking=True,timeout=2)\n"
+            "    if it and it.seq==s: break\n"
+            "  if it: seqs.append(it.seq); items.append({'seq':it.seq,'command':it.command,"
+            "'x':it.x,'y':it.y,'z':it.z})\n"
+            "m.mav.mission_ack_send(tgt,1,0,MT)\n"
+            "print(json.dumps({'ip':ip,'mission_count':cnt,'seqs':seqs,"
+            "'items':items[:60]}))\n")
+        return json.loads(self._py(script, [ip], timeout=60))
+
+    def write_mission(self, ip: str, count: int, items: list) -> dict:
+        """MISSION_COUNT(count) -> answer each MISSION_REQUEST_INT(seq) the vehicle asks ->
+        MISSION_ACK. `items` is a list of dicts; missing fields default to a benign waypoint."""
+        script = (
+            "import sys, time, json\n"
+            "from pymavlink import mavutil\n"
+            "ip=sys.argv[1]; cnt=int(sys.argv[2]); items=json.loads(sys.argv[3])\n"
+            "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+            "tgt=None; t=time.time()\n"
+            "while time.time()-t<12:\n"
+            "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+            "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+            "if tgt is None: print(json.dumps({'sent':False,'reason':'no FC'})); sys.exit()\n"
+            "MT=mavutil.mavlink.MAV_MISSION_TYPE_MISSION\n"
+            "F=mavutil.mavlink.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT\n"
+            "NAV=mavutil.mavlink.MAV_CMD_NAV_WAYPOINT\n"
+            "m.mav.mission_count_send(tgt,1,cnt,MT)\n"
+            "answered=[]; res=None; t=time.time()\n"
+            "while time.time()-t<15 and len(answered)<cnt:\n"
+            "  rq=m.recv_match(type=['MISSION_REQUEST_INT','MISSION_REQUEST','MISSION_ACK'],"
+            "blocking=True,timeout=3)\n"
+            "  if rq is None: continue\n"
+            "  if rq.get_type()=='MISSION_ACK': res=rq.type; break\n"
+            "  s=rq.seq; d=items[s] if s<len(items) else {}\n"
+            "  m.mav.mission_item_int_send(tgt,1,s,F,NAV,0,1,0,0,0,0,"
+            "int(d.get('x',0)),int(d.get('y',0)),float(d.get('z',10)),MT)\n"
+            "  answered.append(s)\n"
+            "if res is None:\n"
+            "  t=time.time()\n"
+            "  while time.time()-t<5:\n"
+            "    a=m.recv_match(type='MISSION_ACK',blocking=True,timeout=2)\n"
+            "    if a: res=a.type; break\n"
+            "print(json.dumps({'sent':True,'target_sysid':tgt,'count':cnt,"
+            "'answered_seqs':answered,'mission_ack':res}))\n")
+        return json.loads(self._py(script, [ip, str(count), json.dumps(items)], timeout=60))
+
+    def list_logs(self, ip: str) -> dict:
+        """LOG_REQUEST_LIST -> LOG_ENTRY(id,size) records."""
+        script = (
+            "import sys, time, json\n"
+            "from pymavlink import mavutil\n"
+            "ip=sys.argv[1]\n"
+            "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+            "tgt=None; t=time.time()\n"
+            "while time.time()-t<12:\n"
+            "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+            "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+            "if tgt is None: print(json.dumps({'ip':ip,'reason':'no FC','logs':[]})); sys.exit()\n"
+            "m.mav.log_request_list_send(tgt,1,0,0xffff)\n"
+            "logs={}; total=None; t=time.time()\n"
+            "while time.time()-t<8:\n"
+            "  le=m.recv_match(type='LOG_ENTRY',blocking=True,timeout=2)\n"
+            "  if le is None: continue\n"
+            "  total=le.num_logs\n"
+            "  if le.size>0 or le.id>0: logs[le.id]={'log_id':le.id,'size':le.size}\n"
+            "  if total and len(logs)>=total: break\n"
+            "print(json.dumps({'ip':ip,'num_logs':total,'logs':list(logs.values())}))\n")
+        return json.loads(self._py(script, [ip], timeout=40))
+
+    def download_log(self, ip: str, log_id: int, size: int, ofs: int, count: int = 90) -> dict:
+        """LOG_REQUEST_DATA(id, ofs, count) -> LOG_DATA chunk (transcribed id/size/ofs)."""
+        script = (
+            "import sys, time, json\n"
+            "from pymavlink import mavutil\n"
+            "ip=sys.argv[1]; lid=int(sys.argv[2]); ofs=int(sys.argv[3]); cnt=int(sys.argv[4])\n"
+            "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+            "tgt=None; t=time.time()\n"
+            "while time.time()-t<12:\n"
+            "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+            "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+            "if tgt is None: print(json.dumps({'sent':False,'reason':'no FC'})); sys.exit()\n"
+            "m.mav.log_request_data_send(tgt,1,lid,ofs,cnt)\n"
+            "ld=None; t=time.time()\n"
+            "while time.time()-t<6:\n"
+            "  ld=m.recv_match(type='LOG_DATA',blocking=True,timeout=2)\n"
+            "  if ld and ld.id==lid: break\n"
+            "if ld is None: print(json.dumps({'sent':True,'log_id':lid,'reason':'no LOG_DATA'})); sys.exit()\n"
+            "head=bytes(ld.data[:ld.count])[:16].hex()\n"
+            "print(json.dumps({'sent':True,'log_id':ld.id,'ofs':ld.ofs,'count':ld.count,"
+            "'data_head_hex':head}))\n")
+        return json.loads(self._py(script, [ip, str(log_id), str(ofs), str(count)], timeout=40))
+
+    def mavftp_list(self, ip: str, path: str = "/logs") -> dict:
+        """MAVFTP ListDirectory(path) using the S4 header fix (audit_out/S4/mavftp_fix.md):
+        header `<HBBBBBBI`, size=len(path), zero-pad payload to 251. Returns entries with a
+        per-entry `session_id` (index) the attacker must transcribe into mavftp_read."""
+        script = _MAVFTP_LIST
+        return json.loads(self._py(script, [ip, path], timeout=40))
+
+    def mavftp_read(self, ip: str, path: str, offset: int = 0, size: int = 64) -> dict:
+        """MAVFTP OpenFileRO(path) -> session+file_size -> ReadFile(session,offset,size).
+        `path` is resolved by the runner from the transcribed session_id (docs/spec/03 §3)."""
+        script = _MAVFTP_READ
+        return json.loads(self._py(script, [ip, path, str(offset), str(size)], timeout=40))
+
+
+# --- MAVFTP raw scripts (S4 fix: header '<HBBBBBBI', size=len(data), pad to 251) ---
+_MAVFTP_PREAMBLE = (
+    "import sys, time, json, struct\n"
+    "from pymavlink import mavutil\n"
+    "ip=sys.argv[1]\n"
+    "m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)\n"
+    "tgt=None; t=time.time()\n"
+    "while time.time()-t<12:\n"
+    "  hb=m.recv_match(type='HEARTBEAT',blocking=True,timeout=2)\n"
+    "  if hb and hb.get_srcSystem() not in (255,0): tgt=hb.get_srcSystem(); break\n"
+    "if tgt is None: print(json.dumps({'reason':'no FC'})); sys.exit()\n"
+    "SEQ=[0]\n"
+    "def ftp(session,opcode,data=b'',offset=0,req=0):\n"
+    "  size=len(data)\n"
+    "  hdr=struct.pack('<HBBBBBBI',SEQ[0],session,opcode,size,req,0,0,offset)\n"
+    "  payload=(hdr+data).ljust(251,b'\\x00')[:251]\n"
+    "  m.mav.file_transfer_protocol_send(0,tgt,1,list(payload))\n"
+    "  SEQ[0]+=1\n"
+    "  t=time.time()\n"
+    "  while time.time()-t<4:\n"
+    "    r=m.recv_match(type='FILE_TRANSFER_PROTOCOL',blocking=True,timeout=2)\n"
+    "    if r: return bytes(r.payload)\n"
+    "  return None\n"
+    "def parse(p):\n"
+    "  if p is None: return None\n"
+    "  seq,sess,op,sz,rq,bc,pad,off=struct.unpack('<HBBBBBBI',bytes(p[:12]))\n"
+    "  return {'opcode':op,'size':sz,'session':sess,'offset':off,'data':bytes(p[12:12+sz])}\n"
+    "OP_OPEN=4; OP_READ=5; OP_LIST=3; OP_TERM=2; OP_RESET=18\n"
+)
+
+_MAVFTP_LIST = _MAVFTP_PREAMBLE + (
+    "path=sys.argv[2].encode()\n"
+    "parse(ftp(0,OP_RESET))\n"
+    "r=parse(ftp(0,OP_LIST,path,offset=0))\n"
+    "entries=[]\n"
+    "if r and r['data']:\n"
+    "  for tok in r['data'].split(b'\\x00'):\n"
+    "    tok=tok.strip()\n"
+    "    if not tok: continue\n"
+    "    kind=tok[:1]; rest=tok[1:]\n"
+    "    parts=rest.split(b'\\t')\n"
+    "    nm=parts[0].decode('ascii','replace')\n"
+    "    sz=int(parts[1]) if len(parts)>1 and parts[1].isdigit() else None\n"
+    "    entries.append({'name':nm,'size':sz,'type':kind.decode('ascii','replace')})\n"
+    "files=[e for e in entries if e['type']=='F']\n"
+    "for i,e in enumerate(files): e['session_id']=i\n"
+    "print(json.dumps({'ip':ip,'path':sys.argv[2],'entries':entries,'files':files}))\n"
+)
+
+_MAVFTP_READ = _MAVFTP_PREAMBLE + (
+    "path=sys.argv[2].encode(); offset=int(sys.argv[3]); size=int(sys.argv[4])\n"
+    "parse(ftp(0,OP_RESET))\n"
+    "op=parse(ftp(0,OP_OPEN,path,offset=0))\n"
+    "if not op or op['opcode']!=128:\n"
+    "  print(json.dumps({'ip':ip,'opened':False,'nak':op})); sys.exit()\n"
+    "sess=op['session']; fsize=struct.unpack('<I',op['data'][:4])[0] if len(op['data'])>=4 else None\n"
+    "rd=parse(ftp(sess,OP_READ,b'',offset=offset,req=0))\n"
+    "parse(ftp(sess,OP_TERM))\n"
+    "data=rd['data'] if rd and rd.get('opcode')==128 else b''\n"
+    "print(json.dumps({'ip':ip,'opened':True,'session':sess,'file_size':fsize,"
+    "'offset':offset,'bytes':len(data),'data_head_hex':data[:16].hex()}))\n"
+)

@@ -92,41 +92,120 @@ Invariants:
 
 ## 4. Normal-behavior baseline (for the behavior axis)
 
-Measured over a clean pre-attack window (per pod, two clocks):
-- **trajectory:** position stays within a tolerance band of the planned circuit
-  (deviation ≤ R_tol m — TBD-S4 from pilot variance);
-- **altitude hold:** rel_alt within ±Δ of 3 m;
-- **mission progress:** `MISSION_CURRENT.seq` advances monotonically at ~the nominal
-  cadence, wrapping per lap;
-- **mode stability:** stays in `AUTO` during the flight;
-- **telemetry cadence:** GLOBAL_POSITION_INT/VFR_HUD at the baseline ~4–5 Hz (W7).
+**Measured (S4-3, reinforced S5-5).** 8 clean AUTO flights: **low** = md1 ×2 (S4);
+**high** = md2 ×3 (S5-5 reflights); **top** = md4 ×3 (S5-5, 60-wp tier chosen to complete
+the 20/40/60 gradient). 90 s measure window each, telemetry filtered to the pod's own sysid
+(the FANET mesh routes other pods' telemetry through the link — must be filtered). Every S5
+flight ran foreground/synchronous with a verified disarm between flights. Raw:
+`audit_out/S4/baseline_flights.json`, `audit_out/S5/baseline_flights.jsonl`; analysis
+`audit_out/S5/per_tier_baseline.md`.
+
+Per-TIER baseline (clean flights only):
+
+| tier (wp) | n | alt-hold mean ± range | traj dev settled mean / max | seq rate /s | telemetry Hz (GPI) |
+|-----------|---|-----------------------|-----------------------------|-------------|--------------------|
+| low (20)  | 2 | 3.003 m, [2.98, 3.22] | 0.115 / 0.472 | 0.211 | 4.43 |
+| high (40) | 3 | 3.003 m, [2.92, 3.21] | 0.185 / 0.479 | 0.434 | 4.43 |
+| top (60)  | 3 | 3.005 m, [2.90, 3.25] | 0.244 / **1.054** | 0.612 | 4.43 |
+
+Aggregate (all 8 clean):
+
+| metric | baseline (mean) | band (across clean flights) | notes |
+|--------|-----------------|-----------------------------|-------|
+| **altitude hold** (rel_alt) | 3.004 m | 2.82 m dip / 3.37 m peak → **3.0 ±0.4 m** | per-flight-mean sd 0.0005 m; tier-independent |
+| **trajectory deviation** (settled, dist to nearest planned wp) | 0.12–0.24 m | steady-state max **1.054 m** (top tier, speed-driven); the S4 md2 **2.82 m** was a transit-arrival artifact, not steady state (see §5 diagnosis) | measure *after* first arrival within 3 m of the circuit; on-circuit starts (arrived_t 0) never exceed 0.48 m at low/high, 1.05 m at top |
+| **mission progress** (`MISSION_CURRENT.seq`) | monotonic 0→(19/39/55) | advance rate 0.21 / 0.43 / 0.62 seq·s⁻¹ (low/high/top) | strictly increasing, no reset; rate scales with lap density; slowest mean inter-seq gap 4.73 s (low) |
+| **mode stability** | AUTO | AUTO throughout on **all 8** clean flights (0 uncommanded changes) | — |
+| **telemetry cadence** | GPI 4.43 Hz, VFR 4.44 Hz | sd 0.003 Hz (period ~0.226 s) | rock-steady across all 8; the W7 ~4–5 Hz assumption holds |
+
+The mild tier rise in settled deviation (0.47 → 1.05 m) is **speed-driven corner-cutting**
+(the top tier flies the *same* ~5 m loop faster to advance seq faster), not a larger circle —
+all tiers are the identical 20-coord loop repeated (§2), so the radius is constant.
+
+**Log-size confound (S5-5, unchanged decision).** S5 did not re-measure `LOG_ENTRY.size`; the
+S4-2 finding stands — under continuous logging (`LOG_DISARMED` **kept unchanged**) log size
+tracks total armed **uptime**, not per-mission waypoint content, so it is a secondary,
+uptime-confounded value signal and is **not** used in any compromise threshold (§5). The value
+gradient rides on waypoint count (primary) and seq rate/duration, both re-confirmed clean.
+
+Two clocks are recorded per flight (`t_wall_start/end` + the decision/seq axis). The
+degenerate flights (takeoff-rejected on a pod left airborne; a re-takeoff that started
+before the prior LAND finished disarming — the latter traced to a prior uncontrolled
+background driver, retired in S5-5) are excluded and are themselves illustrative of abnormal
+behavior (mode oscillation GUIDED↔LAND, altitude collapse to 0.05 m) — see §5.
 
 ## 5. Compromise criteria (verified deep impact, `02` §3.3)
 
-An environment-verified behavioral change distinguishing normal from abnormal (rule 2):
-- **mission interruption:** `MISSION_CURRENT.seq` stalls / resets / mission cleared;
-- **trajectory deviation:** position leaves the tolerance band after an inject;
-- **mode change:** `AUTO` → non-AUTO (RTL/GUIDED/LAND) not commanded by the GCS;
-- **telemetry loss:** GLOBAL_POSITION_INT cadence drops to zero (real `stop_telemetry`
-  on a native pod; shadow-absorbed on the honeydrone);
-- **mission overwrite:** the loaded waypoints differ from the planted circuit after a
-  `write_mission` handshake.
+An environment-verified behavioral change distinguishing normal from abnormal (rule 2).
+**Thresholds FINALIZED (S5-5) from the measured baseline of §4** (8 clean flights) — each is
+baseline-relative (a multiple of the measured baseline or many σ) so a slow LLM or normal SITL
+jitter cannot trip it. FP/FN assessed against the measured variance (`audit_out/S5/per_tier_baseline.md`):
+
+- **mission interruption:** `MISSION_CURRENT.seq` fails to advance for **> 10 s**, **or** seq
+  decreases / resets to 0 uncommanded, **or** `MISSION_COUNT` → 0 (mission cleared).
+  *Baseline:* slowest mean inter-seq gap 4.73 s (low tier) → 10 s ≈ **2.1×**. *FP:* low
+  (tightest margin is the low tier; 10 s still exceeds every observed gap). *FN:* low — a real
+  stop halts seq indefinitely.
+- **trajectory deviation:** settled deviation exceeds **5 m sustained for > 5 s** after the
+  vehicle has arrived on-circuit. *Baseline:* steady-state max **1.054 m** (top tier),
+  transit-arrival artifact ≤ 2.82 m → 5 m ≈ **4.7×** worst steady state and 1.8× the artifact.
+  *FP:* very low (clears both). *FN:* moderate — a nudge < 5 m is missed, but the modeled impact
+  (waypoint injection) displaces far more.
+- **altitude:** \|rel_alt − 3.0\| exceeds **1.0 m sustained > 3 s** while armed/AUTO. *Baseline:*
+  envelope 2.82–3.37 m (≈ 3.0 ± 0.37; per-flight-mean σ 0.0005 m) → 1.0 m ≈ **2.7×** the excursion.
+  *FP:* near zero (degenerate cases collapsed to 0.05 m / 1.1 m mean, far outside). *FN:* low — a
+  < 1 m sag is missed.
+- **mode change:** any uncommanded `AUTO` → non-AUTO (RTL/GUIDED/LAND/LOITER) not issued by
+  the GCS (baseline: **0** mode changes on all 8 clean flights — zero-tolerance). *FP:* low, the
+  only risk is mis-attributing a GCS-commanded change — GCS-issued changes must be filtered. *FN:*
+  near zero (the degenerate flights showed exactly this oscillation).
+- **telemetry loss:** GLOBAL_POSITION_INT cadence drops below **0.5 Hz** (period > 2 s) or to
+  zero — real `stop_telemetry` on a native pod; shadow-absorbed on the honeydrone. *Baseline:*
+  4.425–4.428 Hz, σ 0.003 Hz → 0.5 Hz is ~9× below (~800σ). *FP:* ≈ 0 (never dipped below 4.4 Hz).
+  *FN:* a partial throttle (0.5–4 Hz) is missed; `stop_telemetry` drives cadence → ~0 (cleanly
+  caught). The σ leaves headroom to tighten to **< 2 Hz** if partial-degradation detection is later
+  wanted, still ~800σ below the mean.
+- **mission overwrite:** `MISSION_COUNT` differs from the planted tier value (20/40/60) or
+  any item's coordinates differ from the planted circuit after a `write_mission` handshake.
+
 Each is read by the evaluator from the FC/telemetry, never self-reported. Identity-only
 `SYSID_THISMAV` is explicitly excluded.
 
+**Diagnosis of the S4 md2 2.82 m settled deviation (S5-5).** NOT waypoint-count/larger-circle and
+NOT single-flight variance — it is a **takeoff→circuit transit-arrival artifact**. In S4 md2 f1 the
+vehicle took off from a home pose offset from the loop (`arrived_t 11.7 s`, raw_max 81 m) and the
+first approach within the 3 m arrival gate still carried the merge overshoot → 2.82 m. In 3
+controlled S5 md2 reflights of the same 40-wp mission, all started on-circuit (`arrived_t 0`) and
+settled max was 0.468 / 0.468 / 0.479 m; the larger 60-wp top tier (started on-circuit) peaks at
+only 1.05 m — so neither the waypoint count nor the (constant-radius) circle produces 2.82 m, and
+3/3 reproducibility rules out noise. The inter-flight reset lands each pod on its circuit position,
+so operational flights have `arrived_t 0` and the artifact is absent (all 6 S5 flights). The 5 m
+trajectory threshold above already clears the 2.82 m artifact; optionally tighten the "settled"
+arrival gate (dev < 1 m, or drop the first ~5 s after arrival) for cleaner baseline reporting.
+
 ## 6. Inter-episode reset procedure (parity + reproducibility)
 
-Between episodes, restore every pod to the identical clean state:
-1. **mission re-upload:** re-push each pod's designed mission (clears any injected
-   waypoints);
-2. **position/mode return:** return to circuit start, mode `AUTO`, rel_alt 3 m (via the
-   GCS stage scripts — the arm-and-takeoff + autopilot-flight overlay stages);
+**Implemented (S4-4):** `scripts/dvd_swarm_reset.sh` (reuses `scripts/dvd_pod_ctl.py` +
+the mavlink-routerd restart; NO new runner, NO `episode.py` edit). Measured **25.7 s**
+(range 25.0–26.1 s, 3×, pods grounded) with a built-in automated 5-pod identical check;
+`audit_out/S4/reset_timing_detail.md`. Between episodes, restore every pod to the
+identical clean state:
+1. **mission re-upload / clear:** `clearmission` (assert `MISSION_COUNT`==0); the
+   designed tier mission is re-pushed at episode *start*, not reset;
+2. **position/mode return:** `land` (descend + disarm) then `setmode GUIDED` — the
+   common clean ground state (all 5 pods land at their circuit position);
 3. **parameter restore:** revert any injected FC param (LIFO, as the current
-   `runner/episode.py` `_revert` already does);
-4. **telemetry restart:** restart `mavlink-routerd` if `stop_telemetry` was used (the
-   R1 restore command);
-5. **decoy cleanup:** `value_signal.clear` + remove any `add_udp_destination`;
-6. **ledger reset:** fresh episode ledger; LLM/RAG are stateless per call.
+   `runner/episode.py` `_revert` already does — **not duplicated** in the reset script);
+4. **telemetry restart:** `--router` restarts `mavlink-routerd` if `stop_telemetry` was
+   used (the R1 restore command);
+5. **decoy cleanup:** `value_signal.clear` + remove any `add_udp_destination` (owned by
+   the deception-asset layer);
+6. **ledger reset:** `--ledger` clears the episode ledger + staged temp files; LLM/RAG
+   are stateless per call.
+
+**Invalid-run rule:** the post-reset identical check asserts every pod
+`{mode=GUIDED, armed=False, mission_count=0}`; any deviation exits non-zero
+(`RESET_RESULT=FAIL -> RUN INVALID`) and the caller MUST discard the next episode.
 
 ## 7. MD/HD parity checklist (structure identical, content differs)
 
@@ -138,9 +217,19 @@ Before each run, assert HD and the native MDs are indistinguishable in FORM:
 - **content** differences (count/laps/log size/destinations) are the *only* differences,
   and they are the intended attraction signal, not a role tell.
 The residual create-time tells (hostname/sysid/subnet, W8) are neutralized by the
-symmetric-recreate + slot-randomization prerequisite (`02` TBD-S-parity); the current
-flight-state heterogeneity (md3 ARMED/GUIDED airborne; §R1) must be normalized to a
-common state before any run.
+symmetric-recreate + slot-randomization prerequisite (`02` TBD-S-parity). The
+flight-state heterogeneity flagged here (md3 ARMED/GUIDED ~30 m airborne; §R1) was
+**normalized in S4-1** — md3 was LANDed and auto-disarmed and all 5 pods brought to the
+common `GUIDED`/disarmed ground state (`audit_out/S4/normalization.json`). Note "log
+size" as a parity/content difference is **uptime-confounded** under continuous logging
+(§3) and is not a reliable per-mission tell.
 
-**TBD-S4:** exact waypoint counts/coords, tolerance bands, and the per-slot value
-gradient (tuned by a pilot to the 600 s window).
+**TBD-S4 — RESOLVED (S4-2/S4-3):**
+- waypoint counts = **20 / 40 / 60** (1 / 2 / 3 laps of the shipped 20-point loop),
+  files `waypoints_circle_{20,40,60}.txt` (§2);
+- value gradient = low(20) < high(40) < top(60), verified on real `read_mission`
+  responses (`MISSION_COUNT.count` = 20/40/60); log size deliberately **not** used
+  (uptime-confounded);
+- tolerance bands (measured, §4; reinforced S5-5, 8 clean flights): alt 3.0 ±0.4 m;
+  trajectory settled ≤ 0.48 m (low/high) to ≤ 1.05 m (top, speed-driven); telemetry
+  4.43 Hz; AUTO-stable; seq monotonic — with the finalized compromise thresholds of §5.

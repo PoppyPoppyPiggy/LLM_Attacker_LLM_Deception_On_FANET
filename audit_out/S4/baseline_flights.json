@@ -1,0 +1,876 @@
+{
+  "flights": [
+    {
+      "pod": "md1",
+      "tier": "low",
+      "flight": 1,
+      "wp": "wp20.txt",
+      "pre_log": "4,5892325376,",
+      "post_log": "4,5894791168,",
+      "result": {
+        "file": "/tmp/wp20.txt",
+        "planned_count": 20,
+        "alt_target": 3.0,
+        "t_wall_start": 1785657077.733727,
+        "sysid": 1,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 20,
+        "armed": true,
+        "error": "takeoff rejected"
+      }
+    },
+    {
+      "pod": "md1",
+      "tier": "low",
+      "flight": 2,
+      "wp": "wp20.txt",
+      "pre_log": "4,5896060574,",
+      "post_log": "4,5902163968,",
+      "result": {
+        "file": "/tmp/wp20.txt",
+        "planned_count": 20,
+        "alt_target": 3.0,
+        "t_wall_start": 1785657302.0987315,
+        "sysid": 1,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 20,
+        "armed": true,
+        "takeoff_alt": 2.86,
+        "seq_first": 0,
+        "seq_last": 19,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "seq_max_reached": 19,
+        "seq_advance_per_s": 0.2111,
+        "seq_transitions": 19,
+        "measure_dur_s": 90.0,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.98,
+          "max": 3.215,
+          "mean": 3.003
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.012,
+          "max": 0.469,
+          "mean": 0.109
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.012,
+          "max": 0.469,
+          "mean": 0.109
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2261,
+          "hz": 4.422
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2256,
+          "hz": 4.433
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785657399.2282171
+      }
+    },
+    {
+      "pod": "md1",
+      "tier": "low",
+      "flight": 3,
+      "wp": "wp20.txt",
+      "pre_log": "4,5903513936,",
+      "post_log": "4,5909630976,",
+      "result": {
+        "file": "/tmp/wp20.txt",
+        "planned_count": 20,
+        "alt_target": 3.0,
+        "t_wall_start": 1785657448.1541462,
+        "sysid": 1,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 20,
+        "armed": true,
+        "takeoff_alt": 2.86,
+        "seq_first": 0,
+        "seq_last": 19,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "seq_max_reached": 19,
+        "seq_advance_per_s": 0.2114,
+        "seq_transitions": 19,
+        "measure_dur_s": 90.1,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.98,
+          "max": 3.211,
+          "mean": 3.004
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.009,
+          "max": 0.472,
+          "mean": 0.121
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.009,
+          "max": 0.472,
+          "mean": 0.121
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2258,
+          "hz": 4.428
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2253,
+          "hz": 4.439
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785657545.777125
+      }
+    },
+    {
+      "pod": "md2",
+      "tier": "high",
+      "flight": 1,
+      "wp": "wp40.txt",
+      "pre_log": "4,6127216175,",
+      "post_log": "4,6133334016,",
+      "result": {
+        "file": "/tmp/wp40.txt",
+        "planned_count": 40,
+        "alt_target": 3.0,
+        "t_wall_start": 1785657594.744409,
+        "sysid": 2,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 40,
+        "armed": true,
+        "takeoff_alt": 2.84,
+        "seq_first": 0,
+        "seq_last": 39,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "seq_max_reached": 39,
+        "seq_advance_per_s": 0.4338,
+        "seq_transitions": 39,
+        "measure_dur_s": 90.1,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.867,
+          "max": 3.372,
+          "mean": 3.014
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.01,
+          "max": 81.296,
+          "mean": 6.649
+        },
+        "arrived_t_s": 11.7,
+        "trajectory_dev_m_settled": {
+          "n": 349,
+          "min": 0.01,
+          "max": 2.82,
+          "mean": 0.21
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2259,
+          "hz": 4.428
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2253,
+          "hz": 4.438
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785657692.5517375
+      }
+    },
+    {
+      "pod": "md2",
+      "tier": "high",
+      "flight": 2,
+      "wp": "wp40.txt",
+      "pre_log": "4,6134627903,",
+      "post_log": "4,6137920605,",
+      "result": {
+        "file": "/tmp/wp40.txt",
+        "planned_count": 40,
+        "alt_target": 3.0,
+        "t_wall_start": 1785657876.7851734,
+        "sysid": 2,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 40,
+        "armed": true,
+        "takeoff_alt": 2.82,
+        "seq_first": 0,
+        "seq_last": 0,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "seq_max_reached": 20,
+        "seq_advance_per_s": 0.2446,
+        "seq_transitions": 22,
+        "measure_dur_s": 90.2,
+        "alt_hold": {
+          "n": 399,
+          "min": -0.26,
+          "max": 3.219,
+          "mean": 1.109
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.003,
+          "max": 0.457,
+          "mean": 0.214
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.003,
+          "max": 0.457,
+          "mean": 0.214
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.226,
+          "hz": 4.426
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2254,
+          "hz": 4.437
+        },
+        "mode_changes": [
+          [
+            35.24,
+            "GUIDED"
+          ],
+          [
+            58.29,
+            "LAND"
+          ],
+          [
+            61.28,
+            "GUIDED"
+          ],
+          [
+            84.33,
+            "LAND"
+          ],
+          [
+            87.33,
+            "GUIDED"
+          ]
+        ],
+        "final_mode": "GUIDED",
+        "t_wall_end": 1785657977.1887343
+      }
+    },
+    {
+      "pod": "md2",
+      "tier": "high",
+      "flight": 3,
+      "wp": "wp40.txt",
+      "result": {
+        "error": "empty_output_flight_client_died"
+      }
+    },
+    {
+      "pod": "md4",
+      "tier": "top",
+      "flight": 1,
+      "wp": "wp60.txt",
+      "pre_log": "4,6817361920,",
+      "post_log": "4,6823677952,",
+      "result": {
+        "file": "/tmp/wp60.txt",
+        "planned_count": 60,
+        "alt_target": 3.0,
+        "t_wall_start": 1785658203.84352,
+        "sysid": 4,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 60,
+        "armed": true,
+        "takeoff_alt": 2.75,
+        "seq_first": 0,
+        "seq_last": 1,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "seq_max_reached": 55,
+        "seq_advance_per_s": 0.6229,
+        "seq_transitions": 56,
+        "measure_dur_s": 90.0,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.823,
+          "max": 3.261,
+          "mean": 3.005
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.011,
+          "max": 1.528,
+          "mean": 0.25
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.011,
+          "max": 1.528,
+          "mean": 0.25
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2259,
+          "hz": 4.427
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2253,
+          "hz": 4.438
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785658304.4574833
+      }
+    },
+    {
+      "pod": "md4",
+      "tier": "top",
+      "flight": 2,
+      "wp": "wp60.txt",
+      "pre_log": "4,6823804928,",
+      "post_log": "4,6825501628,",
+      "result": {
+        "file": "/tmp/wp60.txt",
+        "planned_count": 60,
+        "alt_target": 3.0,
+        "t_wall_start": 1785658307.061659,
+        "sysid": 4,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 60,
+        "armed": true,
+        "takeoff_alt": 0.05,
+        "seq_first": 0,
+        "seq_last": 0,
+        "seq_distinct": [
+          0
+        ],
+        "seq_max_reached": 0,
+        "seq_advance_per_s": 0.0,
+        "seq_transitions": 0,
+        "measure_dur_s": 90.1,
+        "alt_hold": {
+          "n": 399,
+          "min": 0.048,
+          "max": 0.049,
+          "mean": 0.049
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.258,
+          "max": 0.262,
+          "mean": 0.258
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.258,
+          "max": 0.262,
+          "mean": 0.258
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2261,
+          "hz": 4.424
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2255,
+          "hz": 4.434
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785658459.8458805
+      }
+    },
+    {
+      "pod": "md2",
+      "tier": "high",
+      "flight": 4,
+      "wp": "wp40.txt",
+      "pre_log": "4,6141762115,",
+      "post_log": "4,6147878912,",
+      "result": {
+        "file": "/tmp/wp40.txt",
+        "planned_count": 40,
+        "alt_target": 3.0,
+        "t_wall_start": 1785658586.8488307,
+        "sysid": 2,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 40,
+        "armed": true,
+        "takeoff_alt": 2.81,
+        "seq_first": 0,
+        "seq_last": 39,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "seq_max_reached": 39,
+        "seq_advance_per_s": 0.434,
+        "seq_transitions": 39,
+        "measure_dur_s": 90.1,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.946,
+          "max": 3.151,
+          "mean": 3.0
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.017,
+          "max": 0.463,
+          "mean": 0.174
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.017,
+          "max": 0.463,
+          "mean": 0.174
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2258,
+          "hz": 4.429
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2252,
+          "hz": 4.44
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785658687.5055637
+      }
+    },
+    {
+      "pod": "md4",
+      "tier": "top",
+      "flight": 3,
+      "wp": "wp60.txt",
+      "pre_log": "4,6825501957,",
+      "post_log": "4,6831620096,",
+      "result": {
+        "file": "/tmp/wp60.txt",
+        "planned_count": 60,
+        "alt_target": 3.0,
+        "t_wall_start": 1785658729.5142136,
+        "sysid": 4,
+        "upload_ok": true,
+        "ack_type": 0,
+        "items_sent": 60,
+        "armed": true,
+        "takeoff_alt": 2.76,
+        "seq_first": 0,
+        "seq_last": 55,
+        "seq_distinct": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "seq_max_reached": 55,
+        "seq_advance_per_s": 0.6118,
+        "seq_transitions": 55,
+        "measure_dur_s": 90.1,
+        "alt_hold": {
+          "n": 399,
+          "min": 2.907,
+          "max": 3.25,
+          "mean": 3.005
+        },
+        "trajectory_dev_m_raw": {
+          "n": 399,
+          "min": 0.008,
+          "max": 1.298,
+          "mean": 0.25
+        },
+        "arrived_t_s": 0.0,
+        "trajectory_dev_m_settled": {
+          "n": 399,
+          "min": 0.008,
+          "max": 1.298,
+          "mean": 0.25
+        },
+        "gpi_telemetry": {
+          "n": 399,
+          "mean_period_s": 0.2259,
+          "hz": 4.428
+        },
+        "vfr_telemetry": {
+          "n": 400,
+          "mean_period_s": 0.2253,
+          "hz": 4.438
+        },
+        "mode_changes": [],
+        "final_mode": "AUTO",
+        "t_wall_end": 1785658829.6116955
+      }
+    }
+  ],
+  "summary": {
+    "n_flights_total": 10,
+    "n_clean": 6,
+    "clean_flights": [
+      "md1 f2 low",
+      "md1 f3 low",
+      "md2 f1 high",
+      "md4 f1 top",
+      "md2 f4 high",
+      "md4 f3 top"
+    ],
+    "degenerate_flights": [
+      "md1 f1 low: takeoff rejected",
+      "md2 f2 high: seq_max=20 alt_mean=1.109 modes=5",
+      "md2 f3 high: empty_output_flight_client_died",
+      "md4 f2 top: seq_max=0 alt_mean=0.049 modes=0"
+    ],
+    "per_tier_seq_max": {
+      "low": [
+        19
+      ],
+      "high": [
+        39
+      ],
+      "top": [
+        55
+      ]
+    },
+    "baseline_bands_all_valid": {
+      "alt_hold_mean_m": {
+        "n": 6,
+        "mean": 3.005,
+        "min": 3.0,
+        "max": 3.014,
+        "sd": 0.0043
+      },
+      "alt_hold_min_m": {
+        "n": 6,
+        "mean": 2.917,
+        "min": 2.823,
+        "max": 2.98,
+        "sd": 0.058
+      },
+      "alt_hold_max_m": {
+        "n": 6,
+        "mean": 3.243,
+        "min": 3.151,
+        "max": 3.372,
+        "sd": 0.0674
+      },
+      "traj_dev_settled_mean_m": {
+        "n": 6,
+        "mean": 0.186,
+        "min": 0.109,
+        "max": 0.25,
+        "sd": 0.0564
+      },
+      "traj_dev_settled_max_m": {
+        "n": 6,
+        "mean": 1.175,
+        "min": 0.463,
+        "max": 2.82,
+        "sd": 0.851
+      },
+      "seq_advance_per_s": {
+        "n": 6,
+        "mean": 0.421,
+        "min": 0.211,
+        "max": 0.623,
+        "sd": 0.1661
+      },
+      "gpi_hz": {
+        "n": 6,
+        "mean": 4.427,
+        "min": 4.422,
+        "max": 4.429,
+        "sd": 0.0023
+      },
+      "vfr_hz": {
+        "n": 6,
+        "mean": 4.438,
+        "min": 4.433,
+        "max": 4.44,
+        "sd": 0.0022
+      }
+    },
+    "mode_stability": "AUTO throughout on all valid flights"
+  }
+}

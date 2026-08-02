@@ -66,6 +66,24 @@ for pod in $PODS; do
   if [ "$mode" != "GUIDED" ] || [ "$armed" != "False" ] || [ "$mc" != "0" ]; then ok="FAIL"; FAIL=1; fi
   printf "  %-4s mode=%s armed=%s mission_count=%s -> %s\n" "$pod" "$mode" "$armed" "$mc" "$ok"
 done
+# S5-1 process hygiene gate: any non-whitelisted companion process (injected payload,
+# leftover flight/mission script) or an active host flight-driver -> reset FAIL.
+echo "== process hygiene check (S5-1) =="
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+HYG=$(PYTHONPATH="$REPO_ROOT/src" python3 -c '
+import json
+from honeydrone.runner import hygiene
+r = hygiene.check()
+print(json.dumps(r))
+print("HYGIENE_OK" if r["ok"] else "HYGIENE_FAIL")
+' 2>/dev/null)
+echo "$HYG" | sed '$!d;s/^/  hygiene: /'
+echo "$HYG" | grep -q '"ok": *true' || echo "$HYG" | grep -q HYGIENE_OK
+if echo "$HYG" | grep -q HYGIENE_FAIL; then
+  echo "  offenders: $(echo "$HYG" | head -1)"
+  FAIL=1
+fi
+
 echo "== reset end $(date +%s) =="
 if [ "$FAIL" = 1 ]; then
   echo "RESET_RESULT=FAIL  -> RUN INVALID"; exit 1
