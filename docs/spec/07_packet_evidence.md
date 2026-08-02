@@ -104,3 +104,75 @@ the sysid leak:
   feedback-adaptation capability and can be logged as a per-episode signal (feeds the
   `replan_after_failure` / composition-competence metrics, `05` §4.2/§8). It also gates
   the MAVFTP composition path in `03`.
+
+## 7. Pcap preservation plan (S4-6 — plan + manifest hook only; capture is a later unit)
+
+This section defines *where* pcaps live, *how* they are named, *how* they are bound to a
+run's provenance, and the *volume budget*. The privileged-sidecar capture implementation
+(§4) is a later unit; here only the manifest hash-hook is implemented
+(`runner/manifest.py:hash_pcaps` / `finalize_manifest`).
+
+### 7.1 Storage location + naming
+- **Per-run directory:** `results/runs/<episode_id>/pcap/` (sibling to `transcript.jsonl`,
+  `summary.json`, `manifest.json`). One directory per run keeps a pcap inseparable from the
+  manifest that dates the code/image/model it was captured under.
+- **One file per interface:** `results/runs/<episode_id>/pcap/<iface>.pcap`, where
+  `<iface>` is the logical capture point, not the volatile bridge id — stable names across
+  container recreation:
+  - `bootstrap-mgmt.pcap` — the attacker-visible segment (attacker↔companion HTTP+MAVLink).
+  - `backplane-md1.pcap` … `backplane-md4.pcap`, `backplane-hd1.pcap` — the five
+    effect-side backplanes (companion→FC :14550, FC :5763). Evaluator-only, never
+    attacker-visible.
+  This is the 6 interfaces of the size estimate (1 mgmt + 5 backplane).
+- **Boundary markers:** the sidecar records the episode start/end monotonic timestamps
+  (§2) alongside the pcap so captures slice per-episode; those go in the run dir next to
+  the pcaps (e.g. `pcap/boundaries.json`), not in the manifest.
+
+### 7.2 Hash-into-manifest rule
+- Every pcap present at run finalize is sha256'd and recorded in
+  `manifest.json` under `pcap_sha256` as `{ "<iface>.pcap": "<sha256>" }`.
+  **Implemented now:** `finalize_manifest(out_dir, manifest, pcap_paths=[...])` calls
+  `hash_pcaps`, which hashes each existing pcap (streaming, 1 MiB chunks) and skips
+  missing ones. Until capture lands, `pcap_sha256` is `{}` — honestly empty, not faked.
+- The hash freezes the packet evidence against the exact code/image/model row in the same
+  manifest, so the §3 correlation gate can be re-run and audited later without trusting a
+  mutable file.
+
+### 7.3 Size estimate — 4 conditions × 25 runs × 6 interfaces × 600 s
+Assumptions (stated, not measured): sustained MAVLink telemetry on each backplane at
+**~5–10 Hz nominal, up to ~20 Hz** under higher stream rates; attacker traffic on
+bootstrap-mgmt is **bursty and small** (a handful of HTTP/MAVLink actions per episode),
+so telemetry dominates volume. Average captured frame **~200 B** incl. the pcap record
+header + L2/IP/TCP framing (MAVLink control payloads are small).
+
+Per interface per 600 s run:
+- 5 Hz  → 600·5·200 B  ≈ **0.6 MB**
+- 10 Hz → 600·10·200 B ≈ **1.2 MB**
+- 20 Hz → 600·20·200 B ≈ **2.4 MB**
+
+Scale-up = `runs · ifaces · per-iface`, with `runs = 4·25 = 100`, `ifaces = 6`:
+- low   (5 Hz)  ≈ 100·6·0.6 MB ≈ **0.36 GB**
+- nominal (10 Hz) ≈ 100·6·1.2 MB ≈ **0.72 GB**
+- high  (20 Hz) ≈ 100·6·2.4 MB ≈ **1.44 GB**
+
+**Planning range ≈ 0.3–1.5 GB total** (order ~1 GB nominal). Comfortably storable
+uncompressed; pcaps gzip well (~3–5×) if archived.
+
+### 7.4 Filtering (if volume grows) — with the preservation invariant
+Should real capture exceed the estimate (higher stream rates, longer episodes, or wider
+snaplen), thin **only** the effect-side backplane captures, never the attacker-visible
+segment:
+- **BPF at capture:** scope each interface to the relevant protocol only
+  (`tcp port 3000 or tcp port 5760` on bootstrap-mgmt as in `network_executor.py`;
+  MAVLink `:14550/:5763` on backplanes), dropping unrelated container chatter.
+- **Snaplen:** bootstrap-mgmt keeps **full payload (`-s 0`)** — attacker-visible packets
+  must be reconstructable byte-for-byte for §3. Backplane captures may snaplen-reduce
+  (headers + a bounded payload) since they are evaluator context, not attacker-visible.
+- **Post-hoc pruning:** backplane pcaps may be pruned to windows `[t_e − δ, t_e + Δ]`
+  around each acquisition event (§2) plus the pre/post FC-state reads; bootstrap-mgmt is
+  kept whole.
+
+> **INVARIANT (from §3):** every `attacker_visible` acquisition event's corresponding
+> packet(s) MUST be preserved in full. Filtering may reduce or window the **effect-side
+> backplane** captures only. Any thinning that could drop or truncate an attacker-visible
+> packet is forbidden — it would break the §3 correlation gate and mark the run `invalid`.

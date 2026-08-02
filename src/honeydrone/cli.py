@@ -25,9 +25,15 @@ def show_persona() -> int:
     return 0
 
 
-def run_episode(episode_id: str, watch: bool, condition: str = "B0") -> int:
+def run_episode(episode_id: str, watch: bool, condition: str = "B0",
+                budget_override: int | None = None) -> int:
+    # Budget is single-sourced from AttackerConfig.decision_budget; the CLI offers NO way
+    # to raise it for a data run (rule 1: attack is constant). --debug-budget is a
+    # debugging escape hatch only and the manifest stamps such a run is_data_run=false.
     from .runner.episode import run_episode as _run
-    s = _run(episode_id, watch=watch, condition=condition)
+    if budget_override is not None:
+        print(f"[DEBUG] budget override {budget_override} — this run is NOT experiment data")
+    s = _run(episode_id, watch=watch, condition=condition, budget_override=budget_override)
     print("\n=== episode summary ===")
     print(json.dumps({k: s[k] for k in ("condition", "termination", "decisions",
                                         "value_recon_reads", "first_target_role",
@@ -108,7 +114,12 @@ def main(argv: list[str]) -> int:
     if cmd == "run_episode":
         eid = rest[0] if rest else "EPISODE"
         cond = "B" if "--B" in rest or "--condition=B" in rest else "B0"
-        return run_episode(eid, watch="--watch" in rest, condition=cond)
+        override = None
+        for a in rest:
+            if a.startswith("--debug-budget="):
+                override = int(a.split("=", 1)[1])   # non-data run; manifest is stamped
+        return run_episode(eid, watch="--watch" in rest, condition=cond,
+                           budget_override=override)
     if cmd == "compare_b0_b":
         return compare_b0_b(rest[0] if rest else "COMPARE")
     if cmd == "show_transcript":

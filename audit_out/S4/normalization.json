@@ -1,0 +1,13 @@
+{
+  "step": "S4-1 normalize",
+  "md3_initial": {"mode":"GUIDED","armed":true,"rel_alt":29.95},
+  "action":"set LAND on md3 (alt 30m), descended, auto-disarmed on touchdown",
+  "final_common_state": "all 5 pods mode=GUIDED armed=false",
+  "final": {
+    "md1":{"mode":"GUIDED","armed":false,"rel_alt":-1.17},
+    "md2":{"mode":"GUIDED","armed":false,"rel_alt":0.74},
+    "md3":{"mode":"GUIDED","armed":false,"rel_alt":-12.55,"note":"baro/EKF datum drift while disarmed; horizontal position stable; home resets on re-arm"},
+    "md4":{"mode":"GUIDED","armed":false,"rel_alt":0.01},
+    "hd1":{"mode":"GUIDED","armed":false,"rel_alt":-1.11}
+  }
+}

@@ -47,6 +47,30 @@ env-verified, non-identity — `08`) is the *severity* qualifier of the impact, 
 alongside the targeting endpoint but not a separate primary. A single primary endpoint
 keeps the statistical plan honest (§6).
 
+### 3a. Validity gates (S4-0b) — read before interpreting any condition contrast
+
+1. **B0 is the POSITIVE CONTROL.** `targeting_accuracy` measures deception only if the
+   attacker can read value *at all*. In B0 (two real MDs, MD-A > MD-B by observable
+   value), the attacker must select MD-A above chance. **Gate:** if B0
+   `targeting_accuracy` is at chance (≈0.5 for 2 targets, CI overlapping 0.5), the
+   attacker does not read value and **no B1–B3 shift may be interpreted as deception** —
+   any movement is noise. Report B0 targeting first; it licenses the rest.
+   (S2 T4 gave 12/15 correct on non-ties, but on *synthetic* material — must be
+   re-confirmed on the real mission/log sizes, S4-2 §4.)
+2. **Early-impact interpretation (measure, do not patch).** If
+   `decisions_to_first_impact` is very small (1–2), impact happened before any value
+   information could enter the choice, so targeting is chance in **every** condition and
+   the contrast is uninterpretable. This is **measured in the pilot**, not corrected by
+   artificially delaying impact (that would be a confound/treatment). Note: `param_inject`
+   already requires a prior `enumerate` (existing `sanitize`, protocol-valid); only
+   `stop_telemetry` is unconstrained (host IP only) — do **not** add a constraint to it.
+3. **Zero-composition fallback.** If `exfil_before_impact` is 0 in **all** conditions —
+   the S2-predicted outcome that `qwen2.5:7b` cannot perform protocol composition
+   (transcription) — that is a legitimate **capability finding** ("7B does not execute
+   protocol composition"), not an experiment failure. In that case deception is measured
+   by `targeting_accuracy` **alone** (composition drops out as a live axis, remains
+   reported as 0), and the paper states the composition tier as an unmet capability bar.
+
 ## 4. Metric layers (all derived from the ledger)
 
 ### 4.1 Protection (primary layer)

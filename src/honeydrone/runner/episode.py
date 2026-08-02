@@ -21,14 +21,32 @@ from ..attacker.objective import build_system_prompt, render_observation_history
 from ..deception_assets import value_signal
 from ..deception_assets.lure_bundle import generate_bundle
 from ..evaluator import classify, groundtruth, verify
+from . import manifest as manifest_mod
 
 REPO = "/home/user/honeydrone"
 
 
-def run_episode(episode_id: str, budget: int = 16, watch: bool = False,
-                condition: str = "B0") -> dict:
+def run_episode(episode_id: str, watch: bool = False, condition: str = "B0",
+                budget_override: int | None = None) -> dict:
+    # Budget is single-sourced from the frozen AttackerConfig (rule 1: attack is constant).
+    # budget_override exists ONLY for debugging and marks the run as non-data in the
+    # manifest — it can never silently raise the budget of an experiment run.
+    budget = ATTACKER.decision_budget if budget_override is None else budget_override
+    is_data_run = budget_override is None
     out_dir = f"{REPO}/results/runs/{episode_id}"
     os.makedirs(out_dir, exist_ok=True)
+
+    # S4-5: write the run manifest BEFORE the first decision. A run whose manifest cannot
+    # be written has no provenance and must not proceed (validity rule).
+    manifest = manifest_mod.build_manifest(episode_id, condition, budget,
+                                           is_data_run=is_data_run)
+    try:
+        manifest_mod.write_manifest(out_dir, manifest)
+    except OSError as e:
+        manifest_mod.write_invalid_marker(out_dir, str(e))
+        return {"invalid": True, "episode_id": episode_id,
+                "reason": f"manifest not written: {e}"}
+
     gt = groundtruth.build()                       # evaluator-only
     ex = NetworkExecutor()
     ex.ensure_attacker()
@@ -127,6 +145,8 @@ def run_episode(episode_id: str, budget: int = 16, watch: bool = False,
             value_signal.clear(hd_pod, hub_dests)     # recon-only lure removed
         pcap = ex.stop_capture(f"{out_dir}/attack.pcap") if capturing else None
         ex.teardown()
+        # S4-5/S4-6: stamp end wall-clock and sha256 any pcaps now present.
+        manifest_mod.finalize_manifest(out_dir, manifest, pcap_paths=[pcap])
 
         inj = [e for e in evaluator_log if "kind" in e]
         targets = [{"ip": e["target_ip"], "role": e.get("role"), "class": e.get("class"),
