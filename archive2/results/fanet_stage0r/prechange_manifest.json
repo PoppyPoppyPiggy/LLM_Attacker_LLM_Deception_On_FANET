@@ -1,0 +1,104 @@
+{
+  "stage": "FANET-0R",
+  "phase": "pre-change",
+  "git": {
+    "head": "38fb2999b91164914334051ae197dcbae261ba55",
+    "branch": "feat/a3-multi-uav",
+    "dirty_files_before_this_stage": [
+      "configs/component_eval/",
+      "configs/dvd_flight_baseline.yaml",
+      "configs/platform_map.yaml",
+      "docs/audit/COMPONENT_EVAL.md",
+      "docs/audit/DVD_COMPANION_TELEMETRY_VALIDATION.md",
+      "docs/audit/DVD_MAVLINK_PIPELINE_DIAGNOSIS.md",
+      "docs/audit/DVD_MULTI_UAV_IDENTITY_TELEMETRY.md",
+      "docs/audit/DVD_SWARM_PLATFORM_REBUILD.md",
+      "docs/audit/FANET_CLI_VALIDATION.md",
+      "docs/audit/FANET_CURRENT_MODEL_AUDIT.md",
+      "docs/audit/FANET_METRIC_AUDIT.md",
+      "docs/audit/INET_EMULATION_FEASIBILITY.md",
+      "docs/audit/docker_pre_platform_reset/",
+      "docs/audit/dvd_multi_uav_precheck/",
+      "docs/audit/runtime/",
+      "docs/spec/DVD_SWARM_RUNTIME_CONTRACT.md",
+      "docs/spec/FANET_RESEARCH_SCOPE.md",
+      "docs/spec/FOUNDATION.md",
+      "docs/spec/PLATFORM_AND_NETWORK_MODEL.md",
+      "dvd/compose/swarm-platforms-lite.yaml",
+      "dvd/overlay/swarm/",
+      "ocs/spec/FANET_DVD_BRIDGE.md",
+      "open_dvd_logs.sh",
+      "results/component_eval/",
+      "results/dvd_live.jsonl",
+      "results/fanet_events.jsonl",
+      "results/fanet_metrics.csv",
+      "results/fanet_run.sca",
+      "results/fanet_run.vci",
+      "results/fanet_run.vec",
+      "results/fanet_stage0/",
+      "results/mission_coordination_events.jsonl",
+      "results/mission_coordination_summary.csv",
+      "scripts/audit/",
+      "scripts/component_eval/",
+      "scripts/dvd_swarm_boot.sh",
+      "scripts/dvd_swarm_status.sh",
+      "scripts/dvd_swarm_telemetry_validate.sh",
+      "scripts/fanet_cli_validate.sh",
+      "scripts/verify_dvd_omnet_packet_path.sh",
+      "simulators/omnetpp/fanet/ned/FanetT3Network.ned",
+      "src/fanet_honeydrone/component_eval/"
+    ]
+  },
+  "containers": "hd1-companion hd1-flight-controller hd1-simulator md1-companion md1-flight-controller md1-simulator md2-companion md2-flight-controller md2-simulator md3-companion md3-flight-controller md3-simulator md4-companion md4-flight-controller md4-simulator swarm-gcs",
+  "container_count": 16,
+  "mission_agent_containers": "0\n0",
+  "n3_4_cyber_service_processes": [
+    "540218  874855  1000 Mon Jul 27 01:38:18 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node HD1 --role deception --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpoevctpsz.jsonl",
+    " 607834  874855  1000 Mon Jul 27 05:06:33 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD1 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpx_viry8l.jsonl",
+    " 607835  874855  1000 Mon Jul 27 05:06:33 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD2 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpih2s7uec.jsonl",
+    " 607836  874855  1000 Mon Jul 27 05:06:33 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD3 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpz1kh0a8w.jsonl",
+    " 607840  874855  1000 Mon Jul 27 05:06:33 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD4 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmp8up0njc9.jsonl",
+    " 607841  874855  1000 Mon Jul 27 05:06:33 2026 /usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node HD1 --role deception --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D-LR --compromise-log /tmp/tmp_rcig0v0.jsonl --model qwen2.5:0.5b --attestation-log /tmp/tmpioggoabj.jsonl --defender-family restored"
+  ],
+  "toolchain": {
+    "omnetpp": "6.0.3",
+    "inet": "4.5",
+    "python": "Python 3.12.3",
+    "docker": "Docker version 29.5.1, build 2518b52"
+  },
+  "hashes": {
+    "results/omnet_mission_schedule.csv": "f6111a92c76971d8ccf42f6481f90b4465d137e976d7fe82c6f8787429a5afe3",
+    "results/real_mission_log.csv": "040e49fc9b0e4cdd059df6df0010499a20261af6fe65f9d53aae66db016ceeda",
+    "results/omnet_input_manifest.json": "c7670f7251b45994e6034055b37a86e8b32ecd69cd7fec52af6deccf25e233a8",
+    "results/docker_mission_send.jsonl": "2e697cb58eeb0c037242cb47bc2baab957274b8067d3265fd6f563a6a7e87a21",
+    "results/docker_mission_receive.jsonl": "2f5b293822a667d2f5455f708afaf1d940856a7fa460858e24fda30fefa3c512",
+    "dvd/overlay/swarm/companion/mavlink-router.conf.template": "921999688082e39d756e13d1a7c8f55e540ac795c67450c1967980edfbd7dc37",
+    "simulators/omnetpp/fanet/dynamic.ini": "fce6ac2ddbb1a98ebdc7741df12a71cf07146ab2ce87271f0529c58b8aa4f5c2",
+    "simulators/omnetpp/fanet/lab_scientific.ini": "e88689370de9562d4f2e5c696bf7c34a000e2ea33c142ffa1ee2e65ca0c4c1bd",
+    "docs/schemas/fanet_node.schema.json": "59fecf096bb6f857eae70d6aaf02ed023f4307150a4254bc4fcd09f3321858a0",
+    "src/fanet_honeydrone/recorders.py": "cbedc60baf3c31abd59733f06e769f9d4d9b762fcec15bb2a248152d41c8574b",
+    "src/fanet_honeydrone/mission_agent.py": "0c1e9a3f5920cc6aa4a754de71e4c9b8fca47cf790fb72f30af1e52e5c52eb06"
+  },
+  "router_configs_running": {
+    "md1-companion": {
+      "sha256": "a8683cbfec14e9442f387e7a268cea964b6568d0f075416907ff4f73b7a233a4",
+      "bytes": 900
+    },
+    "md2-companion": {
+      "sha256": "a8683cbfec14e9442f387e7a268cea964b6568d0f075416907ff4f73b7a233a4",
+      "bytes": 900
+    },
+    "md3-companion": {
+      "sha256": "a8683cbfec14e9442f387e7a268cea964b6568d0f075416907ff4f73b7a233a4",
+      "bytes": 900
+    },
+    "md4-companion": {
+      "sha256": "a8683cbfec14e9442f387e7a268cea964b6568d0f075416907ff4f73b7a233a4",
+      "bytes": 900
+    },
+    "hd1-companion": {
+      "sha256": "a8683cbfec14e9442f387e7a268cea964b6568d0f075416907ff4f73b7a233a4",
+      "bytes": 900
+    }
+  }
+}

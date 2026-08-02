@@ -1,0 +1,112 @@
+================================================================================
+W8 — FLEET STATE, 5 DRONES (Unit 1.0 §W8)  — READ-ONLY
+Repo: /home/user/honeydrone   Date: 2026-08-02   Branch: feat/a3-multi-uav
+Question: 5-column md1..md4,hd1 fleet-state table; HD1-unique items; MD-internal
+differences; role leaks + neutralizability; and the CURRENT md1 router-down delta.
+Reuses: V1_fleet.txt (+V1_fleet_raw.txt), V4_parity.txt, C_heartbeat.txt.
+Fresh confirm this unit (2026-08-02): docker inspect image digests (all 15), ss -tlnp
+LISTEN on each companion, sysid heartbeat md2/md3/md4/hd1, md1 router process state.
+================================================================================
+
+SCOPE COMPLIANCE: read-only (docker inspect, ss, ps, pymavlink HEARTBEAT recv). No write,
+no restart, no state-changing MAVLink. Output only under audit_out/.
+
+*** CURRENT DELTA (audit-induced, per task note): md1-companion's mavlink-routerd is DOWN.
+    Fresh: `ps` shows NO mavlink-routerd in md1-companion; `ss` shows NO :5760 LISTEN;
+    HEARTBEAT via swarm-gcs tcp:10.31.250.5:5760 = "Connection refused". md2/md3/md4/hd1
+    all normal. So md1 shows NO :5760 in the table below, unlike the other four. This is
+    an audit artifact, NOT fleet design. ***
+
+========================= 5-COLUMN COMPARISON TABLE =========================
+(Fresh-verified rows tagged [F 2026-08-02]; others reused from V1_fleet.txt.)
+ITEM                         | md1        | md2        | md3        | md4        | hd1        | verdict
+-----------------------------|------------|------------|------------|------------|------------|--------
+companion image sha256 [F]   | 43bacf32   | 43bacf32   | 43bacf32   | 43bacf32   | 43bacf32   | =ALL (15/15 digests identical)
+FC image sha256 [F]          | 758ce35e   | 758ce35e   | 758ce35e   | 758ce35e   | 758ce35e   | =ALL
+sim image sha256 [F]         | 2736df52   | 2736df52   | 2736df52   | 2736df52   | 2736df52   | =ALL
+companion CMD                | /start.sh  | =ALL       | =ALL       | =ALL       | =ALL       | =ALL
+companion ENV set            | LITE,DVD_GCS_ENDPOINT,RMW_IMPLEMENTATION,CYCLONEDDS_URI,ROS_DOMAIN_ID=42 | =ALL
+  DVD_HONEYDRONE / decoy env | ABSENT     | ABSENT     | ABSENT     | ABSENT     | ABSENT     | =ALL (no HD env)
+FC ENV DVD_VEHICLE_SYSID     | 1          | 2          | 3          | 4          | 5          | POSITIONAL
+FC ENV INSTANCE              | 0          | 1          | 2          | 3          | 4          | POSITIONAL
+companion mounts             | mdX-serial vol + params/mdX.parm->/overlay/sysid.parm | hd1-serial + hd1.parm | STRUCT=ALL
+sim mounts                   | .../simulator/mgmt + /var/run/docker.sock (RW) on ALL incl hd1 | =ALL
+hostname (companion)         | md1-companion | md2-companion | md3-companion | md4-companion | hd1-companion | NAME LEAK (hd)
+hostname (FC)                | md1-fc     | md2-fc     | md3-fc     | md4-fc     | hd1-fc     | NAME LEAK
+mgmt IP (bootstrap-mgmt)     | .5         | .3         | .4         | .7         | .6         | POSITIONAL (.6 arbitrary)
+backplane subnet             | 10.31.1.x  | 10.31.2.x  | 10.31.3.x  | 10.31.4.x  | 10.31.5.x  | POSITIONAL (5th /24)
+LISTEN sockets [F]           | 22,554,3000 ONLY | 22,554,3000,5760 | 22,554,3000,5760 | 22,554,3000,5760 | 22,554,3000,5760 | md1 MISSING :5760 (router DOWN, audit)
+  process for :5760 [F]      | NONE (routerd absent) | mavlink-routerd | mavlink-routerd | mavlink-routerd | mavlink-routerd | md1 delta
+FC heartbeat sysid [F]       | (refused via gcs) | 2 | 3 | 4 | 5 | SYSID POSITIONAL; +router beat 255/230 on md2/3/4/hd1
+  md1 sysid (reused)         | 1 (V1/C_heartbeat; not re-probed, router down) | - | - | - | - | POSITIONAL
+mission_count (waypoints)    | 0          | 0          | 0          | 0          | 0          | =ALL (reused V1 C.5) NO_LEAK
+sqlite DB path               | /instance/telemetry.db | =ALL | =ALL | =ALL | =ALL       | =ALL
+DB tables                    | telemetry_status, vehicle_info, udp_destination, user | =ALL (schema identical)
+  user row                   | admin/scrypt | admin/scrypt | admin/scrypt | admin/scrypt | admin/scrypt | username=ALL; HASH differs on ALL5 (per-inst salt)
+  udp_destination (5 rows)   | 127.0.0.1:14560,:14540; 10.13.0.4:14550; 10.13.0.6:14550; 10.31.250.1:14550 | =ALL incl hd1
+  telemetry_status rowcount  | 19         | 5          | 5          | 6          | 0          | uptime/packet artifact, non-role
+  vehicle_info rowcount      | 0          | 0          | 0          | 0          | 0          | =ALL
+/interface tree md5          | -------- byte-identical md1==hd1 (all md5 match) -------- | =ALL SOURCE PARITY
+/etc/passwd login accts      | root(/bin/bash), admin(/bin/sh), sync | =ALL | =ALL | =ALL   | =ALL
+SSH accounts (reused V2)     | root:cyberdrone, admin:cyberdrone (admin in sudo) | =ALL   | =ALL       | =ALL       | =ALL (Dockerfile chpasswd, MD=HD)
+authorized_keys/root/.ssh    | none       | none       | none       | none       | none       | =ALL (no key files)
+
+============================== HD1-UNIQUE ITEMS ==============================
+Every HD1-unique item is POSITIONAL IDENTITY ("this is drone #5"), NOT a honeydrone/
+deception marker (deception layer UNBUILT — matches CLAUDE.md "REBUILDING"):
+  H1 hostname "hd1-companion"/"hd1-fc" — "hd" prefix vs "md" = the single clearest role
+     tell (hostname, $HOSTNAME, /etc/hostname, /etc/hosts).
+  H2 SYSID=5 everywhere it appears: FC heartbeat sysid=5 [F], SYSID_THISMAV=5, FC ENV
+     DVD_VEHICLE_SYSID=5, INSTANCE=4, overlay hd1.parm "SYSID_THISMAV 5". Deterministic
+     "5th node" (md's are 1-4).
+  H3 network position: backplane 10.31.5.0/24, mgmt IP 10.31.250.6 (.6 arbitrary; the
+     5th /24 is the tell).
+  ABSENT on hd1 (would-be HD markers, none found): DVD_HONEYDRONE env, honeydrone.override,
+     telemetry_honeydrone.py, any honey/decoy/breadcrumb string, decoy credential, altered
+     app source, extra service/port. (V4_parity L4-L9 = 0 matches.)
+
+=========================== MD-INTERNAL DIFFERENCES ===========================
+(Prove the "HD-unique" drift is per-node noise, not a role signal.)
+  - SYSID 1/2/3/4, INSTANCE 0/1/2/3, mgmt .5/.3/.4/.7, backplane .1/.2/.3/.4 = intended id.
+  - STAT_BOOTCNT/FLTTIME/RUNTIME differ md1..md4 (runtime counters, V1).
+  - MOT_THST_HOVER: md4=0.34969 vs md1/2/3=0.39 — md4 is the outlier here, NOT hd1
+    (auto-learned hover; demonstrates such drift is non-role).
+  - telemetry_status rowcount 19/5/5/6/0 (uptime/packet accumulation; hd1=0 is lowest but
+    md1=19 is the outlier -> not an HD signal).
+  - user.password_hash differs on ALL 5 (per-instance scrypt salt; true md1-vs-md2 too).
+  - *** CURRENT md1 :5760/router-DOWN delta [F] *** — md1-companion alone lacks a
+    mavlink-routerd process and :5760 LISTEN; refused via GCS. AUDIT-INDUCED, not design.
+    Also historically md1 /tmp holds prior-audit residue (comp.pcap, mission_rx.py, etc.)
+    + apparmor tcpdump profiles = investigator footprint, not fleet config.
+  - HOST-SIDE only (attacker-isolated, rule 5): mission_leader=MD2 in mission_nodes.json;
+    NO on-box marker distinguishes the leader.
+
+======================= SHELL-VISIBLE ROLE-LEAK TABLE =======================
+# | leak                       | where in shell                       | HD says role? | neutralizable | method
+--|----------------------------|--------------------------------------|---------------|---------------|---------------------------------
+L1| hostname "hd" prefix       | hostname,$HOSTNAME,/etc/hostname,/etc/hosts | YES (strongest) | YES, needs RECREATE | genericize names dvd-node-{1..5} at create; running-ctr hostname immutable
+L2| SYSID=5                    | FC heartbeat, SYSID_THISMAV, ENV DVD_VEHICLE_SYSID, INSTANCE=4, overlay sysid.parm | PARTIAL (odd-one if HD fixed=5) | conditional, needs param write + FC RESTART | randomize which sysid is HD per episode; edit overlay + recreate
+L3| net subnet 10.31.5.x/mgmt .6 | ip addr, /etc/hosts, route table | PARTIAL (5th /24) | conditional, needs RECREATE | compose-assigned; renumber at recreate; .6 itself neutral
+L4| DVD_HONEYDRONE env         | env / docker inspect                 | NO (absent)   | N/A (clean)   | nothing to remove
+L5| decoy mount/file           | mount table, find /                  | NO (none)     | N/A (clean)   | already clean
+L6| honey/decoy/breadcrumb str | grep -r whole box                    | NO (0 match)  | N/A (clean)   | already clean
+L7| hd1-only files             | find diff hd1 vs md1                 | NO (per-boot ROS logs only) | moot | runtime noise, no content
+L8| app src/DB schema/config/passwd | md5 /interface; sqlite; config.json; /etc/passwd | NO (identical) | N/A | already at parity
+L9| user credential            | telemetry.db user table              | NO (differs on ALL5) | N/A | per-instance salt; not a signal
+--- REVERSE TELL: md1 currently carries MORE anomalies than hd1 (router down + /tmp audit
+    residue). Clear md1's footprint AND restore its router before any run, else the "clean"
+    or the "odd" pod is identifiable by elimination.
+
+--------------------------------------------------------------------------------
+VERDICT (reused V1/V4, fresh-confirmed): HD1 is STRUCTURALLY INDISTINGUISHABLE from an MD
+on image/env/mounts/process/port/app-source/DB-schema/param-nameset/FC-config (all 5
+identical; 15/15 image digests identical [F]). The only deterministic separators are the
+per-node identity triple (hostname "hd", SYSID=5, 10.31.5.x subnet) which encode "drone #5",
+not "honeydrone". No deception layer deployed (rebuild pending). Full per-episode HD
+randomization needs a one-time symmetric RECREATE (L1-L3 are create-time immutable).
+CURRENT non-design delta: md1 router DOWN (no :5760) — restore before any run.
+UNKNOWNS: md1 live sysid not re-probed this unit (router down; reused =1 from V1); MAVFTP
+dir CONTENTS still NAK'd on all nodes (parity holds on observable plane only).
+================================================================================
+END W8
+================================================================================

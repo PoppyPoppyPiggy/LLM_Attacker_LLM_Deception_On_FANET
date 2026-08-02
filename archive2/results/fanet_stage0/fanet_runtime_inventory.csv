@@ -1,0 +1,18 @@
+container,layer,key_process,endpoint,rx_pkts_10s,tx_pkts_10s,note
+md1-flight-controller,FC,arducopter pid440,--serial1=udpclient:10.31.1.4:14550,11,1171,"SYSID 1; orphaned 2nd sim_vehicle.py pid328 (benign, one arducopter)"
+md2-flight-controller,FC,arducopter pid708,--serial1=udpclient:10.31.2.4:14550,11,1171,SYSID 2
+md3-flight-controller,FC,arducopter pid428,--serial1=udpclient:10.31.3.4:14550,11,1200,SYSID 3
+md4-flight-controller,FC,arducopter pid429,--serial1=udpclient:10.31.4.4:14550,12,1201,SYSID 4
+hd1-flight-controller,FC,arducopter pid435,--serial1=udpclient:10.31.5.4:14550,12,1201,SYSID 5
+md1-companion,Companion,mavlink-routerd pid613 / app.py pid8 / rtsp.py pid19,udp 14550 server; fwd 10.31.250.2:14550 + :14560,1171 pod / 42 mgmt,11 pod / 2401 mgmt,egress = 2x ingress (duplicated to both endpoints)
+md2-companion,Companion,mavlink-routerd pid208 / app.py pid8 / rtsp.py pid19,same,1171 pod / 40 mgmt,11 pod / 2417 mgmt,eth0/eth1 roles REVERSED vs md1/md4/hd1
+md3-companion,Companion,mavlink-routerd pid208 / app.py pid8 / rtsp.py pid19,same,1200 pod / 40 mgmt,11 pod / 2493 mgmt,eth0/eth1 roles REVERSED
+md4-companion,Companion,mavlink-routerd pid208 / app.py pid8 / rtsp.py pid19,same,1201 pod / 42 mgmt,12 pod / 2495 mgmt,
+hd1-companion,Companion,mavlink-routerd pid208 / app.py pid8 / rtsp.py pid19,same,1201 pod / 41 mgmt,12 pod / 2476 mgmt,identical to MD companions
+md1-simulator,Simulator,app.py (Flask 8000),tcp 8000,0,0,IDLE - not in the MAVLink path
+md2-simulator,Simulator,app.py (Flask 8000),tcp 8000,0,0,IDLE
+md3-simulator,Simulator,app.py (Flask 8000),tcp 8000,0,0,IDLE
+md4-simulator,Simulator,app.py (Flask 8000),tcp 8000,0,0,IDLE
+hd1-simulator,Simulator,app.py (Flask 8000),tcp 8000,0,0,IDLE
+swarm-gcs,GCS,mavproxy.py pid10,udp 0.0.0.0:14550 ONLY (nothing on 14560),12051,202,tx is rate-limited ICMP port-unreachable
+(absent),Mission-agent sidecar,none,udp 14601 - no listener in any container,0,0,"mission agents are run on demand, then removed"

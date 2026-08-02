@@ -1,0 +1,151 @@
+================================================================================
+W5 — OMNeT ASSET REALITY & COUPLING AUDIT   (READ-ONLY)
+repo: /home/user/honeydrone      date: 2026-08-02
+================================================================================
+
+--------------------------------------------------------------------------------
+1. OMNeT ASSET INVENTORY  (simulators/omnetpp/fanet/)
+--------------------------------------------------------------------------------
+NED (topology definitions)
+  ned/package.ned              pkg root "fanet".
+  ned/FanetT3Network.ned       PRIMARY model. 7 fixed logical radio nodes
+                               (GCS, MD1-4, HD1, ATT) as AodvRouter, UnitDiskRadioMedium,
+                               ScenarioManager, Ipv4NetworkConfigurator(10.20.0.x),
+                               RoutingTableRecorder. Also defines FanetT3EmuNetwork
+                               (extends it; adds md1Ext/gcsExt StandardHost for emulation).
+                               INPUT: none (pure structure). Positions come from the .ini.
+  ned/FanetEnvNetwork.ned      SECONDARY "minimum env" model: 5 role-less uavNode[5]
+                               AodvRouter + Ieee80211ScalarRadioMedium (real 802.11
+                               CSMA/CA + FreeSpacePathLoss). Positions NOT in NED — from
+                               BonnMotion traces. INPUT: BonnMotion traceFile per node.
+
+INI (run configs)
+  omnetpp.ini      T3 diamond, M0 STATIC hardcoded metre coords (GCS/MD1-4/HD1/ATT),
+                   UnitDiskRadio commRange=250m, AODV, 4 synthetic UDP flows F1-F4, 3 seeds,
+                   45s. Configs: T3-M0-AODV, T3-M0-AODV-NO-HD1 (HD1 off-air), T3-M1-AODV-DVD
+                   (MD3 replays generated/md3_mobility.bonnmotion, 80s).
+                   INPUT: hardcoded coords (+ 1 BonnMotion file for M1) -> OUTPUT: .sca/.vec/.rt.
+  fanet_env.ini    FANET-ENV config for FanetEnvNetwork: 802.11 ad hoc + AODV, positions
+                   from per-node BonnMotion. INPUT: DVD GPS-derived BonnMotion -> .sca/.vec.
+  emulation.ini    T3-EMU-MD1 config: RealTimeScheduler, ExtLowerEthernetInterface binds
+                   MD1.eth0<->femu-uav-s and GCS.eth0<->femu-gcs-s veths so REAL container
+                   MAVLink transits the simulated 802.11/AODV mesh. numApps=0 (no synthetic
+                   traffic). INPUT: live veth L2 frames -> OUTPUT: forwarded frames + .sca/.vec.
+
+SCRIPTS
+  scripts/build.sh                    toolchain/NED preflight.
+  scripts/run.sh / run_m1.sh          run a config x3 seeds, then export_traces.
+  scripts/export_traces.py            .sca + .rt (+ optional BonnMotion) -> 6 JSONL trace
+                                      families (docs/schemas/fanet_*) + run_manifest.json.
+  scripts/dvd_trace_to_mobility.py    DVD MAVLink GLOBAL_POSITION_INT jsonl -> BonnMotion.
+  scripts/hop_path_from_eventlog.py   .elog -> per-node UDP-data send counts (HD1 transit
+                                      evidence). OUTPUT: json counts.
+  scripts/generate_impairment_schedule.py  OMNeT traces -> deterministic impairment schedule
+                                      (fanet_impairment_schedule.schema) for OFFLINE replay.
+  scripts/validate_impairment_schedule.py / validate_results.py / compare_mobility.py  validators.
+
+GENERATED (inputs, present)
+  generated/md3_mobility.bonnmotion         MD3 ArduPilot-SITL-recorded trajectory (M1 input).
+  generated/n1_md1_edge.bonnmotion, n3_hd1_partition.bonnmotion  retired-N-series traces.
+  generated/dvd_mobility_trace.jsonl (65KB) + dvd_mobility_manifest.json  MD3 recorded, 311
+    samples, 0.105-77.61s span, origin lat/lon 37.2418686/-115.7969183. coupling field says
+    "offline_trace_replay"; trajectory_authority "ardupilot_sitl".
+
+RESULT FILES (simulators/.../results/, gitignored) — ALL from synthetic/emulation runs
+  T3-M0-AODV-#0.{sca,vec,vci}, T3-M0-AODV-NO-HD1, T3-M1-AODV-DVD-#0.*   (static/M1 baselines)
+  T3-EMU-{MD1,DUMP,DIAG,DIAG2-4,RP,TRACE}-*, ETH-INGRESS-TEST-*         (emulation bring-up dumps)
+  *.rt = RoutingTableRecorder logs (AODV next-hop churn).  No attacker-driven scenario exists.
+
+configs/node_positions.csv   node_id,fanet_ip,mavlink_sysid,x,y,z,forwarding — the STATIC
+                             coords consumed by export_traces (NOT the live drone positions).
+
+--------------------------------------------------------------------------------
+2. config/mission_nodes.json  +  real_mission_log.csv HUNT
+--------------------------------------------------------------------------------
+config/mission_nodes.json: 24 lines. Fields: schema_version, coordination_port 14601,
+  bind_scope = "bootstrap-mgmt (management/observation overlay; NOT the FANET)",
+  coordination_note explicitly states FANET delivery is analysed OFFLINE in OMNeT from
+  real_mission_log.csv, mission_leader MD2, config_status "Smoke-test ... provisional NOT
+  research parameters", intervals_ms {heartbeat 1000, position_summary 2000, mission_phase
+  5000}, mission_phases [ingress,survey,relay,egress], and 5 nodes with
+  {node_id, companion_container, coordination_ip (10.31.250.x), sysid 1-5, role_for_runtime}.
+  ** There are NO 3D coordinates / trajectories in this file. ** It is a container/IP/sysid
+  map + smoke messaging intervals only. "mission_phases" is a label list, not a flight plan.
+
+real_mission_log.csv: ABSENT from the live tree. Present ONLY under archive2/
+  (archive2/results/runs/FANET-ENV-S0*/real_mission_log.csv, archive2/results/fanet_baseline/,
+  archive2/results/_retired_n_series/...). Not gitignored by name; simply never produced in
+  the rebuild tree (.gitignore ignores artifacts/**; results/agent_logs is the source dir).
+  SCHEMA (from scripts/mission_build_log.py, which WOULD produce it): columns =
+    run_id, message_id, transmission_id, message_type, source_node, destination_node,
+    sequence, relative_send_time_ms, payload_size_bytes, serialized_size_bytes, payload_hash.
+  It is OFFERED application traffic (from SEND logs, startup window excluded) — a message
+  ledger, NOT positions and NOT time-series telemetry. Time axis = relative_send_time_ms.
+  message_type in {heartbeat, mission_phase, position_summary, neighbor_status} (per
+  mission_omnet_adapter.py). No coordinate columns exist -> no coord-range to report.
+  STATUS: file does not exist in the current tree = the OMNeT mission-replay input has not
+  been generated in the rebuild.
+
+--------------------------------------------------------------------------------
+3. ADJACENCY / CONNECTIVITY OMNeT EMITS
+--------------------------------------------------------------------------------
+Emitted via export_traces.py into 6 JSONL families (docs/schemas/fanet_*):
+  fanet_link_trace      G_phy: src,dst,distance,snir,packet_error_rate,physical_link_state
+                        {up|marginal|down}. NOTE: under UnitDiskRadio snir/PER are NULL
+                        (schema allows null); link state is DERIVED from distance vs 250m.
+  fanet_neighbor_trace  G_neighbor: node,neighbor,neighbor_state{discovered|symmetric|
+                        asymmetric|lost}.
+  fanet_route_trace     G_route: source,destination,next_hop,hop_count,route_state
+                        {established|repairing|changed|lost|unreachable}, routing_protocol=AODV.
+                        Source = RoutingTableRecorder .rt log (real AODV next-hop churn).
+  fanet_flow_trace      per-flow packets_sent/received, bytes -> Mission-PDR.
+  fanet_packet_trace    per-hop packet_event{sent|forwarded|received|dropped}+drop_reason.
+  fanet_mobility_trace  3D position/velocity per node per time.
+Time resolution: event/interpolation driven; export_traces uses --sample-dt default 2.0s for
+  M1 mobility sampling; route/link events land at their native sim-event timestamps (seconds,
+  float). Impairment schedule aggregates to 100/200/500/1000 ms windows.
+ALL timestamps are SIM time (from a static-coord or trajectory-replay run), not wall-clock of
+  any live episode.
+
+--------------------------------------------------------------------------------
+4. COUPLING JUDGEMENTS
+--------------------------------------------------------------------------------
+(a) OMNeT output -> real-time link-gating schedule?  YES, mechanism EXISTS but is OFFLINE-ONLY.
+    generate_impairment_schedule.py + fanet_impairment_schedule.schema define piecewise-constant
+    per-pair {link_up, route_available, loss_probability, ...} windows explicitly "Replayed
+    against real DVD runtime traffic (N1-3)". This is a PRE-COMPUTED replay (derived from a
+    prior sim run), NOT a live OMNeT->gate feedback. No runtime consumer of it exists in the
+    rebuild's runner (src/honeydrone/runner). The N-series that used it is RETIRED.
+
+(b) real Docker traffic fed INTO OMNeT?  YES, ONE narrow path: emulation.ini T3-EMU-MD1 with
+    RealTimeScheduler + ExtLowerEthernetInterface carries LIVE md1-companion<->swarm-gcs MAVLink
+    through the simulated mesh (bring-up dumps ETH-INGRESS-TEST / T3-EMU-* exist). BUT: only the
+    MD1<->GCS vertical edge is wired; MD2/3/4/HD1 are not; it injects transport frames, not
+    positions; and this emulation harness is NOT part of the attack/deception runner.
+
+(c) Do current OMNeT metrics (PDR / connectivity / path-break) reflect ATTACKER actions?  NO.
+    - Topology is STATIC hardcoded coords (omnetpp.ini) or a pre-recorded MD3 SITL trajectory
+      (M1). Neither is produced by, or altered by, any attacker action.
+    - Traffic is synthetic UDP F1-F4 (or, in emu, MD1<->GCS MAVLink) — never attacker packets.
+      (Rule 4: attacker uses registered DVD-companion actions, which never enter this mesh.)
+    - The attacker's real effect in runs is a SYSID_THISMAV param write on a companion's FC
+      (see W7). That never changes node position, link distance, or routing -> OMNeT sees nothing.
+    - There is no live wire from the episode runner into OMNeT and no live wire from OMNeT back
+      into DVD link state.
+
+--------------------------------------------------------------------------------
+5. VERDICT
+--------------------------------------------------------------------------------
+OMNET_METRICS_REFLECT_ATTACK = NO.
+Current OMNeT PDR / connectivity / path-disconnect / recovery numbers are a function of
+(static or SITL-replayed) node positions + radio range + synthetic/MAVLink transport ONLY.
+They are computed OFFLINE from inputs that contain zero attacker or honeydrone causal signal.
+
+Therefore: a claim that "the honeydrone PRESERVED SWARM CONNECTIVITY" (or any
+honeydrone-driven / attack-driven network-survivability effect) CANNOT be supported by these
+metrics. The OMNeT layer is environment/feasibility context only. This matches CLAUDE.md
+rule 6 (network excluded from the causal loop) and rule 3 (no fabricated cyber->network effect).
+Any survivability claim must rest on ENVIRONMENT-STATE evidence at the DVD layer (verified MD
+compromise count, operational-MD ratio, FC/companion service availability) — see W7 — not on
+OMNeT output.
+================================================================================

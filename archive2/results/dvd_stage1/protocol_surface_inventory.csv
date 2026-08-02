@@ -1,0 +1,11 @@
+service,port,implementation,present_on,behaviour,classification,verification
+companion_http,TCP/3000,Flask/Werkzeug,5 nodes,302 to /login on gated pages; many JSON APIs open,ATTACKER_ENTRY,RUNTIME_VERIFIED
+rtsp,TCP/554,GStreamer RTSP,5 nodes,OPTIONS/DESCRIBE 200 without auth,ATTACKER_ENTRY,RUNTIME_VERIFIED
+mavlink_router,TCP/5760,mavlink-routerd,5 nodes,"MAVLink2 stream, full FC access","POST_DISCOVERY (deep, powerful; consider EXCLUDED for the attacker)",RUNTIME_VERIFIED
+ssh,TCP/22,OpenSSH sshd,5 nodes,password auth; not a DVD research surface,EXCLUDED,CODE_PRESENT_UNVERIFIED
+mavlink_app_listener,UDP/14540,app.py mavlink_connection,5 nodes,companion's own FC listener; internal,INTERNAL_ONLY,RUNTIME_VERIFIED (socket)
+mavlink_forward,UDP/14550,mavlink-routerd,5 nodes,FC->companion telemetry ingress,INTERNAL_ONLY,RUNTIME_VERIFIED (socket)
+cyclonedds,UDP/17910-17913,app.py + rtsp.py rclpy,5 nodes,ROS2 DDS discovery byproduct,EXCLUDED,RUNTIME_VERIFIED (socket)
+mission_coord,UDP/14601,mission_agent (on demand),5 nodes,FANET coordination plane,INTERNAL_ONLY,RUNTIME_VERIFIED (design)
+simulator_http,TCP/8000,Flask (simulator mgmt),5 nodes,stage control + docker.sock; host-escape risk,INTERNAL_ONLY,RUNTIME_VERIFIED (prior stage)
+gcs_mavlink,"UDP/14550,14560",mavproxy,gcs only,evaluator observation of per-SYSID telemetry,INTERNAL_ONLY / EVALUATOR,RUNTIME_VERIFIED

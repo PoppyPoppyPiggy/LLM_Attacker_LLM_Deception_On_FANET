@@ -1,0 +1,8 @@
+function,route,action,reversible,reaches_fc,auth_required,source,evaluator_evidence,md_vs_hd_semantics
+set_parameter,POST /telemetry/set_parameter,MAVLink PARAM_SET to FC via udp:14540,yes(re-set),YES-FC,NO,routes/telemetry.py:215,GCS PARAM_VALUE / a subsequent read reflects the change,"MD: real FC param change, observable at GCS. HD: must FAKE the same response with no FC effect"
+stop_telemetry,POST /telemetry/stop-telemetry,kill -9 mavlink-routerd (the FC<->GCS bridge),yes(start-telemetry / dvd_swarm_boot.sh),YES-bridge,NO,routes/telemetry.py:82,GCS stops receiving that SYSID's telemetry (availability change),MD: telemetry availability drops at GCS. HD: report stopped but keep forwarding
+start_telemetry,POST /telemetry/start-telemetry,spawn mavlink-routerd with attacker-chosen serial/ports,yes(stop),YES-bridge,NO,routes/telemetry.py:25,router process present; telemetry resumes,reversible bridge control
+add_udp_destination,POST /telemetry/add-udp-destination,insert forward peer row,yes(remove),INDIRECT,NO,routes/telemetry.py:193,next router start forwards MAVLink to attacker IP (exfil/redirect),config change; effect only on next start-telemetry
+remove_udp_destination,POST /telemetry/remove-udp-destination,delete forward peer row,yes(add),INDIRECT,NO,routes/telemetry.py:204,forward peer removed,config change
+gimbal,POST /camera/gimbal/<dir>,ROS2 geometry_msgs/Vector3 to /gimbal/cmd,yes(opposite),NO-FC (ROS2/Gazebo only),YES,routes/camera.py:72,gimbal joint moves in Gazebo; no FC/GCS effect,weak MD effect; not GCS-observable
+bin_log_pull,GET /logs/download-bin-log,"fetch FC logs over tcp:10.13.0.3:5760, cache /logs/",n/a read,YES-FC (read),NO,routes/logs.py:88,file cached; FC log read,read-only; FC default IP 10.13.0.3 absent in this deployment

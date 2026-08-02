@@ -1,0 +1,27 @@
+{
+  "network": "fanet.FanetEnvNetwork (simulators/omnetpp/fanet/ned/FanetEnvNetwork.ned)",
+  "ini": "simulators/omnetpp/fanet/fanet_env.ini",
+  "nodes": "uavNode[0..4], AodvRouter (AdhocHost + AODV), identical settings",
+  "radio_model": "Ieee80211ScalarRadio (via the AdhocHost default Ieee80211Interface)",
+  "radio_medium": "Ieee80211ScalarRadioMedium",
+  "mac_model": "IEEE 802.11 DCF \u2014 carrier sensing, contention/backoff, ACK, retransmission",
+  "phy_mode": "INET default for Ieee80211ScalarRadio",
+  "bitrate": "2Mbps",
+  "transmission_power": "2mW",
+  "cwMin": "7",
+  "path_loss_model": "FreeSpacePathLoss (Ieee80211ScalarRadioMedium default)",
+  "reception": "SNIR-based (scalar analog model), not a distance threshold",
+  "routing_protocol": "AODV, all parameters at INET defaults, identical on all five nodes",
+  "mobility": "BonnMotionMobility replaying the DVD GPS trace; is3D=true; nodeId=0",
+  "provenance": "bitrate / transmitter power / cwMin are INET's own examples/manetrouting values; everything else is an INET default. No parameter was tuned toward a delivery ratio, and no second wireless model was evaluated.",
+  "derived_free_space_range_m": 248.7,
+  "derived_range_note": "analytic from the configured values (2 mW, -85 dBm sensitivity, 2.412 GHz, FreeSpacePathLoss); used ONLY for the descriptive connectivity summary, never as a reception rule \u2014 INET decides reception by SNIR",
+  "sim_time_limit_s": 29,
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "preserved_validation_model": "simulators/omnetpp/fanet/omnetpp.ini (UnitDiskRadio + AckingMac) is untouched and kept for pipeline regression",
+  "truncation_verification": "sim-time-limit 29 s, 60 s and 120 s all deliver 567 packets at seed 7"
+}

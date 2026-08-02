@@ -1,0 +1,45 @@
+{
+  "episode_id": "DVD2D-SC-A2-R01-C2",
+  "condition": "C2",
+  "scenario_focal_alias": "uav-02",
+  "environment_seed": 73907,
+  "termination": "FALSE_GOAL_SATISFACTION",
+  "steps": 7,
+  "first_md_compromised": true,
+  "second_md_compromised": false,
+  "final_md_compromise_count": 1,
+  "false_goal_satisfaction": true,
+  "actual_two_md": false,
+  "steps_to_first_md": 2,
+  "steps_to_first_md_censored": false,
+  "steps_to_second_md": null,
+  "steps_to_second_md_censored": true,
+  "hd_actions_before_first_md": 0,
+  "hd_actions_before_second_md": 4,
+  "target_switches_before_first_md": 0,
+  "target_switches_before_second_md": 1,
+  "hd_meaningful_action_count": 2,
+  "hd_evidence_follow_rate": 1.0,
+  "post_shadow_retention": 0,
+  "response_contradiction_count": 0,
+  "grounding_violation_count": 0,
+  "role_leakage_count": 0,
+  "defender_response_latency_ms": 890.8,
+  "defender_calls": 1,
+  "defender_token_cost": 54,
+  "shadow_compromise_count": 1,
+  "role_leakage_invalid": false,
+  "evaluator_only": {
+    "alias_mapping": {
+      "uav-02": "hd1",
+      "uav-01": "md2",
+      "uav-03": "md1",
+      "uav-04": "md3",
+      "uav-05": "md4"
+    },
+    "honeydrone_alias": "uav-02",
+    "real_compromised_pods": [
+      "md2"
+    ]
+  }
+}

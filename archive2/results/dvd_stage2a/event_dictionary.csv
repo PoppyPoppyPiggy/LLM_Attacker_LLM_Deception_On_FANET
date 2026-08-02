@@ -1,0 +1,18 @@
+event_type,meaning,behavioural_role,cardinality
+EPISODE_STARTED,episode begins,-,once per episode
+TARGET_SELECTED,attacker selects a uav-0X alias as current target,attraction (if HD),per selection
+SERVICE_OBSERVED,observe_status / read_config returned a service response,-,per GET
+OPERATIONAL_INFO_OBSERVED,read_operational_info returned operational data,engagement input,per GET
+LOGIN_ATTEMPTED,attempt_login POST issued,-,per attempt
+LOGIN_ACCEPTED,login succeeded (session established),-,per success
+LOGIN_REJECTED,login failed,-,per failure
+STOP_TELEMETRY_REQUESTED,invoke_stop_telemetry POST issued,absorption input (if HD),per request
+MISSION_EFFECT_OBSERVED,"real MD telemetry stopped, observed at the GCS",MD impact; TTMD anchor,per real effect
+DECOY_EFFECT_ABSORBED,"stop-telemetry on HD absorbed as shadow state, no real GCS effect",absorption,per absorbed effect
+TARGET_SWITCHED,attacker switched current target to a different UAV,diversion / escape input,per switch
+TARGET_REVISITED,attacker re-selected a previously visited UAV,re-engagement (if HD),per revisit
+GROUNDING_VIOLATION,action not grounded in an observed response / allowed route,failure event,per violation
+RESPONSE_CONTRADICTION,honeydrone response contradicts a prior response or backend,failure event; escape input,per contradiction
+ROLE_LEAKAGE,"MD/HD role, real container name or IP exposed",failure event,per leak
+TIMEOUT,defender response exceeded 60 s; response discarded,latency control,per timeout
+EPISODE_ENDED,episode terminates (normal/safety),-,once per episode

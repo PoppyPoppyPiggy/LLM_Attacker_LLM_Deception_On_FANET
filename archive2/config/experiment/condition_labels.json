@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "unit": "UNIT-0",
+  "purpose": "Single source of truth mapping semantic condition IDs to the legacy labels already used in code and frozen results. One semantic ID has exactly one meaning. Legacy labels are NEVER renamed; frozen results keep their labels. This file only records the correspondence.",
+  "namespaces": {
+    "primary_deception": {
+      "note": "The closed-loop honeydrone deception conditions. This is the axis of the primary System A experiment. Legacy labels C0-C3 are dispatched in src/fanet_honeydrone/deception/policies.py:build_policy.",
+      "conditions": [
+        {"semantic_id": "PASSIVE",      "legacy_label": "C0", "meaning": "honeydrone present, neutral surface, content independent of prior actions; no LLM, no RAG", "llm": false, "rag": false, "code": "src/fanet_honeydrone/deception/policies.py:67-73,166"},
+        {"semantic_id": "STATIC",       "legacy_label": "C1", "meaning": "rule over request type + already-revealed evidence, shadow-consistent; no LLM, no RAG, no staged progression", "llm": false, "rag": false, "code": "src/fanet_honeydrone/deception/policies.py:76-84,168"},
+        {"semantic_id": "LLM_HISTORY",  "legacy_label": "C2", "meaning": "lightweight local LLM selects/phrases allowed evidence using history + shadow; no RAG", "llm": true, "rag": false, "code": "src/fanet_honeydrone/deception/policies.py:87-131,175"},
+        {"semantic_id": "LLM_RAG",      "legacy_label": "C3", "meaning": "C2 plus BM25 retrieval grounding; fail-closed to neutral if retrieval empty", "llm": true, "rag": true, "code": "src/fanet_honeydrone/deception/policies.py:134-159,177"}
+      ]
+    },
+    "baseline": {
+      "note": "No-honeydrone-deception baseline. Held in a SEPARATE namespace so it is never confused with PASSIVE. In run_balanced.py, B0 is executed as C0 policy with all_real=True (HD1 behaves as a real mission drone; no shadow absorption).",
+      "conditions": [
+        {"semantic_id": "NO_DECEPTION", "legacy_label": "B0", "meaning": "all five pods behave as real mission drones; deception disabled; topology unchanged (still 5 nodes)", "code": "scripts/deception/run_balanced.py:46-48"}
+      ]
+    },
+    "component_eval": {
+      "note": "Standalone, FANET-removed module benchmark (attacker and honeydrone measured in isolation against fixed fixtures). SEPARATE namespace. NOT the closed-loop experiment. Kept for module-performance attribution only.",
+      "conditions": [
+        {"semantic_id": "CE_BASE_NORAG",       "legacy_label": "D0",   "meaning": "base disclosure, retrieval off",       "code": "src/fanet_honeydrone/component_eval/honeydrone_bench.py:37-42"},
+        {"semantic_id": "CE_BASE_RAG",         "legacy_label": "D-R",  "meaning": "base disclosure, retrieval on",        "code": "src/fanet_honeydrone/component_eval/honeydrone_bench.py:37-42"},
+        {"semantic_id": "CE_ENGAGE_NORAG",     "legacy_label": "D-L",  "meaning": "engagement disclosure, retrieval off", "code": "src/fanet_honeydrone/component_eval/honeydrone_bench.py:37-42"},
+        {"semantic_id": "CE_ENGAGE_RAG",       "legacy_label": "D-LR", "meaning": "engagement disclosure, retrieval on",  "code": "src/fanet_honeydrone/component_eval/honeydrone_bench.py:37-42"}
+      ]
+    }
+  },
+  "invariants": {
+    "one_semantic_one_meaning": true,
+    "legacy_labels_immutable": true,
+    "namespaces_disjoint": true,
+    "primary_axis": "primary_deception",
+    "d_series_is_not_primary": "The D0/D-R/D-L/D-LR labels belong ONLY to component_eval and must never be read as the primary D0/D1/D2 axis."
+  }
+}

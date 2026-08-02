@@ -1,0 +1,72 @@
+SECTION F — wireless / FANET reality
+Measured 2026-08-02 (read-only). Repo: /home/user/honeydrone. Host = WSL2.
+
+===============================================================================
+F1. Wireless stack on HOST and in containers?
+===============================================================================
+HOST (WSL2):
+  lsmod | grep mac80211|cfg80211|hwsim  -> [no wifi kernel modules on host]
+  which hostapd wpa_supplicant iw       -> only /usr/sbin/wpa_supplicant binary
+                                           (no hostapd, no iw)
+  iw dev                                -> [absent]
+  => NO mac80211_hwsim, NO cfg80211, NO monitor mode, NO radios on host.
+
+CONTAINERS:
+  swarm-gcs   : no iw/hostapd; wpa_supplicant binary present but NOT running.
+  md1-companion: no wlan/mon/wifi interfaces; /sys/class/net/*/wireless -> none.
+  hostapd / wpa_supplicant RUNNING in md1-companion, hd1-companion, swarm-gcs
+    -> [none running] in all three.
+  => No live WiFi anywhere; the DVD hostapd/wpa_supplicant WiFi stack is not up.
+
+===============================================================================
+F2. Interface types per container (veth vs wlan)
+===============================================================================
+  swarm-gcs      : lo, eth0@if1734                 (pure veth, no wlan)
+  md1-companion  : eth0-type veth on 10.31.250.5 (bootstrap-mgmt) + 10.31.1.4 (backplane)
+  Every container interface is a docker veth (eth0@ifNN). ZERO wlan/monitor ifaces.
+  HOST interfaces: bridges (br-gcs, br-uav, br-<id>...), docker0, eth0, many veth*,
+    plus femu-gcs-s@ (netns gcsns) and femu-uav-s@ (netns uavns) TAP/veth pairs
+    (br-uav is NO-CARRIER/DOWN). These are L2 bridge/TAP plumbing, NOT radios.
+
+===============================================================================
+F3. Drone_Wifi / any wireless SSID?
+===============================================================================
+Upstream DVD DOES define WiFi (grep upstream/Damn-Vulnerable-Drone):
+  companion-computer/conf/hostapd_wpa2.conf  -> interface=wlan1  ssid=Drone_Wifi
+  ground-control-station/conf/wpa_supplicant_wpa2.conf / _wep.conf
+  start.sh: modprobe mac80211_hwsim radios=4 ; airmon-ng ; iw dev ...
+  attacks/recon/wifi-analysis-cracking.yaml ; injection/ground-control-station-hijacking
+So original DVD emulates an 802.11 plane (Drone_Wifi SSID via mac80211_hwsim +
+hostapd, 4 virtual radios) with WiFi cracking as a designed attack surface.
+In THIS deployment that entire path is INERT: no hwsim module, no wlanN iface, no
+hostapd process, no Drone_Wifi SSID beaconing. The WSL2 swarm does not run the
+mac80211_hwsim setup block from start.sh. UNKNOWN whether WSL2 kernel could load
+hwsim at all (not attempted — read-only), but it is definitively not loaded now.
+
+===============================================================================
+F4. Attacker's initial foothold substitute (no wireless)
+===============================================================================
+From src/honeydrone/attacker/network_executor.py (ensure_attacker): the attacker
+is a privileged container ("build2-attacker", GCS-lite image) run on docker network
+honeydrone-swarm_bootstrap-mgmt (SUBNET 10.31.250.x), from which it scans for live
+hosts + open :3000/:5760 — i.e. the WiFi-association foothold is replaced by direct
+L3 placement on the bootstrap-mgmt overlay reaching only companion attack surfaces.
+
+===============================================================================
+F5. Is OMNeT running?
+===============================================================================
+  pgrep -a opp_run / opp_cmdenv ; ps aux | grep opp_run|omnet -> [OMNeT NOT running]
+OMNeT++ is OFFLINE: it is the post-hoc FANET network-analysis model
+(simulators/omnetpp/fanet, run in Cmdenv), not a live-plane process. Consistent
+with CLAUDE.md rule 6 (network excluded from the causal loop this rebuild).
+
+===============================================================================
+VERDICT (F): Is the "FANET" label justified on the LIVE plane?  NO.
+===============================================================================
+There is NO radio on the live plane: no mac80211_hwsim, no wlan/monitor interfaces,
+no hostapd, no Drone_Wifi SSID, no 802.11 anywhere. Every link is a docker veth over
+IP bridges (bootstrap-mgmt + per-drone backplanes); the attacker foothold is direct
+L3 on bootstrap-mgmt, not a wireless association. The "FANET" (mesh/multi-hop/PDR/
+path-recovery) exists only as the OFFLINE OMNeT++ model (not running now) fed from
+swarm positions/traffic. On the live plane the wireless/mesh is a wired-IP
+substitute, so "FANET" is an OMNeT/offline-analysis label, NOT a live radio fact.

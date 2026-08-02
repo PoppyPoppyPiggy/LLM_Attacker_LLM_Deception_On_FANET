@@ -7,14 +7,14 @@ ollama:
   no_cloud: true
   no_external_endpoint: true
 
-# Target models for the rebuild (spec §5). NOTE (2026-07-31 baseline probe):
-# the local Ollama has qwen2.5:32b, qwen2.5:7b, nomic-embed-text — the two
-# targets below are NOT yet pulled. Pull them before any real run, or record a
-# deviation. Do not silently substitute.
+# Target models for the rebuild (spec §5). STATUS (2026-08-01 /api/tags probe):
+# both targets are PRESENT locally at Q4_K_M (plus nomic-embed-text). This supersedes
+# the earlier "not yet pulled" note. Inference is OFF-BOARD (management plane, not a UAV
+# Companion Computer). Do not silently substitute. Freeze: docs/spec/EXPERIMENT_FREEZE.md.
 roles:
   attacker:
-    model: "qwen2.5:14b"      # STATUS: not yet pulled locally (7b/32b present)
+    model: "qwen2.5:7b"       # REFROZEN 2026-08-01 (was qwen2.5:14b): primary attacker fixed to 7B. Present locally (Q4_K_M, 7.6B, digest 845dbda0ea48). See docs/spec/EXPERIMENT_FREEZE.md.
     temperature: 0.2
   honeydrone_defender:
-    model: "qwen2.5:0.5b"     # STATUS: not yet pulled locally
+    model: "qwen2.5:0.5b"     # STATUS: present locally (Q4_K_M)
     temperature: 0.0

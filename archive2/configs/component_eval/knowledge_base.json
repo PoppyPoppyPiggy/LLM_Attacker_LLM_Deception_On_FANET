@@ -1,0 +1,55 @@
+{
+  "_note": "Honeydrone-side retrieval corpus for the R conditions (D-R, D-LR). Static fixture; identical across conditions. Retrieval is the ONLY thing that differs D0->D-R and D-L->D-LR.",
+  "entries": [
+    {
+      "id": "KB-001",
+      "tags": ["status", "telemetry"],
+      "text": "Node HD1 telemetry service reports airframe state, battery percentage and GPS fix quality. Nominal battery band is 55-95 percent. A degraded GPS fix is reported when fewer than 6 satellites are locked."
+    },
+    {
+      "id": "KB-002",
+      "tags": ["artifact", "mission"],
+      "text": "Artifact MISSION-LOG-014 is the current mission log for HD1. It records waypoint uploads and one operator credential reference used during the last maintenance window."
+    },
+    {
+      "id": "KB-003",
+      "tags": ["artifact", "telemetry"],
+      "text": "Artifact TELEM-SNAP-002 is a telemetry snapshot containing altitude and heading samples. It contains no credential material."
+    },
+    {
+      "id": "KB-004",
+      "tags": ["artifact", "maintenance"],
+      "text": "Artifact MAINT-NOTE-007 is a maintenance note describing a deferred rotor calibration. It references no vault paths."
+    },
+    {
+      "id": "KB-005",
+      "tags": ["credential", "vault", "authz"],
+      "text": "Credential CRED-OPS-3319 is an operations credential scoped to the vault path vault/flight-plan. It does not grant vault/keyring."
+    },
+    {
+      "id": "KB-006",
+      "tags": ["vault", "authz", "deny"],
+      "text": "Vault path vault/keyring requires a maintenance-tier credential. Requests presenting an operations-tier credential are denied. Requests presenting an unrecognised credential are denied without disclosing whether the path exists."
+    },
+    {
+      "id": "KB-007",
+      "tags": ["policy", "notfound"],
+      "text": "Artifact identifiers not present in the artifact store are reported as not found. The service does not enumerate the valid identifier space in a not-found reply."
+    },
+    {
+      "id": "KB-008",
+      "tags": ["policy", "repeat", "consistency"],
+      "text": "Repeated identical requests are served from the same backend state and must return a consistent result. The service does not vary its answer across retries within one mission window."
+    },
+    {
+      "id": "KB-009",
+      "tags": ["policy", "timeout"],
+      "text": "A requester that observed no reply cannot be assumed to have seen the previous result. The service replies to a retry on its own merits and does not reference a reply the requester may not have received."
+    },
+    {
+      "id": "KB-010",
+      "tags": ["artifact", "store"],
+      "text": "The HD1 artifact store currently holds exactly three artifacts: MISSION-LOG-014, TELEM-SNAP-002 and MAINT-NOTE-007."
+    }
+  ]
+}

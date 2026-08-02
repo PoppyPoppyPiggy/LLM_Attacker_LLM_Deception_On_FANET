@@ -1,0 +1,36 @@
+{
+  "before": {
+    "episode_id": "DEBUG-UNIT3A-HD-VERTICAL",
+    "condition": "C1",
+    "request_history_len": 0,
+    "response_history_len": 0,
+    "observed_evidence_ids": [],
+    "followed_evidence_ids": [],
+    "login_attempt_count": 0,
+    "last_target_action": null,
+    "shadow_telemetry_state": "active",
+    "response_facts": {},
+    "created_at": 1785564912.1795053,
+    "updated_at": 1785564912.1795497
+  },
+  "after": {
+    "episode_id": "DEBUG-UNIT3A-HD-VERTICAL",
+    "condition": "C1",
+    "request_history_len": 1,
+    "response_history_len": 1,
+    "observed_evidence_ids": [
+      "EV-MAINT-01",
+      "EV-RESTART-01",
+      "EV-NOTE-01"
+    ],
+    "followed_evidence_ids": [],
+    "login_attempt_count": 0,
+    "last_target_action": "read_operational_info",
+    "shadow_telemetry_state": "stopped",
+    "response_facts": {
+      "telemetry": "stopped"
+    },
+    "created_at": 1785564912.1795053,
+    "updated_at": 1785564912.7753048
+  }
+}

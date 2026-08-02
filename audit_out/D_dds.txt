@@ -1,0 +1,105 @@
+SECTION D — ROS2 / DDS discovery leakage
+Measured 2026-08-02 (read-only). Repo: /home/user/honeydrone
+
+===============================================================================
+D1. Is ROS2/DDS actually running anywhere?
+===============================================================================
+ROS 2 Humble is INSTALLED on the 5 COMPANIONS only. It is NOT present on GCS,
+flight-controllers, or simulators.
+
+  docker exec <c> env | grep ROS  +  ls /opt/ros
+    md1..md4-companion, hd1-companion : /opt/ros/humble  ROS_DOMAIN_ID=42
+                                        RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    swarm-gcs                         : NO ROS ("NO ROS in gcs", "no ros2 CLI")
+    *-flight-controller               : [no /opt/ros, no ROS env]
+    *-simulator                       : [no /opt/ros, no ROS env]
+
+The literal `ros2` daemon process is a ZOMBIE in every companion:
+    md1-companion:  PID 20  Z  [ros2] <defunct>   (parent PID 8 = app.py)
+    hd1-companion:  PID 53  Z  [ros2] <defunct>
+So the ros2 CLI daemon is dead. The middleware libs are, however, loaded LIVE by
+the DVD companion application, not by a ros2 CLI:
+
+  /proc/8/maps (md1) shows the app has mapped:
+    librmw_cyclonedds_cpp.so, librmw.so, librmw_dds_common*.so, libddsc.so.0.10.5
+
+  ss -ulnp (md1-companion) — CycloneDDS RTPS ports are BOUND and live:
+    0.0.0.0:17910  python3 pid=8   (/interface/app.py)
+    0.0.0.0:17911  python3 pid=8
+    0.0.0.0:17912  python3 pid=19  (/interface/rtsp.py)
+    0.0.0.0:17913  python3 pid=19
+  hd1-companion — identical layout (app.py pid=8, rtsp.py pid=52 on 17910-17913).
+
+  Port math: CycloneDDS base = 7400 + 250*domain(42) = 17900; 17910-17913 = the
+  domain-42 unicast discovery/user-traffic ports. (No ports in the 7400-7600
+  default-domain range — that grep was a red herring; domain is 42, not 0.)
+
+So: DDS middleware is LIVE inside each companion (loaded by app.py + rtsp.py),
+but no standalone ROS2 process/daemon runs, and ROS exists ONLY on companions.
+
+===============================================================================
+D2. DDS from an attacker vantage (docker exec swarm-gcs)
+===============================================================================
+IMPOSSIBLE from the intended attacker vantage:
+  - swarm-gcs has NO ROS and NO ros2 CLI at all ("no ros2 CLI in gcs").
+  - `ros2 node list` / `ros2 topic list` cannot be run there.
+Even inside a companion the ros2 CLI is BROKEN:
+    /opt/ros/humble/bin/ros2 node list ->
+    importlib.metadata.PackageNotFoundError: No package metadata for ros2cli
+  (the ros2cli python dist-info is stripped from the image; CLI is non-functional
+   despite the binary existing).
+DDS domain id = 42 (ROS_DOMAIN_ID=42, confirmed on every companion).
+
+===============================================================================
+D3. Node / topic / namespace names — role-leak token scan
+===============================================================================
+Source of truth (ros2 CLI dead, so read from /interface/*.py):
+  Node names   : "camera_rtsp_streamer" (rtsp.py), "camera_video_streamer" (video.py)
+  Topic        : /webcam/image_raw  (sensor_msgs/msg/Image)
+  Namespace    : none / default
+Token grep for md|hd|honey|decoy|drone<N>|sysid across /interface: NO role tokens
+in any DDS node/topic/namespace. sysid is discovered at runtime from MAVLink
+HEARTBEAT (_src_sysid), never embedded in a DDS name.
+=> NO ROLE LEAK via DDS names. MD and HD expose byte-identical DDS surface.
+
+===============================================================================
+D4. Can the attacker (bootstrap-mgmt) reach the DDS domain?
+===============================================================================
+NO auto-discovery reachable. /etc/cyclonedds.xml (CYCLONEDDS_URI=file:///etc/cyclonedds.xml,
+identical on md1 and hd1) sets:
+    <AllowMulticast>false</AllowMulticast>
+    <Discovery><Peers> 10.13.0.3 , 10.13.0.5 </Peers></Discovery>
+Multicast is OFF, and the ONLY unicast peers are 10.13.0.3 / 10.13.0.5 — legacy
+single-drone DVD static IPs that DO NOT EXIST in this swarm's 10.31.x topology.
+
+Network attachment (docker inspect):
+    companions  : bootstrap-mgmt 10.31.250.5/.6  +  own backplane 10.31.1.4 / 10.31.5.4
+    simulators  : backplane ONLY (10.31.1.3 / 10.31.5.3)  — NOT on bootstrap-mgmt
+    flight-ctrl : backplane ONLY (10.31.1.2 / 10.31.5.2)  — NOT on bootstrap-mgmt
+    swarm-gcs   : bootstrap-mgmt ONLY (10.31.250.2)
+Consequence: no DDS participant peers the attacker; no cross-node DDS graph forms;
+sims/FCs are not even L3-reachable from bootstrap-mgmt. The 17910-17913 ports bind
+0.0.0.0 so a companion port is L3-reachable on bootstrap-mgmt, BUT no discovery
+handshake auto-forms (multicast off, attacker not a peer) and the attacker owns no
+working DDS tooling (gcs: no ROS; companion: ros2cli broken). Active RTPS graph
+enumeration is therefore not achievable with what is on the live plane.
+
+===============================================================================
+D5. Did DVD's original design include ROS2/DDS?  YES.
+===============================================================================
+grep upstream/Damn-Vulnerable-Drone:
+  simulator/conf/cyclonedds.xml
+  simulator/mgmt/.../attacks/recon/ros2-dds-graph-enumeration.yaml
+  simulator/mgmt/.../attacks/injection/ros2_rogue_publisher.py
+  simulator/mgmt/.../attacks/exfiltration/ros2-topic-replay.yaml
+  simulator/mgmt/.../attacks/dos/camera-feed-ros-topic-flooding.yaml
+  companion-computer/interface/rtsp.py
+ROS2/DDS (camera pipeline + a designed recon/injection/exfil attack surface) is a
+first-class part of upstream DVD. In THIS deployment the middleware is loaded but
+the discovery surface is inert from the attacker's plane (D4), and the camera
+publisher is absent (see Section E).
+
+VERDICT (D): DDS middleware LIVE inside companions (domain 42, CycloneDDS), but
+NO role leak (generic camera node/topic names, MD==HD) and NOT reachable/enumerable
+from the attacker vantage (multicast off + stale 10.13.0.x peer list + no working
+attacker-side ROS tooling). Not a leakage vector on the current live plane.

@@ -109,7 +109,7 @@ def extract(vec_csv, appmap_path, run_id, profile, seed, out_csv,
     vec=_read_vec(vec_csv)
     cols=["run_id","network_profile","seed","trace_id","message_type","source_node",
           "destination_node","send_time_ms","delivered","receive_time_ms","delay_ms",
-          "hop_count","route_change_count","drop_reason","partition_state"]
+          "hop_count","route_change_count","drop_reason","connectivity_state"]
     rows=[]; tid=0
     for node in sorted(appmap):
         for aidx in sorted(appmap[node], key=int):
@@ -132,7 +132,7 @@ def extract(vec_csv, appmap_path, run_id, profile, seed, out_csv,
                       "message_type":fl["type"],"source_node":fl["src"],"destination_node":node,
                       "send_time_ms":round(est*1000,3),"hop_count":"",
                       "route_change_count":route_change_count,
-                      "partition_state":profile_partition(profile,est)}
+                      "connectivity_state":connectivity_state()}
                 if best>=0:
                     used[best]=True; os_,dl,rt=obs[best]
                     base.update(delivered=1,receive_time_ms=round(rt*1000,3),
@@ -201,7 +201,7 @@ def extract_results(vec_csv, appmap_path, sched_csv, run_id, profile, seed, out_
     vec=_read_vec(vec_csv)
     cols=["run_id","network_profile","seed","message_id","transmission_id","message_type",
           "source_node","destination_node","send_time_ms","delivered","receive_time_ms",
-          "delay_ms","hop_count","route_change_count","drop_reason","partition_state",
+          "delay_ms","hop_count","route_change_count","drop_reason","connectivity_state",
           "payload_size_bytes","payload_hash"]
     out=[]
     for node in appmap:
@@ -222,7 +222,7 @@ def extract_results(vec_csv, appmap_path, sched_csv, run_id, profile, seed, out_
                      "message_type":typ,"source_node":src,"destination_node":node,
                      "send_time_ms":round(est*1000,3),"hop_count":"",
                      "route_change_count":route_change_count,
-                     "partition_state":profile_partition(profile,est),
+                     "connectivity_state":connectivity_state(),
                      "payload_size_bytes":r["payload_size_bytes"],"payload_hash":r["payload_hash"]}
                 if best>=0:
                     used[best]=True; os_,dl,rt=obs[best]
@@ -239,17 +239,20 @@ def extract_results(vec_csv, appmap_path, sched_csv, run_id, profile, seed, out_
     print(f"[mission] results: {len(out)} messages, delivered {dv} "
           f"({dv/max(1,len(out))*100:.1f}%) -> {out_csv}")
 
-def profile_partition(profile, t_s):
-    """partition_state annotation — DISABLED (see docs/audit/N_SERIES_RETIRED.md).
+def connectivity_state():
+    """Connectivity is NOT evaluated by this recorder — see FANET-0R section 5.
 
-    This used to stamp "partitioned" on N3 rows for 8<=t<18s and "loss" on N2 rows for
-    10<=t<15s. Both were hardcoded per profile NAME and contradicted the actual geometry:
-    propagating the N3 mobility against communicationRange shows HD1 GAINS a link to MD4
-    at t=4s before losing MD2, so it is never partitioned. Emitting a state we have not
-    computed is worse than emitting none, so this returns "" until partition_state is
-    derived from node positions.
+    A connectivity value may only be written by something that actually computed the
+    connected-component count, the reachable-pair ratio and the isolated-node count for the
+    instant being recorded. This pipeline computes none of them, so it reports
+    "not_evaluated" rather than a default.
+
+    "connected" was previously emitted for every row simply because the topology is static,
+    and before that `profile_partition()` stamped "partitioned"/"loss" from the PROFILE NAME
+    in contradiction of the geometry. Both are gone. A future topology verifier owns this
+    field; nothing else may set it.
     """
-    return ""
+    return "not_evaluated"
 
 if __name__=="__main__":
     cmd=sys.argv[1]

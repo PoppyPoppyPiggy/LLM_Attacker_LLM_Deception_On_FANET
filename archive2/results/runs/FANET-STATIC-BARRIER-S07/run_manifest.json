@@ -1,0 +1,21 @@
+{
+  "run_id": "FANET-STATIC-BARRIER-S07",
+  "run_type": "FANET_STATIC_BASELINE",
+  "created_at": "2026-07-31T06:15:27.532633+00:00",
+  "source_commit": "38fb2999b91164914334051ae197dcbae261ba55",
+  "seed": null,
+  "input_hashes": {
+    "config/mission_nodes.json": "2b4612b736d3f21360cb9a72ee973f3a4cf299437053a662cf3fdf19655cc675"
+  },
+  "config_hashes": {
+    "src/fanet_honeydrone/mission_agent.py": "3aec4ac540b078537d548bb92a18e98fd4a21fb895a20bcc0bbfe8c95bdb32ee"
+  },
+  "output_hashes": {
+    "real_mission_log.csv": "43dc124ef98223df647979e4ec65a4fdbdcaaf317227bc691f394dbc5b9bb8d1",
+    "omnet_mission_schedule.csv": "627139fe6ccdb4166fcfd06bf99884f35408be09e1353218d642625460721e78"
+  },
+  "overwrite_used": false,
+  "run_valid": true,
+  "barrier_epoch_ns": 1785478456047960121,
+  "message_count": 356
+}

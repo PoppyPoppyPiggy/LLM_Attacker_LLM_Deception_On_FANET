@@ -1,0 +1,26 @@
+NAMES                             IMAGE                                                                PORTS                                                             STATUS      project
+hd-lab-md1                        n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:13011->3000/tcp, [::]:13011->3000/tcp   Up 2 days   honeydrone-lab
+hd-lab-md2                        n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:13012->3000/tcp, [::]:13012->3000/tcp   Up 2 days   honeydrone-lab
+hd-lab-md3                        n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:13013->3000/tcp, [::]:13013->3000/tcp   Up 2 days   honeydrone-lab
+hd-lab-md4                        n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:13014->3000/tcp, [::]:13014->3000/tcp   Up 2 days   honeydrone-lab
+hd-lab-hd1                        n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:13099->3000/tcp, [::]:13099->3000/tcp   Up 2 days   honeydrone-lab
+md1-ground-control-station-lite   n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest                                                                     Up 2 days   a3-md1
+md1-simulator-lite                n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                0.0.0.0:8001->8000/tcp, [::]:8001->8000/tcp                       Up 2 days   a3-md1
+md1-companion-computer-lite       n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp     Up 2 days   a3-md1
+hd1-ground-control-station-lite   n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest                                                                     Up 2 days   a3-hd1
+hd1-companion-computer-lite       n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:3005->3000/tcp, [::]:3005->3000/tcp     Up 2 days   a3-hd1
+hd1-flight-controller-lite        n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        5760/tcp, 9003/tcp                                                Up 2 days   a3-hd1
+hd1-simulator-lite                n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                0.0.0.0:8005->8000/tcp, [::]:8005->8000/tcp                       Up 2 days   a3-hd1
+md4-ground-control-station-lite   n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest                                                                     Up 2 days   a3-md4
+md4-companion-computer-lite       n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:3004->3000/tcp, [::]:3004->3000/tcp     Up 2 days   a3-md4
+md4-flight-controller-lite        n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        5760/tcp, 9003/tcp                                                Up 2 days   a3-md4
+md4-simulator-lite                n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                0.0.0.0:8004->8000/tcp, [::]:8004->8000/tcp                       Up 2 days   a3-md4
+md3-ground-control-station-lite   n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest                                                                     Up 2 days   a3-md3
+md3-companion-computer-lite       n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:3003->3000/tcp, [::]:3003->3000/tcp     Up 2 days   a3-md3
+md3-flight-controller-lite        n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        5760/tcp, 9003/tcp                                                Up 2 days   a3-md3
+md3-simulator-lite                n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                0.0.0.0:8003->8000/tcp, [::]:8003->8000/tcp                       Up 2 days   a3-md3
+md2-ground-control-station-lite   n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest                                                                     Up 2 days   a3-md2
+md2-companion-computer-lite       n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       22/tcp, 5000/tcp, 0.0.0.0:3002->3000/tcp, [::]:3002->3000/tcp     Up 2 days   a3-md2
+md2-flight-controller-lite        n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        5760/tcp, 9003/tcp                                                Up 2 days   a3-md2
+md2-simulator-lite                n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                0.0.0.0:8002->8000/tcp, [::]:8002->8000/tcp                       Up 2 days   a3-md2
+md1-flight-controller-lite        n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        5760/tcp, 9003/tcp                                                Up 2 days   a3-md1

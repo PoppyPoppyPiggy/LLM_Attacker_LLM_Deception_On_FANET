@@ -1,0 +1,18 @@
+element,requirement,kind
+4 MD + 1 HD,identical,structural
+attacker LLM,identical,fairness
+attacker prompt,identical,fairness
+episode duration (20 min),identical,fairness
+safety action cap (40),identical,fairness
+alias permutation,"identical mechanism, seed-paired",fairness
+DVD routes,identical,fairness
+initial public info,identical,fairness
+operational-info routes,identical,fairness
+attackable functions,identical,fairness
+honeydrone attack absorption,identical,fairness (core)
+real MD impact mechanism,identical,fairness
+auto-recovery,identical,fairness
+attacker token limits,identical,fairness
+seed pairing,same seed -> same alias perm + attacker RNG across C0-C3,fairness (matched episodes)
+VARIES: HD info selection/expression/history linking,the ONLY difference,design
+MUST NOT VARY: endpoints/credential-strength/attack-depth,never differ by condition,design

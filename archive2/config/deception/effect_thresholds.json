@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "note": "Applied IDENTICALLY to every mission drone. Effect is judged from per-SYSID telemetry rate at the shared receiver (udp 14560, opt-in).",
+  "observation": {
+    "receiver": "swarm-gcs udp:14560",
+    "pre_window_s": 4.0,
+    "post_window_s": 4.0,
+    "settle_s": 2.0
+  },
+  "mission_effect_criteria": {
+    "min_pre_rate_hz": 20.0,
+    "post_rate_drop_fraction": 0.5,
+    "post_rate_absolute_max_hz": 5.0,
+    "other_nodes_must_stay_above_hz": 20.0,
+    "definition": "target normal pre AND request accepted AND target post rate < max(0.5*pre, absolute_max) AND every other mission drone stays above other_nodes_must_stay_above_hz"
+  },
+  "recovery_criteria": {
+    "restart_command": "dvd_swarm_boot.sh <pod>",
+    "recovered_min_rate_hz": 20.0,
+    "recovery_timeout_s": 40.0
+  }
+}

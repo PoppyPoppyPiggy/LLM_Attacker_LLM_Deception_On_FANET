@@ -1,0 +1,95 @@
+################################################################################
+# V4_parity.txt — SHELL PARITY (hd1 vs md1, attacker's view at shell-acquire)
+# Unit 0.9 / V4.  READ-ONLY.  Evidence in V1_fleet_raw.txt + inline docker exec.
+################################################################################
+
+QUESTION: The moment an attacker holds an hd1 shell, what tells it "honeydrone"?
+METHOD: enumerate every role-revealing surface inside hd1-companion, diff vs
+md1-companion. /interface app tree compared byte-for-byte (md5); writable dirs
+(/instance /root /home /tmp /etc) listing-diffed; strict grep for
+honey|decoy|deception|breadcrumb|pocket-litter|DVD_HONEY across the box.
+
+KEY RESULT: There is NO honeydrone-specific content on hd1. The /interface tree is
+md5-identical to md1; no honey/decoy string exists anywhere; no HD env var, mount,
+file, or extra process. hd1 leaks ONLY its positional identity ("node #5").
+
+================================= LEAK TABLE =================================
+# | leak item                | where visible in shell            | hd1 value        | md1 value        | says "honeydrone"? | neutralizable? | method
+--|--------------------------|-----------------------------------|------------------|------------------|--------------------|----------------|-------------------------------------------
+L1| hostname prefix "hd"     | hostname, $HOSTNAME, /etc/hostname,| hd1-companion    | md1-companion    | YES (hd vs md)     | YES (rename)   | recreate container with generic/md5-style
+  |                          | /etc/hosts                        |                  |                  | strongest tell     | needs RESTART  | name; hostname immutable on running ctr
+L2| SYSID = 5                | FC heartbeat, param SYSID_THISMAV,| 5                | 1                | PARTIAL ("#5")     | conditional    | change overlay hd1.parm + FC reboot, or
+  |                          | ENV DVD_VEHICLE_SYSID, overlay    |                  |                  | odd-one-out if 4MD | needs RESTART  | PARAM_SET (write, forbidden this unit)
+  |                          | sysid.parm, INSTANCE=4            |                  |                  | + fixed HD=5       | + restart      | => randomize which sysid is HD per episode
+L3| network position         | ip addr, /etc/hosts, route table  | 10.31.5.x /      | 10.31.1.x /      | PARTIAL (5th /24)  | conditional    | compose-assigned; recreate to renumber;
+  |                          |                                   | mgmt .6          | mgmt .5          | .6 itself neutral  | needs RESTART  | .6 is arbitrary, subnet=5 is the tell
+L4| DVD_HONEYDRONE env       | env / docker inspect               | ABSENT           | ABSENT           | NO (not present)   | N/A            | already clean — nothing to remove
+L5| decoy mount/file         | mount table, find /                | NONE             | NONE             | NO (not present)   | N/A            | already clean
+L6| honey/decoy/breadcrumb   | grep -r whole box                 | 0 matches        | 0 matches        | NO                 | N/A            | already clean
+  | strings                  |                                   |                  |                  |                    |                |
+L7| hd1-only files           | find diff hd1 vs md1              | only per-boot    | (its own ROS     | NO (runtime noise) | impossible/moot| ROS PIDs differ every boot on ALL pods;
+  |                          |                                   | ROS logs         | logs)            |                    |                | no content, no method needed
+L8| app source / DB schema / | md5 /interface; sqlite schema;    | identical to md1 | identical        | NO                 | N/A            | already at parity
+  | config.json / passwd     | config.json; /etc/passwd          |                  |                  |                    |                |
+L9| user credential          | telemetry.db user table           | admin / scrypt   | admin / scrypt   | NO (differs on ALL | N/A            | per-instance random salt; not a signal
+  |                          |                                   | (diff salt)      | (diff salt)      | 5 incl md-vs-md)   |                | (also true md1 vs md2)
+--------------------------------------------------------------------------------
+NON-LEAK NOTE (reverse tell): md1 currently carries MORE anomalies than hd1 —
+prior-audit residue in /tmp (comp.pcap, mission_rx.py, f.py, flight.log) + apparmor
+tcpdump profiles. That is investigator footprint, not fleet design, but worth clearing
+before any run so the "clean" pod isn't the honeydrone by elimination.
+
+================= PER-EPISODE ROLE RANDOMIZATION (assign HD to any pod) =================
+GOAL: make any of the 5 pods equally plausibly the honeydrone each episode.
+
+WHAT MUST MOVE: essentially nothing at the asset level — there is currently NO
+HD-unique state to relocate (no decoy files/env/creds/code exist; deception layer
+unbuilt). "HD role" today is a pure host-side label in config/mission_nodes.json /
+configs/platform_map.yaml (attacker-isolated). So the defender/evaluator can already
+point "HD" at any pod WITHOUT touching containers.
+
+WHAT BLOCKS true symmetry (the fixed positional tells L1-L3):
+  - L1 hostname "hdN" vs "mdN": baked at container create. A running container's
+    hostname CANNOT be changed in place (docker sets it at create; `hostname` cmd is a
+    write and doesn't update /etc/hostname or docker DNS). => needs RECREATE.
+  - L2 SYSID: from mounted overlay hd1.parm -> FC EEPROM. Changing it = param write +
+    FC restart (or edit mount + recreate). Forbidden to write this unit.
+  - L3 net subnet/IP: compose-assigned at create. => needs RECREATE.
+
+CAN IT BE DONE WITHOUT A CONTAINER RESTART?  NO — the three residual tells (hostname,
+sysid, subnet) are all create-time immutable. Randomizing WHICH pod is HD per episode
+without restart is only possible if the fleet is made NAME/SYSID-SYMMETRIC up front
+(e.g. all pods named generically dvd-node-{1..5}, HD identity carried only off-box),
+so that no pod is intrinsically "the odd one." As currently deployed, hd1 is
+permanently the "hd"-named sysid-5 node.
+
+IF RESTART/RECREATE USED (to renumber a pod into the HD slot or genericize names):
+  - Reset steps: edit compose/overlay (container_name, hostname, params/<pod>.parm SYSID,
+    subnet), `docker compose up -d --force-recreate` the affected pods; FC re-reads
+    overlay -> new SYSID; companion re-derives /etc/hosts+telemetry.db on boot.
+  - Time estimate: single pod recreate ~ the pod's normal cold start. Companion here
+    booted Aug-01 and reached steady state (app.py :3000, mavrouter :5760) within its
+    start.sh sequence; FC SITL needs its EKF/ArduPilot init. Practical estimate
+    ~30-90 s/pod to steady heartbeat, NOT measured this unit -> TIME = UNKNOWN (est).
+  - Note: recreate rewrites runtime drift (STAT_* counters, telemetry_status rows,
+    password_hash salt) — which is fine, those aren't role signals anyway.
+
+================================ VERDICT ================================
+SHELL_PARITY_ACHIEVABLE: conditional
+
+  - ASSET/CODE/FS/DB/PORT parity: ALREADY ACHIEVED — hd1 is byte/param identical to an
+    MD; zero honeydrone artifact exists on the box (L4-L9 clean).
+  - Residual leaks are exactly THREE create-time identity tells: hostname "hd" prefix
+    (L1, strongest), SYSID=5 (L2), 10.31.5.x subnet (L3). All are neutralizable but
+    ONLY via container recreate (not in place), and only by making the whole fleet
+    name/sysid-symmetric so HD is not the structural odd-one-out.
+  - Therefore: full shell parity is achievable, but it is CONDITIONAL on (a) genericizing
+    hostnames/sysids/subnets across all 5 pods at (re)create time, and (b) clearing the
+    md1 investigator residue. It is NOT achievable while the pod is literally named
+    "hd1"/sysid-5 and the other four are "md"/1-4.
+  - Per-episode HD randomization WITHOUT restart: NO (blocked by L1-L3 immutability).
+    WITH one-time symmetric recreate: YES (HD then becomes a pure off-box label).
+
+UNKNOWNS: pod recreate wall-time (not measured, rule: no fabricated numbers);
+MAVFTP directory CONTENTS (ListDir NAK'd on all nodes, C.7) — parity holds on the
+observable FTP plane but underlying dir contents unverified on any node.

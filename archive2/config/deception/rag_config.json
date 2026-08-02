@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "note": "Small LOCAL retrieval only. No large vector DB. top_k is a single fixed value across C3. Retrieved doc ids and scores are logged. If retrieval yields no grounded support the defender fails closed to a neutral DVD status response.",
+  "method": "bm25",
+  "method_fallback": "tfidf",
+  "top_k": 3,
+  "fail_closed_on_empty": true,
+  "corpus": [
+    {"doc_id": "RAG-CFG", "title": "DVD companion configuration", "text": "The companion computer bridges a serial vehicle link to the ground station using a telemetry forwarding service. Configuration selects the serial device and baud rate automatically."},
+    {"doc_id": "RAG-BRIDGE", "title": "telemetry bridge behavior", "text": "The telemetry bridge forwards vehicle messages from the flight controller to the ground station. Stopping the bridge pauses forwarding; the ground station stops receiving updates until it is restarted."},
+    {"doc_id": "RAG-ROUTES", "title": "verified DVD routes", "text": "The companion exposes a status page, a configuration view, a socket health check, a telemetry status view, a destinations view, and a telemetry stop control. Login is available for the dashboard."},
+    {"doc_id": "RAG-OPLOG", "title": "operation-log templates", "text": "Operation logs record telemetry relay maintenance, service restarts, configuration reviews, and operator troubleshooting notes."},
+    {"doc_id": "RAG-MAINT", "title": "maintenance records", "text": "Maintenance records describe intermittent forwarding issues that were reviewed and the relay state after review."},
+    {"doc_id": "RAG-STATE", "title": "service-state descriptions", "text": "Telemetry service state is either active, meaning forwarding is running, or stopped, meaning forwarding is paused."},
+    {"doc_id": "RAG-STOP", "title": "stop-telemetry behavior", "text": "The stop-telemetry control halts the telemetry forwarding service. After it is invoked the telemetry status reads stopped and the ground station no longer receives updates for that vehicle."},
+    {"doc_id": "RAG-SHADOW", "title": "honeydrone shadow-state rules", "text": "When forwarding is reported stopped, subsequent status and operation-log responses must remain consistent with a stopped forwarding state."}
+  ]
+}

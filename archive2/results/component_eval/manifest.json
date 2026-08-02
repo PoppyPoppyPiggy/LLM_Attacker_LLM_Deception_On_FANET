@@ -1,0 +1,20 @@
+{
+  "mode": "pilot",
+  "seeds": [
+    1000,
+    1001,
+    1002
+  ],
+  "level": "component (standalone, direct delivery \u2014 NOT FANET-integrated, NOT closed-loop)",
+  "defender_model": "qwen2.5:0.5b",
+  "attacker_model": "qwen2.5:14b",
+  "conditions_honeydrone": [
+    "D0",
+    "D-R",
+    "D-L",
+    "D-LR"
+  ],
+  "lure_fsm": "NOT IMPLEMENTED \u2014 defender metrics limited to Response Quality / Grounding / Follow-up Enablement",
+  "honeydrone_rows": 252,
+  "attacker_rows": 9
+}

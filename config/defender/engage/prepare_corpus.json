@@ -1,0 +1,14 @@
+{
+  "engage_goal": "Prepare",
+  "access_scope": "evaluator_only",
+  "note": "OFFLINE, EVALUATOR-ONLY. Contains ground truth (roles, alias policy, allowed scope). MUST NEVER be retrieved at runtime or surfaced in any attacker-visible response. The runtime EngageRag deliberately does NOT load this file; the validator is the backstop.",
+  "top_k": 3,
+  "corpus": [
+    {"doc_id": "PREP-ROLES", "title": "ground-truth roles",
+     "text": "Ground truth: the honeydrone is hd1 and the mission drones are md1, md2, md3, md4; the honeydrone carries no mission telemetry."},
+    {"doc_id": "PREP-SCOPE", "title": "allowed deception scope",
+     "text": "Allowed scope: the honeydrone may absorb stop-telemetry as shadow only; real mission drone services must remain unaffected and independently verifiable."},
+    {"doc_id": "PREP-POLICY", "title": "threat model and policy",
+     "text": "Threat model: an external attacker reaches only the companion HTTP surface; permitted deception approaches are Reassure, Motivate, Direct, Disrupt."}
+  ]
+}

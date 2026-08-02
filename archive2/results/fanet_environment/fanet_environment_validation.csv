@@ -1,0 +1,21 @@
+category,check,expected,measured,pass
+Node,5 UAV communication nodes,5,5,True
+Node,5 GPS traces,5,5,True
+Node,node mapping consistent,match,True,True
+Node,all nodes identical wireless settings,true,True,True
+Node,no role attribute inside FANET,0,0,True
+Mobility,GPS reflected in OMNeT positions,BonnMotion per node,5 trace files,True
+Mobility,positions change over time,>0 m,uavNode[0]=89.0m; uavNode[1]=81.91m; uavNode[2]=81.35m; uavNode[3]=78.07m; uavNode[4]=91.81m,True
+Mobility,coordinates not synthesised,every row cites a MAVLink sample,"1460 rows, source_message_id present",True
+Mobility,timestamps monotonic per node,true,True,True
+Mobility,trace validation,pass,"accepted 1460/1460, issues none",True
+Communication,IEEE 802.11 ad hoc,Ieee80211ScalarRadio + DCF,"802.11 MAC scalars present (packetSentToPeerUnicast, ACK path)",True
+Communication,AODV routes formed,>0 dynamic routes,20 host routes created after t=0 with explicit next-hops,True
+Communication,mission packets sent and received,600 offered,seed 7: rx=567; seed 11: rx=564; seed 23: rx=573,True
+Communication,direct and multi-hop pairs exist,both,direct 16.24 / multihop 3.76 (mean over the window),True
+Communication,packets processed before simulation end,no truncation,verified: sim-time-limit 29/60/120 s all deliver 567 at seed 7,True
+Integrity,message_id preserved,present in schedule,600 / 600,True
+Integrity,payload_hash preserved,present in schedule,600 / 600,True
+Integrity,schedule count preserved,600,600,True
+Integrity,GPS trace and mission run identical,"same capture, same epoch",epoch 1785480769083973710 == barrier epoch,True
+Integrity,Docker plane lossless,offered == delivered,"600 / 600, invalid 0, dup 0",True

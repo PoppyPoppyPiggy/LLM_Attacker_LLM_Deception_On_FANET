@@ -6,21 +6,40 @@ by construction — the mission log never contains them). Validates node IDs aga
 map, rejects negative times / duplicate message_id / bad sizes, and emits a manifest so the
 Docker measurement and the OMNeT input are auditable and hash-linked.
 
-Usage: mission_omnet_adapter.py [real_mission_log.csv] [nodes_json]
-Out  : results/omnet_mission_schedule.csv , results/omnet_input_manifest.json
+Usage: mission_omnet_adapter.py [real_mission_log.csv] [nodes_json] [out_dir]
+Out  : <out_dir>/omnet_mission_schedule.csv , <out_dir>/omnet_input_manifest.json
+       (out_dir defaults to the directory of the source log, so a run's outputs stay
+        inside results/runs/<run_id>/ — FANET-0R section 10)
 """
 import sys, csv, json, os, hashlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mission_run_guard import assert_no_retired_tokens   # FANET-0R s3
 
 ADAPTER_VERSION = "1.0"
-OUT = "/home/user/honeydrone/results"
 
 def main():
-    src = sys.argv[1] if len(sys.argv)>1 else os.path.join(OUT,"real_mission_log.csv")
+    src = sys.argv[1] if len(sys.argv)>1 else \
+        "/home/user/honeydrone/results/real_mission_log.csv"
     nodes_json = sys.argv[2] if len(sys.argv)>2 else "/home/user/honeydrone/config/mission_nodes.json"
+    OUT = sys.argv[3] if len(sys.argv)>3 else os.path.dirname(os.path.abspath(src))
+    os.makedirs(OUT, exist_ok=True)
     cfg = json.load(open(nodes_json))
     valid_nodes = {n["node_id"] for n in cfg["nodes"]}
     node_mapping_hash = hashlib.sha256(json.dumps(
         {n["node_id"]:n["coordination_ip"] for n in cfg["nodes"]}, sort_keys=True).encode()).hexdigest()[:16]
+
+    # FAIL-CLOSED: refuse a source log that still carries a retired profile label, and refuse
+    # to run at all if the producing run was not validated (FANET-0R sections 3 and 6).
+    counters_path = os.path.join(os.path.dirname(os.path.abspath(src)),
+                                 "docker_plane_counters.json")
+    if os.path.exists(counters_path):
+        c = json.load(open(counters_path)).get("counters", {})
+        if not c.get("barrier_ok") or c.get("pre_barrier_application_packets"):
+            sys.exit("BARRIER_NOT_VALIDATED:\n"
+                     f"  {counters_path} reports barrier_ok={c.get('barrier_ok')} "
+                     f"pre_barrier={c.get('pre_barrier_application_packets')}\n"
+                     "  The adapter refuses to build a schedule from an unvalidated run.")
+    assert_no_retired_tokens([src], label="source mission log")
 
     raw = open(src,"rb").read()
     source_log_hash = hashlib.sha256(raw).hexdigest()[:16]

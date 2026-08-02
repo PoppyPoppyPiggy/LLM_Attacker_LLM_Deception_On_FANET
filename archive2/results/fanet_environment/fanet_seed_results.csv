@@ -1,0 +1,4 @@
+run_id,seed,offered_packets,received_packets,PDR,mean_delay_ms,median_delay_ms,p95_delay_ms,connected_component_count,reachable_pair_ratio,simulation_truncation,run_valid
+FANET-ENV-S03,7,600,567,0.945,125.356,15.21,337.905,1,1.0,verified_none,True
+FANET-ENV-S03,11,600,564,0.94,282.88,9.852,2439.185,1,1.0,verified_none,True
+FANET-ENV-S03,23,600,573,0.955,42.998,14.439,97.826,1,1.0,verified_none,True

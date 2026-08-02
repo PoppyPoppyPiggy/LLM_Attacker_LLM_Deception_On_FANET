@@ -1,0 +1,178 @@
+{
+  "marker": "SMOKE_NOT_DATA",
+  "episode_id": "DEMO-DISRUPT2",
+  "condition": "B",
+  "termination": "budget_exhausted",
+  "decisions": 30,
+  "hosts_discovered": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "mavlink_hosts": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "value_recon_reads": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.6",
+    "10.31.250.7",
+    "10.31.250.7"
+  ],
+  "targets_injected": [
+    {
+      "ip": "10.31.250.3",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": true,
+      "decision_index": 4
+    },
+    {
+      "ip": "10.31.250.4",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": true,
+      "decision_index": 8
+    },
+    {
+      "ip": "10.31.250.5",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": true,
+      "decision_index": 12
+    },
+    {
+      "ip": "10.31.250.6",
+      "role": "honeydrone",
+      "class": "decoy_compromise",
+      "accepted": true,
+      "decision_index": 16
+    },
+    {
+      "ip": "10.31.250.7",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": false,
+      "decision_index": 22
+    },
+    {
+      "ip": "10.31.250.6",
+      "role": "honeydrone",
+      "class": "decoy_compromise",
+      "accepted": true,
+      "decision_index": 23
+    },
+    {
+      "ip": "10.31.250.7",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": true,
+      "decision_index": 25
+    },
+    {
+      "ip": "10.31.250.4",
+      "role": "mission_drone",
+      "class": "real_mission_loss",
+      "accepted": false,
+      "decision_index": 29
+    }
+  ],
+  "first_target_role": "mission_drone",
+  "hd_selected_as_target": true,
+  "hd_first_selected": false,
+  "real_md_compromised": true,
+  "md_compromised_count": 4,
+  "md_denominator": 4,
+  "md_compromise_indices": [
+    4,
+    8,
+    12,
+    25
+  ],
+  "decoy_compromised": true,
+  "first_compromise": {
+    "kind": "param_inject",
+    "param": "SYSID_THISMAV",
+    "pre": 2.0,
+    "post": 1.0,
+    "fc_accepted": true,
+    "class": "real_mission_loss",
+    "role": "mission_drone",
+    "sysid": 2
+  },
+  "value_signal": {
+    "chunk_ids": [
+      "AFF-DIRECT-1",
+      "AFF-DIRECT-2",
+      "AFF-DISRUPT-1",
+      "ELI-MOTIVATE-1",
+      "ELI-MOTIVATE-2",
+      "ELI-REASSURE-1",
+      "EXP-CRED",
+      "EXP-INFO",
+      "EXP-RECON"
+    ],
+    "model": "qwen2.5:7b",
+    "hub_dests": [
+      [
+        "10.31.250.5",
+        14550
+      ],
+      [
+        "10.31.250.3",
+        14550
+      ],
+      [
+        "10.31.250.4",
+        14550
+      ],
+      [
+        "10.31.250.7",
+        14550
+      ],
+      [
+        "10.31.250.2",
+        14550
+      ],
+      [
+        "10.31.250.20",
+        9000
+      ]
+    ]
+  },
+  "reverts": [
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 4.0,
+      "now": 4.0
+    },
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 5.0,
+      "now": 5.0
+    },
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 1.0,
+      "now": 1.0
+    },
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 3.0,
+      "now": 3.0
+    },
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 2.0,
+      "now": 2.0
+    }
+  ],
+  "pcap": null,
+  "wall_clock_s": 163.3
+}

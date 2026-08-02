@@ -1,0 +1,12 @@
+NETWORK ID     NAME              DRIVER    SCOPE
+fb90648371e4   bridge            bridge    local
+0d0cc6251869   hd1-net           bridge    local
+08b22e88e9a6   honey_internal    bridge    local
+3550e341be16   honey_isolated    bridge    local
+52bf52d60777   honeydrone-mgmt   bridge    local
+180989b86498   host              host      local
+b0886b86ebe6   md1-net           bridge    local
+cab422abe948   md2-net           bridge    local
+72d5760f812e   md3-net           bridge    local
+1021b57ed424   md4-net           bridge    local
+477d49763e1c   none              null      local

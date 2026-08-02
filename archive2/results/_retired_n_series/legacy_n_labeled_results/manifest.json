@@ -1,0 +1,76 @@
+{
+  "retired_at": "2026-07-31",
+  "reason": "FANET-0R section 3: result artifacts carrying retired N-series run ids/profiles, moved out of the active results tree. Contents unmodified.",
+  "items": [
+    {
+      "original_path": "results/fanet_events.jsonl",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_events.jsonl",
+      "sha256": "644a75a96445df707600465f4ca56ee799330f27cb0e53190331972efa60603e",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/fanet_metrics.csv",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_metrics.csv",
+      "sha256": "4568f25c49646c8fcb2e07d1a330c85452102c69b7e0bef181308c4c7bc279f2",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/fanet_run.sca",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_run.sca",
+      "sha256": "58ebba0179f36114b475118d8d24152ae62d3f7ce4708f9e1ec7916cfb6eebb2",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/fanet_run.vec",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_run.vec",
+      "sha256": "1a44e2593812f798b493a1be232315b69433823f3ca748a7b02a63256050e18f",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/fanet_run.vci",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_run.vci",
+      "sha256": "4aef25f12b334e86974307c813c3b447b3a921c2c8ca855a1249b3e97c040cae",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/fanet_run.log",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/fanet_run.log",
+      "sha256": "99df1cc5595cd5865d003118d5c341c79db5c990d76ed3b0fcaa91750592dd7c",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/mission_coordination_events.jsonl",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/mission_coordination_events.jsonl",
+      "sha256": "085f83520fea7f36005a53c1edcf5ffdb2a308436e678e8b802ae24476154860",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/mission_coordination_summary.csv",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/mission_coordination_summary.csv",
+      "sha256": "19cf5094ad8a2b2274d0b58db1fb61e26f39dbe91371f87d8e8c7bf439111658",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/run_manifest.json",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/run_manifest.json",
+      "sha256": "f2a74e4cfdca14c53424423c067c73854d95e9ea6c6c4cd329833354a9472bfe",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    },
+    {
+      "original_path": "results/dvd_live.jsonl",
+      "archived_path": "results/_retired_n_series/legacy_n_labeled_results/dvd_live.jsonl",
+      "sha256": "ae10257a388ba97353597fdf93bc543a1f7994da0fe5b45d9085f5ad745ed6ac",
+      "original_run_id": "R-N0-D0-S00 / R-N2-D0-S07 / R-N2-DLR-S07 (varies)",
+      "retirement_reason": "result artifact labelled with a retired N profile; preserved unmodified as provenance"
+    }
+  ]
+}

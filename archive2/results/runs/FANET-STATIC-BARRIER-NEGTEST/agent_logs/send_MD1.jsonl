@@ -1,0 +1,3 @@
+{"run_id": "FANET-STATIC-BARRIER-NEGTEST", "node": "MD1", "event": "BARRIER_TIMEOUT", "barrier_ok": false, "expected_peers": 5, "ready_peers": 4, "missing_peers": ["MD4"], "timestamp_ns": 1785478418102979640}
+{"run_id": "FANET-STATIC-BARRIER-NEGTEST", "node": "MD1", "event": "BARRIER_INCOMPLETE", "barrier_ok": false, "expected_peers": 5, "ready_peers": 4, "missing_peers": ["MD4"], "timestamp_ns": 1785478418103245795}
+{"run_id": "FANET-STATIC-BARRIER-NEGTEST", "node": "MD1", "event": "RUN_ABORTED_BEFORE_APPLICATION_TRAFFIC", "barrier_ok": false, "expected_peers": 5, "ready_peers": 4, "missing_peers": ["MD4"], "timestamp_ns": 1785478418103278097}

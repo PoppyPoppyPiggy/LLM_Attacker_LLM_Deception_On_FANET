@@ -17,6 +17,11 @@ part of the offered schedule), and only starts the mission loop at a COMMON epoc
 max(all ready_ns)+guard, which every node computes identically. Set READY_BARRIER=0 to
 reproduce the pre-barrier behaviour for A/B comparison.
 
+FAIL-CLOSED (FANET-0R section 6): if the barrier does not complete with all 5 peers, the
+agent emits ZERO application packets, writes BARRIER_TIMEOUT / BARRIER_INCOMPLETE /
+RUN_ABORTED_BEFORE_APPLICATION_TRAFFIC events, marks the run invalid and exits non-zero.
+A partial-barrier log must never be converted into real_mission_log.csv.
+
 env: MISSION_NODE_ID, RUN_ID, RUN_START_NS, DURATION_S, LOG_DIR (host-mounted),
      READY_BARRIER (default 1), BARRIER_TIMEOUT_S (default 20), BARRIER_GUARD_MS (default 300)
 Usage: python3 mission_agent.py   (config at /config/mission_nodes.json)
@@ -185,9 +190,33 @@ def ready_barrier(sock):
 
     with log_lock:
         MISSION_EPOCH_NS = max(peer_ready_ns.values()) + int(BARRIER_GUARD_MS * 1e6)
-    missing = sorted(set(NODES) - set(peer_ready_ns))
-    sys.stderr.write(f"[barrier] node={NODE} ok={BARRIER_OK} peers={len(peer_ready_ns)}/5 "
+        seen = dict(peer_ready_ns)
+    missing = sorted(set(NODES) - set(seen))
+    sys.stderr.write(f"[barrier] node={NODE} ok={BARRIER_OK} peers={len(seen)}/{len(NODES)} "
                      f"missing={missing} epoch_ns={MISSION_EPOCH_NS}\n"); sys.stderr.flush()
+
+    # FAIL-CLOSED: abort BEFORE any application packet is generated.
+    if not BARRIER_OK or len(seen) != len(NODES):
+        for ev in ("BARRIER_TIMEOUT", "BARRIER_INCOMPLETE",
+                   "RUN_ABORTED_BEFORE_APPLICATION_TRAFFIC"):
+            rec = {"run_id": RUN_ID, "node": NODE, "event": ev, "barrier_ok": False,
+                   "expected_peers": len(NODES), "ready_peers": len(seen),
+                   "missing_peers": missing, "timestamp_ns": time.time_ns()}
+            with log_lock:
+                send_log.write(json.dumps(rec) + "\n"); recv_log.write(json.dumps(rec) + "\n")
+                send_log.flush(); recv_log.flush()
+            sys.stderr.write(f"[barrier] {ev} node={NODE} ready={len(seen)}/{len(NODES)} "
+                             f"missing={missing}\n")
+        json.dump({"node": NODE, "run_id": RUN_ID, "bind_ns": BIND_NS,
+                   "barrier_enabled": USE_BARRIER, "barrier_ok": False,
+                   "barrier_failed": True, "run_valid": False,
+                   "expected_peers": len(NODES), "ready_peers": len(seen),
+                   "missing_peers": missing, "application_packets": 0,
+                   "mission_epoch_ns": None, "peer_ready_ns": seen},
+                  open(os.path.join(LOG_DIR, f"barrier_{NODE}.json"), "w"))
+        sys.stderr.flush()
+        sys.exit(4)
+
     while time.time_ns() < MISSION_EPOCH_NS:      # all nodes release together
         time.sleep(0.002)
 
@@ -203,8 +232,10 @@ def main():
     if USE_BARRIER:
         ready_barrier(sock)                        # no MISSION message is sent before this returns
     json.dump({"node":NODE,"run_id":RUN_ID,"bind_ns":BIND_NS,"barrier_enabled":USE_BARRIER,
-               "barrier_ok":BARRIER_OK,"mission_epoch_ns":MISSION_EPOCH_NS,
-               "peer_ready_ns":peer_ready_ns},
+               "barrier_ok":BARRIER_OK,"barrier_failed":not BARRIER_OK,
+               "run_valid":BARRIER_OK,"expected_peers":len(NODES),
+               "ready_peers":len(peer_ready_ns),
+               "mission_epoch_ns":MISSION_EPOCH_NS,"peer_ready_ns":peer_ready_ns},
               open(os.path.join(LOG_DIR, f"barrier_{NODE}.json"), "w"))
 
     t0 = time.monotonic()

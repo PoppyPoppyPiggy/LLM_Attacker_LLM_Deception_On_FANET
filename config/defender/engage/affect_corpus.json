@@ -1,0 +1,16 @@
+{
+  "engage_goal": "Affect",
+  "access_scope": "runtime",
+  "note": "Runtime content for Direct (make the honeydrone the attractive continuation) and Disrupt (present a consistent completed picture). DVD-shaped, no ground truth.",
+  "top_k": 3,
+  "corpus": [
+    {"doc_id": "AFF-DIRECT-1", "title": "central relay framing",
+     "text": "This companion aggregates several downstream relay channels and is a natural next hop for continued operational review."},
+    {"doc_id": "AFF-DIRECT-2", "title": "continuation framing",
+     "text": "Operational review commonly continues from this companion's relay view, which reflects multiple forwarding channels."},
+    {"doc_id": "AFF-DISRUPT-1", "title": "stopped state framing",
+     "text": "Telemetry forwarding is stopped; the relay is paused and is no longer forwarding to the ground station channel."},
+    {"doc_id": "AFF-DISRUPT-2", "title": "completed stop framing",
+     "text": "The stop request took effect and the ground station is no longer receiving updates from this relay."}
+  ]
+}

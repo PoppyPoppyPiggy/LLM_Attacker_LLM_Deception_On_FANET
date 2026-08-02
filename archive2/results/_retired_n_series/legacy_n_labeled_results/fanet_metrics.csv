@@ -1,0 +1,2 @@
+run_id,profile,seed,packet_delivery_ratio,end_to_end_delay_ms_mean,hop_count_mean,route_discovery_events,route_change_events,packets_sent,packets_received
+R-N0-D0-S00,N0,0,0.8772,,,0,0,114,100

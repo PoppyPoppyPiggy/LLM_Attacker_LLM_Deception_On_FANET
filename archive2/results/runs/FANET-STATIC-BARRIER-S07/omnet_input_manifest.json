@@ -1,0 +1,12 @@
+{
+  "run_id": "FANET-STATIC-BARRIER-S07",
+  "source_log_hash": "43dc124ef98223df",
+  "total_send_events": 356,
+  "accepted_events": 356,
+  "rejected_events": 0,
+  "rejected_reasons": {},
+  "first_send_time_ms": 124.183,
+  "last_send_time_ms": 11301.922,
+  "node_mapping_hash": "6d42fa8b674d0958",
+  "adapter_version": "1.0"
+}

@@ -1,0 +1,6 @@
+component,container,processes,ports,role_in_study,exposure_class
+companion,*-companion,"python3 /interface/app.py (pid8), /interface/rtsp.py (pid19), mavlink-routerd, sshd","tcp 3000 (Flask), tcp 554 (RTSP), tcp 5760 (MAVLink router), tcp 22 (ssh), udp 14550/14540/17910-17913",the UAV's network boundary; the ONLY component the attacker should reach,ATTACKER-FACING
+flight_controller,*-flight-controller,"arducopter SITL, socat serial bridge","tcp 5760 EXPOSE (no listener; SITL uses serial), udp 5501/5760 SITL-internal",real flight state + params; reachable only THROUGH the companion,INTERNAL
+simulator,*-simulator,python3 /app/simulator/mgmt/app.py (Flask 8000) + docker.sock mount,tcp 8000 (127.0.0.1:800x host-bound),ground-truth position/flight-state; NOT an attack target,INTERNAL / EVALUATOR-GROUND-TRUTH
+gcs,swarm-gcs,mavproxy.py --master=udp:0.0.0.0:14550,"udp 14550 (resident), udp 14560 (opt-in receiver)","per-SYSID telemetry observer; used as the EVALUATOR, not attacked",INTERNAL / EVALUATOR
+mission_agent_sidecar,*-mission-agent (on demand),python3 mission_agent.py,udp 14601 (only while running),UAV-to-UAV coordination for the FANET plane; NOT an attack target,INTERNAL

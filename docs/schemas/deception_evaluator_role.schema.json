@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/deception_evaluator_role.schema.json",
+  "title": "Deception Evaluator Role Manifest (EVALUATOR-ONLY)",
+  "description": "Ground-truth experiment roles for the deception study. This information was moved out of docs/schemas/fanet_node.schema.json (FANET-0R, F-3) because a network-model schema must not carry experiment roles. ACCESS IS RESTRICTED. Permitted readers: the episode initializer, the evaluator, result attestation, and the alias permutation manager. FORBIDDEN readers: the OMNeT FANET application, the mission-agent, the attacker, any attacker-visible log or response, and any normal Companion response path. Loading this file from those layers is a role leak and fails the FANET role-leakage scan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "access_scope", "nodes"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "access_scope": {
+      "type": "string",
+      "const": "evaluator_only",
+      "description": "Constant marker so any loader can assert it is entitled to read this file."
+    },
+    "note": {"type": "string"},
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "ground_truth_role"],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "enum": ["GCS", "MD1", "MD2", "MD3", "MD4", "HD1", "ATT"],
+            "description": "Joins to fanet_node.schema.json by identifier only."
+          },
+          "ground_truth_role": {
+            "type": "string",
+            "enum": ["gcs", "mission_drone", "honeydrone", "attacker"],
+            "description": "Researcher-side ground truth. The attacker must never be told this; the attacker sees only per-episode aliases."
+          },
+          "mission_critical": {
+            "type": "boolean",
+            "description": "Whether loss of this node degrades the mission objective. An evaluator judgement, not a network property."
+          },
+          "decoy_capable": {
+            "type": "boolean",
+            "description": "Whether this node MAY host deception behaviour. Capability metadata; it does not imply that deception is implemented or active."
+          },
+          "deception_condition": {
+            "type": ["string", "null"],
+            "description": "Which deception condition this node runs in a given episode, or null when it runs none."
+          }
+        }
+      }
+    }
+  }
+}

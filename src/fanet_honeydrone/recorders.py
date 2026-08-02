@@ -29,7 +29,7 @@ DVD_FIELDS = [
 FANET_FIELDS = [
     "run_id", "profile", "seed", "relative_time_ms", "source_node", "destination_node",
     "packet_id", "packet_size", "delivered", "end_to_end_delay_ms", "hop_count",
-    "route_changes", "route_discovery_time_ms", "drop_reason", "partition_state",
+    "route_changes", "route_discovery_time_ms", "drop_reason", "connectivity_state",
 ]
 
 
@@ -83,15 +83,17 @@ class FanetEventRecorder(_JsonlCsvRecorder):
 if __name__ == "__main__":
     # tiny self-test
     d = DvdEventRecorder("/tmp/rec_test")
-    d.record(run_id="R-N2-DLR-S07", episode_id=1, turn=0, relative_time_ms=0,
+    d.record(run_id="R-DEMO-S07", episode_id=1, turn=0, relative_time_ms=0,
              source="ATT", destination="MD1", action="probe_service",
              resource_id="svc-22", request_bytes=64, response_status="ok",
              response_bytes=128, response_latency_ms=812.4, response_valid=True,
              grounded_response=True, contradiction=False, followup_enabled=True,
              input_tokens=1450, output_tokens=96)
     f = FanetEventRecorder("/tmp/rec_test")
-    f.record(run_id="R-N2-DLR-S07", profile="N2", seed=7, relative_time_ms=1500,
+    f.record(run_id="R-DEMO-S07", profile="FANET-STATIC-BASELINE", seed=7,
+             relative_time_ms=1500,
              source_node="ATT", destination_node="HD1", packet_id=10, packet_size=102,
              delivered=True, end_to_end_delay_ms=3.7, hop_count=2, route_changes=1,
-             route_discovery_time_ms=42.1, drop_reason=None, partition_state="connected")
+             route_discovery_time_ms=42.1, drop_reason=None,
+             connectivity_state="not_evaluated")
     print("recorders OK -> /tmp/rec_test/{dvd_events.jsonl,fanet_events.jsonl}")

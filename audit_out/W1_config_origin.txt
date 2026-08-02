@@ -1,0 +1,104 @@
+W1 — ORIGIN OF /tmp/swarm-mavlink-router.conf
+Audit date: 2026-08-02 (READ-ONLY). All claims cite file:line or command output.
+
+================================================================================
+1. COMPANION CONTAINER BOOT CHAIN
+================================================================================
+- ENTRYPOINT/CMD (cmd output):
+    docker inspect -f '{{.Config.Entrypoint}} | {{.Config.Cmd}}' md2-companion
+    => "[] | [/start.sh]"
+- /start.sh (docker exec md2-companion cat /start.sh):
+    #!/bin/bash
+    /usr/sbin/sshd &
+    /start-companion.sh
+- /start-companion.sh (docker exec md2-companion cat, grep) DOES NOT write
+  /tmp/swarm-mavlink-router.conf. It only bootstraps mavros/mavlink-routerd's
+  on-demand upstream path (fcu_url udp://:14560@, ports 14550/14560 to
+  127.0.0.1). No reference to /tmp/swarm-mavlink-router.conf and no peer target.
+- CONCLUSION: the container image / its own boot scripts NEVER create
+  /tmp/swarm-mavlink-router.conf. It is injected from the HOST at boot.
+
+  Running file confirmed present:
+    docker exec md2-companion ls -la /tmp/swarm-mavlink-router.conf
+    => -rw-r--r-- root root 1687  Aug 1 08:39  (its header says "generated at
+       boot from this template").
+
+================================================================================
+2. HOST-SIDE GENERATOR (who writes the conf)
+================================================================================
+GENERATOR = scripts/dvd_swarm_boot.sh  (function boot_one, lines 91-101)
+
+  scripts/dvd_swarm_boot.sh:16
+      TEMPLATE="$REPO/dvd/overlay/swarm/companion/mavlink-router.conf.template"
+  scripts/dvd_swarm_boot.sh:62
+      gcs_ip() { docker exec "$1" getent hosts swarm-gcs ... }   # target = swarm-gcs
+  scripts/dvd_swarm_boot.sh:69
+      local gip; gip=$(gcs_ip "$comp")
+  scripts/dvd_swarm_boot.sh:94   <-- SUBSTITUTION
+      local conf; conf=$(sed "s/__GCS_IP__/$gip/g" "$TEMPLATE")
+  scripts/dvd_swarm_boot.sh:95-97 (opt-in receiver strip)
+      if [ "${MAVLINK_RECEIVER:-0}" != "1" ]; then
+        conf=$(printf '%s\n' "$conf" | sed '/# BEGIN_OPTIONAL_RECEIVER/,/# END_OPTIONAL_RECEIVER/d')
+      fi
+  scripts/dvd_swarm_boot.sh:99   <-- WRITE into the container's /tmp
+      echo "$conf" | docker exec -i "$comp" sh -c 'cat > /tmp/swarm-mavlink-router.conf'
+  scripts/dvd_swarm_boot.sh:100  <-- run router on that conf
+      docker exec -d "$comp" bash -c 'mavlink-routerd -c /tmp/swarm-mavlink-router.conf ...'
+
+TEMPLATE (dvd/overlay/swarm/companion/mavlink-router.conf.template, full):
+  L11 [General] MavlinkDialect=ardupilotmega ; DebugLogLevel=info
+  L15 [UdpEndpoint fromfc]  Mode=Server  Address=0.0.0.0  Port=14550   (INBOUND from this pod's FC)
+  L29 # BEGIN_OPTIONAL_RECEIVER
+  L30 [UdpEndpoint receiver] Mode=Normal Address=__GCS_IP__ Port=14560  (opt-in, MAVLINK_RECEIVER=1)
+  L34 # END_OPTIONAL_RECEIVER
+  L36 [UdpEndpoint gcs]      Mode=Normal Address=__GCS_IP__ Port=14550  (OUTBOUND to shared GCS)
+  The ONLY placeholder is __GCS_IP__; it appears twice (receiver, gcs) and both
+  resolve to swarm-gcs via getent (dvd_swarm_boot.sh:62).
+
+================================================================================
+3. HOW THE TARGET-ENDPOINT LIST IS DECIDED — PEER/RELAY PATH?
+================================================================================
+- The endpoint list is FIXED in the template: exactly one inbound (fromfc, the
+  pod's own FC) + one/two outbound, all pointing at __GCS_IP__ = swarm-gcs.
+- GCS IP is NOT hardcoded and NOT taken from mission_nodes.json; it is computed
+  per-pod by DNS resolution of the literal hostname "swarm-gcs"
+  (dvd_swarm_boot.sh:62). Reinforced by compose env
+  DVD_GCS_ENDPOINT=swarm-gcs:14550 (dvd/compose/swarm-platforms-lite.yaml:63,88,113,138,163).
+- PEER-DRONE TARGET: NONE. There is NO code path, branch, env var, or template
+  section that adds another drone (md*/hd*) as a router endpoint. The generator
+  never enumerates peers; HOME_E/HOME_N (dvd_swarm_boot.sh:32-33) are GPS home
+  positions for SITL only, never fed to the router conf. RELAY_LOGIC_EXISTS = no
+  (not "disabled", not "hardcoded-single" — the notion of a peer endpoint is
+  simply absent from the generator and template).
+- LIVE PROOF — every running companion forwards ONLY to the GCS (10.31.250.2):
+    for c in md1..hd1-companion: grep UdpEndpoint/Address/Port /tmp/swarm-mavlink-router.conf
+    => all 5 pods: fromfc(0.0.0.0:14550 Server) + receiver(10.31.250.2:14560) + gcs(10.31.250.2:14550)
+    No pod's conf contains any 10.31.x address of another drone. Star topology, not a mesh/relay.
+
+================================================================================
+4. TOPOLOGY INPUT FILES THE GENERATOR READS
+================================================================================
+- The generator reads ONLY: the template (L16) and getent/ip-route lookups. It
+  does NOT read config/mission_nodes.json or any adjacency file.
+- config/mission_nodes.json exists and lists nodes + a coordination overlay, but:
+    L5  "...This is NOT a wireless mesh/AODV/FANET. FANET delivery is analysed
+         offline in OMNeT from real_mission_log.csv."
+    L15 mission_phases include the word "relay" (a mission-phase label, not a route)
+  It contains NO adjacency/link/next_hop data, and NO code path feeds it into the
+  router conf (confirmed: dvd_swarm_boot.sh never references mission_nodes.json).
+- No other topology/adjacency config is read by the data-plane. (Adjacency exists
+  ONLY inside the OMNeT offline simulator — see W2.)
+
+================================================================================
+VERDICT
+================================================================================
+FANET_CONFIG_ORIGIN = generator
+   (scripts/dvd_swarm_boot.sh:94-100 substitutes __GCS_IP__ into the frozen
+    template dvd/overlay/swarm/companion/mavlink-router.conf.template and writes
+    it into each companion's /tmp at boot; the image itself never creates it.)
+
+RELAY_LOGIC_EXISTS = no
+   (No peer-drone endpoint anywhere in the generator or template; every companion
+    forwards its own FC's MAVLink only to the shared GCS. A per-drone→peer relay
+    is absent by construction, consistent with CLAUDE.md rule 6: the real network
+    is a GCS star; multi-hop/mesh lives only in the offline OMNeT layer.)

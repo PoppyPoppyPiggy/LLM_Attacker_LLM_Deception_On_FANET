@@ -1,0 +1,246 @@
+================ md1-companion :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+udp   UNCONN 0      0         127.0.0.11:45279      0.0.0.0:*                                             
+udp   UNCONN 0      0          10.31.1.4:45334      0.0.0.0:*    users:(("python3",pid=8,fd=12))          
+udp   UNCONN 0      0            0.0.0.0:14540      0.0.0.0:*    users:(("python3",pid=8,fd=8))           
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavlink-routerd",pid=4643,fd=8))
+udp   UNCONN 0      0            0.0.0.0:47729      0.0.0.0:*    users:(("mavlink-routerd",pid=4643,fd=4))
+udp   UNCONN 0      0          10.31.1.4:50571      0.0.0.0:*    users:(("python3",pid=19,fd=6))          
+udp   UNCONN 0      0            0.0.0.0:17910      0.0.0.0:*    users:(("python3",pid=8,fd=10))          
+udp   UNCONN 0      0            0.0.0.0:17911      0.0.0.0:*    users:(("python3",pid=8,fd=11))          
+udp   UNCONN 0      0            0.0.0.0:17912      0.0.0.0:*    users:(("python3",pid=19,fd=4))          
+udp   UNCONN 0      0            0.0.0.0:17913      0.0.0.0:*    users:(("python3",pid=19,fd=5))          
+udp   UNCONN 0      0            0.0.0.0:59013      0.0.0.0:*    users:(("mavlink-routerd",pid=4643,fd=6))
+tcp   LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+tcp   LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+tcp   LISTEN 0      4096      127.0.0.11:39027      0.0.0.0:*                                             
+tcp   LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=4643,fd=9))
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+
+================ md2-companion :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+udp   UNCONN 0      0         127.0.0.11:39424      0.0.0.0:*                                             
+udp   UNCONN 0      0        10.31.250.3:56856      0.0.0.0:*    users:(("python3",pid=8,fd=11))          
+udp   UNCONN 0      0        10.31.250.3:41818      0.0.0.0:*    users:(("python3",pid=19,fd=6))          
+udp   UNCONN 0      0            0.0.0.0:14540      0.0.0.0:*    users:(("python3",pid=8,fd=14))          
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavlink-routerd",pid=4180,fd=8))
+udp   UNCONN 0      0            0.0.0.0:47505      0.0.0.0:*    users:(("mavlink-routerd",pid=4180,fd=4))
+udp   UNCONN 0      0            0.0.0.0:17910      0.0.0.0:*    users:(("python3",pid=8,fd=9))           
+udp   UNCONN 0      0            0.0.0.0:17911      0.0.0.0:*    users:(("python3",pid=8,fd=10))          
+udp   UNCONN 0      0            0.0.0.0:17912      0.0.0.0:*    users:(("python3",pid=19,fd=4))          
+udp   UNCONN 0      0            0.0.0.0:17913      0.0.0.0:*    users:(("python3",pid=19,fd=5))          
+udp   UNCONN 0      0            0.0.0.0:35454      0.0.0.0:*    users:(("mavlink-routerd",pid=4180,fd=6))
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+tcp   LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+tcp   LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+tcp   LISTEN 0      4096      127.0.0.11:39921      0.0.0.0:*                                             
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+tcp   LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=4180,fd=9))
+
+================ md3-companion :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+udp   UNCONN 0      0        10.31.250.4:35048      0.0.0.0:*    users:(("python3",pid=19,fd=6))          
+udp   UNCONN 0      0            0.0.0.0:35586      0.0.0.0:*    users:(("mavlink-routerd",pid=3169,fd=4))
+udp   UNCONN 0      0        10.31.250.4:55386      0.0.0.0:*    users:(("python3",pid=8,fd=11))          
+udp   UNCONN 0      0            0.0.0.0:41541      0.0.0.0:*    users:(("mavlink-routerd",pid=3169,fd=6))
+udp   UNCONN 0      0            0.0.0.0:14540      0.0.0.0:*    users:(("python3",pid=8,fd=14))          
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavlink-routerd",pid=3169,fd=8))
+udp   UNCONN 0      0         127.0.0.11:50657      0.0.0.0:*                                             
+udp   UNCONN 0      0            0.0.0.0:17910      0.0.0.0:*    users:(("python3",pid=8,fd=9))           
+udp   UNCONN 0      0            0.0.0.0:17911      0.0.0.0:*    users:(("python3",pid=8,fd=10))          
+udp   UNCONN 0      0            0.0.0.0:17912      0.0.0.0:*    users:(("python3",pid=19,fd=4))          
+udp   UNCONN 0      0            0.0.0.0:17913      0.0.0.0:*    users:(("python3",pid=19,fd=5))          
+tcp   LISTEN 0      4096      127.0.0.11:44939      0.0.0.0:*                                             
+tcp   LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+tcp   LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+tcp   LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=3169,fd=9))
+
+================ md4-companion :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+udp   UNCONN 0      0            0.0.0.0:14540      0.0.0.0:*    users:(("python3",pid=8,fd=14))          
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavlink-routerd",pid=2823,fd=8))
+udp   UNCONN 0      0            0.0.0.0:17910      0.0.0.0:*    users:(("python3",pid=8,fd=9))           
+udp   UNCONN 0      0            0.0.0.0:17911      0.0.0.0:*    users:(("python3",pid=8,fd=10))          
+udp   UNCONN 0      0            0.0.0.0:17912      0.0.0.0:*    users:(("python3",pid=19,fd=4))          
+udp   UNCONN 0      0            0.0.0.0:17913      0.0.0.0:*    users:(("python3",pid=19,fd=5))          
+udp   UNCONN 0      0          10.31.4.4:35067      0.0.0.0:*    users:(("python3",pid=8,fd=11))          
+udp   UNCONN 0      0            0.0.0.0:52182      0.0.0.0:*    users:(("mavlink-routerd",pid=2823,fd=6))
+udp   UNCONN 0      0         127.0.0.11:37090      0.0.0.0:*                                             
+udp   UNCONN 0      0          10.31.4.4:37389      0.0.0.0:*    users:(("python3",pid=19,fd=6))          
+udp   UNCONN 0      0            0.0.0.0:40835      0.0.0.0:*    users:(("mavlink-routerd",pid=2823,fd=4))
+tcp   LISTEN 0      4096      127.0.0.11:46419      0.0.0.0:*                                             
+tcp   LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+tcp   LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+tcp   LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=2823,fd=9))
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+
+================ hd1-companion :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                 
+udp   UNCONN 0      0            0.0.0.0:38804      0.0.0.0:*    users:(("mavlink-routerd",pid=51,fd=4))
+udp   UNCONN 0      0         127.0.0.11:58066      0.0.0.0:*                                           
+udp   UNCONN 0      0            0.0.0.0:14540      0.0.0.0:*    users:(("python3",pid=8,fd=8))         
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavlink-routerd",pid=51,fd=8))
+udp   UNCONN 0      0          10.31.5.4:47550      0.0.0.0:*    users:(("python3",pid=8,fd=12))        
+udp   UNCONN 0      0            0.0.0.0:17910      0.0.0.0:*    users:(("python3",pid=52,fd=4))        
+udp   UNCONN 0      0            0.0.0.0:17911      0.0.0.0:*    users:(("python3",pid=52,fd=5))        
+udp   UNCONN 0      0            0.0.0.0:17912      0.0.0.0:*    users:(("python3",pid=8,fd=10))        
+udp   UNCONN 0      0            0.0.0.0:17913      0.0.0.0:*    users:(("python3",pid=8,fd=11))        
+udp   UNCONN 0      0            0.0.0.0:34441      0.0.0.0:*    users:(("mavlink-routerd",pid=51,fd=6))
+udp   UNCONN 0      0          10.31.5.4:36204      0.0.0.0:*    users:(("python3",pid=52,fd=6))        
+tcp   LISTEN 0      4096      127.0.0.11:38419      0.0.0.0:*                                           
+tcp   LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))        
+tcp   LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=52,fd=10))       
+tcp   LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))           
+tcp   LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=51,fd=9))
+tcp   LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))           
+
+================ swarm-gcs :: ss -tulnp ================
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                             
+udp   UNCONN 0      0            0.0.0.0:14550      0.0.0.0:*    users:(("mavproxy.py",pid=10,fd=8))
+udp   UNCONN 0      0         127.0.0.11:56172      0.0.0.0:*                                       
+tcp   LISTEN 0      4096      127.0.0.11:35181      0.0.0.0:*                                       
+
+================ md1-flight-controller :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 0.0.0.0:5763            0.0.0.0:*               LISTEN      1061/arducopter     
+tcp        0      0 127.0.0.11:33849        0.0.0.0:*               LISTEN      -                   
+udp        0      0 0.0.0.0:5501            0.0.0.0:*                           1061/arducopter     
+udp        0      0 127.0.0.11:56963        0.0.0.0:*                           -                   
+udp        0      0 127.0.0.1:9005          0.0.0.0:*                           1061/arducopter     
+
+================ md2-flight-controller :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 0.0.0.0:5763            0.0.0.0:*               LISTEN      1297/arducopter     
+tcp        0      0 127.0.0.11:45371        0.0.0.0:*               LISTEN      -                   
+udp        0      0 127.0.0.11:33657        0.0.0.0:*                           -                   
+udp        0      0 0.0.0.0:5501            0.0.0.0:*                           1297/arducopter     
+udp        0      0 127.0.0.1:9005          0.0.0.0:*                           1297/arducopter     
+
+================ md3-flight-controller :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 127.0.0.11:35391        0.0.0.0:*               LISTEN      -                   
+tcp        0      0 0.0.0.0:5763            0.0.0.0:*               LISTEN      1016/arducopter     
+udp        0      0 127.0.0.11:34340        0.0.0.0:*                           -                   
+udp        0      0 0.0.0.0:5501            0.0.0.0:*                           1016/arducopter     
+udp        0      0 127.0.0.1:9005          0.0.0.0:*                           1016/arducopter     
+
+================ md4-flight-controller :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 127.0.0.11:38981        0.0.0.0:*               LISTEN      -                   
+tcp        0      0 0.0.0.0:5763            0.0.0.0:*               LISTEN      1015/arducopter     
+udp        0      0 0.0.0.0:5501            0.0.0.0:*                           1015/arducopter     
+udp        0      0 127.0.0.1:9005          0.0.0.0:*                           1015/arducopter     
+udp        0      0 127.0.0.11:48911        0.0.0.0:*                           -                   
+
+================ hd1-flight-controller :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name    
+tcp        0      0 0.0.0.0:5763            0.0.0.0:*               LISTEN      1072/arducopter     
+tcp        0      0 127.0.0.11:39443        0.0.0.0:*               LISTEN      -                   
+udp        0      0 0.0.0.0:5501            0.0.0.0:*                           1072/arducopter     
+udp        0      0 127.0.0.1:9005          0.0.0.0:*                           1072/arducopter     
+udp        0      0 127.0.0.11:37664        0.0.0.0:*                           -                   
+
+================ md1-simulator :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "netstat": executable file not found in $PATH
+[no netstat; parsing /proc/net]
+--- /proc/net/tcp ---
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122711869 1 ffff889e90bbd100 100 0 0 10 0                 
+   1: 0B00007F:A2AB 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122716145 1 ffff889bcae48900 100 0 0 10 0                 
+--- /proc/net/tcp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+--- /proc/net/udp ---
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops            
+10129: 0B00007F:9CFC 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 122716144 2 ffff889bd0b6a400 0     
+--- /proc/net/udp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+
+================ md2-simulator :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "netstat": executable file not found in $PATH
+[no netstat; parsing /proc/net]
+--- /proc/net/tcp ---
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122693594 1 ffff889d06843f00 100 0 0 10 0                 
+   1: 0B00007F:A207 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122741004 1 ffff889d07d46300 100 0 0 10 0                 
+--- /proc/net/tcp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+--- /proc/net/udp ---
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops            
+ 1761: 0B00007F:B5CF 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 122741003 2 ffff889d07d3b600 0     
+--- /proc/net/udp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+
+================ md3-simulator :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "netstat": executable file not found in $PATH
+[no netstat; parsing /proc/net]
+--- /proc/net/tcp ---
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 0B00007F:9A31 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122721594 1 ffff889cec1a3f00 100 0 0 10 0                 
+   1: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122733493 1 ffff889cecc35a00 100 0 0 10 0                 
+--- /proc/net/tcp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+--- /proc/net/udp ---
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops            
+15647: 0B00007F:E89F 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 122721593 2 ffff889d07ef3600 0     
+--- /proc/net/udp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+
+================ md4-simulator :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "netstat": executable file not found in $PATH
+[no netstat; parsing /proc/net]
+--- /proc/net/tcp ---
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122727413 1 ffff889cc4355100 100 0 0 10 0                 
+   1: 0B00007F:877D 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122744868 1 ffff889cb79d3f00 100 0 0 10 0                 
+--- /proc/net/tcp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+--- /proc/net/udp ---
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops            
+ 3864: 0B00007F:BE9B 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 122744867 2 ffff889ea15ef080 0     
+--- /proc/net/udp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+
+================ hd1-simulator :: ss ================
+OCI runtime exec failed: exec failed: unable to start container process: exec: "ss": executable file not found in $PATH
+[no ss; trying netstat]
+OCI runtime exec failed: exec failed: unable to start container process: exec: "netstat": executable file not found in $PATH
+[no netstat; parsing /proc/net]
+--- /proc/net/tcp ---
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     
+   0: 0B00007F:8571 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122716143 1 ffff889bcae4c800 100 0 0 10 0                 
+   1: 00000000:1F40 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 122728334 1 ffff889d19531b00 100 0 0 10 0                 
+--- /proc/net/tcp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+--- /proc/net/udp ---
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops            
+14380: 0B00007F:D357 00000000:0000 07 00000000:00000000 00:00000000 00000000     0        0 122716142 2 ffff889bd0b69680 0     
+--- /proc/net/udp6 ---
+  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+

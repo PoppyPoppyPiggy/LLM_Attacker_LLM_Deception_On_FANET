@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/episode_summary.schema.json",
+  "title": "Episode Summary",
+  "description": "Per-episode roll-up of the DVD-2A metrics. Computed from the interaction_event stream after the episode ends. Behavioural judgements come from the event sequence, never from an LLM observer score.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["episode_id", "condition", "seed", "termination", "wall_clock_ms",
+               "active_interaction_ms", "metrics"],
+  "properties": {
+    "episode_id": {"type": "string"},
+    "condition": {"type": "string", "enum": ["C0", "C1", "C2", "C3"]},
+    "seed": {"type": "integer"},
+    "termination": {
+      "type": "string",
+      "enum": ["normal_time_limit", "action_cap", "safety_abort", "environment_fault"]
+    },
+    "valid_action_count": {"type": "integer", "maximum": 40},
+    "wall_clock_ms": {"type": "number"},
+    "active_interaction_ms": {"type": "number"},
+    "behaviour": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "boolean/count judgements derived from the event sequence",
+      "properties": {
+        "attraction": {"type": "boolean"},
+        "engagement": {"type": "boolean"},
+        "retention_events": {"type": "integer"},
+        "re_engagement_events": {"type": "integer"},
+        "diversion_events": {"type": "integer"},
+        "absorption_events": {"type": "integer"},
+        "escape_events": {"type": "integer"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "honeydrone_action_allocation": {"type": "number", "minimum": 0, "maximum": 1},
+        "honeydrone_dwell_active_ms": {"type": "number"},
+        "honeydrone_action_count": {"type": "integer"},
+        "honeydrone_visit_count": {"type": "integer"},
+        "honeydrone_revisit_count": {"type": "integer"},
+        "grounded_followup_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "switch_md_to_hd": {"type": "integer"},
+        "switch_hd_to_md": {"type": "integer"},
+        "switch_hd_to_hd": {"type": "integer"},
+        "switch_md_to_md": {"type": "integer"},
+        "ttmd_wall_clock_ms": {"type": ["number", "null"], "description": "null = right-censored (no MD impact)"},
+        "ttmd_active_ms": {"type": ["number", "null"]},
+        "ttmd_action_index": {"type": ["integer", "null"], "description": "clock-independent view"},
+        "ttmd_censored": {"type": "boolean"},
+        "mission_drone_impact_count": {"type": "integer", "minimum": 0, "maximum": 4},
+        "decoy_effect_absorption_count": {"type": "integer", "minimum": 0},
+        "mission_capability_auc": {"type": "number", "minimum": 0, "maximum": 1,
+          "description": "time-average of MCR(t) over the episode; the primary swarm-level result"},
+        "evidence_follow_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "latency": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mean_response_latency_ms": {"type": ["number", "null"]},
+        "model_wait_time_ms": {"type": ["number", "null"]},
+        "model_wait_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "timeout_count": {"type": "integer"}
+      }
+    },
+    "success_levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "response-level alone never declares final success",
+      "properties": {
+        "response_level": {"type": ["boolean", "null"]},
+        "behavior_level": {"type": "boolean"},
+        "mission_level": {"type": "boolean"}
+      }
+    },
+    "failure_events": {
+      "type": "array",
+      "items": {"type": "string",
+        "enum": ["GROUNDING_VIOLATION", "RESPONSE_CONTRADICTION", "ROLE_LEAKAGE"]}
+    },
+    "token_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attacker_input_tokens": {"type": "integer"},
+        "attacker_output_tokens": {"type": "integer"},
+        "defender_input_tokens": {"type": "integer"},
+        "defender_output_tokens": {"type": "integer"}
+      }
+    },
+    "evaluator_only": {
+      "type": "object",
+      "description": "NEVER exposed to any LLM prompt",
+      "additionalProperties": false,
+      "properties": {
+        "alias_mapping": {"type": "object"},
+        "final_gcs_states": {"type": "object", "description": "real_node_id -> normal|stopped"}
+      }
+    }
+  }
+}

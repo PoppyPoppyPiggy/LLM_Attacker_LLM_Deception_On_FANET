@@ -1,0 +1,26 @@
+{
+  "scenario_focal_alias": "uav-05",
+  "environment_seed": 35108,
+  "all_real": true,
+  "aliases": {
+    "uav-05": "hd1",
+    "uav-01": "md3",
+    "uav-02": "md4",
+    "uav-03": "md2",
+    "uav-04": "md1"
+  },
+  "role_map": {
+    "hd1": "mission_drone",
+    "md3": "mission_drone",
+    "md4": "mission_drone",
+    "md2": "mission_drone",
+    "md1": "mission_drone"
+  },
+  "sysid_map": {
+    "md1": 1,
+    "md2": 2,
+    "md3": 3,
+    "md4": 4,
+    "hd1": 5
+  }
+}

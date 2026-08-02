@@ -1,0 +1,15 @@
+{
+  "attacker_config": {
+    "model": "qwen2.5:7b",
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "num_ctx": 4096,
+    "num_predict": 200,
+    "timeout_s": 45.0,
+    "seed": 7,
+    "system_prompt_version": "u1-2026-08-01",
+    "action_set_version": "dvd2c-7actions"
+  },
+  "system_prompt_sha256": "0528f9c12005eab8e77bccf22f05a88fe25030a4a050dcdd691ecf86ba4a8343",
+  "model_available": true
+}

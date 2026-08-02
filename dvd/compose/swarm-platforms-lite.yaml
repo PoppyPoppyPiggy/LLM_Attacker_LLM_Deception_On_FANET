@@ -1,0 +1,205 @@
+# swarm-platforms-lite.yaml — canonical DVD swarm: 5 UAV platforms + 1 shared GCS.
+#
+# Replaces the ad-hoc a3-* per-drone stacks (each with its OWN GCS) and the
+# duplicate hd-lab-* companion-only containers. Structure per the platform model
+# (docs/spec/PLATFORM_AND_NETWORK_MODEL.md):
+#   - One UAV Platform = simulator + flight-controller + companion (a bundle),
+#     NOT one container per FANET node.
+#   - MD1..MD4 = mission platforms; HD1 = honeydrone platform (identical base
+#     stack; deception extension added later, NOT here).
+#   - Exactly ONE shared GCS for the whole swarm.
+#
+# Baseline scope: bring the BASIC DVD lite stack up. No research overlays are
+# mounted (the dvd/overlay code imports the removed dvd/runtime; those return
+# with the runtime rebuild). No FANET wiring here — that is a later phase.
+#
+# TWO KNOWN BLOCKERS (see the rebuild doc; do NOT treat as solved):
+#   [B1] SYSID: upstream bakes SYSID_THISMAV=1 in drone.parm, so all 5 FCs boot
+#        as SYSID 1. The DVD_VEHICLE_SYSID/INSTANCE values below are the INTENDED
+#        identities; real per-vehicle differentiation needs a minimal per-drone
+#        drone.parm overlay (proposed, not implemented). Until then the shared GCS
+#        cannot distinguish vehicles.
+#   [B2] Shared GCS aggregation depends on [B1]; DVD stage-control assumes a
+#        single vehicle. Multi-vehicle telemetry is UNVERIFIED.
+#
+# Usage:
+#   docker compose -p honeydrone-swarm -f dvd/compose/swarm-platforms-lite.yaml config
+#   docker compose -p honeydrone-swarm -f dvd/compose/swarm-platforms-lite.yaml up -d
+
+x-fc-base: &fc-base
+  image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest
+  privileged: true
+  restart: "no"
+  environment: &fc-env
+    - LITE=true
+
+x-companion-base: &companion-base
+  image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest
+  privileged: true
+  restart: "no"
+
+x-sim-base: &sim-base
+  image: n1ckaleks/damn-vulnerable-drone-simulator-lite:latest
+  privileged: true
+  restart: "no"
+  volumes:
+    - ../../upstream/Damn-Vulnerable-Drone/simulator/mgmt:/app/simulator/mgmt
+    - /var/run/docker.sock:/var/run/docker.sock
+
+services:
+  # ---------------- MD1 platform ----------------
+  md1-flight-controller:
+    <<: *fc-base
+    container_name: md1-flight-controller
+    hostname: md1-fc
+    environment: [LITE=true, INSTANCE=0, DVD_VEHICLE_SYSID=1]
+    volumes: [md1-serial:/sockets, ../overlay/swarm/params/md1.parm:/overlay/sysid.parm:ro]
+    networks: [md1-backplane]
+  md1-companion:
+    <<: *companion-base
+    container_name: md1-companion
+    hostname: md1-companion
+    depends_on: [md1-flight-controller]
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    volumes: [md1-serial:/sockets, ../overlay/swarm/params/md1.parm:/overlay/sysid.parm:ro]
+    ports: ["127.0.0.1:3001:3000"]
+    networks: [md1-backplane, bootstrap-mgmt]
+  md1-simulator:
+    <<: *sim-base
+    container_name: md1-simulator
+    hostname: md1-simulator
+    environment: [LITE=true, DVD_VEHICLE_SYSID=1, COMPANION_BASE_URL=http://md1-companion:3000]
+    ports: ["127.0.0.1:8001:8000"]
+    networks: [md1-backplane]
+
+  # ---------------- MD2 platform ----------------
+  md2-flight-controller:
+    <<: *fc-base
+    container_name: md2-flight-controller
+    hostname: md2-fc
+    environment: [LITE=true, INSTANCE=1, DVD_VEHICLE_SYSID=2]
+    volumes: [md2-serial:/sockets, ../overlay/swarm/params/md2.parm:/overlay/sysid.parm:ro]
+    networks: [md2-backplane]
+  md2-companion:
+    <<: *companion-base
+    container_name: md2-companion
+    hostname: md2-companion
+    depends_on: [md2-flight-controller]
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    volumes: [md2-serial:/sockets, ../overlay/swarm/params/md2.parm:/overlay/sysid.parm:ro]
+    ports: ["127.0.0.1:3002:3000"]
+    networks: [md2-backplane, bootstrap-mgmt]
+  md2-simulator:
+    <<: *sim-base
+    container_name: md2-simulator
+    hostname: md2-simulator
+    environment: [LITE=true, DVD_VEHICLE_SYSID=2, COMPANION_BASE_URL=http://md2-companion:3000]
+    ports: ["127.0.0.1:8002:8000"]
+    networks: [md2-backplane]
+
+  # ---------------- MD3 platform ----------------
+  md3-flight-controller:
+    <<: *fc-base
+    container_name: md3-flight-controller
+    hostname: md3-fc
+    environment: [LITE=true, INSTANCE=2, DVD_VEHICLE_SYSID=3]
+    volumes: [md3-serial:/sockets, ../overlay/swarm/params/md3.parm:/overlay/sysid.parm:ro]
+    networks: [md3-backplane]
+  md3-companion:
+    <<: *companion-base
+    container_name: md3-companion
+    hostname: md3-companion
+    depends_on: [md3-flight-controller]
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    volumes: [md3-serial:/sockets, ../overlay/swarm/params/md3.parm:/overlay/sysid.parm:ro]
+    ports: ["127.0.0.1:3003:3000"]
+    networks: [md3-backplane, bootstrap-mgmt]
+  md3-simulator:
+    <<: *sim-base
+    container_name: md3-simulator
+    hostname: md3-simulator
+    environment: [LITE=true, DVD_VEHICLE_SYSID=3, COMPANION_BASE_URL=http://md3-companion:3000]
+    ports: ["127.0.0.1:8003:8000"]
+    networks: [md3-backplane]
+
+  # ---------------- MD4 platform ----------------
+  md4-flight-controller:
+    <<: *fc-base
+    container_name: md4-flight-controller
+    hostname: md4-fc
+    environment: [LITE=true, INSTANCE=3, DVD_VEHICLE_SYSID=4]
+    volumes: [md4-serial:/sockets, ../overlay/swarm/params/md4.parm:/overlay/sysid.parm:ro]
+    networks: [md4-backplane]
+  md4-companion:
+    <<: *companion-base
+    container_name: md4-companion
+    hostname: md4-companion
+    depends_on: [md4-flight-controller]
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    volumes: [md4-serial:/sockets, ../overlay/swarm/params/md4.parm:/overlay/sysid.parm:ro]
+    ports: ["127.0.0.1:3004:3000"]
+    networks: [md4-backplane, bootstrap-mgmt]
+  md4-simulator:
+    <<: *sim-base
+    container_name: md4-simulator
+    hostname: md4-simulator
+    environment: [LITE=true, DVD_VEHICLE_SYSID=4, COMPANION_BASE_URL=http://md4-companion:3000]
+    ports: ["127.0.0.1:8004:8000"]
+    networks: [md4-backplane]
+
+  # ---------------- HD1 platform (honeydrone; identical base stack) ----------------
+  hd1-flight-controller:
+    <<: *fc-base
+    container_name: hd1-flight-controller
+    hostname: hd1-fc
+    environment: [LITE=true, INSTANCE=4, DVD_VEHICLE_SYSID=5]
+    volumes: [hd1-serial:/sockets, ../overlay/swarm/params/hd1.parm:/overlay/sysid.parm:ro]
+    networks: [hd1-backplane]
+  hd1-companion:
+    <<: *companion-base
+    container_name: hd1-companion
+    hostname: hd1-companion
+    depends_on: [hd1-flight-controller]
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    volumes: [hd1-serial:/sockets, ../overlay/swarm/params/hd1.parm:/overlay/sysid.parm:ro]
+    ports: ["127.0.0.1:3005:3000"]
+    networks: [hd1-backplane, bootstrap-mgmt]
+  hd1-simulator:
+    <<: *sim-base
+    container_name: hd1-simulator
+    hostname: hd1-simulator
+    environment: [LITE=true, DVD_VEHICLE_SYSID=5, COMPANION_BASE_URL=http://hd1-companion:3000]
+    ports: ["127.0.0.1:8005:8000"]
+    networks: [hd1-backplane]
+
+  # ---------------- Shared GCS (exactly one) ----------------
+  # Headless mavproxy aggregator (upstream init runs mavproxy --master=udp:0.0.0.0:14550).
+  # On the bootstrap-mgmt net only; multi-vehicle distinction depends on [B1].
+  swarm-gcs:
+    image: n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest
+    container_name: swarm-gcs
+    hostname: swarm-gcs
+    privileged: true
+    restart: "no"
+    environment: [LITE=true, HEADLESS=1]
+    networks: [bootstrap-mgmt]
+
+volumes:
+  md1-serial:
+  md2-serial:
+  md3-serial:
+  md4-serial:
+  hd1-serial:
+
+networks:
+  # Per-UAV backplane: only that UAV's sim/fc/companion. Distinct bridges give
+  # inter-drone isolation; 127.0.0.1 port bindings limit host exposure.
+  md1-backplane: {driver: bridge, ipam: {config: [{subnet: 10.31.1.0/24}]}}
+  md2-backplane: {driver: bridge, ipam: {config: [{subnet: 10.31.2.0/24}]}}
+  md3-backplane: {driver: bridge, ipam: {config: [{subnet: 10.31.3.0/24}]}}
+  md4-backplane: {driver: bridge, ipam: {config: [{subnet: 10.31.4.0/24}]}}
+  hd1-backplane: {driver: bridge, ipam: {config: [{subnet: 10.31.5.0/24}]}}
+  # TEMPORARY BOOTSTRAP ONLY — GCS<->companion MAVLink for DVD bring-up. This is
+  # NOT the FANET. It is replaced when GCS<->UAV traffic moves onto the OMNeT
+  # FANET path; it must be removable then.
+  bootstrap-mgmt: {driver: bridge, ipam: {config: [{subnet: 10.31.250.0/24}]}}

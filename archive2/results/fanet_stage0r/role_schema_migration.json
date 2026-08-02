@@ -1,0 +1,49 @@
+{
+  "finding": "FANET-0 F-3: the FANET radio-node schema carried experiment roles",
+  "removed_from": "docs/schemas/fanet_node.schema.json",
+  "removed_fields": [
+    "node_role",
+    "ground_truth_role",
+    "mission_critical",
+    "decoy_capable"
+  ],
+  "kept_network_fields": [
+    "node_id",
+    "fanet_ip",
+    "mavlink_sysid",
+    "forwarding_enabled",
+    "mobility_profile",
+    "radio_profile",
+    "routing_profile",
+    "initial_position",
+    "traffic_role"
+  ],
+  "traffic_role_enum": [
+    "traffic_source",
+    "traffic_sink",
+    "traffic_peer"
+  ],
+  "moved_to": {
+    "schema": "docs/schemas/deception_evaluator_role.schema.json",
+    "instance": "config/evaluator/deception_node_roles.json",
+    "access_scope": "evaluator_only"
+  },
+  "permitted_readers": [
+    "episode initializer",
+    "evaluator",
+    "result attestation",
+    "alias permutation manager"
+  ],
+  "forbidden_readers": [
+    "OMNeT FANET application",
+    "mission-agent",
+    "attacker",
+    "attacker-visible logs",
+    "normal Companion response"
+  ],
+  "hashes": {
+    "docs/schemas/fanet_node.schema.json": "f54873fc95f4daef52e2fe5ec4d3cf33c1cb9b7eab97ecc3f13d70857eafbf6f",
+    "docs/schemas/deception_evaluator_role.schema.json": "f3cfcf9d772e72481ed5df949c0e029895b4a741540fe866c09a43d51c9835e4",
+    "config/evaluator/deception_node_roles.json": "57ed50296e256338a4fb3abafab38e3b6c6bd103b60fb8d3036728473c76b4a7"
+  }
+}

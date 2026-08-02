@@ -1,0 +1,133 @@
+================================================================================
+W4 — MAVLINK-ROUTER RELAY CAPABILITY (Unit 1.0 §W4)  — READ-ONLY
+Repo: /home/user/honeydrone   Date: 2026-08-02   Branch: feat/a3-multi-uav
+Question: can md3->md2->md1->gcs multi-hop MAVLink relay be realized on the
+current mavlink-router binary WITHOUT code change? Capability only, nothing applied.
+Reuses: V7_fanet.txt §1, B_router_raw.txt (verbatim confs), B_routing.txt (star graph).
+Fresh confirm this unit: `mavlink-routerd --version/--help` + `strings` on the binary
+inside md2-companion (2026-08-02). No packets injected, no conf/process changed.
+================================================================================
+
+SCOPE COMPLIANCE: read-only probes only (--version, --help, strings). No conf edit,
+no process/container restart, no packet injection, no git/config write. Output only here.
+
+--------------------------------------------------------------------------------
+0. BINARY IDENTITY (fresh)
+--------------------------------------------------------------------------------
+`mavlink-routerd --version` (md2-companion) => "mavlink-router version v4".
+Identical binary (image sha256:43bacf32...) on all 5 companions (W8). The running
+process is `mavlink-routerd -c /tmp/swarm-mavlink-router.conf` on md2/md3/md4/hd1;
+md1's is DOWN (audit-induced, see W8) but the binary/conf on disk are the same.
+
+--------------------------------------------------------------------------------
+1. SUPPORTED FEATURES (fresh: --help + strings on the binary)
+--------------------------------------------------------------------------------
+CLI (`--help`, captured fresh; `--help` itself is "unrecognized" but -h prints it):
+  -e/--endpoint <ip[:port]>    add a UDP endpoint, Normal mode (this router SENDS there)
+  -p/--tcp-endpoint <ip:port>  add a TCP endpoint CLIENT (outbound TCP connect)  <-- TcpEndpoint outbound = YES
+  -t/--tcp-port <port>         TCP listen port (default 5760; 0 disables)
+  -c/--conf-file, -d/--conf-dir  config file(s) / dir
+  -s/--sniffer-sysid           a sysid that ALL messages are also copied to
+  -l/--log, -T/--telemetry-log, -g/--debug-log-level, -v, -V, -h
+  NO --reload / --hup / --sighup flag exists in the option surface.
+
+MULTIPLE UdpEndpoint targets .......... YES. Native: each [UdpEndpoint name] Mode=Normal
+  is an independent egress target; the live conf ALREADY carries two (gcs:14550 +
+  receiver:14560) — fan-out to N peers is just N such sections. (B_router_raw L37-40.)
+TcpEndpoint outbound .................. YES. -p/--tcp-endpoint = TCP client connect;
+  config section [TcpEndpoint] with Address/Port/RetryTimeout (main.conf docs, B_router_raw
+  L121-137). So a hop could also relay over TCP to a peer's :5760 server if desired.
+AllowMsgIdOut / AllowMsgIdIn .......... YES (config-file directives; not CLI). `strings`
+  on the binary shows: AllowMsgIdIn, AllowMsgIdOut, BlockMsgIdIn, BlockMsgIdOut, and the
+  Endpoint::filter_add_{allowed,blocked}_{in,out}_msg_id symbols. => per-endpoint msgid
+  allow/block IS supported by the binary.
+AllowSrcSystem / AllowSrcComp filters . YES (per-endpoint, by SOURCE system/comp).
+  strings: AllowSrcSysIn, AllowSrcSysOut, BlockSrcSys*, AllowSrcCompIn/Out, BlockSrcComp*,
+  + symbols filter_add_{allowed,blocked}_{in,out}_src_{sys,comp}. Runtime log strings:
+  "Endpoint [%d] filtered out message %u to %d/%d from %u/%u" and "... discarded by
+  incoming filters" confirm the filter path is live in this binary.
+  NOTE / GAP: filtering keys are SOURCE-system/comp and MSG-ID. There is NO
+  "AllowDstSystem" directive — v4 has no explicit DESTINATION-system allow/block filter.
+  Destination steering is done by v4's sysid ROUTING (learned dst-sysid -> endpoint),
+  not by a dst-allow filter. So "only forward frames destined to sysid X down this hop"
+  is NOT directly expressible; you shape by source-sysid / msgid instead. UNKNOWN whether
+  a dst filter exists under another name — not found in strings.
+LOOP / DUP SUPPRESSION ................ PARTIAL, by design (reused V7 §1). v4 routes by
+  MAVLink sysid: targeted frames are unicast to the endpoint behind that sysid; untargeted/
+  broadcast frames are copied to every endpoint EXCEPT the ingress one (source-endpoint
+  suppression). There is NO hop-count/TTL honored and NO msgid-history global de-dup.
+  => a LINEAR/tree wiring toward GCS is loop-safe; an arbitrary bidirectional MESH can
+  storm/duplicate. (strings shows no ttl/dedup symbol; only per-endpoint filters.)
+
+--------------------------------------------------------------------------------
+2. RELOAD METHOD (fresh confirm)
+--------------------------------------------------------------------------------
+NO SIGHUP / live-reload. strings grep for sighup|sigusr|reload|reconfigure => ZERO hits;
+--help exposes no reload flag. Conf is read once at process start (-c/-d). A topology
+change encoded in the conf therefore requires RESTARTING mavlink-routerd in the pod
+(process restart, not container restart). Consequence: router-conf is fine for a STATIC
+per-episode topology, but is NOT the lever for DYNAMIC mid-episode link cutting (that is
+tc's job — see W6). Confirms V7 §1.
+
+--------------------------------------------------------------------------------
+3. CHAIN md3 -> md2 -> md1 -> gcs : FEASIBILITY + EXPECTED PROBLEMS
+--------------------------------------------------------------------------------
+Current wiring (B_routing.txt): pure STAR. Every companion Normal endpoint targets ONLY
+GCS 10.31.250.2:14550 (+:14560). No companion egress points at a peer companion. So NO
+relay exists today; each drone is 1 hop to GCS and 0 hops to any peer (flat L2, W8).
+
+To realize md3->md2->md1->gcs, per-hop conf change scope (DESCRIBE ONLY, not applied):
+  - md3 conf: replace [UdpEndpoint gcs -> 10.31.250.2] with [UdpEndpoint -> md2 eth1
+    10.31.250.3:14550] (send upstream to md2 instead of straight to GCS).
+  - md2 conf: keep its Server:14550 (receives md3), ADD [UdpEndpoint -> md1
+    10.31.250.5:14550]; its own FC traffic also rides upstream.
+  - md1 conf: keep Server:14550 (receives md2), keep [UdpEndpoint -> GCS 10.31.250.2:14550].
+  - i.e. remove the direct companion->GCS endpoint on the two non-edge hops so traffic is
+    FORCED through the relay chain; only the edge (md1) talks to GCS.
+  Each hop already runs a Mode=Server on 14550, so the receiving side needs no change.
+  Requires a mavlink-routerd RESTART per hop (no SIGHUP). md1 must first be brought back
+  up (its router is currently down).
+
+EXPECTED PROBLEMS:
+  (a) SYSID COLLISION / mixing: md1..md3 FCs are sysid 1/2/3 (distinct — OK), plus each
+      router injects its own GCS-beat sysid=255/comp=230 (C_heartbeat). Chaining means the
+      255/230 beats from md2 and md3 also flow through md1 to the GCS = duplicate 255 beats
+      arriving at the hub from one socket. Not fatal (same sysid, GCS tolerates) but noisy;
+      AllowSrcSysOut could suppress the relayed 255 if wanted.
+  (b) DUPLICATES / storm: safe ONLY as a strict linear tree. Any back-edge (e.g. GCS or a
+      hop also keeping its direct-to-GCS endpoint) reintroduces the frame with no global
+      de-dup -> duplicate telemetry at the hub. Must wire as a DAG toward GCS.
+  (c) LATENCY ACCUMULATION: 3 UDP hops instead of 1; each adds companion processing +
+      LAN RTT. On this wired plane that is sub-ms per hop (not radio), so accumulation is
+      small but real and must be measured on both clocks (rule 7), not assumed.
+  (d) COMMAND PATH (GCS->drone): the chain above is telemetry-UP only. GCS->md3 commands
+      would need the reverse path to be routable; v4 learns dst-sysid<->endpoint from seen
+      traffic, so downstream unicast can work once md3's sysid is learned along the chain,
+      but this is the fragile direction and was NOT packet-verified (UNKNOWN under load).
+  (e) NO DYNAMIC CUT via conf: cutting md2->md1 mid-episode needs a restart, dropping ALL
+      md2/md3 telemetry at once and re-learning routes on restart -> use tc for dynamic
+      degradation instead (W6).
+
+--------------------------------------------------------------------------------
+4. VERDICT
+--------------------------------------------------------------------------------
+MULTIHOP_RELAY_FEASIBLE = CONDITIONAL (leaning YES for a STATIC topology).
+  YES that the binary supports everything needed: multiple UdpEndpoints, TCP outbound,
+  per-endpoint msgid + source-sysid/comp allow/block filters, and loop-safe linear routing
+  via source-endpoint suppression. A static md3->md2->md1->gcs chain is expressible purely
+  in the per-hop /tmp/swarm-mavlink-router.conf with NO code and NO new binary.
+  CONDITIONAL because: (1) NO SIGHUP -> topology change = per-hop process restart, so this
+  is a per-episode STATIC lever, not the dynamic-cut lever; (2) NO dst-sysid filter and NO
+  global de-dup -> must be wired strictly as a tree/DAG toward GCS or duplicates/storms
+  appear; (3) relayed router 255/230 beats and the reverse (command) path are unverified
+  under load; (4) md1's router is currently DOWN and must be restored to be the edge hop.
+
+REQUIRED CHANGE SCOPE (describe, NOT applied): edit each hop's per-pod conf (or the boot
+  template that generates it) to point non-edge hops upstream at the next companion's
+  eth1:14550 and drop their direct-to-GCS endpoint; restart mavlink-routerd per hop;
+  optionally add AllowSrcSysOut to suppress relayed 255 beats. This touches honeydrone
+  infra config (the router conf), not upstream DVD, and is a rule-6 scope move (network
+  into the live path) — an explicit decision, not an implementation detail.
+================================================================================
+END W4 — MULTIHOP_RELAY_FEASIBLE = CONDITIONAL (static YES / dynamic NO-via-conf).
+================================================================================

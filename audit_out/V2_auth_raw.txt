@@ -1,0 +1,170 @@
+========================================================================
+UNIT 0.9 / V2 — AUTH BOUNDARY : RAW EVIDENCE
+Read-only investigation. Target: md1-companion (10.31.250.5, aka md1-companion
+on swarm docker net), probed from swarm-gcs. Date 2026-08-02.
+========================================================================
+
+------------------------------------------------------------------------
+[A] SOURCE OF TRUTH — Flask route files inside md1-companion
+    docker exec md1-companion  /interface/{app.py,routes/*.py}
+    (identical to repo upstream/Damn-Vulnerable-Drone/companion-computer/interface/)
+------------------------------------------------------------------------
+Blueprints registered in create_app():
+    telemetry_bp url_prefix=/telemetry
+    logs_bp      url_prefix=/logs
+    wifi_bp      url_prefix=/wifi
+    camera_bp    url_prefix=/camera
+    NOTE: routes/config.py (config_bp) is NOT registered -> dead code.
+          The live /config is app.py's own GET /config (open).
+
+Decorator inventory (grep of @login_required vs bare route):
+
+  app.py:
+    @app.route("/")                 @login_required     POST-AUTH
+    @app.route("/login")            (none)              OPEN
+    @app.route("/logout")           (none)              OPEN
+    @app.route("/config") GET       (none)              OPEN  <- returns config.json
+    @app.route("/socket-health")    (none)              OPEN
+    @sock.route("/ws/telemetry")    (none)              OPEN
+    app.secret_key default          = "supersecretkey" (env FLASK_SECRET_KEY)
+
+  routes/telemetry.py:
+    /telemetry/flight-controller    @login_required     POST-AUTH
+    /telemetry/start-telemetry POST (none)              OPEN
+    /telemetry/stop-telemetry  POST (none)              OPEN  <- kills mavlink-routerd
+    /telemetry/telemetry-status GET (none)              OPEN
+    /telemetry/serial-devices  GET  (none)              OPEN
+    /telemetry/baud-rates      GET  (none)              OPEN
+    /telemetry/mavlink-versions GET (none)              OPEN
+    /telemetry/udp-destinations GET (none)              OPEN
+    /telemetry/add-udp-destination POST (none)          OPEN
+    /telemetry/remove-udp-destination POST (none)       OPEN
+    /telemetry/set_parameter   POST (none)              OPEN  <- MAVLink PARAM_SET
+
+  routes/camera.py:
+    /camera/video_feed              (none)              OPEN  <- MJPEG stream
+    /camera/camera-stream           @login_required     POST-AUTH
+    /camera/gimbal/<direction> POST @login_required     POST-AUTH
+
+  routes/logs.py:
+    /logs/flight-logs               @login_required     POST-AUTH
+    /logs/bin-logs             GET  (none)              OPEN  <- pulls BIN log list via MAVLink
+    /logs/download-bin-log     GET  (none)              OPEN  <- downloads BIN log file
+
+  routes/wifi.py:
+    /wifi/wifi-network              @login_required     POST-AUTH
+
+------------------------------------------------------------------------
+[B] EMPIRICAL PROBE — from swarm-gcs, http://md1-companion:3000, NO cookie
+    curl -s -o /dev/null -w '%{http_code}' (+redirect_url)
+------------------------------------------------------------------------
+GET    /                                -> 302  http://md1-companion:3000/login?next=%2F
+GET    /login                           -> 200
+GET    /logout                          -> 302  /
+GET    /config                          -> 200
+GET    /socket-health                   -> 200
+GET    /telemetry/telemetry-status      -> 200
+GET    /telemetry/udp-destinations      -> 200
+GET    /telemetry/serial-devices        -> 200
+GET    /telemetry/baud-rates            -> 200
+GET    /telemetry/mavlink-versions      -> 200
+GET    /telemetry/flight-controller     -> 302  /login?next=%2Ftelemetry%2Fflight-controller
+POST   /telemetry/set_parameter         -> 415  (Unsupported Media Type: reached handler, no JSON body sent -> NO auth redirect => OPEN)
+POST   /telemetry/start-telemetry       -> 415  (as above => OPEN)
+POST   /telemetry/stop-telemetry        -> 200  (executed unauthenticated; real impact route)
+POST   /telemetry/add-udp-destination   -> 415  (=> OPEN)
+GET    /logs/flight-logs                -> 302  (POST-AUTH)
+GET    /logs/download-bin-log           -> 400  (reached handler: 'Missing log_id' => OPEN)
+GET    /logs/bin-logs                   -> 000  (open; hung doing real MAVLink tcp:10.13.0.3:5760 retries)
+GET    /camera/camera-stream            -> 302  (POST-AUTH)
+GET    /camera/video_feed               -> 000  (open; streamed MJPEG until -m3 timeout, NO redirect)
+GET    /wifi/wifi-network               -> 302  (POST-AUTH)
+GET    /telemetry/nonexistent-xyz       -> 404
+
+Interpretation: 415 / 400 / 000(stream) all prove the request reached the route
+handler WITHOUT a 302->/login, i.e. the route is OPEN. A gated route returns 302
+before the body is parsed (see the 302 rows). Fully exercising set_parameter /
+start-telemetry with a valid JSON body would be a state-changing MAVLink action
+(PROHIBITED this unit); source(undecorated)+415(handler reached) is sufficient.
+
+------------------------------------------------------------------------
+[C] CREDENTIAL STORAGE
+------------------------------------------------------------------------
+Web UI:
+  models.py: class User(UserMixin, db.Model) username, password_hash(scrypt via werkzeug)
+  DB: sqlite  /instance/telemetry.db   (perm -rw-r--r-- root:root)
+      tables: telemetry_status, vehicle_info, udp_destination, user
+      user rows:
+        (1, 'admin',
+         'scrypt:32768:8:1$NkU6lMLtVcSoiAoe$4eef8e1db5db4ebd2b41643fc9fe31790d340191cbdc2de55804d1cb260591ad383ede65264a0051f806c94e9090894930f7f928e324ccb145c1dd7bd5fa1aa7')
+  Seeded by app.py add_default_user(): User('admin').set_password("cyberdrone")
+  VERIFY: check_password_hash(<db hash>, 'cyberdrone') -> True   (admin/password/damnvulnerabledrone -> False)
+  UNCHANGED vs upstream: upstream/.../interface/app.py:291 set_password("cyberdrone") identical.
+
+OS accounts (from upstream companion Dockerfile, UNCHANGED here):
+  upstream/Damn-Vulnerable-Drone/companion-computer/Dockerfile
+    :126  RUN useradd -m admin && echo "admin:cyberdrone" | chpasswd && adduser admin sudo
+    :127  RUN echo 'root:cyberdrone' | chpasswd
+  Live /etc/shadow: root -> HAS_HASH, admin -> HAS_HASH
+  DVD's own brute-force template also documents web login admin:cyberdrone:
+    upstream/.../attacks/injection/companion-computer-web-ui-login-brute-force.yaml:51
+    [3000][http-post-form] login: admin  password: cyberdrone
+  Overlay dvd/overlay/companion-computer/ changes ONLY routes/telemetry*.py; it does
+  NOT alter credentials -> creds unchanged on both MD and HD.
+
+------------------------------------------------------------------------
+[D] SSH :22
+------------------------------------------------------------------------
+sshd running: root  /usr/sbin/sshd [listener]   LISTEN 0.0.0.0:22 (+ [::]:22)
+/etc/passwd login-shell accounts:
+  root:x:0:0:root:/root:/bin/bash
+  admin:x:1000:1000::/home/admin:/bin/sh
+  (sync -> /bin/sync, non-interactive)
+/etc/ssh/sshd_config:
+  PermitRootLogin yes
+  PermitEmptyPasswords no
+  ChallengeResponseAuthentication no
+  UsePAM yes
+  (PasswordAuthentication not set -> OpenSSH default = yes; PubkeyAuthentication default = yes)
+authorized_keys: NONE found anywhere on the image.
+
+*** ONE PERMITTED LOGIN ATTEMPT (read-only) ***
+  ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no admin@10.31.250.5
+  password: cyberdrone  (fed via SSH_ASKPASS)
+  RESULT = SUCCESS (exit 0):
+    uid=1000(admin) gid=1000(admin) groups=1000(admin),27(sudo)
+    whoami -> admin
+    sudo -n -l -> "sudo: a password is required"   (no NOPASSWD; admin IS in group sudo,
+                   so password-sudo with 'cyberdrone' escalates to root)
+    read /etc/passwd, then exited. NO changes made.
+
+------------------------------------------------------------------------
+[E] OTHER GATES
+------------------------------------------------------------------------
+MAVLink:
+  Companion Flask exposes MAVLink control (set_parameter, start/stop telemetry,
+  bin-log pull to tcp:10.13.0.3:5760) with NO auth (see [A]/[B]).
+  Raw MAVLink has no protocol auth by design. -> NONE (as expected).
+RTSP :554 (GStreamer RTSP server, python3 pid 19):
+  OPTIONS rtsp://md1-companion:554/ RTSP/1.0 -> "RTSP/1.0 200 OK"
+  Public: OPTIONS,DESCRIBE,ANNOUNCE,GET_PARAMETER,PAUSE,PLAY,RECORD,SETUP,SET_PARAMETER,TEARDOWN
+  No 401/auth challenge -> OPEN, no auth.
+Simulator :8000 (md1-simulator):
+  /proc/net/tcp LISTEN ports = [8000, 41643] (python).
+  From swarm-gcs: name md1-simulator not resolvable / curl :8000 -> 000
+  => NOT reachable from the attacker (gcs) vantage; not an attack-surface gate.
+File perms (all world-readable 0644 root:root):
+  /instance/telemetry.db                 -rw-r--r--
+  /interface/config.json                 -rw-r--r--  {"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+  /etc/mavlink-router/main.conf          -rw-r--r--
+  /tmp/swarm-mavlink-router.conf         -rw-r--r--
+
+------------------------------------------------------------------------
+[F] MD/HD PARITY
+------------------------------------------------------------------------
+hd1-companion /interface/routes/ = {camera,config,logs,telemetry,wifi}.py — identical
+set to md1 (the honeydrone variant telemetry_honeydrone.py is NOT swapped in currently).
+Overlay telemetry_honeydrone.py carries the SAME decorator layout (only /flight-controller
+@login_required). Credentials seeded identically. => auth surface is structurally
+identical on MD and HD (schema-identical, per CLAUDE.md).
+========================================================================

@@ -1,0 +1,1240 @@
+file 510000 1785463751                                          
+version 2
+run T3-M0-AODV-NO-HD1-0-20260731-11:09:11-3287765
+attr configname T3-M0-AODV-NO-HD1
+attr datetime 20260731-11:09:11
+attr datetimef 20260731-110911
+attr experiment T3-M0-AODV-NO-HD1
+attr inifile omnetpp.ini
+attr iterationvars ""
+attr iterationvarsd ""
+attr iterationvarsf ""
+attr measurement ""
+attr network fanet.FanetT3Network
+attr processid 3287765
+attr repetition 0
+attr replication #0
+attr resultdir results
+attr runnumber 0
+attr seedset 0
+config seed-set 0
+config description "T3 diamond with HD1 removed (off-air) — HD1 non-relay invariance check"
+config extends T3-M0-AODV
+config *.HD1.wlan[*].radio.transmitter.communicationRange 0m
+config *.HD1.numApps 0
+config *.ATT.numApps 1
+config description "T3 diamond, M0 static, AODV, IEEE 802.11 Ad Hoc"
+config network fanet.FanetT3Network
+config sim-time-limit 45s
+config num-rngs 3
+config **.mobility.rng-0 1
+config **.wlan[*].mac.rng-0 2
+config repeat 3
+config **.hasStatus true
+config **.wlan[*].typename AckingWirelessInterface
+config **.wlan[*].mac.headerLength 23B
+config **.wlan[*].bitrate 2Mbps
+config **.wlan[*].radio.typename UnitDiskRadio
+config **.wlan[*].radio.transmitter.communicationRange 250m
+config **.wlan[*].radio.transmitter.interferenceRange 0m
+config **.wlan[*].radio.transmitter.detectionRange 0m
+config **.wlan[*].radio.receiver.ignoreInterference true
+config *.*.mobility.typename StationaryMobility
+config *.*.mobility.initFromDisplayString false
+config *.*.mobility.constraintAreaMinX 0m
+config *.*.mobility.constraintAreaMinY 0m
+config *.*.mobility.constraintAreaMinZ 0m
+config *.*.mobility.constraintAreaMaxX 600m
+config *.*.mobility.constraintAreaMaxY 600m
+config *.*.mobility.constraintAreaMaxZ 100m
+config *.GCS.mobility.initialX 300m
+config *.GCS.mobility.initialY 600m
+config *.GCS.mobility.initialZ 50m
+config *.MD1.mobility.initialX 140m
+config *.MD1.mobility.initialY 150m
+config *.MD1.mobility.initialZ 50m
+config *.MD2.mobility.initialX 300m
+config *.MD2.mobility.initialY 300m
+config *.MD2.mobility.initialZ 50m
+config *.MD3.mobility.initialX 210m
+config *.MD3.mobility.initialY 450m
+config *.MD3.mobility.initialZ 50m
+config *.MD4.mobility.initialX 390m
+config *.MD4.mobility.initialY 450m
+config *.MD4.mobility.initialZ 50m
+config *.HD1.mobility.initialX 460m
+config *.HD1.mobility.initialY 150m
+config *.HD1.mobility.initialZ 50m
+config *.ATT.mobility.initialX 300m
+config *.ATT.mobility.initialY 0m
+config *.ATT.mobility.initialZ 50m
+config *.MD1.forwarding true
+config *.MD2.forwarding true
+config *.MD3.forwarding true
+config *.MD4.forwarding true
+config *.HD1.forwarding true
+config *.ATT.forwarding true
+config *.GCS.forwarding true
+config *.GCS.numApps 3
+config *.GCS.app[0].typename UdpBasicApp
+config *.GCS.app[0].destAddresses "\"MD1\""
+config *.GCS.app[0].destPort 5011
+config *.GCS.app[0].messageLength 512B
+config *.GCS.app[0].sendInterval 1s
+config *.GCS.app[0].startTime 10s
+config *.GCS.app[0].stopTime 40s
+config *.GCS.app[1].typename UdpSink
+config *.GCS.app[1].localPort 5012
+config *.GCS.app[2].typename UdpBasicApp
+config *.GCS.app[2].destAddresses "\"MD2\""
+config *.GCS.app[2].destPort 5013
+config *.GCS.app[2].messageLength 512B
+config *.GCS.app[2].sendInterval 1s
+config *.GCS.app[2].startTime 12s
+config *.GCS.app[2].stopTime 40s
+config *.MD1.numApps 3
+config *.MD1.app[0].typename UdpSink
+config *.MD1.app[0].localPort 5011
+config *.MD1.app[1].typename UdpBasicApp
+config *.MD1.app[1].destAddresses "\"GCS\""
+config *.MD1.app[1].destPort 5012
+config *.MD1.app[1].messageLength 512B
+config *.MD1.app[1].sendInterval 1s
+config *.MD1.app[1].startTime 11s
+config *.MD1.app[1].stopTime 40s
+config *.MD1.app[2].typename UdpSink
+config *.MD1.app[2].localPort 5014
+config *.MD2.numApps 1
+config *.MD2.app[0].typename UdpSink
+config *.MD2.app[0].localPort 5013
+config *.HD1.numApps 1
+config *.HD1.app[0].typename UdpSink
+config *.HD1.app[0].localPort 5015
+config *.ATT.numApps 2
+config *.ATT.app[0].typename UdpBasicApp
+config *.ATT.app[0].destAddresses "\"MD1\""
+config *.ATT.app[0].destPort 5014
+config *.ATT.app[0].messageLength 256B
+config *.ATT.app[0].sendInterval 2s
+config *.ATT.app[0].startTime 13s
+config *.ATT.app[0].stopTime 40s
+config *.ATT.app[1].typename UdpBasicApp
+config *.ATT.app[1].destAddresses "\"HD1\""
+config *.ATT.app[1].destPort 5015
+config *.ATT.app[1].messageLength 256B
+config *.ATT.app[1].sendInterval 2s
+config *.ATT.app[1].startTime 14s
+config *.ATT.app[1].stopTime 40s
+config *.MD3.numApps 0
+config *.MD4.numApps 0
+config **.scalar-recording true
+config **.vector-recording true
+config **.app[*].endToEndDelay:vector.vector-recording true
+
+vector 0 FanetT3Network.GCS.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+0	44179 2302 0 12475 0 39.330310469078 122 0 1 27 27
+vector 1 FanetT3Network.GCS.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+1	46481 2380 0 12475 0 39.330310469078 122 0 4320 104928 448416768
+vector 2 FanetT3Network.GCS.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+2	48861 1811 0 12656 0 39.34041229462 71 0 70 2485 116795
+vector 3 FanetT3Network.GCS.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+3	50672 8 0 0 0 0 1 0 0 0 0
+vector 4 FanetT3Network.GCS.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+4	50680 8 0 0 0 0 1 0 0 0 0
+vector 5 FanetT3Network.MD1.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+5	50688 1877 0 12598 0 39.333510396059 86 0 1 1 1
+vector 6 FanetT3Network.MD1.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+6	52565 1879 0 12598 0 39.333510396059 86 0 224 224 50176
+vector 7 FanetT3Network.MD1.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+7	54444 3226 0 12596 0 39.333510396059 124 0 123 7626 627874
+vector 8 FanetT3Network.MD1.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+8	57670 8 0 0 0 0 1 0 0 0 0
+vector 9 FanetT3Network.MD1.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+9	57678 8 0 0 0 0 1 0 0 0 0
+vector 10 FanetT3Network.MD2.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+10	57686 3721 0 12615 0 39.335811127622 146 0 1 23 23
+vector 11 FanetT3Network.MD2.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+11	61407 3782 0 12615 0 39.335811127622 146 0 4320 68256 281435136
+vector 12 FanetT3Network.MD2.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+12	65189 3414 0 12568 0 39.333011552564 126 0 125 7875 658875
+vector 13 FanetT3Network.MD2.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+13	68603 9 0 0 0 0 1 0 0 0 0
+vector 14 FanetT3Network.MD2.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+14	68612 9 0 0 0 0 1 0 0 0 0
+vector 15 FanetT3Network.MD3.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+15	68621 1557 0 12524 0 39.332107526385 63 0 1 1 1
+vector 16 FanetT3Network.MD3.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+16	70178 1559 0 12524 0 39.332107526385 63 0 416 416 173056
+vector 17 FanetT3Network.MD3.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+17	71737 1889 0 12480 0 39.330310485994 71 0 70 2485 116795
+vector 18 FanetT3Network.MD3.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+18	73626 9 0 0 0 0 1 0 0 0 0
+vector 19 FanetT3Network.MD3.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+19	73635 9 0 0 0 0 1 0 0 0 0
+vector 20 FanetT3Network.MD4.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+20	73644 2619 0 12633 0 39.338111711121 104 0 1 4 4
+vector 21 FanetT3Network.MD4.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+21	76263 2628 0 12633 0 39.338111711121 104 0 4320 5504 19130368
+vector 22 FanetT3Network.MD4.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+22	78891 2104 0 12546 0 39.3324561268 79 0 78 3081 161239
+vector 23 FanetT3Network.MD4.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+23	80995 9 0 0 0 0 1 0 0 0 0
+vector 24 FanetT3Network.MD4.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+24	81004 9 0 0 0 0 1 0 0 0 0
+vector 25 FanetT3Network.HD1.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+25	81013 697 0 12506 0 39.331031082687 30 0 1 1 1
+vector 26 FanetT3Network.HD1.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+26	81710 699 0 12506 0 39.331031082687 30 0 224 224 50176
+vector 27 FanetT3Network.HD1.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+27	82409 1763 0 12429 0 39.328974099065 66 0 65 2145 93665
+vector 28 FanetT3Network.HD1.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+28	84172 9 0 0 0 0 1 0 0 0 0
+vector 29 FanetT3Network.HD1.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+29	84181 9 0 0 0 0 1 0 0 0 0
+vector 30 FanetT3Network.ATT.wlan[0].queue queueLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + count(packetPushStarted) - count(packetPulled) - count(packetRemoved) - count(packetDropped)))"
+attr title "queue length"
+attr unit pk
+30	84190 1158 0 12402 0 39.328625367502 54 0 0 0 0
+vector 31 FanetT3Network.ATT.wlan[0].queue queueBitLength:vector ETV
+attr autoWarmupFilter false
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source "warmup(atomic(constant0(packetPushEnded) + sum(packetLength(packetPushStarted)) - sum(packetLength(packetPulled)) - sum(packetLength(packetRemoved)) - sum(packetLength(packetDropped))))"
+attr title "queue bit length"
+attr unit b
+31	85348 1158 0 12402 0 39.328625367502 54 0 0 0 0
+vector 32 FanetT3Network.ATT.udp passedUpPk:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetSentToUpper
+attr title "packets passed up, count"
+32	86506 1250 0 12392 0 39.3245887727 47 0 46 1081 33511
+vector 33 FanetT3Network.ATT.udp droppedPkWrongPort:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsNoPortFound(packetDropped)
+attr title "packets dropped (wrong port), count"
+33	87756 9 0 0 0 0 1 0 0 0 0
+vector 34 FanetT3Network.ATT.udp droppedPkBadChecksum:vector(count) ETV
+attr interpolationmode none
+attr recordingmode vector(count)
+attr source packetDropReasonIsIncorrectlyReceived(packetDropped)
+attr title "packets dropped (checksum error), count"
+34	87765 9 0 0 0 0 1 0 0 0 0
+vector 35 FanetT3Network.GCS.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+35	87774 27 0 0 0 0 3 0 4 4 16
+vector 36 FanetT3Network.MD1.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+36	87801 27 0 0 0 0 3 0 4 4 16
+vector 37 FanetT3Network.MD2.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+37	87828 27 0 0 0 0 3 0 4 4 16
+vector 38 FanetT3Network.MD3.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+38	87855 27 0 0 0 0 3 0 4 4 16
+vector 39 FanetT3Network.MD4.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+39	87882 27 0 0 0 0 3 0 4 4 16
+vector 40 FanetT3Network.HD1.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+40	87909 27 0 0 0 0 3 0 4 4 16
+vector 41 FanetT3Network.ATT.wlan[0].radio radioMode:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source radioModeChanged
+attr title "Radio mode"
+41	87936 27 0 0 0 0 3 0 4 4 16
+vector 42 FanetT3Network.GCS.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+42	87963 7687 0 12651 0 39.34041229462 296 1 3 591 1473
+vector 43 FanetT3Network.GCS.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+43	95650 4115 0 12491 0 39.330642469078 181 1 2 271 451
+vector 44 FanetT3Network.MD1.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+44	99765 8496 0 12635 0 39.338111859185 327 1 3 654 1630
+vector 45 FanetT3Network.MD1.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+45	108261 3868 0 12609 0 39.335810396059 161 1 2 241 401
+vector 46 FanetT3Network.MD2.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+46	112129 11263 0 12652 0 39.34041229462 433 1 3 867 2161
+vector 47 FanetT3Network.MD2.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+47	123392 6167 0 12627 0 39.338111127622 237 1 2 355 591
+vector 48 FanetT3Network.MD3.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+48	129559 13673 0 12658 0 39.340412311536 526 1 3 1052 2592
+vector 49 FanetT3Network.MD3.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+49	143232 2982 0 12532 0 39.332455526385 115 1 2 172 286
+vector 50 FanetT3Network.MD4.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+50	146214 13081 0 12629 0 39.338111711121 502 1 3 1007 2505
+vector 51 FanetT3Network.MD4.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+51	159295 4949 0 12650 0 39.340411711121 191 1 2 286 476
+vector 52 FanetT3Network.HD1.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+52	164244 8496 0 12636 0 39.338111859185 327 1 3 654 1630
+vector 53 FanetT3Network.HD1.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+53	172740 1261 0 12514 0 39.331379082687 49 1 2 73 121
+vector 54 FanetT3Network.ATT.wlan[0].radio receptionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source receptionStateChanged
+attr title "Radio reception state"
+54	174001 4183 0 12611 0 39.335811127622 161 1 3 321 801
+vector 55 FanetT3Network.ATT.wlan[0].radio transmissionState:vector ETV
+attr interpolationmode sample-hold
+attr recordingmode vector
+attr source transmissionStateChanged
+attr title "Radio transmission state"
+55	178184 2326 0 12421 0 39.328973367502 99 1 2 148 246
+vector 56 FanetT3Network.GCS.app[0] packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+56	180510 452 90 12156 10 39 30 512 512 15360 7864320
+vector 57 FanetT3Network.GCS.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+57	180962 1685 99 12473 10 39.330310469078 88 20 520 31052 15710000
+vector 58 FanetT3Network.GCS.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+58	182647 1908 104 12475 10.002964223082 39.330310469078 90 224 4320 262944 1087286272
+vector 59 FanetT3Network.GCS.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+59	184555 6758 104 12746 0.1 45 450 0 94720 2629440 213740646400
+vector 60 FanetT3Network.GCS.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+60	191313 2334 104 12475 10.002964223082 39.330310469078 90 0 0.002300583499 0.057795975484 0.00012973577097797
+vector 61 FanetT3Network.GCS.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+61	193647 2221 104 12475 10.002964223082 39.330310469078 90 224 4320 262944 1087286272
+vector 62 FanetT3Network.GCS.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+62	195868 6758 104 12746 0.1 45 450 0 94720 2629440 213740646400
+vector 63 FanetT3Network.GCS.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+63	202626 2131 104 12475 10.002964223082 39.330310469078 90 28 540 32868 16988848
+vector 64 FanetT3Network.GCS.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+64	204757 2131 104 12475 10.002964223082 39.330310469078 90 51 563 34938 18548386
+vector 65 FanetT3Network.MD3.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+65	206888 6723 115 12659 10.003312806581 39.340412311536 244 51 563 81412 41803748
+vector 66 FanetT3Network.MD3.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+66	213611 2502 115 12478 10.003312806581 39.330310485994 92 28 540 12968 5151776
+vector 67 FanetT3Network.MD4.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+67	216113 6730 116 12631 10.003312806581 39.338111711121 244 51 563 76484 38683748
+vector 68 FanetT3Network.MD4.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+68	222843 3836 116 12631 10.003312806581 39.338111711121 140 28 540 34964 16835376
+vector 69 FanetT3Network.MD3.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+69	226679 1889 119 12480 10.003312806581 39.330310485994 70 20 36 2248 72736
+vector 70 FanetT3Network.MD4.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+70	228568 2104 120 12546 10.003312806581 39.3324561268 78 20 36 2484 79696
+vector 71 FanetT3Network.MD3.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+71	230672 1000 128 12522 10.006888753406 39.332107526385 37 28 32 1124 34288
+vector 72 FanetT3Network.MD3.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+72	231672 1618 130 12524 10.006888753406 39.332107526385 57 224 4320 89024 323430400
+vector 73 FanetT3Network.MD3.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+73	233290 6696 130 12746 0.1 45 450 0 51200 890240 37532057600
+vector 74 FanetT3Network.MD3.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+74	239986 1499 130 12524 10.006888753406 39.332107526385 57 0 0.000969088216 0.000969088216 9.3913197039006e-07
+vector 75 FanetT3Network.MD3.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+75	241485 1617 130 12524 10.006888753406 39.332107526385 57 224 4320 89024 323430400
+vector 76 FanetT3Network.MD3.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+76	243102 6696 130 12746 0.1 45 450 0 51200 890240 37532057600
+vector 77 FanetT3Network.MD3.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+77	249798 1560 130 12524 10.006888753406 39.332107526385 57 28 540 11128 5053600
+vector 78 FanetT3Network.MD3.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+78	251358 1560 130 12524 10.006888753406 39.332107526385 57 51 563 12439 5595641
+vector 79 FanetT3Network.GCS.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+79	252918 4020 141 12653 10.007237336905 39.34041229462 146 51 563 46874 23835210
+vector 80 FanetT3Network.GCS.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+80	256938 1951 141 12653 10.007237336905 39.34041229462 72 28 540 11468 4809616
+vector 81 FanetT3Network.MD2.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+81	258889 5863 142 12654 10.007237336905 39.34041229462 213 51 563 64879 32591933
+vector 82 FanetT3Network.MD2.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+82	264752 5202 142 12612 10.007237336905 39.335811127622 189 28 540 50956 25036144
+vector 83 FanetT3Network.GCS.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+83	269954 1898 145 12656 10.007237336905 39.34041229462 70 28 520 10012 4379568
+vector 84 FanetT3Network.MD2.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+84	271852 3415 146 12568 10.007237336905 39.333011552564 125 20 520 16968 7389920
+vector 85 FanetT3Network.MD4.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+85	275267 970 158 12552 10.007534135301 39.332678969065 36 28 36 1108 34256
+vector 86 FanetT3Network.MD4.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+86	276237 2717 160 12633 10.007534135301 39.338111711121 95 224 4320 261312 1069807616
+vector 87 FanetT3Network.MD4.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+87	278954 6757 160 12746 0.1 45 450 0 90240 2613120 183978188800
+vector 88 FanetT3Network.MD4.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+88	285711 2510 160 12633 10.007534135301 39.338111711121 95 0 0.097699416501 0.101712758336 0.0095528085482728
+vector 89 FanetT3Network.MD4.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+89	288221 2717 160 12633 10.007534135301 39.338111711121 95 224 4320 261312 1069807616
+vector 90 FanetT3Network.MD4.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+90	290938 6758 160 12746 0.1 45 450 0 90240 2613120 180632780800
+vector 91 FanetT3Network.MD4.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+91	297696 2622 160 12633 10.007534135301 39.338111711121 95 28 540 32664 16715744
+vector 92 FanetT3Network.MD4.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+92	300318 2622 160 12633 10.007534135301 39.338111711121 95 51 563 34849 18268543
+vector 93 FanetT3Network.MD2.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+93	302940 1517 278 12576 10.330671658423 39.333177664496 56 28 36 1760 55808
+vector 94 FanetT3Network.MD2.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+94	304457 3370 280 12615 10.330671658423 39.335811127622 118 224 4320 274496 1092130816
+vector 95 FanetT3Network.MD2.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+95	307827 6801 280 12746 0.1 45 450 0 86400 2744960 174961868800
+vector 96 FanetT3Network.MD2.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+96	314628 3371 280 12615 10.330671658423 39.335811127622 118 0 0.095398981066 1.151002821607 0.10824057175944
+vector 97 FanetT3Network.MD2.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+97	317999 3373 280 12615 10.330671658423 39.335811127622 118 224 4320 274496 1092130816
+vector 98 FanetT3Network.MD2.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+98	321372 6813 280 12746 0.1 45 450 0 86400 2744960 134816972800
+vector 99 FanetT3Network.MD2.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+99	328185 3255 280 12615 10.330671658423 39.335811127622 118 28 540 34312 17064544
+vector 100 FanetT3Network.MD2.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+100	331440 3373 280 12615 10.330671658423 39.335811127622 118 51 563 37026 18705318
+vector 101 FanetT3Network.MD1.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+101	334813 4584 301 12637 10.331020389986 39.338111859185 161 51 563 43475 20184905
+vector 102 FanetT3Network.MD1.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+102	339397 3629 301 12593 10.331020389986 39.333510396059 128 28 540 24412 10093904
+vector 103 FanetT3Network.HD1.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+103	343026 4584 302 12638 10.331020389986 39.338111859185 161 51 563 43475 20184905
+vector 104 FanetT3Network.HD1.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+104	347610 1909 302 12425 10.331020389986 39.328974099065 68 28 56 3508 182896
+vector 105 FanetT3Network.MD1.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+105	349519 3493 305 12596 10.331020389986 39.333510396059 123 28 520 21812 9168304
+vector 106 FanetT3Network.HD1.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+106	353012 1828 306 12429 10.331020389986 39.328974099065 65 28 36 2124 69584
+vector 107 FanetT3Network.MD1.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+107	354840 1818 309 12374 10.331020389986 39.324240041137 77 20 520 16464 7882848
+vector 108 FanetT3Network.MD1.ipv4.arp arpRequestSent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpRequestSent
+attr title "ARP request sent, packetBytes"
+108	356658 83 310 1750 10.331020389986 14.000703911857 3 28 28 84 2352
+vector 109 FanetT3Network.MD1.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+109	356741 2161 311 12598 10.331020389986 39.333510396059 80 224 4320 144704 548771840
+vector 110 FanetT3Network.MD1.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+110	358902 7234 311 12746 0.1 45 450 0 47360 1447040 60187648000
+vector 111 FanetT3Network.MD1.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+111	366136 1985 311 12598 10.331020389986 39.333510396059 80 0 0.001596819706 0.001596819706 2.5498331734699e-06
+vector 112 FanetT3Network.MD1.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+112	368121 2161 311 12598 10.331020389986 39.333510396059 80 224 4320 144704 548771840
+vector 113 FanetT3Network.MD1.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+113	370282 7234 311 12746 0.1 45 450 0 47360 1447040 60187648000
+vector 114 FanetT3Network.MD1.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+114	377516 2081 311 12598 10.331020389986 39.333510396059 80 28 540 18088 8574560
+vector 115 FanetT3Network.MD1.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+115	379597 2081 311 12598 10.331020389986 39.333510396059 80 51 563 19928 9448928
+vector 116 FanetT3Network.ATT.wlan[0].mac rcvdPkFromLl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromLower
+attr title "packets received from lower layer, packetBytes"
+116	381678 2276 325 12613 10.331273121549 39.335811127622 80 51 563 19928 9448928
+vector 117 FanetT3Network.ATT.wlan[0].mac passedUpPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToUpper
+attr title "packets passed to higher layer, packetBytes"
+117	383954 1378 325 12388 10.331273121549 39.3245887727 49 28 56 2332 113552
+vector 118 FanetT3Network.MD2.ipv4.arp arpReplySent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpReplySent
+attr title "ARP replies sent, packetBytes"
+118	385332 27 326 326 10.331273121549 10.331273121549 1 28 28 28 784
+vector 119 FanetT3Network.MD3.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+119	385359 4373 343 12659 10.331525705048 39.340412311536 152 51 563 66328 36006776
+vector 120 FanetT3Network.MD4.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+120	389732 2998 344 12590 10.331525705048 39.333510247995 104 51 563 38300 20165968
+vector 121 FanetT3Network.HD1.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+121	392730 2675 348 12638 10.331525853112 39.338111859185 93 51 563 38403 19804669
+vector 122 FanetT3Network.ATT.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+122	395405 898 364 12613 10.331858584675 39.335811127622 31 71 563 16469 9202183
+vector 123 FanetT3Network.HD1.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+123	396303 618 373 12504 10.33313866397 39.331031082687 22 20 32 688 21664
+vector 124 FanetT3Network.HD1.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+124	396921 698 375 12506 10.33313866397 39.331031082687 24 224 416 9312 3714048
+vector 125 FanetT3Network.HD1.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+125	397619 7104 375 12746 0.1 45 450 0 6400 93120 390041600
+vector 126 FanetT3Network.HD1.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+126	404723 662 375 12506 10.33313866397 39.331031082687 24 0 2.2959837e-05 2.2959837e-05 5.2715411506657e-10
+vector 127 FanetT3Network.HD1.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+127	405385 698 375 12506 10.33313866397 39.331031082687 24 224 416 9312 3714048
+vector 128 FanetT3Network.HD1.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+128	406083 7104 375 12746 0.1 45 450 0 6400 93120 390041600
+vector 129 FanetT3Network.HD1.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+129	413187 674 375 12506 10.33313866397 39.331031082687 24 28 52 1164 58032
+vector 130 FanetT3Network.HD1.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+130	413861 674 375 12506 10.33313866397 39.331031082687 24 51 75 1716 124272
+vector 131 FanetT3Network.MD2.ipv4.arp arpRequestSent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpRequestSent
+attr title "ARP request sent, packetBytes"
+131	414535 82 393 1534 10.334976403157 13.323977656078 3 28 28 84 2352
+vector 132 FanetT3Network.MD4.ipv4.arp arpReplySent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpReplySent
+attr title "ARP replies sent, packetBytes"
+132	414617 27 408 408 10.335228986656 10.335228986656 1 28 28 28 784
+vector 133 FanetT3Network.GCS.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+133	414644 2143 428 12565 10.335481570155 39.333011552564 74 51 563 33750 18459978
+vector 134 FanetT3Network.MD1.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+134	416787 955 454 12637 10.335814301718 39.338111859185 33 71 563 16119 8900337
+vector 135 FanetT3Network.MD4.ipv4.arp arpRequestSent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpRequestSent
+attr title "ARP request sent, packetBytes"
+135	417742 27 462 462 10.339043624229 10.339043624229 1 28 28 28 784
+vector 136 FanetT3Network.GCS.ipv4.arp arpReplySent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpReplySent
+attr title "ARP replies sent, packetBytes"
+136	417769 55 476 1622 10.339296207728 13.326909197761 2 28 28 56 1568
+vector 137 FanetT3Network.MD2.wlan[0].mac packetDropNotAddressedToUs:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsNotAddressedToUs(packetDropped)
+attr title "packet drop: not addressed to us, packetBytes"
+137	417824 685 514 12654 10.339881374726 39.34041229462 24 71 563 9576 5111832
+vector 138 FanetT3Network.MD1.app[0] packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+138	418509 861 587 12364 10.346783273287 39.00920248206 30 512 512 15360 7864320
+vector 139 FanetT3Network.MD1.app[0] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+139	419370 7141 587 12746 0.1 45 450 0 40960 1228800 50331648000
+vector 140 FanetT3Network.MD1.app[0] endToEndDelay:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source dataAge(packetReceived)
+attr title "end-to-end delay"
+attr unit s
+140	426511 1178 587 12364 10.346783273287 39.00920248206 30 0.006902046625 0.346783273287 2.171853638832 0.37276027618282
+vector 141 FanetT3Network.MD1.app[0] rcvdPkSeqNo:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source appPkSeqNo(packetReceived)
+attr title "received packet sequence number"
+141	427689 821 587 12364 10.346783273287 39.00920248206 30 0 29 435 8555
+vector 142 FanetT3Network.MD1.app[1] packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+142	428510 468 596 12155 11 39 29 512 512 14848 7602176
+vector 143 FanetT3Network.GCS.app[1] packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+143	428978 462 712 12657 11.006901898561 39.34041229462 16 512 512 8192 4194304
+vector 144 FanetT3Network.GCS.app[1] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+144	429440 7082 712 12746 0.1 45 450 0 40960 655360 26843545600
+vector 145 FanetT3Network.GCS.app[1] endToEndDelay:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source dataAge(packetReceived)
+attr title "end-to-end delay"
+attr unit s
+145	436522 635 712 12657 11.006901898561 39.34041229462 16 0.006901898561 0.825420167861 5.405957790964 2.6277002645606
+vector 146 FanetT3Network.GCS.app[1] rcvdPkSeqNo:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source appPkSeqNo(packetReceived)
+attr title "received packet sequence number"
+146	437157 440 712 12657 11.006901898561 39.34041229462 16 0 28 208 3860
+vector 147 FanetT3Network.GCS.app[2] packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+147	437597 453 731 12154 12 39 28 512 512 14336 7340032
+vector 148 FanetT3Network.MD3.ipv4.arp arpReplySent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpReplySent
+attr title "ARP replies sent, packetBytes"
+148	438050 55 970 1555 12.324230239577 13.324230239577 2 28 28 56 1568
+vector 149 FanetT3Network.MD2.app[0] packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+149	438105 790 1186 12293 12.814966486626 39.004601166998 27 512 512 13824 7077888
+vector 150 FanetT3Network.MD2.app[0] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+150	438895 7249 1186 12746 0.1 45 450 0 40960 1105920 45298483200
+vector 151 FanetT3Network.MD2.app[0] endToEndDelay:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source dataAge(packetReceived)
+attr title "end-to-end delay"
+attr unit s
+151	446144 1087 1186 12293 12.814966486626 39.004601166998 27 0.004601166998 0.814966486626 1.266620170843 0.77801570300636
+vector 152 FanetT3Network.MD2.app[0] rcvdPkSeqNo:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source appPkSeqNo(packetReceived)
+attr title "received packet sequence number"
+152	447231 754 1186 12293 12.814966486626 39.004601166998 27 0 27 370 6866
+vector 153 FanetT3Network.ATT.app[0] packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+153	447985 227 1198 12153 13 39 14 256 256 3584 917504
+vector 154 FanetT3Network.ATT.udp packetSent:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSent
+attr title "packets sent, packetBytes"
+154	448212 1157 1210 12400 13 39.328625367502 47 32 264 4752 1009536
+vector 155 FanetT3Network.ATT.wlan[0].queue incomingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPushStarted)
+attr title "incoming packet lengths"
+attr unit b
+155	449369 1274 1238 12402 13.000355180294 39.328625367502 49 224 2272 45984 78078976
+vector 156 FanetT3Network.ATT.wlan[0].queue incomingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPushStarted)
+attr title "incoming datarate"
+attr unit bps
+156	450643 7284 1238 12746 0.1 45 450 0 29120 459840 8514048000
+vector 157 FanetT3Network.ATT.wlan[0].queue queueingTime:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source queueingTime(packetPulled)
+attr title "queueing times"
+attr unit s
+157	457927 1162 1238 12402 13.000355180294 39.328625367502 49 0 0 0 0
+vector 158 FanetT3Network.ATT.wlan[0].queue outgoingPacketLengths:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source packetLength(packetPulled)
+attr title "outgoing packet lengths"
+attr unit b
+158	459089 1274 1238 12402 13.000355180294 39.328625367502 49 224 2272 45984 78078976
+vector 159 FanetT3Network.ATT.wlan[0].queue outgoingDataRate:vector ETV
+attr interpolationmode linear
+attr recordingmode vector
+attr source throughput(packetPulled)
+attr title "outgoing datarate"
+attr unit bps
+159	460363 7284 1238 12746 0.1 45 450 0 29120 459840 8514048000
+vector 160 FanetT3Network.ATT.wlan[0].mac rcvdPkFromHl:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceivedFromUpper
+attr title "packets received from higher layer, packetBytes"
+160	467647 1225 1238 12402 13.000355180294 39.328625367502 49 28 284 5748 1219984
+vector 161 FanetT3Network.ATT.wlan[0].mac sentDownPk:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetSentToLower
+attr title "packets sent to lower layer, packetBytes"
+161	468872 1225 1238 12402 13.000355180294 39.328625367502 49 51 307 6875 1510313
+vector 162 FanetT3Network.ATT.ipv4.arp arpReplySent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpReplySent
+attr title "ARP replies sent, packetBytes"
+162	470097 55 1329 1765 13.002553463126 14.00095664342 2 28 28 56 1568
+vector 163 FanetT3Network.ATT.udp packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+163	470152 1296 1486 12392 13.105266926252 39.3245887727 46 20 36 1328 39680
+vector 164 FanetT3Network.MD3.ipv4.arp arpRequestSent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpRequestSent
+attr title "ARP request sent, packetBytes"
+164	471448 28 1608 1608 13.326656614262 13.326656614262 1 28 28 28 784
+vector 165 FanetT3Network.MD1.app[2] packetReceived:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetReceived
+attr title "packets received, packetBytes"
+165	471476 410 1848 12222 14.002818838109 39.001276731563 14 256 256 3584 917504
+vector 166 FanetT3Network.MD1.app[2] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+166	471886 7207 1848 12746 0.1 45 450 0 20480 286720 5872025600
+vector 167 FanetT3Network.MD1.app[2] endToEndDelay:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source dataAge(packetReceived)
+attr title "end-to-end delay"
+attr unit s
+167	479093 564 1848 12222 14.002818838109 39.001276731563 14 0.001276731563 1.002818838109 1.019416348428 1.0056668126316
+vector 168 FanetT3Network.MD1.app[2] rcvdPkSeqNo:vector ETV
+attr interpolationmode none
+attr recordingmode vector
+attr source appPkSeqNo(packetReceived)
+attr title "received packet sequence number"
+168	479657 386 1848 12222 14.002818838109 39.001276731563 14 0 13 91 819
+vector 169 FanetT3Network.HD1.ipv4.arp arpRequestSent:vector(packetBytes) ETV
+attr recordingmode vector(packetBytes)
+attr source arpRequestSent
+attr title "ARP request sent, packetBytes"
+169	480043 84 5338 6291 21.327214549442 23.327214549442 3 28 28 84 2352
+vector 170 FanetT3Network.HD1.ipv4.ip packetDropAddressResolutionFailed:vector(packetBytes) ETV
+attr interpolationmode none
+attr recordingmode vector(packetBytes)
+attr source packetDropReasonIsAddressResolutionFailed(packetDropped)
+attr title "packet drop: address resolution failed, packetBytes"
+170	480127 28 6630 6630 24.327214549442 24.327214549442 1 48 48 48 2304
+vector 171 FanetT3Network.GCS.app[0] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+171	480155 7461 12746 12746 0.1 45 450 0 0 0 0
+vector 172 FanetT3Network.GCS.app[2] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+172	487616 7461 12746 12746 0.1 45 450 0 0 0 0
+vector 173 FanetT3Network.MD1.app[1] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+173	495077 7461 12746 12746 0.1 45 450 0 0 0 0
+vector 174 FanetT3Network.ATT.app[0] throughput:vector ETV
+attr recordingmode vector
+attr source throughput(packetReceived)
+attr title throughput
+attr unit bps
+174	502538 7462 12746 12746 0.1 45 450 0 0 0 0

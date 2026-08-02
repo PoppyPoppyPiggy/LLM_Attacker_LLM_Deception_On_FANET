@@ -1,0 +1,61 @@
+SECTION E — media / camera streams
+Measured 2026-08-02 (read-only). Repo: /home/user/honeydrone
+
+===============================================================================
+E1. Are GStreamer/RTP/RTSP streams running?
+===============================================================================
+YES — an RTSP server is LISTENING on every companion (MD and HD), TCP port 554.
+
+  ss -tln:
+    md1-companion: LISTEN 0.0.0.0:554   -> "554 LISTENING md1"
+    hd1-companion: LISTEN 0.0.0.0:554   -> "554 LISTENING hd1"
+  Owner: python3 /interface/rtsp.py  (md1 pid=19, hd1 pid=52) — same process that
+         holds DDS ports 17912/17913.
+  (Also on companions: TCP 5760 = MAVLink, not media.)
+
+Two media components ship in /interface (identical file set on md1 and hd1):
+  - rtsp.py  : GStreamer RTSPServer, service '554', mount '/stream1'
+               pipeline: appsrc(BGR 640x480@30) -> videoconvert -> x264enc
+               (ultrafast/zerolatency) -> rtph264pay pt=96   [H.264 over RTP/RTSP]
+               subscribes DDS topic /webcam/image_raw (SensorData QoS)
+  - video.py : HTTP MJPEG streamer, node camera_video_streamer, route
+               /camera/video_feed, also subscribes /webcam/image_raw.
+
+NO GStreamer/RTSP/RTP/ffmpeg/v4l2 process exists in the SIMULATORS or elsewhere:
+  md1-simulator ps aux -> ONLY: python3 /app/simulator/mgmt/app.py (PID 1 and 7).
+  grep for gazebo|gz|camera|gst|webcam|rtsp|ffmpeg|v4l2 in md1-simulator -> [none].
+=> The camera PUBLISHER (upstream: gazebo_ros_pkgs camera plugin -> /webcam/image_raw)
+   is NOT RUNNING. The simulator is a lightweight mgmt shim, no Gazebo, no camera.
+
+===============================================================================
+E2. Endpoint + SDP/pipeline config
+===============================================================================
+  RTSP endpoint : rtsp://<companion>:554/stream1   (H.264, pt=96)
+  HTTP MJPEG    : http://<companion>:<app-port>/camera/video_feed
+  GStreamer launch string (rtsp.py):
+    appsrc name=source is-live=true block=true format=GST_FORMAT_TIME
+    caps=video/x-raw,format=BGR,width=640,height=480,framerate=30/1 !
+    videoconvert ! x264enc noise-reduction=10000 speed-preset=ultrafast
+    tune=zerolatency ! rtph264pay name=pay0 pt=96
+Because no /webcam/image_raw publisher exists, rtsp.py's need_data path has no
+frame (cv_image is None) and logs "No image available"; a client connecting to
+:554/stream1 negotiates but receives no live video. The socket/endpoint is real;
+the video content is empty (no upstream frames on the live plane).
+
+===============================================================================
+E3. MD vs HD stream parity
+===============================================================================
+IDENTICAL surface — this is PARITY, not a leak:
+  - Both MD and HD companions LISTEN on TCP 554 (verified via ss -tln on both).
+  - Both run the same /interface/rtsp.py and video.py (same files, same node/topic
+    names, same pipeline, same /stream1 mount, same /camera/video_feed route).
+  - config.json identical on md1 and hd1
+    ({"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,
+      "autoselect_mavlink_version":2.0}).
+  - Neither has a live camera publisher (both are frame-starved equally).
+No stream present on MD-and-absent-on-HD (or vice versa). No decisive media leak.
+
+VERDICT (E): RTSP (TCP 554, H.264 /stream1) + HTTP MJPEG endpoints are LIVE and
+BYTE-IDENTICAL on MD and HD companions, but carry NO actual video because the
+Gazebo camera publisher (/webcam/image_raw) is not running in the simulators.
+Media surface = matched decoy-safe parity; no MD/HD distinguisher via media.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """N1-2 — convert a REAL DVD/ArduPilot trajectory (trajectory_recorder JSONL) into an
-OMNeT++/INET replay mobility trace + a normalized N0 mobility trace.
+OMNeT++/INET replay mobility trace + a normalized design-stage mobility trace.
 
 Trajectory authority is ArduPilot: this only transforms recorded GLOBAL_POSITION_INT into
 the FANET ENU frame. It NEVER modifies flight state. WGS84->ENU uses proper ECEF with the

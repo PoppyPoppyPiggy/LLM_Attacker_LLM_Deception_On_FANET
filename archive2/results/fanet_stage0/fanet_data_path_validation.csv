@@ -1,0 +1,23 @@
+layer,area,check,verdict,evidence,source
+A,Mission Execution,FC -> Companion MAVLink,PASS,all 5 FCs hold one connected UDP socket to their companion:14550; FC tx == companion rx exactly (e.g. hd1 1201/1201) over 10 s,/proc/net/udp in each FC; /proc/net/dev deltas
+A,Mission Execution,Companion -> GCS,RESOLVED_IN_FANET_0R,duplicate destination to :14560 with no resident listener; removing it left GCS InDatagrams unchanged (6090->6122 per 10s) and NoPorts 6139->0. Loss on the active 14550 destination was not established. 14560 is now opt-in.,"swarm-gcs Udp NoPorts 17,374,312 of 17,395,006 InDatagrams (~50%)"
+A,Mission Execution,GCS per-SYSID reception,PASS,mavproxy logged 'Detected vehicle 1..5:1 on link 0'; SYSIDs 1-5 all distinct,docker logs swarm-gcs lines 5354-5372
+A,Mission Execution,Simulator participation,NOT_IN_PATH,all 5 simulators show 0 rx and 0 tx over 10 s,/proc/net/dev deltas
+A,Mission Execution,Independence from mission-agents,RESOLVED_IN_FANET_0R,duplicate destination to :14560 with no resident listener; removing it left GCS InDatagrams unchanged (6090->6122 per 10s) and NoPorts 6139->0. Loss on the active 14550 destination was not established. 14560 is now opt-in.,port scan of /proc/net/udp in all 16 containers
+B,Mission Coordination,5 nodes bind,PASS,"5 barrier_<node>.json, each peers=5/5",results/agent_logs/barrier_*.json
+B,Mission Coordination,Ready Barrier / common epoch,PASS,1 distinct mission_epoch_ns across all 5 nodes; barrier_ok true for all,fanet_barrier_audit.csv
+B,Mission Coordination,startup exclusion,PASS,startup_excluded=60 (barrier) vs 92 (no barrier); window 104.8 ms vs 1640.4 ms,fanet_barrier_audit.csv
+B,Mission Coordination,send/receive matching,PASS,"416 sends, 416 valid receives, 356 offered -> 356 delivered",fanet_barrier_audit.csv
+B,Mission Coordination,message_id / payload_hash,PASS,"hash_mismatch=0, duplicate=0, invalid=0",fanet_barrier_audit.csv
+B,Mission Coordination,CONTROL/READY excluded from traffic,PASS,0 records with message_class=CONTROL in send/recv logs,fanet_barrier_audit.csv control_ready_in_logs
+C,FANET Replay,source row -> replay event 1:1,PASS,356 offered -> 356 adapter-accepted -> 356 single-fire UdpBasicApp; app packetSent=356,fanet_count_ladder.csv; OMNeT sca
+C,FANET Replay,node mapping,PASS,adapter validates every source/destination against config/mission_nodes.json; 0 unknown_node rejections,results/omnet_input_manifest.json
+C,FANET Replay,timestamp conversion,PASS,"relative_send_time_ms -> send_time_ms -> UdpBasicApp startTime, no rescaling",mission_omnet_adapter.py:50-59; mission_plane.py:176
+C,FANET Replay,packet size,PASS,serialized_size_bytes carried to messageLength; 11 distinct sizes 430-459 B preserved,mission_plane.py:179
+C,FANET Replay,message type / id / hash,PASS,"message_id, transmission_id, payload_hash written into every OMNeT result row",mission_plane.py extract_results cols
+C,FANET Replay,adapter rejection (fail-closed),PASS,"356/356 accepted, 0 rejected; rejects unknown node, self-loop, negative time, bad size, duplicate id",mission_omnet_adapter.py:30-47
+C,FANET Replay,result correlation,PASS,delivered rows join back by message_id; matching window 50 ms on reconstructed send time,mission_plane.py:214-233
+D,Deception separation,attack traffic in replay schedule,PASS,schedule contains only 4 mission message types; no TCP/3000 or attacker rows,omnet_mission_schedule.csv message_type column
+D,Deception separation,attack/defence events as mission traffic,PASS,message_class is MISSION for every logged record; agent has no attack/defence code path,mission_agent.py valid()
+D,Deception separation,deception result in FANET metrics,PASS,mission_metrics.py reads only the OMNeT delivery trace,scripts/mission_metrics.py
+D,Deception separation,live attacker process,FINDING,"6 stale host processes dvd/runtime/n3_4_cyber_service.py from Jul 27, reparented to init, loopback-only UDP, missing log targets - inert but resident",host ps; /proc/<pid>/fd

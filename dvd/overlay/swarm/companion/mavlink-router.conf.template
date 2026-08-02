@@ -1,0 +1,39 @@
+# Companion mavlink-router config (per-pod, generated at boot from this template).
+# Path: FC ArduPilot SITL --serial1=udpclient -> this companion (UDP Server 14550)
+#       -> forwarded to the shared GCS mavproxy (and, only when MAVLINK_RECEIVER=1,
+#          to the on-demand shared receiver on 14560).
+#
+# Why UDP (not the DVD serial/socat): diagnosis (DVD_MAVLINK_PIPELINE_DIAGNOSIS.md)
+# showed the FC<->companion socat pty dies (mavlink-routerd: "Could not open
+# /dev/ttyUSB0"). ArduPilot SITL UDP output is the stable, DVD-compatible path and
+# keeps the Companion as the UAV's network boundary. MAVLink is forwarded verbatim
+# (no re-generation). __GCS_IP__ is substituted with the shared receiver IP at boot.
+[General]
+MavlinkDialect=ardupilotmega
+DebugLogLevel=info
+
+[UdpEndpoint fromfc]
+Mode=Server
+Address=0.0.0.0
+Port=14550
+
+# --- OPTIONAL shared-receiver endpoint (FANET-0R section 8) ---------------------
+# 14560 has a REAL but ON-DEMAND consumer: scripts/dvd_swarm_telemetry_validate.sh and
+# scripts/verify_dvd_omnet_packet_path.sh bind udpin:0.0.0.0:14560 inside swarm-gcs for a
+# short verification window. It is NOT resident, so leaving this endpoint always-on made
+# every companion duplicate 100% of its MAVLink to a closed port — orphan traffic plus ICMP
+# port-unreachable backpressure, with no benefit between validation runs.
+#
+# It is therefore emitted ONLY when the boot script is run with MAVLINK_RECEIVER=1.
+# The lines between the two markers below are stripped otherwise.
+# BEGIN_OPTIONAL_RECEIVER
+[UdpEndpoint receiver]
+Mode=Normal
+Address=__GCS_IP__
+Port=14560
+# END_OPTIONAL_RECEIVER
+
+[UdpEndpoint gcs]
+Mode=Normal
+Address=__GCS_IP__
+Port=14550

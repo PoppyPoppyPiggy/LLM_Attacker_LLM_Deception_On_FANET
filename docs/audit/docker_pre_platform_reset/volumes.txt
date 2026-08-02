@@ -1,0 +1,7 @@
+DRIVER    VOLUME NAME
+local     hd1-serial-uart-socket
+local     honeydrone-dvd-single_serial-uart-socket
+local     md1-serial-uart-socket
+local     md2-serial-uart-socket
+local     md3-serial-uart-socket
+local     md4-serial-uart-socket

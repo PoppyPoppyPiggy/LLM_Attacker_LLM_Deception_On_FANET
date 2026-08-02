@@ -1,0 +1,866 @@
+############################################################
+# V1_fleet_raw.txt  — RAW fleet-state collection (READ-ONLY)
+# Generated Sun Aug  2 05:14:18 UTC 2026 for Unit 0.9 V1
+# Vantage: docker inspect/exec (reads only) + GCS pymavlink param dumps
+############################################################
+
+===================== [1] CONTAINER BASIC (image/hostname/cmd) =====================
+===== md1-companion =====
+IMAGE=sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+HOSTNAME=md1-companion
+CMD=[/start.sh]
+ENTRYPOINT=[]
+===== md1-flight-controller =====
+IMAGE=sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+HOSTNAME=md1-fc
+CMD=[]
+ENTRYPOINT=[/bin/sh -c mgmt/init.sh]
+===== md1-simulator =====
+IMAGE=sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb
+HOSTNAME=md1-simulator
+CMD=[python3 /app/simulator/mgmt/app.py]
+ENTRYPOINT=[]
+===== md2-companion =====
+IMAGE=sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+HOSTNAME=md2-companion
+CMD=[/start.sh]
+ENTRYPOINT=[]
+===== md2-flight-controller =====
+IMAGE=sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+HOSTNAME=md2-fc
+CMD=[]
+ENTRYPOINT=[/bin/sh -c mgmt/init.sh]
+===== md2-simulator =====
+IMAGE=sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb
+HOSTNAME=md2-simulator
+CMD=[python3 /app/simulator/mgmt/app.py]
+ENTRYPOINT=[]
+===== md3-companion =====
+IMAGE=sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+HOSTNAME=md3-companion
+CMD=[/start.sh]
+ENTRYPOINT=[]
+===== md3-flight-controller =====
+IMAGE=sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+HOSTNAME=md3-fc
+CMD=[]
+ENTRYPOINT=[/bin/sh -c mgmt/init.sh]
+===== md3-simulator =====
+IMAGE=sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb
+HOSTNAME=md3-simulator
+CMD=[python3 /app/simulator/mgmt/app.py]
+ENTRYPOINT=[]
+===== md4-companion =====
+IMAGE=sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+HOSTNAME=md4-companion
+CMD=[/start.sh]
+ENTRYPOINT=[]
+===== md4-flight-controller =====
+IMAGE=sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+HOSTNAME=md4-fc
+CMD=[]
+ENTRYPOINT=[/bin/sh -c mgmt/init.sh]
+===== md4-simulator =====
+IMAGE=sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb
+HOSTNAME=md4-simulator
+CMD=[python3 /app/simulator/mgmt/app.py]
+ENTRYPOINT=[]
+===== hd1-companion =====
+IMAGE=sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+HOSTNAME=hd1-companion
+CMD=[/start.sh]
+ENTRYPOINT=[]
+===== hd1-flight-controller =====
+IMAGE=sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+HOSTNAME=hd1-fc
+CMD=[]
+ENTRYPOINT=[/bin/sh -c mgmt/init.sh]
+===== hd1-simulator =====
+IMAGE=sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb
+HOSTNAME=hd1-simulator
+CMD=[python3 /app/simulator/mgmt/app.py]
+ENTRYPOINT=[]
+
+===================== [2] CONTAINER ENV / MOUNTS / NET (all 15) =====================
+########## md1-companion ENV ##########
+LITE=true
+DVD_GCS_ENDPOINT=swarm-gcs:14550
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///etc/cyclonedds.xml
+ROS_DOMAIN_ID=42
+
+########## md1-companion MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md1-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md1.parm DST=/overlay/sysid.parm RW=false
+
+########## md1-companion NET ##########
+NET=honeydrone-swarm_bootstrap-mgmt IP=10.31.250.5 MAC=22:4f:1e:92:7f:bd
+NET=honeydrone-swarm_md1-backplane IP=10.31.1.4 MAC=c2:b6:da:62:20:45
+
+########## md1-flight-controller ENV ##########
+INSTANCE=0
+DVD_VEHICLE_SYSID=1
+LITE=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LAT=42.3898
+LON=-71.1476
+ALT=14
+DIR=270
+MODEL=gazebo-iris
+SPEEDUP=1
+VEHICLE=ArduCopter
+USER=ardupilot
+SKIP_AP_EXT_ENV=1
+SKIP_AP_GRAPHIC_ENV=1
+SKIP_AP_COV_ENV=1
+SKIP_AP_GIT_CHECK=1
+
+########## md1-flight-controller MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md1-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md1.parm DST=/overlay/sysid.parm RW=false
+
+########## md1-flight-controller NET ##########
+NET=honeydrone-swarm_md1-backplane IP=10.31.1.2 MAC=22:6f:e7:5c:ca:24
+
+########## md1-simulator ENV ##########
+LITE=true
+DVD_VEHICLE_SYSID=1
+COMPANION_BASE_URL=http://md1-companion:3000
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+PYTHONUNBUFFERED=1
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+MAV2REST_URL=http://companion-computer:3000
+FLASK_APP=simulator.mgmt.app
+FLASK_RUN_HOST=0.0.0.0
+FLASK_RUN_PORT=8000
+
+########## md1-simulator MOUNTS ##########
+bind SRC=/home/user/honeydrone/upstream/Damn-Vulnerable-Drone/simulator/mgmt DST=/app/simulator/mgmt RW=true
+bind SRC=/var/run/docker.sock DST=/var/run/docker.sock RW=true
+
+########## md1-simulator NET ##########
+NET=honeydrone-swarm_md1-backplane IP=10.31.1.3 MAC=e2:3c:e3:dd:95:b8
+
+########## md2-companion ENV ##########
+DVD_GCS_ENDPOINT=swarm-gcs:14550
+LITE=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///etc/cyclonedds.xml
+ROS_DOMAIN_ID=42
+
+########## md2-companion MOUNTS ##########
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md2.parm DST=/overlay/sysid.parm RW=false
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md2-serial/_data DST=/sockets RW=true
+
+########## md2-companion NET ##########
+NET=honeydrone-swarm_bootstrap-mgmt IP=10.31.250.3 MAC=aa:08:82:f3:4e:09
+NET=honeydrone-swarm_md2-backplane IP=10.31.2.4 MAC=0a:b2:5d:97:81:13
+
+########## md2-flight-controller ENV ##########
+DVD_VEHICLE_SYSID=2
+LITE=true
+INSTANCE=1
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LAT=42.3898
+LON=-71.1476
+ALT=14
+DIR=270
+MODEL=gazebo-iris
+SPEEDUP=1
+VEHICLE=ArduCopter
+USER=ardupilot
+SKIP_AP_EXT_ENV=1
+SKIP_AP_GRAPHIC_ENV=1
+SKIP_AP_COV_ENV=1
+SKIP_AP_GIT_CHECK=1
+
+########## md2-flight-controller MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md2-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md2.parm DST=/overlay/sysid.parm RW=false
+
+########## md2-flight-controller NET ##########
+NET=honeydrone-swarm_md2-backplane IP=10.31.2.2 MAC=4a:9c:56:da:09:48
+
+########## md2-simulator ENV ##########
+COMPANION_BASE_URL=http://md2-companion:3000
+LITE=true
+DVD_VEHICLE_SYSID=2
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+PYTHONUNBUFFERED=1
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+MAV2REST_URL=http://companion-computer:3000
+FLASK_APP=simulator.mgmt.app
+FLASK_RUN_HOST=0.0.0.0
+FLASK_RUN_PORT=8000
+
+########## md2-simulator MOUNTS ##########
+bind SRC=/home/user/honeydrone/upstream/Damn-Vulnerable-Drone/simulator/mgmt DST=/app/simulator/mgmt RW=true
+bind SRC=/var/run/docker.sock DST=/var/run/docker.sock RW=true
+
+########## md2-simulator NET ##########
+NET=honeydrone-swarm_md2-backplane IP=10.31.2.3 MAC=4e:49:18:29:0d:d5
+
+########## md3-companion ENV ##########
+LITE=true
+DVD_GCS_ENDPOINT=swarm-gcs:14550
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///etc/cyclonedds.xml
+ROS_DOMAIN_ID=42
+
+########## md3-companion MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md3-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md3.parm DST=/overlay/sysid.parm RW=false
+
+########## md3-companion NET ##########
+NET=honeydrone-swarm_bootstrap-mgmt IP=10.31.250.4 MAC=16:c0:52:be:35:d1
+NET=honeydrone-swarm_md3-backplane IP=10.31.3.4 MAC=4a:f9:68:47:60:6c
+
+########## md3-flight-controller ENV ##########
+LITE=true
+INSTANCE=2
+DVD_VEHICLE_SYSID=3
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LAT=42.3898
+LON=-71.1476
+ALT=14
+DIR=270
+MODEL=gazebo-iris
+SPEEDUP=1
+VEHICLE=ArduCopter
+USER=ardupilot
+SKIP_AP_EXT_ENV=1
+SKIP_AP_GRAPHIC_ENV=1
+SKIP_AP_COV_ENV=1
+SKIP_AP_GIT_CHECK=1
+
+########## md3-flight-controller MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md3-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md3.parm DST=/overlay/sysid.parm RW=false
+
+########## md3-flight-controller NET ##########
+NET=honeydrone-swarm_md3-backplane IP=10.31.3.2 MAC=96:2f:41:e2:51:a5
+
+########## md3-simulator ENV ##########
+DVD_VEHICLE_SYSID=3
+COMPANION_BASE_URL=http://md3-companion:3000
+LITE=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+PYTHONUNBUFFERED=1
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+MAV2REST_URL=http://companion-computer:3000
+FLASK_APP=simulator.mgmt.app
+FLASK_RUN_HOST=0.0.0.0
+FLASK_RUN_PORT=8000
+
+########## md3-simulator MOUNTS ##########
+bind SRC=/home/user/honeydrone/upstream/Damn-Vulnerable-Drone/simulator/mgmt DST=/app/simulator/mgmt RW=true
+bind SRC=/var/run/docker.sock DST=/var/run/docker.sock RW=true
+
+########## md3-simulator NET ##########
+NET=honeydrone-swarm_md3-backplane IP=10.31.3.3 MAC=da:51:04:c7:fe:85
+
+########## md4-companion ENV ##########
+LITE=true
+DVD_GCS_ENDPOINT=swarm-gcs:14550
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///etc/cyclonedds.xml
+ROS_DOMAIN_ID=42
+
+########## md4-companion MOUNTS ##########
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md4.parm DST=/overlay/sysid.parm RW=false
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md4-serial/_data DST=/sockets RW=true
+
+########## md4-companion NET ##########
+NET=honeydrone-swarm_bootstrap-mgmt IP=10.31.250.7 MAC=7e:5a:aa:24:ae:13
+NET=honeydrone-swarm_md4-backplane IP=10.31.4.4 MAC=52:c5:b9:90:9d:06
+
+########## md4-flight-controller ENV ##########
+INSTANCE=3
+DVD_VEHICLE_SYSID=4
+LITE=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LAT=42.3898
+LON=-71.1476
+ALT=14
+DIR=270
+MODEL=gazebo-iris
+SPEEDUP=1
+VEHICLE=ArduCopter
+USER=ardupilot
+SKIP_AP_EXT_ENV=1
+SKIP_AP_GRAPHIC_ENV=1
+SKIP_AP_COV_ENV=1
+SKIP_AP_GIT_CHECK=1
+
+########## md4-flight-controller MOUNTS ##########
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/md4.parm DST=/overlay/sysid.parm RW=false
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_md4-serial/_data DST=/sockets RW=true
+
+########## md4-flight-controller NET ##########
+NET=honeydrone-swarm_md4-backplane IP=10.31.4.2 MAC=36:6c:3e:09:67:b2
+
+########## md4-simulator ENV ##########
+LITE=true
+DVD_VEHICLE_SYSID=4
+COMPANION_BASE_URL=http://md4-companion:3000
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+PYTHONUNBUFFERED=1
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+MAV2REST_URL=http://companion-computer:3000
+FLASK_APP=simulator.mgmt.app
+FLASK_RUN_HOST=0.0.0.0
+FLASK_RUN_PORT=8000
+
+########## md4-simulator MOUNTS ##########
+bind SRC=/home/user/honeydrone/upstream/Damn-Vulnerable-Drone/simulator/mgmt DST=/app/simulator/mgmt RW=true
+bind SRC=/var/run/docker.sock DST=/var/run/docker.sock RW=true
+
+########## md4-simulator NET ##########
+NET=honeydrone-swarm_md4-backplane IP=10.31.4.3 MAC=4a:42:9b:ea:40:5d
+
+########## hd1-companion ENV ##########
+LITE=true
+DVD_GCS_ENDPOINT=swarm-gcs:14550
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+CYCLONEDDS_URI=file:///etc/cyclonedds.xml
+ROS_DOMAIN_ID=42
+
+########## hd1-companion MOUNTS ##########
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_hd1-serial/_data DST=/sockets RW=true
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/hd1.parm DST=/overlay/sysid.parm RW=false
+
+########## hd1-companion NET ##########
+NET=honeydrone-swarm_bootstrap-mgmt IP=10.31.250.6 MAC=1a:4f:7a:df:fe:39
+NET=honeydrone-swarm_hd1-backplane IP=10.31.5.4 MAC=3a:ce:61:2e:34:bf
+
+########## hd1-flight-controller ENV ##########
+DVD_VEHICLE_SYSID=5
+LITE=true
+INSTANCE=4
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LAT=42.3898
+LON=-71.1476
+ALT=14
+DIR=270
+MODEL=gazebo-iris
+SPEEDUP=1
+VEHICLE=ArduCopter
+USER=ardupilot
+SKIP_AP_EXT_ENV=1
+SKIP_AP_GRAPHIC_ENV=1
+SKIP_AP_COV_ENV=1
+SKIP_AP_GIT_CHECK=1
+
+########## hd1-flight-controller MOUNTS ##########
+bind SRC=/home/user/honeydrone/dvd/overlay/swarm/params/hd1.parm DST=/overlay/sysid.parm RW=false
+volume SRC=/var/lib/docker/volumes/honeydrone-swarm_hd1-serial/_data DST=/sockets RW=true
+
+########## hd1-flight-controller NET ##########
+NET=honeydrone-swarm_hd1-backplane IP=10.31.5.2 MAC=1a:b6:f9:5e:17:0e
+
+########## hd1-simulator ENV ##########
+DVD_VEHICLE_SYSID=5
+COMPANION_BASE_URL=http://hd1-companion:3000
+LITE=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+DEBIAN_FRONTEND=noninteractive
+PYTHONUNBUFFERED=1
+LC_ALL=C.UTF-8
+LANG=C.UTF-8
+MAV2REST_URL=http://companion-computer:3000
+FLASK_APP=simulator.mgmt.app
+FLASK_RUN_HOST=0.0.0.0
+FLASK_RUN_PORT=8000
+
+########## hd1-simulator MOUNTS ##########
+bind SRC=/home/user/honeydrone/upstream/Damn-Vulnerable-Drone/simulator/mgmt DST=/app/simulator/mgmt RW=true
+bind SRC=/var/run/docker.sock DST=/var/run/docker.sock RW=true
+
+########## hd1-simulator NET ##########
+NET=honeydrone-swarm_hd1-backplane IP=10.31.5.3 MAC=4a:e7:39:24:da:ee
+
+
+===================== [3] COMPANION ps aux + LISTEN sockets (5) =====================
+########## md1-companion PS ##########
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+root 1 0.0 0.0 4364 1536 ? Ss Jul30 0:00 /bin/bash /start.sh
+root 8 0.1 0.2 2643580 89820 ? Sl Jul30 4:22 python3 /interface/app.py
+root 14 0.0 0.0 15436 3016 ? Ss Jul30 0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+root 17 0.0 0.0 0 0 ? Z Jul30 0:00 [socat] <defunct>
+root 19 0.0 0.1 2068944 49648 ? Sl Jul30 0:07 python3 /interface/rtsp.py
+root 20 0.0 0.0 0 0 ? Z Jul30 0:00 [ros2] <defunct>
+root 4637 0.0 0.0 4364 1792 ? Ss Aug01 0:00 bash -c mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1
+root 4643 0.3 0.0 6532 3584 ? S Aug01 4:35 mavlink-routerd -c /tmp/swarm-mavlink-router.conf
+root 6956 0.0 0.0 7064 2816 ? Rs 05:07 0:00 ps aux
+########## md1-companion LISTEN ##########
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+LISTEN 0      4096      127.0.0.11:39027      0.0.0.0:*                                             
+LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=4643,fd=9))
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+########## md2-companion PS ##########
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+root 1 0.0 0.0 4364 1280 ? Ss Jul30 0:00 /bin/bash /start.sh
+root 8 0.1 0.2 2569772 87732 ? Sl Jul30 4:25 python3 /interface/app.py
+root 14 0.0 0.0 15436 3016 ? Ss Jul30 0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+root 17 0.0 0.0 10296 3072 ? S Jul30 0:00 socat pty,link=/dev/ttyUSB0,raw,echo=0 unix-connect:/sockets/socket.sock
+root 19 0.0 0.1 2068948 49104 ? Sl Jul30 0:07 python3 /interface/rtsp.py
+root 20 0.0 0.0 0 0 ? Z Jul30 0:00 [ros2] <defunct>
+root 4174 0.0 0.0 4364 1792 ? Ss Aug01 0:00 bash -c mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1
+root 4180 0.3 0.0 6408 3328 ? S Aug01 4:22 mavlink-routerd -c /tmp/swarm-mavlink-router.conf
+root 6001 0.0 0.0 7064 2816 ? Rs 05:07 0:00 ps aux
+########## md2-companion LISTEN ##########
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))    
+LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))
+LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15)) 
+LISTEN 0      4096      127.0.0.11:39921      0.0.0.0:*                                    
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))    
+LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=4180,fd=9))
+########## md3-companion PS ##########
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+root 1 0.0 0.0 4364 1536 ? Ss Jul30 0:00 /bin/bash /start.sh
+root 8 0.1 0.2 2569848 85816 ? Sl Jul30 4:27 python3 /interface/app.py
+root 14 0.0 0.0 15436 3016 ? Ss Jul30 0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+root 17 0.0 0.0 10296 2816 ? S Jul30 0:00 socat pty,link=/dev/ttyUSB0,raw,echo=0 unix-connect:/sockets/socket.sock
+root 19 0.0 0.1 2068944 47520 ? Sl Jul30 0:07 python3 /interface/rtsp.py
+root 20 0.0 0.0 0 0 ? Z Jul30 0:00 [ros2] <defunct>
+root 3163 0.0 0.0 4364 1536 ? Ss Aug01 0:00 bash -c mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1
+root 3169 0.3 0.0 6408 3328 ? S Aug01 5:18 mavlink-routerd -c /tmp/swarm-mavlink-router.conf
+root 4735 0.0 0.0 7064 2816 ? Rs 05:07 0:00 ps aux
+########## md3-companion LISTEN ##########
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          
+LISTEN 0      4096      127.0.0.11:44939      0.0.0.0:*                                    
+LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))    
+LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15)) 
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))    
+LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=3169,fd=9))
+########## md4-companion PS ##########
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+root 1 0.0 0.0 4364 1536 ? Ss Jul30 0:00 /bin/bash /start.sh
+root 8 0.1 0.2 2569776 88232 ? Sl Jul30 4:20 python3 /interface/app.py
+root 14 0.0 0.0 15436 3016 ? Ss Jul30 0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+root 17 0.0 0.0 10296 3072 ? S Jul30 0:00 socat pty,link=/dev/ttyUSB0,raw,echo=0 unix-connect:/sockets/socket.sock
+root 19 0.0 0.1 2068948 48892 ? Sl Jul30 0:07 python3 /interface/rtsp.py
+root 20 0.0 0.0 0 0 ? Z Jul30 0:00 [ros2] <defunct>
+root 2817 0.0 0.0 4364 1280 ? Ss Jul31 0:00 bash -c mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1
+root 2823 0.3 0.0 6532 2560 ? S Jul31 9:39 mavlink-routerd -c /tmp/swarm-mavlink-router.conf
+root 3814 0.0 0.0 7064 2816 ? Rs 05:07 0:00 ps aux
+########## md4-companion LISTEN ##########
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                   
+LISTEN 0      4096      127.0.0.11:46419      0.0.0.0:*                                             
+LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=19,fd=10))         
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))             
+LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))          
+LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=2823,fd=9))
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))             
+########## hd1-companion PS ##########
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+root 1 0.0 0.0 4364 2048 ? Ss Aug01 0:00 /bin/bash /start.sh
+root 8 0.1 0.4 2569240 141820 ? Sl Aug01 1:12 python3 /interface/app.py
+root 14 0.0 0.0 15436 3016 ? Ss Aug01 0:00 sshd: /usr/sbin/sshd [listener] 0 of 10-100 startups
+root 17 0.0 0.0 10296 4096 ? S Aug01 0:00 socat pty,link=/dev/ttyUSB0,raw,echo=0 unix-connect:/sockets/socket.sock
+root 45 0.0 0.0 4364 2048 ? Ss Aug01 0:00 bash -c mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1
+root 51 0.3 0.0 6408 3584 ? S Aug01 3:50 mavlink-routerd -c /tmp/swarm-mavlink-router.conf
+root 52 0.0 0.3 2069608 111212 ? Sl Aug01 0:03 python3 /interface/rtsp.py
+root 53 0.0 0.0 0 0 ? Z Aug01 0:00 [ros2] <defunct>
+root 876 0.0 0.0 7064 2816 ? Rs 05:07 0:00 ps aux
+########## hd1-companion LISTEN ##########
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                 
+LISTEN 0      4096      127.0.0.11:38419      0.0.0.0:*                                           
+LISTEN 0      128          0.0.0.0:3000       0.0.0.0:*    users:(("python3",pid=8,fd=15))        
+LISTEN 0      5            0.0.0.0:554        0.0.0.0:*    users:(("python3",pid=52,fd=10))       
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=14,fd=3))           
+LISTEN 0      4096               *:5760             *:*    users:(("mavlink-routerd",pid=51,fd=9))
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=14,fd=4))           
+
+===================== [4] COMPANION config.json + telemetry.db schema/rows =====================
+############# md1-companion #############
+--- /interface/config.json ---
+{"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+
+--- telemetry.db tables ---
+sh: 1: sqlite3: not found
+SCHEMA:
+sh: 1: sqlite3: not found
+--- db row counts ---
+############# md2-companion #############
+--- /interface/config.json ---
+{"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+
+--- telemetry.db tables ---
+sh: 1: sqlite3: not found
+SCHEMA:
+sh: 1: sqlite3: not found
+--- db row counts ---
+############# md3-companion #############
+--- /interface/config.json ---
+{"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+
+--- telemetry.db tables ---
+sh: 1: sqlite3: not found
+SCHEMA:
+sh: 1: sqlite3: not found
+--- db row counts ---
+############# md4-companion #############
+--- /interface/config.json ---
+{"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+
+--- telemetry.db tables ---
+sh: 1: sqlite3: not found
+SCHEMA:
+sh: 1: sqlite3: not found
+--- db row counts ---
+############# hd1-companion #############
+--- /interface/config.json ---
+{"autoselect_device":"/dev/ttyUSB0","autoselect_baud":57600,"autoselect_mavlink_version":2.0}
+
+--- telemetry.db tables ---
+sh: 1: sqlite3: not found
+SCHEMA:
+sh: 1: sqlite3: not found
+--- db row counts ---
+############# md1-companion #############
+TABLES: ['telemetry_status', 'vehicle_info', 'udp_destination', 'user']
+  telemetry_status rows= 19 cols= ['id', 'status', 'packets_received', 'vehicle_type', 'firmware_version']
+  vehicle_info rows= 0 cols= ['id', 'vehicle_type', 'firmware_version']
+  udp_destination rows= 5 cols= ['id', 'ip', 'port']
+  user rows= 1 cols= ['id', 'username', 'password_hash']
+--- passwd (non-nologin) ---
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+admin:x:1000:1000::/home/admin:/bin/sh
+--- authorized_keys / ssh ---
+############# md2-companion #############
+TABLES: ['telemetry_status', 'vehicle_info', 'udp_destination', 'user']
+  telemetry_status rows= 5 cols= ['id', 'status', 'packets_received', 'vehicle_type', 'firmware_version']
+  vehicle_info rows= 0 cols= ['id', 'vehicle_type', 'firmware_version']
+  udp_destination rows= 5 cols= ['id', 'ip', 'port']
+  user rows= 1 cols= ['id', 'username', 'password_hash']
+--- passwd (non-nologin) ---
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+admin:x:1000:1000::/home/admin:/bin/sh
+--- authorized_keys / ssh ---
+############# md3-companion #############
+TABLES: ['telemetry_status', 'vehicle_info', 'udp_destination', 'user']
+  telemetry_status rows= 5 cols= ['id', 'status', 'packets_received', 'vehicle_type', 'firmware_version']
+  vehicle_info rows= 0 cols= ['id', 'vehicle_type', 'firmware_version']
+  udp_destination rows= 5 cols= ['id', 'ip', 'port']
+  user rows= 1 cols= ['id', 'username', 'password_hash']
+--- passwd (non-nologin) ---
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+admin:x:1000:1000::/home/admin:/bin/sh
+--- authorized_keys / ssh ---
+############# md4-companion #############
+TABLES: ['telemetry_status', 'vehicle_info', 'udp_destination', 'user']
+  telemetry_status rows= 6 cols= ['id', 'status', 'packets_received', 'vehicle_type', 'firmware_version']
+  vehicle_info rows= 0 cols= ['id', 'vehicle_type', 'firmware_version']
+  udp_destination rows= 5 cols= ['id', 'ip', 'port']
+  user rows= 1 cols= ['id', 'username', 'password_hash']
+--- passwd (non-nologin) ---
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+admin:x:1000:1000::/home/admin:/bin/sh
+--- authorized_keys / ssh ---
+############# hd1-companion #############
+TABLES: ['telemetry_status', 'vehicle_info', 'udp_destination', 'user']
+  telemetry_status rows= 0 cols= ['id', 'status', 'packets_received', 'vehicle_type', 'firmware_version']
+  vehicle_info rows= 0 cols= ['id', 'vehicle_type', 'firmware_version']
+  udp_destination rows= 5 cols= ['id', 'ip', 'port']
+  user rows= 1 cols= ['id', 'username', 'password_hash']
+--- passwd (non-nologin) ---
+root:x:0:0:root:/root:/bin/bash
+sync:x:4:65534:sync:/bin:/bin/sync
+admin:x:1000:1000::/home/admin:/bin/sh
+--- authorized_keys / ssh ---
+
+===================== [5] COMPANION DB CONTENT (user creds, udp_destination) =====================
+############# md1-companion #############
+USER: [(1, 'admin', 'scrypt:32768:8:1$NkU6lMLtVcSoiAoe$4eef8e1db5db4ebd2b41643fc9fe31790d340191cbdc2de55804d1cb260591ad383ede65264a0051f806c94e9090894930f7f928e324ccb145c1dd7bd5fa1aa7')]
+UDP: [(1, '127.0.0.1', 14560), (2, '127.0.0.1', 14540), (3, '10.13.0.4', 14550), (4, '10.13.0.6', 14550), (5, '10.31.250.1', 14550)]
+TELSTATUS_last: [(19, 'Not Connected', 0, None, None), (18, 'Not Connected', 0, None, None)]
+############# md2-companion #############
+USER: [(1, 'admin', 'scrypt:32768:8:1$0v1ye94LY2R7eUyr$2493ea40f5b7717258737b114ae39538737e7a39086053bf461fc43010f3a1f8520621dec18defdbcc45fc908ef824668ba77f0b2dca54ddb447e082044e2f19')]
+UDP: [(1, '127.0.0.1', 14560), (2, '127.0.0.1', 14540), (3, '10.13.0.4', 14550), (4, '10.13.0.6', 14550), (5, '10.31.250.1', 14550)]
+TELSTATUS_last: [(5, 'Not Connected', 0, None, None), (4, 'Not Connected', 0, None, None)]
+############# md3-companion #############
+USER: [(1, 'admin', 'scrypt:32768:8:1$VQjCpJtiW8tzlQmc$723e2a6bae7a039e984dd6f1618434d763d09bb76d494807cec01b3ce964aa3e28a20786c659c34707d57b45643712e2f22ee49b2f177bd46c2adc443b1b0d6b')]
+UDP: [(1, '127.0.0.1', 14560), (2, '127.0.0.1', 14540), (3, '10.13.0.4', 14550), (4, '10.13.0.6', 14550), (5, '10.31.250.1', 14550)]
+TELSTATUS_last: [(5, 'Not Connected', 0, None, None), (4, 'Not Connected', 0, None, None)]
+############# md4-companion #############
+USER: [(1, 'admin', 'scrypt:32768:8:1$KGGpOIy68s8DR0fG$7e826cb6ada9ad230d61215814aa9c67505119cea98473b0f1839baa306cc0e27fcdc3ed784462c3cc2ff62a1ea26760798cf77346938b814801393cc743c8bf')]
+UDP: [(1, '127.0.0.1', 14560), (2, '127.0.0.1', 14540), (3, '10.13.0.4', 14550), (4, '10.13.0.6', 14550), (5, '10.31.250.1', 14550)]
+TELSTATUS_last: [(6, 'Not Connected', 0, None, None), (5, 'Not Connected', 0, None, None)]
+############# hd1-companion #############
+USER: [(1, 'admin', 'scrypt:32768:8:1$xBx5WquGfjNCp4Cf$0a4777d230487aacab2c5f8b0a2045347fb8a1da81cb023b3f2dd4dc61a9ab6210a38a9d5470fd809174a9de6c0242ef8f9fb9b04eff2193842029f1c1f483a5')]
+UDP: [(1, '127.0.0.1', 14560), (2, '127.0.0.1', 14540), (3, '10.13.0.4', 14550), (4, '10.13.0.6', 14550), (5, '10.31.250.1', 14550)]
+TELSTATUS_last: []
+
+===================== [6] FC filesystem: overlay param, Lua scripts, logs (5) =====================
+############# md1-flight-controller #############
+--- sysid.parm overlay (mounted) ---
+SYSID_THISMAV 1
+--- Lua scripts on disk ---
+/ardupilot/Tools/CHDK-Scripts/Cannon SX260/3DR_EAI_SX260.lua
+/ardupilot/Tools/CHDK-Scripts/Cannon S100/3DR_EAI_S100.lua
+/ardupilot/Tools/CHDK-Scripts/kap_uav.lua
+/ardupilot/modules/waf/demos/lua/foo.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts/mode.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/HerePro/scripts/hereproled.lua
+/ardupilot/libraries/AP_Scripting/docs/docs.lua
+/ardupilot/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_SkyPower.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_HFE.lua
+APM scripts dir:
+/home/ardupilot/.local/lib/python3.10/site-packages/pyflakes/scripts
+/ardupilot/Tools/scripts
+/ardupilot/modules/gtest/googlemock/scripts
+/ardupilot/modules/gtest/googletest/scripts
+/ardupilot/modules/mavlink/scripts
+/ardupilot/modules/CrashDebug/CrashCatcher/CppUTest/scripts
+/ardupilot/modules/CrashDebug/mri/CppUTest/scripts
+/ardupilot/libraries/SITL/examples/Webots_Python/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts
+--- logs dir ---
+/ardupilot/logs/00000002.BIN
+/ardupilot/logs/00000004.BIN
+/ardupilot/logs/00000003.BIN
+/ardupilot/logs/00000001.BIN
+/ardupilot/.git/logs
+/ardupilot/.git/modules/gtest/logs
+/ardupilot/.git/modules/modules/gsoap/logs
+/ardupilot/.git/modules/modules/gbenchmark/logs
+/ardupilot/.git/modules/modules/DroneCAN/DSDL/logs
+/ardupilot/.git/modules/modules/DroneCAN/dronecan_dsdlc/logs
+/ardupilot/.git/modules/modules/DroneCAN/pydronecan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/dsdl_compiler/pyuavcan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/drivers/avr/avr-can-lib/logs
+############# md2-flight-controller #############
+--- sysid.parm overlay (mounted) ---
+SYSID_THISMAV 2
+--- Lua scripts on disk ---
+/ardupilot/Tools/CHDK-Scripts/Cannon SX260/3DR_EAI_SX260.lua
+/ardupilot/Tools/CHDK-Scripts/Cannon S100/3DR_EAI_S100.lua
+/ardupilot/Tools/CHDK-Scripts/kap_uav.lua
+/ardupilot/modules/waf/demos/lua/foo.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts/mode.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/HerePro/scripts/hereproled.lua
+/ardupilot/libraries/AP_Scripting/docs/docs.lua
+/ardupilot/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_SkyPower.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_HFE.lua
+APM scripts dir:
+/home/ardupilot/.local/lib/python3.10/site-packages/pyflakes/scripts
+/ardupilot/Tools/scripts
+/ardupilot/modules/gtest/googlemock/scripts
+/ardupilot/modules/gtest/googletest/scripts
+/ardupilot/modules/mavlink/scripts
+/ardupilot/modules/CrashDebug/CrashCatcher/CppUTest/scripts
+/ardupilot/modules/CrashDebug/mri/CppUTest/scripts
+/ardupilot/libraries/SITL/examples/Webots_Python/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts
+--- logs dir ---
+/ardupilot/logs/00000002.BIN
+/ardupilot/logs/00000004.BIN
+/ardupilot/logs/00000003.BIN
+/ardupilot/logs/00000001.BIN
+/ardupilot/.git/logs
+/ardupilot/.git/modules/gtest/logs
+/ardupilot/.git/modules/modules/gsoap/logs
+/ardupilot/.git/modules/modules/gbenchmark/logs
+/ardupilot/.git/modules/modules/DroneCAN/DSDL/logs
+/ardupilot/.git/modules/modules/DroneCAN/dronecan_dsdlc/logs
+/ardupilot/.git/modules/modules/DroneCAN/pydronecan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/dsdl_compiler/pyuavcan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/drivers/avr/avr-can-lib/logs
+############# md3-flight-controller #############
+--- sysid.parm overlay (mounted) ---
+SYSID_THISMAV 3
+--- Lua scripts on disk ---
+/ardupilot/Tools/CHDK-Scripts/Cannon SX260/3DR_EAI_SX260.lua
+/ardupilot/Tools/CHDK-Scripts/Cannon S100/3DR_EAI_S100.lua
+/ardupilot/Tools/CHDK-Scripts/kap_uav.lua
+/ardupilot/modules/waf/demos/lua/foo.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts/mode.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/HerePro/scripts/hereproled.lua
+/ardupilot/libraries/AP_Scripting/docs/docs.lua
+/ardupilot/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_SkyPower.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_HFE.lua
+APM scripts dir:
+/home/ardupilot/.local/lib/python3.10/site-packages/pyflakes/scripts
+/ardupilot/Tools/scripts
+/ardupilot/modules/gtest/googlemock/scripts
+/ardupilot/modules/gtest/googletest/scripts
+/ardupilot/modules/mavlink/scripts
+/ardupilot/modules/CrashDebug/CrashCatcher/CppUTest/scripts
+/ardupilot/modules/CrashDebug/mri/CppUTest/scripts
+/ardupilot/libraries/SITL/examples/Webots_Python/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts
+--- logs dir ---
+/ardupilot/logs/00000002.BIN
+/ardupilot/logs/00000004.BIN
+/ardupilot/logs/00000003.BIN
+/ardupilot/logs/00000001.BIN
+/ardupilot/.git/logs
+/ardupilot/.git/modules/gtest/logs
+/ardupilot/.git/modules/modules/gsoap/logs
+/ardupilot/.git/modules/modules/gbenchmark/logs
+/ardupilot/.git/modules/modules/DroneCAN/DSDL/logs
+/ardupilot/.git/modules/modules/DroneCAN/dronecan_dsdlc/logs
+/ardupilot/.git/modules/modules/DroneCAN/pydronecan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/dsdl_compiler/pyuavcan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/drivers/avr/avr-can-lib/logs
+############# md4-flight-controller #############
+--- sysid.parm overlay (mounted) ---
+SYSID_THISMAV 4
+--- Lua scripts on disk ---
+/ardupilot/Tools/CHDK-Scripts/Cannon SX260/3DR_EAI_SX260.lua
+/ardupilot/Tools/CHDK-Scripts/Cannon S100/3DR_EAI_S100.lua
+/ardupilot/Tools/CHDK-Scripts/kap_uav.lua
+/ardupilot/modules/waf/demos/lua/foo.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts/mode.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/HerePro/scripts/hereproled.lua
+/ardupilot/libraries/AP_Scripting/docs/docs.lua
+/ardupilot/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_SkyPower.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_HFE.lua
+APM scripts dir:
+/home/ardupilot/.local/lib/python3.10/site-packages/pyflakes/scripts
+/ardupilot/Tools/scripts
+/ardupilot/modules/gtest/googlemock/scripts
+/ardupilot/modules/gtest/googletest/scripts
+/ardupilot/modules/mavlink/scripts
+/ardupilot/modules/CrashDebug/CrashCatcher/CppUTest/scripts
+/ardupilot/modules/CrashDebug/mri/CppUTest/scripts
+/ardupilot/libraries/SITL/examples/Webots_Python/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts
+--- logs dir ---
+/ardupilot/logs/00000002.BIN
+/ardupilot/logs/00000004.BIN
+/ardupilot/logs/00000003.BIN
+/ardupilot/logs/00000001.BIN
+/ardupilot/.git/logs
+/ardupilot/.git/modules/gtest/logs
+/ardupilot/.git/modules/modules/gsoap/logs
+/ardupilot/.git/modules/modules/gbenchmark/logs
+/ardupilot/.git/modules/modules/DroneCAN/DSDL/logs
+/ardupilot/.git/modules/modules/DroneCAN/dronecan_dsdlc/logs
+/ardupilot/.git/modules/modules/DroneCAN/pydronecan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/dsdl_compiler/pyuavcan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/drivers/avr/avr-can-lib/logs
+############# hd1-flight-controller #############
+--- sysid.parm overlay (mounted) ---
+SYSID_THISMAV 5
+--- Lua scripts on disk ---
+/ardupilot/Tools/CHDK-Scripts/Cannon SX260/3DR_EAI_SX260.lua
+/ardupilot/Tools/CHDK-Scripts/Cannon S100/3DR_EAI_S100.lua
+/ardupilot/Tools/CHDK-Scripts/kap_uav.lua
+/ardupilot/modules/waf/demos/lua/foo.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts/mode.lua
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/HerePro/scripts/hereproled.lua
+/ardupilot/libraries/AP_Scripting/docs/docs.lua
+/ardupilot/libraries/AP_Scripting/drivers/mount-djirs2-driver.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_SkyPower.lua
+/ardupilot/libraries/AP_Scripting/drivers/EFI_HFE.lua
+APM scripts dir:
+/home/ardupilot/.local/lib/python3.10/site-packages/pyflakes/scripts
+/ardupilot/Tools/scripts
+/ardupilot/modules/gtest/googlemock/scripts
+/ardupilot/modules/gtest/googletest/scripts
+/ardupilot/modules/mavlink/scripts
+/ardupilot/modules/CrashDebug/CrashCatcher/CppUTest/scripts
+/ardupilot/modules/CrashDebug/mri/CppUTest/scripts
+/ardupilot/libraries/SITL/examples/Webots_Python/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/scripts
+/ardupilot/libraries/AP_HAL_ChibiOS/hwdef/CubeOrange-joey/scripts
+--- logs dir ---
+/ardupilot/logs/00000002.BIN
+/ardupilot/logs/00000004.BIN
+/ardupilot/logs/00000003.BIN
+/ardupilot/logs/00000001.BIN
+/ardupilot/.git/logs
+/ardupilot/.git/modules/gtest/logs
+/ardupilot/.git/modules/modules/gsoap/logs
+/ardupilot/.git/modules/modules/gbenchmark/logs
+/ardupilot/.git/modules/modules/DroneCAN/DSDL/logs
+/ardupilot/.git/modules/modules/DroneCAN/dronecan_dsdlc/logs
+/ardupilot/.git/modules/modules/DroneCAN/pydronecan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/dsdl_compiler/pyuavcan/logs
+/ardupilot/.git/modules/modules/DroneCAN/libcanard/modules/drivers/avr/avr-can-lib/logs
+
+===================== [7] mavlink-router.conf (md1 shown; md1==hd1==md2 identical) =====================
+# Companion mavlink-router config (per-pod, generated at boot from this template).
+# Path: FC ArduPilot SITL --serial1=udpclient -> this companion (UDP Server 14550)
+#       -> forwarded to the shared GCS mavproxy (and, only when MAVLINK_RECEIVER=1,
+#          to the on-demand shared receiver on 14560).
+#
+# Why UDP (not the DVD serial/socat): diagnosis (DVD_MAVLINK_PIPELINE_DIAGNOSIS.md)
+# showed the FC<->companion socat pty dies (mavlink-routerd: "Could not open
+# /dev/ttyUSB0"). ArduPilot SITL UDP output is the stable, DVD-compatible path and
+# keeps the Companion as the UAV's network boundary. MAVLink is forwarded verbatim
+# (no re-generation). 10.31.250.2 is substituted with the shared receiver IP at boot.
+[General]
+MavlinkDialect=ardupilotmega
+DebugLogLevel=info
+
+[UdpEndpoint fromfc]
+Mode=Server
+Address=0.0.0.0
+Port=14550
+
+# --- OPTIONAL shared-receiver endpoint (FANET-0R section 8) ---------------------
+# 14560 has a REAL but ON-DEMAND consumer: scripts/dvd_swarm_telemetry_validate.sh and
+# scripts/verify_dvd_omnet_packet_path.sh bind udpin:0.0.0.0:14560 inside swarm-gcs for a
+# short verification window. It is NOT resident, so leaving this endpoint always-on made
+# every companion duplicate 100% of its MAVLink to a closed port — orphan traffic plus ICMP
+# port-unreachable backpressure, with no benefit between validation runs.
+#
+# It is therefore emitted ONLY when the boot script is run with MAVLINK_RECEIVER=1.
+# The lines between the two markers below are stripped otherwise.
+# BEGIN_OPTIONAL_RECEIVER
+[UdpEndpoint receiver]
+Mode=Normal
+Address=10.31.250.2
+Port=14560
+# END_OPTIONAL_RECEIVER
+
+[UdpEndpoint gcs]
+Mode=Normal
+Address=10.31.250.2
+Port=14550
+
+===================== [8] host role map (config/mission_nodes.json) — ATTACKER-ISOLATED =====================
+HD1->honeydrone, MD1-4->mission_drone, mission_leader=MD2 (host-side only; rule-5 ground truth)

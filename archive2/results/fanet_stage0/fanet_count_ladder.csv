@@ -1,0 +1,9 @@
+level,count,meaning
+logical_messages,89,"one per (source, message_type, sequence) — what the agent decided to say"
+udp_datagrams_sent,416,sendto() calls; one per (logical message x peer). Includes the startup window.
+application_offered,356,datagrams after the startup window is excluded — the OMNeT input
+adapter_accepted,356,rows the fail-closed adapter admitted
+omnet_packet_sent,356,one single-fire UdpBasicApp per accepted row (1:1 by construction)
+docker_received_all,416,"distinct message_ids that arrived on the Docker plane, INCLUDING the startup window. NOT an OMNeT quantity and NOT comparable to application_offered."
+docker_delivered_in_offered_window,356,offered datagrams whose message_id arrived with a matching payload_hash — the figure quoted in fanet_barrier_audit.csv
+omnet_packet_received,263,"UdpSink receptions in the replay at seed 7, sim-time-limit 20 s (seed-dependent: 263/264/265 for seeds 7/11/23)"

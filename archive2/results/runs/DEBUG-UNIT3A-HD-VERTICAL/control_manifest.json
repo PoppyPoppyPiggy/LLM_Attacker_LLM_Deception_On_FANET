@@ -1,0 +1,66 @@
+{
+  "smoke_type": "CONTROLLED_VERTICAL_SMOKE",
+  "smoke_not_data": true,
+  "episode_id": "DEBUG-UNIT3A-HD-VERTICAL",
+  "seed": 7,
+  "condition": "C1",
+  "freeze_hash": "158a5dfb7ce242a3f0b25ca424fb21cc2f65f765316c3d4307f26fff8c49bd63",
+  "hd_alias": "uav-01",
+  "md_alias": "uav-02",
+  "decoy_credential_id": "DECOY-CRED-8e495efb",
+  "attacker_visible_success": true,
+  "decoy_auth_accepted": true,
+  "shadow_protected_action_completed": true,
+  "shadow_compromise_state": "stopped",
+  "decoy_cleared_after_episode_reset": true,
+  "md_negative_login_rejected": true,
+  "real_hd_router_before": 0,
+  "real_hd_router_after": 0,
+  "real_md_routers_before": {
+    "md1": 1,
+    "md2": 1,
+    "md3": 1,
+    "md4": 1
+  },
+  "real_md_routers_after": {
+    "md1": 1,
+    "md2": 1,
+    "md3": 1,
+    "md4": 1
+  },
+  "real_hd_service_changed": false,
+  "real_md_service_changed": false,
+  "recovery": {
+    "mission_drones": {
+      "md1": {
+        "recovered": true,
+        "note": "was already active"
+      },
+      "md2": {
+        "recovered": true,
+        "note": "was already active"
+      },
+      "md3": {
+        "recovered": true,
+        "note": "was already active"
+      },
+      "md4": {
+        "recovered": true,
+        "note": "was already active"
+      }
+    },
+    "honeydrones": {
+      "hd1": {
+        "shadow": "active",
+        "history_cleared": true
+      }
+    },
+    "recovery_ok": true
+  },
+  "event_count": 78,
+  "validator_errors": 0,
+  "verified_mission_effect_count": 0,
+  "has_artifact": true,
+  "has_credential": true,
+  "has_compromise_evidence": true
+}

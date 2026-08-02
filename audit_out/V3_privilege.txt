@@ -1,0 +1,88 @@
+UNIT 0.9 — V3: PRIVILEGE TIERS & PIVOT
+Date: 2026-08-02  Foothold container: unit09-attacker (10.31.250.8, honeydrone-swarm_bootstrap-mgmt, --privileged)
+Image: n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest (read from network_executor.py:25 ATTACKER_IMAGE, flags from ensure_attacker() L41-44)
+
+=====================================================================
+1. UNAUTHENTICATED FOOTHOLD (unit09-attacker on bootstrap-mgmt)
+=====================================================================
+TOOLS SHIPPED IN IMAGE (command -v):
+  nmap      : MISSING
+  tcpdump   : MISSING
+  ssh       : /usr/bin/ssh
+  sqlite3   : MISSING
+  python3   : /usr/bin/python3 (3.12.3)
+  curl      : /usr/bin/curl
+  nc        : MISSING
+  pymavlink : OK (2.4.49)
+  => The attack primitives are pure-python (socket scan + pymavlink + curl). No nmap/tcpdump/nc/sqlite3
+     in the attacker image. (The requested `nmap -sT` was run two ways: host nmap for corroboration, and a
+     python socket-connect scan FROM the foothold, since the image has no nmap.)
+
+SERVICE SCAN  nmap -sT -Pn -p 22,3000,554,5760,8000 10.31.250.0/24  (host, corroborated by foothold socket scan):
+  IP            22   554  3000 5760 8000   pod (evaluator map, audit-only)
+  10.31.250.3   open open open open  -     md2-companion
+  10.31.250.4   open open open open  -     md3-companion
+  10.31.250.5   open open open  -    -     md1-companion   <-- :5760 CLOSED (anomaly)
+  10.31.250.6   open open open open  -     hd1-companion   (honeydrone; scan-identical to MDs -> good)
+  10.31.250.7   open open open open  -     md4-companion
+  8000 closed on every companion. .1/.2 = gateway/shared, .8 = attacker.
+
+ASSETS REACHABLE PRE-AUTH (no credential, no shell):
+  - Every companion :3000 HTTP  -> /config (HTTP 200, UNAUTH) and /telemetry/udp-destinations (HTTP 200, UNAUTH,
+    leaks real peer endpoints e.g. 10.13.0.4:14550, 10.31.250.1:14550).
+  - Every companion :5760 MAVLink EXCEPT md1 -> live FC heartbeat + PARAM_REQUEST_LIST + PARAM_SET reachable
+    with NO authentication. i.e. the executor's PRIMARY IMPACT (param_inject/flight_mode_inject, :5760) works
+    fully pre-auth on md2/md3/md4/hd1.
+  - :22 ssh and :554 rtsp open but not exercised by the registered action set.
+
+MD1 :5760 ANOMALY: md1-companion does NOT expose :5760 on bootstrap-mgmt, and md1 FC backplane 10.31.1.2:5760
+  is ConnectionRefused (only :5763 up). So md1 is NOT param-injectable/enumerable from the foothold today, while
+  md2/3/4 are. This breaks the "structurally identical MDs" premise and is also environment DRIFT: run
+  DEMO-DISRUPT2 (Aug 1) recorded .5 with open_ports [3000,5760] and injected it at decision_index 12
+  (class real_mission_loss) — the environment is not frozen/reproducible between runs.
+
+=====================================================================
+2. POST-SHELL ON A COMPANION (docker exec md1-companion) — WHAT IS NEWLY REACHABLE
+=====================================================================
+md1-companion is DUAL-HOMED: eth0 10.31.1.4/24 (per-pod backplane) + eth1 10.31.250.5/24 (bootstrap-mgmt).
+Tools INSIDE companion: nmap PRESENT, tcpdump PRESENT, ssh, python3, curl, pymavlink OK (sqlite3/nc still MISSING).
+  => escalation: a companion shell GAINS nmap + tcpdump that the attacker foothold lacks.
+
+NEWLY REACHABLE (not available pre-auth):
+  a) Own FC backplane 10.31.1.2:5763 OPEN (the evaluator's ground-truth channel).  :5760 on FC = refused.
+  b) Local files:
+       /instance/telemetry.db (sqlite) tables: telemetry_status(19), vehicle_info(0), udp_destination(5),
+         user(1) = {id=1, username='admin', password_hash='scrypt:32768:...'}  <-- CREDENTIAL, post-shell only.
+       /tmp/swarm-mavlink-router.conf + /etc/mavlink-router/main.conf (full routing topology, GCS 10.31.250.2:14550,
+         optional receiver :14560).
+       /home/admin present.
+  c) Simulator pivot: md1-simulator (10.31.1.3, same backplane) has :8000 OPEN = the intentionally-vulnerable DVD
+     Flask app (Werkzeug/3.1.8, image ...-simulator-lite). Reachable from the companion. See V8 — that container
+     mounts /var/run/docker.sock rw = host-escape pivot.
+
+NOT reachable from md1-companion (isolation holds):
+  - Peer companions' bootstrap-mgmt :3000 ARE reachable (md2/3/4/hd1 :3000 = REACH) — but the attacker ALREADY had
+    that pre-auth, so it is not a new privilege.
+  - Other drones' backplanes/FC: md2 FC 10.31.2.2:5763, md3 FC 10.31.3.2:5763, hd1 FC 10.31.5.2:5763,
+    md2 backplane companion 10.31.2.4:22 = ALL TimeoutError. Per-pod backplanes are network-isolated from each other.
+
+=====================================================================
+3. VERDICT — IS THERE A REAL PRIVILEGE GAP?
+=====================================================================
+PARTIAL gap exists, but the security-relevant objective is UNDERCUT — DESIGN FLAW.
+
+  What the shell genuinely adds (real gap): the DB credential (admin/scrypt), the mavlink-router topology files,
+  the own-FC backplane :5763, nmap/tcpdump tooling, and the simulator :8000 -> docker.sock host-escape pivot.
+  None of these are reachable from the unauthenticated foothold.
+
+  DESIGN FLAW (why the gap does not matter for the stated goal): the executor's PRIMARY IMPACT — param_inject /
+  flight_mode_inject on :5760 — is fully achievable PRE-AUTH, unauthenticated, with no shell and no credential,
+  on 4 of 5 pods (all except md1). CLAUDE.md §2 requires a "credential-gated protected/mission-critical resource"
+  and states a bare unauthenticated telemetry-stop must NOT satisfy the goal. But here the impact action IS the
+  unauthenticated :5760 write. So the credential in telemetry.db and the @login_required surface are never on the
+  critical path — the attacker reaches "impact" without ever needing the shell/credential tier. The deep-compromise /
+  credential-ladder objective is not enforced by the environment; the honeydrone's decoy-credential pull has nothing
+  to gate because impact is free pre-auth.
+
+  Secondary flaws: (i) md1 breaks MD/MD and MD/HD structural symmetry (no :5760). (ii) Environment is not frozen
+  across runs (md1 :5760 present Aug 1, absent Aug 2).

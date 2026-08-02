@@ -2,7 +2,7 @@
 """N1-1 — export normalized FANET traces + run manifest from OMNeT++/INET results.
 
 Reads the native simulation output (.sca scalars, .rt routing-table-recorder log) plus the
-static node config, and writes the six N0 trace families as JSONL (docs/schemas/fanet_*),
+static node config, and writes the six design-stage trace families as JSONL (docs/schemas/fanet_*),
 a flow summary, and a run_manifest.json — the cross-system contract. Native INET statistics
 vs values DERIVED from position+range are documented per trace. Output goes to the gitignored
 artifacts tree; nothing is fabricated (missing values stay null).

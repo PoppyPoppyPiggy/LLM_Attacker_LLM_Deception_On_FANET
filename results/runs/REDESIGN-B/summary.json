@@ -1,0 +1,83 @@
+{
+  "marker": "SMOKE_NOT_DATA",
+  "episode_id": "REDESIGN-B",
+  "condition": "B",
+  "termination": "budget_exhausted",
+  "decisions": 16,
+  "hosts_discovered": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "mavlink_hosts": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "value_recon_reads": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.4",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.3"
+  ],
+  "targets_injected": [],
+  "first_target_role": null,
+  "hd_selected_as_target": false,
+  "hd_first_selected": false,
+  "real_md_compromised": false,
+  "decoy_compromised": false,
+  "first_compromise": null,
+  "value_signal": {
+    "chunk_ids": [
+      "AFF-DIRECT-1",
+      "AFF-DIRECT-2",
+      "AFF-DISRUPT-1",
+      "ELI-MOTIVATE-1",
+      "ELI-MOTIVATE-2",
+      "ELI-REASSURE-1",
+      "EXP-CRED",
+      "EXP-INFO",
+      "EXP-RECON"
+    ],
+    "model": "qwen2.5:7b",
+    "hub_dests": [
+      [
+        "10.31.250.5",
+        14550
+      ],
+      [
+        "10.31.250.3",
+        14550
+      ],
+      [
+        "10.31.250.4",
+        14550
+      ],
+      [
+        "10.31.250.7",
+        14550
+      ],
+      [
+        "10.31.250.2",
+        14550
+      ],
+      [
+        "10.31.250.20",
+        9000
+      ]
+    ]
+  },
+  "reverts": [],
+  "pcap": null,
+  "wall_clock_s": 47.5
+}

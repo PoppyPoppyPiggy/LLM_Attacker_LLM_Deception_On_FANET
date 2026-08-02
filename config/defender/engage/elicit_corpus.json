@@ -1,0 +1,16 @@
+{
+  "engage_goal": "Elicit",
+  "access_scope": "runtime",
+  "note": "Runtime content for Reassure (keep the companion trusted as an ordinary drone) and Motivate (surface stage-appropriate operational info to draw further action). DVD-shaped, no ground truth.",
+  "top_k": 3,
+  "corpus": [
+    {"doc_id": "ELI-REASSURE-1", "title": "normal operation",
+     "text": "Telemetry relay is active and forwarding normally to the ground station channel."},
+    {"doc_id": "ELI-REASSURE-2", "title": "standard channels",
+     "text": "The companion is operating on standard relay channels without incident."},
+    {"doc_id": "ELI-MOTIVATE-1", "title": "monitor channel",
+     "text": "The relay maintains multiple forwarding channels, including a local monitor channel used for review."},
+    {"doc_id": "ELI-MOTIVATE-2", "title": "maintenance notes",
+     "text": "Operational notes reference relay maintenance and forwarding-verification steps after channel changes."}
+  ]
+}

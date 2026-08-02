@@ -1,0 +1,40 @@
+{
+  "test": "barrier positive (all 5 nodes)",
+  "expected_peers": 5,
+  "nodes": [
+    "HD1",
+    "MD1",
+    "MD2",
+    "MD3",
+    "MD4"
+  ],
+  "barrier_ok": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "ready_peers": [
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "distinct_epochs": 1,
+  "epoch_agreed": true,
+  "raw_send_records": 424,
+  "application_offered": 356,
+  "docker_delivered": 356,
+  "startup_excluded": 68,
+  "invalid": 0,
+  "duplicate": 0,
+  "payload_hash_mismatch": 0,
+  "barrier_failed": 0,
+  "pre_barrier_application_packets": 0,
+  "application_traffic_generated": true,
+  "schedule_generated": true,
+  "schedule_rows": 356,
+  "PASS": true
+}

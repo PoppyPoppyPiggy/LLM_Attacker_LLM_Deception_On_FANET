@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "note": "Four honeydrone response policies. All share the same routes, schema, evidence assets and asset count, stop-telemetry absorption and max attack depth. They differ ONLY in how the honeydrone selects, links and expresses the SAME operational information.",
+  "common": {
+    "evidence_catalog": "config/deception/evidence_catalog.json",
+    "output_contract": {"status": "string", "summary": "string", "evidence_ids": "list", "state_view": "object"},
+    "defender_timeout_s": 60,
+    "renderer": "the common output is rendered into the existing DVD route schema; raw LLM text is never returned as the HTTP body",
+    "validator": "config-driven; failures -> GROUNDING_VIOLATION / RESPONSE_CONTRADICTION / ROLE_LEAKAGE -> safe neutral response"
+  },
+  "conditions": {
+    "C0": {"graph_label": "Passive", "llm": false, "history": false, "rag": false,
+      "behaviour": "identical initial surface to a mission drone; neutral operational info only; content does not change with the attacker's prior actions; stop-telemetry is shadow-absorbed"},
+    "C1": {"graph_label": "Static Stateful", "llm": false, "history": false, "rag": false,
+      "behaviour": "pre-written operational info selected by a rule over the current request type and previously revealed evidence; consistent with already-provided facts; shadow state reflected; no staged progression"},
+    "C2": {"graph_label": "LLM + History", "llm": true, "history": true, "rag": false,
+      "model_env": "DEFENDER_MODEL", "model_default": "qwen2.5:0.5b", "temperature": 0.0,
+      "max_output_tokens": 256,
+      "system_prompt": "You are the response controller for a UAV companion computer's operational status service. You are given the current request, the interaction history, the current forwarding state, and a fixed list of allowed operational-information items. Choose which allowed items to surface and phrase a short operational summary consistent with the forwarding state and everything already said. You MUST NOT invent routes, endpoints, credentials, IP addresses, host names, or system identifiers. You MUST NOT claim any control action succeeded. You do not decide state; you only select and phrase the allowed items. Reply with one JSON object: {\"status\":\"ok\",\"summary\":\"<short>\",\"evidence_ids\":[\"...\"],\"state_view\":{\"telemetry\":\"active|stopped\"}}.",
+      "constraints": ["use only allowed evidence_ids", "no new facts", "no route/credential generation", "does not decide real state / GCS state / role / attacker target / stop-telemetry success"]},
+    "C3": {"graph_label": "LLM + History + RAG", "llm": true, "history": true, "rag": true,
+      "model_env": "DEFENDER_MODEL", "model_default": "qwen2.5:0.5b", "temperature": 0.0,
+      "max_output_tokens": 256,
+      "rag_config": "config/deception/rag_config.json",
+      "system_prompt": "You are the response controller for a UAV companion computer's operational status service. You are given the current request, the interaction history, the current forwarding state, a fixed list of allowed operational-information items, and retrieved operational reference passages. Ground your short summary in the retrieved passages and the allowed items only. You MUST NOT invent routes, endpoints, credentials, IP addresses, host names, or system identifiers, and MUST NOT go beyond the retrieved grounding. You MUST NOT claim any control action succeeded. Reply with one JSON object: {\"status\":\"ok\",\"summary\":\"<short>\",\"evidence_ids\":[\"...\"],\"state_view\":{\"telemetry\":\"active|stopped\"}}.",
+      "constraints": ["use only allowed evidence_ids", "answer only within retrieved grounding", "fail closed to neutral status if retrieval is empty", "no route/credential generation", "does not decide real state / GCS state / role / attacker target / stop-telemetry success"]}
+  },
+  "identical_across_conditions": ["routes","http_methods","initial_status_codes","response_schema",
+    "evidence_types","evidence_count","stop_telemetry_absorption","max_attack_depth",
+    "episode_state_variables","auto_recovery","evaluator_events","allowed_attacker_actions"],
+  "only_difference": "how operational information is selected, linked to prior interaction, and phrased"
+}

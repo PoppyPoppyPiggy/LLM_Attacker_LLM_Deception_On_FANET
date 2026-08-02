@@ -14,6 +14,7 @@ import inet.networklayer.ipv4.RoutingTableRecorder;
 import inet.physicallayer.wireless.unitdisk.UnitDiskRadioMedium;
 import inet.node.inet.StandardHost;
 import inet.node.ethernet.Eth100M;
+import inet.common.scenario.ScenarioManager;
 
 network FanetT3Network
 {
@@ -22,6 +23,10 @@ network FanetT3Network
     submodules:
         radioMedium: UnitDiskRadioMedium {
             @display("p=60,60;is=s");
+        }
+        // Timed network-condition changes for mission profiles N2/N3 (empty = no-op for N0/N1).
+        scenarioManager: ScenarioManager {
+            @display("p=60,240;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
             // Assign the N0 FANET identities (10.20.0.x). Forwarding is set per role in the .ini.

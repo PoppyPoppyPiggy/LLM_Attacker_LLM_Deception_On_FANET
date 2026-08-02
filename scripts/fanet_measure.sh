@@ -23,11 +23,11 @@ FANET="$REPO/simulators/omnetpp/fanet"
 OUT="$REPO/results"; mkdir -p "$OUT"
 
 # config name is passed through verbatim — no profile aliasing
+. "$(dirname "$0")/fanet_profile_guard.sh"
+fanet_guard_profile "$PROFILE" || exit 2
 case "$PROFILE" in
   T3-M0-AODV|T3-M0-AODV-NO-HD1|T3-M1-AODV-DVD) CFG="$PROFILE" ;;
-  N0|N1|N2|N3) echo "REFUSED: profile '$PROFILE' is retired (N3 was an alias of N0)." \
-                    "See docs/audit/N_SERIES_RETIRED.md. Pass an OMNeT config name." >&2; exit 2 ;;
-  *)  echo "unknown config $PROFILE"; exit 2 ;;
+  *)  echo "unknown config $PROFILE" >&2; exit 2 ;;
 esac
 
 cd "$FANET"

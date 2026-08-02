@@ -1,0 +1,192 @@
+{
+  "stage": "FANET-0",
+  "git": {
+    "head": "38fb2999b91164914334051ae197dcbae261ba55",
+    "head_short": "38fb299",
+    "branch": "feat/a3-multi-uav",
+    "dirty_pre_existing": [
+      "configs/component_eval/",
+      "configs/dvd_flight_baseline.yaml",
+      "configs/platform_map.yaml",
+      "docs/audit/COMPONENT_EVAL.md",
+      "docs/audit/DVD_COMPANION_TELEMETRY_VALIDATION.md",
+      "docs/audit/DVD_MAVLINK_PIPELINE_DIAGNOSIS.md",
+      "docs/audit/DVD_MULTI_UAV_IDENTITY_TELEMETRY.md",
+      "docs/audit/DVD_SWARM_PLATFORM_REBUILD.md",
+      "docs/audit/FANET_CLI_VALIDATION.md",
+      "docs/audit/INET_EMULATION_FEASIBILITY.md",
+      "docs/audit/docker_pre_platform_reset/",
+      "docs/audit/dvd_multi_uav_precheck/",
+      "docs/audit/runtime/",
+      "docs/spec/DVD_SWARM_RUNTIME_CONTRACT.md",
+      "docs/spec/FOUNDATION.md",
+      "docs/spec/PLATFORM_AND_NETWORK_MODEL.md",
+      "dvd/compose/swarm-platforms-lite.yaml",
+      "dvd/overlay/swarm/",
+      "ocs/spec/FANET_DVD_BRIDGE.md",
+      "open_dvd_logs.sh",
+      "results/component_eval/",
+      "results/dvd_live.jsonl",
+      "results/fanet_events.jsonl",
+      "results/fanet_metrics.csv",
+      "results/fanet_run.sca",
+      "results/fanet_run.vci",
+      "results/fanet_run.vec",
+      "results/mission_coordination_events.jsonl",
+      "results/mission_coordination_summary.csv",
+      "scripts/component_eval/",
+      "scripts/dvd_swarm_boot.sh",
+      "scripts/dvd_swarm_status.sh",
+      "scripts/dvd_swarm_telemetry_validate.sh",
+      "scripts/fanet_cli_validate.sh",
+      "scripts/verify_dvd_omnet_packet_path.sh",
+      "simulators/omnetpp/fanet/ned/FanetT3Network.ned",
+      "src/fanet_honeydrone/component_eval/"
+    ],
+    "dirty_created_by_this_audit": [
+      "results/fanet_stage0/",
+      "scripts/audit/"
+    ]
+  },
+  "toolchain": {
+    "omnetpp": "omnetpp-6.0.3",
+    "inet": "inet4.5 (dir)",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "Python 3.12.3",
+    "docker": "Docker version 29.5.1, build 2518b52"
+  },
+  "adapter_version": "1.0",
+  "docker_images": {
+    "n1ckaleks/damn-vulnerable-drone-simulator-lite:latest": {
+      "image_id": "sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb",
+      "repo_digest": "n1ckaleks/damn-vulnerable-drone-simulator-lite@sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb"
+    },
+    "n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest": {
+      "image_id": "sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad",
+      "repo_digest": "n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad"
+    },
+    "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest": {
+      "image_id": "sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11",
+      "repo_digest": "n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11"
+    },
+    "n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest": {
+      "image_id": "sha256:b5902c96673c4eb820e658c792df7742da9530cdde68b08e3cc37e76dfd20f9f",
+      "repo_digest": "n1ckaleks/damn-vulnerable-drone-ground-control-station-lite@sha256:b5902c96673c4eb820e658c792df7742da9530cdde68b08e3cc37e76dfd20f9f"
+    },
+    "python:3.11-slim": {
+      "image_id": "sha256:233de06753d30d120b1a3ce359d8d3be8bda78524cd8f520c99883bfe33964cf",
+      "repo_digest": "python@sha256:233de06753d30d120b1a3ce359d8d3be8bda78524cd8f520c99883bfe33964cf"
+    }
+  },
+  "frozen_files": {
+    "src/fanet_honeydrone/mission_agent.py": {
+      "sha256": "0c1e9a3f5920cc6aa4a754de71e4c9b8fca47cf790fb72f30af1e52e5c52eb06",
+      "bytes": 11727,
+      "tracked": true,
+      "exists": true
+    },
+    "src/fanet_honeydrone/mission_plane.py": {
+      "sha256": "ec3741ee87f3510099c78bebd80633a29b645c2a4f5764da0fcce73e97fe75fc",
+      "bytes": 14871,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_metrics.py": {
+      "sha256": "146e66960ffefbe9d985ef50791930a0ad15f9e56d2b494f7fa4f921b6ca9e0e",
+      "bytes": 5665,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_agents_run.sh": {
+      "sha256": "1a1c80595b51435446c85bfa5820e9a8a9ef215a330e7ed63ac17f138e193526",
+      "bytes": 2958,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_build_log.py": {
+      "sha256": "65ba0e0aac483727bde9121d72b181f7ef2b30c25cc5fe61a31a86204d53b84e",
+      "bytes": 6101,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_omnet_adapter.py": {
+      "sha256": "edb47c58b6acfefdbd8f30c8703223cc3a2d19dd1db849377edb0f02f50b9c56",
+      "bytes": 3982,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_replay_pilot.sh": {
+      "sha256": "06aabcb1e5b63be9001d2a60a376b39cb976095e596ce3606f72ddbbf359fe79",
+      "bytes": 3141,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/mission_network_validate.py": {
+      "sha256": "bcbcec7575407f72daaf810434720d619f4b02a18e462e23d7c1faefc2933864",
+      "bytes": 9672,
+      "tracked": true,
+      "exists": true
+    },
+    "scripts/fanet_measure.sh": {
+      "sha256": "949e2267d67757c266096e9f4c3732c1f98c1cdade49bf0723e8f01ec8f9facf",
+      "bytes": 5025,
+      "tracked": true,
+      "exists": true
+    },
+    "config/mission_nodes.json": {
+      "sha256": "2b4612b736d3f21360cb9a72ee973f3a4cf299437053a662cf3fdf19655cc675",
+      "bytes": 1737,
+      "tracked": true,
+      "exists": true
+    },
+    "simulators/omnetpp/fanet/ned/FanetT3Network.ned": {
+      "sha256": "de1545db7d8a78180dd463d326f37943f8529ff9590e3ee7d1390d8a506b0efb",
+      "bytes": 4238,
+      "tracked": true,
+      "exists": true
+    },
+    "simulators/omnetpp/fanet/omnetpp.ini": {
+      "sha256": "7cb08c8d3c8bd2e1e7b9b69dffdbd5a313b029e52d55c2661220d1ecd24cf1cb",
+      "bytes": 7120,
+      "tracked": true,
+      "exists": true
+    },
+    "simulators/omnetpp/fanet/dynamic.ini": {
+      "sha256": "fce6ac2ddbb1a98ebdc7741df12a71cf07146ab2ce87271f0529c58b8aa4f5c2",
+      "bytes": 1634,
+      "tracked": true,
+      "exists": true
+    },
+    "simulators/omnetpp/fanet/lab_scientific.ini": {
+      "sha256": "e88689370de9562d4f2e5c696bf7c34a000e2ea33c142ffa1ee2e65ca0c4c1bd",
+      "bytes": 3249,
+      "tracked": true,
+      "exists": true
+    },
+    "results/omnet_mission_schedule.csv": {
+      "sha256": "f6111a92c76971d8ccf42f6481f90b4465d137e976d7fe82c6f8787429a5afe3",
+      "bytes": 49168,
+      "tracked": true,
+      "exists": true
+    },
+    "results/omnet_input_manifest.json": {
+      "sha256": "c7670f7251b45994e6034055b37a86e8b32ecd69cd7fec52af6deccf25e233a8",
+      "bytes": 313,
+      "tracked": true,
+      "exists": true
+    },
+    "results/real_mission_log.csv": {
+      "sha256": "040e49fc9b0e4cdd059df6df0010499a20261af6fe65f9d53aae66db016ceeda",
+      "bytes": 50287,
+      "tracked": true,
+      "exists": true
+    },
+    "src/fanet_honeydrone/mission_metrics.py": {
+      "sha256": null,
+      "bytes": null,
+      "tracked": false,
+      "exists": false,
+      "note": "listed in the FANET-0 spec but absent; the module is at scripts/mission_metrics.py"
+    }
+  }
+}

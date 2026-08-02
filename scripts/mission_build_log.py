@@ -23,6 +23,8 @@ and the SEPARATED counters required for the network validation:
 Usage: mission_build_log.py [agent_log_dir] [out_dir]
 """
 import os, json, csv, glob, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mission_run_guard import assert_barrier_ok, sha256   # fail-closed guard, FANET-0R s6
 
 AL = sys.argv[1] if len(sys.argv) > 1 else "/home/user/honeydrone/results/agent_logs"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "/home/user/honeydrone/results"
@@ -38,6 +40,11 @@ def load(pat):
     return rows
 
 def main():
+    # FAIL-CLOSED: a partial-barrier run is never converted into real_mission_log.csv.
+    guard = assert_barrier_ok(AL)
+    print(f"[build] barrier guard PASS ready={guard['ready_peers']}/{guard['expected_peers']} "
+          f"epoch={guard['mission_epoch_ns']} pre_barrier={guard['pre_barrier_application_packets']}")
+    os.makedirs(OUT, exist_ok=True)
     sends=load("send_*.jsonl"); recvs=load("recv_*.jsonl")
     # merged jsonl
     with open(os.path.join(OUT,"docker_mission_send.jsonl"),"w") as f:
@@ -98,7 +105,12 @@ def main():
         "hash_ok": hash_ok, "hash_bad": hash_bad,
         "docker_pdr": round(len(delivered_ids)/max(1,len(offered)),4),
     }
-    json.dump({"counters":counters,"first_send_ms_by_node":first_by_node},
+    counters["barrier_ok"]=True
+    counters["ready_peers"]=guard["ready_peers"]
+    counters["pre_barrier_application_packets"]=guard["pre_barrier_application_packets"]
+    counters["barrier_failed"]=0
+    json.dump({"counters":counters,"first_send_ms_by_node":first_by_node,
+               "barrier":guard},
               open(os.path.join(OUT,"docker_plane_counters.json"),"w"), indent=2)
 
     print(f"[build] sends={len(sends)} recvs(valid)={len(recv_ok)} invalid_dropped={invalid}")

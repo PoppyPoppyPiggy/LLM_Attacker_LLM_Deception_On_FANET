@@ -37,7 +37,12 @@ MISSION_NODES = list(POS)
 # live here are gone: N1 crossed no link threshold inside the measurement window at all, N3's
 # "partition" was actually a rewiring (HD1 gains MD4 before losing MD2), and the seed spread
 # exceeded every between-profile difference. Only the static condition remains.
-PROFILE_NET = {"STATIC": []}
+PROFILE_NET = {"FANET-STATIC-BASELINE": [], "STATIC": []}   # STATIC kept as an alias
+RETIRED_PROFILES = {  # every name here is REFUSED, never substituted
+    "N0", "N1", "N2", "N3",                                    # RETIRED mission-replay profiles
+    "LAB-N0", "LAB-N1", "LAB-N2", "LAB-N3",                    # RETIRED lab_scientific configs
+    "N1-EDGE-INSTABILITY", "N3-PARTITION-RECOVERY",            # RETIRED dynamic.ini configs
+}
 
 
 def hop_map():
@@ -120,17 +125,23 @@ def run_one(profile, seed, limit, env):
 
 def main():
     args = dict(limits="20", seeds="7,11,23,31,37,41,43,47,53,59",
-                profiles="STATIC")
+                profiles="FANET-STATIC-BASELINE")
     for a in sys.argv[1:]:
         if a.startswith("--") and "=" in a:
             k, v = a[2:].split("=", 1); args[k] = v
     limits = [int(x) for x in args["limits"].split(",")]
     seeds = [int(x) for x in args["seeds"].split(",")]
     profiles = args["profiles"].split(",")
-    retired = [p for p in profiles if p not in PROFILE_NET]
-    if retired:
-        sys.exit(f"REFUSED: profile(s) {retired} are retired. "
-                 "See docs/audit/N_SERIES_RETIRED.md")
+    bad = [p for p in profiles if p in RETIRED_PROFILES]
+    if bad:
+        sys.exit("RETIRED_NETWORK_PROFILE:\n"
+                 "The requested N-series configuration is retired and cannot be executed.\n"
+                 "Use FANET-STATIC-BASELINE or an explicitly validated future condition.\n"
+                 f"  requested : {bad}\n"
+                 "  evidence  : docs/audit/N_SERIES_RETIRED.md")
+    unknown = [p for p in profiles if p not in PROFILE_NET]
+    if unknown:
+        sys.exit(f"REFUSED: unknown profile(s) {unknown}")
 
     os.makedirs(f"{W}/results", exist_ok=True)
     env = dict(os.environ)

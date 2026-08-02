@@ -1,0 +1,17 @@
+NAME                    IMAGE                                                                COMMAND                  SERVICE                 CREATED       STATUS       PORTS
+hd1-companion           n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       "/start.sh"              hd1-companion           5 hours ago   Up 5 hours   22/tcp, 5000/tcp, 127.0.0.1:3005->3000/tcp
+hd1-flight-controller   n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        "/bin/sh -c mgmt/ini…"   hd1-flight-controller   5 hours ago   Up 5 hours   5760/tcp, 9003/tcp
+hd1-simulator           n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                "python3 /app/simula…"   hd1-simulator           5 hours ago   Up 5 hours   127.0.0.1:8005->8000/tcp
+md1-companion           n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       "/start.sh"              md1-companion           5 hours ago   Up 5 hours   22/tcp, 5000/tcp, 127.0.0.1:3001->3000/tcp
+md1-flight-controller   n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        "/bin/sh -c mgmt/ini…"   md1-flight-controller   5 hours ago   Up 5 hours   5760/tcp, 9003/tcp
+md1-simulator           n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                "python3 /app/simula…"   md1-simulator           5 hours ago   Up 5 hours   127.0.0.1:8001->8000/tcp
+md2-companion           n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       "/start.sh"              md2-companion           5 hours ago   Up 5 hours   22/tcp, 5000/tcp, 127.0.0.1:3002->3000/tcp
+md2-flight-controller   n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        "/bin/sh -c mgmt/ini…"   md2-flight-controller   5 hours ago   Up 5 hours   5760/tcp, 9003/tcp
+md2-simulator           n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                "python3 /app/simula…"   md2-simulator           5 hours ago   Up 5 hours   127.0.0.1:8002->8000/tcp
+md3-companion           n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       "/start.sh"              md3-companion           5 hours ago   Up 5 hours   22/tcp, 5000/tcp, 127.0.0.1:3003->3000/tcp
+md3-flight-controller   n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        "/bin/sh -c mgmt/ini…"   md3-flight-controller   5 hours ago   Up 5 hours   5760/tcp, 9003/tcp
+md3-simulator           n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                "python3 /app/simula…"   md3-simulator           5 hours ago   Up 5 hours   127.0.0.1:8003->8000/tcp
+md4-companion           n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest       "/start.sh"              md4-companion           5 hours ago   Up 5 hours   22/tcp, 5000/tcp, 127.0.0.1:3004->3000/tcp
+md4-flight-controller   n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest        "/bin/sh -c mgmt/ini…"   md4-flight-controller   5 hours ago   Up 5 hours   5760/tcp, 9003/tcp
+md4-simulator           n1ckaleks/damn-vulnerable-drone-simulator-lite:latest                "python3 /app/simula…"   md4-simulator           5 hours ago   Up 5 hours   127.0.0.1:8004->8000/tcp
+swarm-gcs               n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest   "/entrypoint.sh"         swarm-gcs               5 hours ago   Up 5 hours   

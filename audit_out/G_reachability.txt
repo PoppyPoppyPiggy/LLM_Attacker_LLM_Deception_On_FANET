@@ -1,0 +1,63 @@
+SECTION G — attacker foothold & reachability
+Vantage: swarm-gcs (10.31.250.2) on honeydrone-swarm_bootstrap-mgmt = the attacker path.
+
+--- TOPOLOGY (docker inspect) ---
+Companions are DUAL-HOMED (bootstrap-mgmt + own backplane):
+  md1-companion  mgmt 10.31.250.5   backplane 10.31.1.4
+  md2-companion  mgmt 10.31.250.3   backplane 10.31.2.4
+  md3-companion  mgmt 10.31.250.4   backplane 10.31.3.4
+  md4-companion  mgmt 10.31.250.7   backplane 10.31.4.4
+  hd1-companion  mgmt 10.31.250.6   backplane 10.31.5.4
+Flight controllers are BACKPLANE-ONLY (no mgmt interface):
+  md1-flight-controller 10.31.1.2   hd1-flight-controller 10.31.5.2
+  md1-simulator         10.31.1.3   (backplane only)
+swarm-gcs is MGMT-ONLY: 10.31.250.2/24, default via 10.31.250.1, NO route to 10.31.x backplanes.
+
+--- G.1 companion:5760 reachability + HEARTBEAT (from gcs vantage) ---
+  md1 10.31.250.5:5760  TCP=open  HEARTBEAT sysid=1
+  md2 10.31.250.3:5760  TCP=open  HEARTBEAT sysid=2
+  md3 10.31.250.4:5760  TCP=open  HEARTBEAT sysid=3
+  md4 10.31.250.7:5760  TCP=open  HEARTBEAT sysid=4
+  hd1 10.31.250.6:5760  TCP=open  HEARTBEAT sysid=5
+All 5 drones reachable+alive on companion:5760. HD1 (sysid5) responds identically to MDs.
+  :5762 -> ConnectionRefused on all mgmt IPs (not listening on mgmt interface)
+  :5763 -> ConnectionRefused on all mgmt IPs (not listening on mgmt interface)
+
+--- G.2 FC backplane direct-reach test (from gcs) ---
+  10.31.1.2:5760 (md1 FC)        -> TimeoutError (no route)
+  10.31.1.2:5762                 -> TimeoutError (no route)
+  10.31.5.2:5760 (hd1 FC)        -> TimeoutError (no route)
+  10.31.1.4:5760 (md1 comp backplane side) -> TimeoutError (no route)
+gcs routing table: default via 10.31.250.1 dev eth0; 10.31.250.0/24 link; NO backplane routes.
+CONCLUSION: the attacker CANNOT reach the FC backplane directly. It reaches each drone ONLY
+via the companion's mgmt-side mavlink-router TCP :5760, which bridges to the FC over the
+per-drone backplane. Companion is the sole ingress; FC/simulator are isolated on backplane.
+Router config (md1-companion /etc/mavlink-router/main.conf): [General] MavlinkDialect=
+ardupilotmega; TcpServerPort defaults to 5760 (bound 0.0.0.0 -> exposed on mgmt). FC link is
+UDP on the backplane, not exposed to mgmt. 5762/5763 are not configured on the mgmt interface.
+
+--- G.3 attacker container spec (from src/honeydrone/attacker/network_executor.py) ---
+ensure_attacker() runs, verbatim flags:
+  docker run -d --name build2-attacker \
+     --network honeydrone-swarm_bootstrap-mgmt \
+     --privileged \
+     --entrypoint sleep \
+     n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest infinity
+Constants: MGMT_NET="honeydrone-swarm_bootstrap-mgmt", ATTACKER="build2-attacker",
+ATTACKER_IMAGE=GCS-lite, SUBNET_PREFIX="10.31.250.".
+Flags present: --network bootstrap-mgmt, --privileged. NO explicit --cap-add (privileged
+already grants all caps). Entrypoint overridden to sleep infinity (idle; actions launched via
+`docker exec ... python3`). Attacker scans SUBNET_PREFIX 10.31.250.1..20 for :3000/:5760 and
+talks MAVLink to tcp:<ip>:5760 — identical to this audit's vantage.
+STATE NOW: build2-attacker is ABSENT (transient container, not currently running; `docker ps
+-a` shows none). Reported from code, not a live container.
+
+--- G.4 threat-model position ---
+The attacker is an INSIDER on the bootstrap-mgmt L2 segment (10.31.250.0/24): same broadcast
+domain as all 5 companions and the GCS, privileged (--privileged) container. It is NOT a
+wireless/RF join and does NOT model an over-the-air FANET attach; the OMNeT++ FANET/wireless
+layer is out of the causal loop (baseline rule 6). Effective reach: companion :3000 (webapp)
+and :5760 (mavlink-router) on 10.31.250.x only. It has NO path to the FC backplane, the
+simulator, or ports bound off the mgmt interface. HD1 sits on the SAME segment as the MDs,
+one of five identical ingress points (10.31.250.6), indistinguishable at the network layer
+from an MD by IP/port/service exposure (only sysid=5 differs on the wire).

@@ -1,0 +1,13 @@
+metric,before,after,delta
+GCS Udp InDatagrams per 10s,6090,6122,32
+GCS Udp NoPorts per 10s,6139,0,-6139
+swarm-gcs:eth0 rx pkts per 10s,12321,6167,-6154
+swarm-gcs:eth0 tx pkts per 10s,153,229,76
+hd1-companion:eth0 rx pkts per 10s,1231,1230,-1
+hd1-companion:eth0 tx pkts per 10s,11,11,0
+hd1-companion:eth1 rx pkts per 10s,30,48,18
+hd1-companion:eth1 tx pkts per 10s,2516,1262,-1254
+md2-companion:eth0 rx pkts per 10s,31,46,15
+md2-companion:eth0 tx pkts per 10s,2517,1278,-1239
+md2-companion:eth1 rx pkts per 10s,1231,1230,-1
+md2-companion:eth1 tx pkts per 10s,11,11,0

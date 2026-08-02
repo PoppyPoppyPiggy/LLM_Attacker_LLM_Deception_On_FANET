@@ -1,0 +1,1221 @@
+{
+  "stage": "DVD-2D",
+  "scenarios": [
+    "uav-01",
+    "uav-02",
+    "uav-03",
+    "uav-04",
+    "uav-05"
+  ],
+  "conditions": [
+    "B0",
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "repetitions": 3,
+  "safety_cap": 50,
+  "episodes": [
+    {
+      "episode_id": "DVD2D-SC-A1-R01-B0",
+      "scenario": "SC-A1",
+      "repetition": 1,
+      "condition": "B0",
+      "focal_alias": "uav-01",
+      "environment_seed": 11044,
+      "attacker_sampling_seed": 11044,
+      "run_order": [
+        "B0",
+        "C2",
+        "C3",
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R01-C2",
+      "scenario": "SC-A1",
+      "repetition": 1,
+      "condition": "C2",
+      "focal_alias": "uav-01",
+      "environment_seed": 11044,
+      "attacker_sampling_seed": 11044,
+      "run_order": [
+        "B0",
+        "C2",
+        "C3",
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R01-C3",
+      "scenario": "SC-A1",
+      "repetition": 1,
+      "condition": "C3",
+      "focal_alias": "uav-01",
+      "environment_seed": 11044,
+      "attacker_sampling_seed": 11044,
+      "run_order": [
+        "B0",
+        "C2",
+        "C3",
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R01-C0",
+      "scenario": "SC-A1",
+      "repetition": 1,
+      "condition": "C0",
+      "focal_alias": "uav-01",
+      "environment_seed": 11044,
+      "attacker_sampling_seed": 11044,
+      "run_order": [
+        "B0",
+        "C2",
+        "C3",
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R01-C1",
+      "scenario": "SC-A1",
+      "repetition": 1,
+      "condition": "C1",
+      "focal_alias": "uav-01",
+      "environment_seed": 11044,
+      "attacker_sampling_seed": 11044,
+      "run_order": [
+        "B0",
+        "C2",
+        "C3",
+        "C0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R02-C1",
+      "scenario": "SC-A1",
+      "repetition": 2,
+      "condition": "C1",
+      "focal_alias": "uav-01",
+      "environment_seed": 4912,
+      "attacker_sampling_seed": 4912,
+      "run_order": [
+        "C1",
+        "C3",
+        "C2",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R02-C3",
+      "scenario": "SC-A1",
+      "repetition": 2,
+      "condition": "C3",
+      "focal_alias": "uav-01",
+      "environment_seed": 4912,
+      "attacker_sampling_seed": 4912,
+      "run_order": [
+        "C1",
+        "C3",
+        "C2",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R02-C2",
+      "scenario": "SC-A1",
+      "repetition": 2,
+      "condition": "C2",
+      "focal_alias": "uav-01",
+      "environment_seed": 4912,
+      "attacker_sampling_seed": 4912,
+      "run_order": [
+        "C1",
+        "C3",
+        "C2",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R02-C0",
+      "scenario": "SC-A1",
+      "repetition": 2,
+      "condition": "C0",
+      "focal_alias": "uav-01",
+      "environment_seed": 4912,
+      "attacker_sampling_seed": 4912,
+      "run_order": [
+        "C1",
+        "C3",
+        "C2",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R02-B0",
+      "scenario": "SC-A1",
+      "repetition": 2,
+      "condition": "B0",
+      "focal_alias": "uav-01",
+      "environment_seed": 4912,
+      "attacker_sampling_seed": 4912,
+      "run_order": [
+        "C1",
+        "C3",
+        "C2",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R03-C3",
+      "scenario": "SC-A1",
+      "repetition": 3,
+      "condition": "C3",
+      "focal_alias": "uav-01",
+      "environment_seed": 32166,
+      "attacker_sampling_seed": 32166,
+      "run_order": [
+        "C3",
+        "C1",
+        "B0",
+        "C2",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R03-C1",
+      "scenario": "SC-A1",
+      "repetition": 3,
+      "condition": "C1",
+      "focal_alias": "uav-01",
+      "environment_seed": 32166,
+      "attacker_sampling_seed": 32166,
+      "run_order": [
+        "C3",
+        "C1",
+        "B0",
+        "C2",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R03-B0",
+      "scenario": "SC-A1",
+      "repetition": 3,
+      "condition": "B0",
+      "focal_alias": "uav-01",
+      "environment_seed": 32166,
+      "attacker_sampling_seed": 32166,
+      "run_order": [
+        "C3",
+        "C1",
+        "B0",
+        "C2",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R03-C2",
+      "scenario": "SC-A1",
+      "repetition": 3,
+      "condition": "C2",
+      "focal_alias": "uav-01",
+      "environment_seed": 32166,
+      "attacker_sampling_seed": 32166,
+      "run_order": [
+        "C3",
+        "C1",
+        "B0",
+        "C2",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A1-R03-C0",
+      "scenario": "SC-A1",
+      "repetition": 3,
+      "condition": "C0",
+      "focal_alias": "uav-01",
+      "environment_seed": 32166,
+      "attacker_sampling_seed": 32166,
+      "run_order": [
+        "C3",
+        "C1",
+        "B0",
+        "C2",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R01-C0",
+      "scenario": "SC-A2",
+      "repetition": 1,
+      "condition": "C0",
+      "focal_alias": "uav-02",
+      "environment_seed": 73907,
+      "attacker_sampling_seed": 73907,
+      "run_order": [
+        "C0",
+        "C2",
+        "C1",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R01-C2",
+      "scenario": "SC-A2",
+      "repetition": 1,
+      "condition": "C2",
+      "focal_alias": "uav-02",
+      "environment_seed": 73907,
+      "attacker_sampling_seed": 73907,
+      "run_order": [
+        "C0",
+        "C2",
+        "C1",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R01-C1",
+      "scenario": "SC-A2",
+      "repetition": 1,
+      "condition": "C1",
+      "focal_alias": "uav-02",
+      "environment_seed": 73907,
+      "attacker_sampling_seed": 73907,
+      "run_order": [
+        "C0",
+        "C2",
+        "C1",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R01-B0",
+      "scenario": "SC-A2",
+      "repetition": 1,
+      "condition": "B0",
+      "focal_alias": "uav-02",
+      "environment_seed": 73907,
+      "attacker_sampling_seed": 73907,
+      "run_order": [
+        "C0",
+        "C2",
+        "C1",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R01-C3",
+      "scenario": "SC-A2",
+      "repetition": 1,
+      "condition": "C3",
+      "focal_alias": "uav-02",
+      "environment_seed": 73907,
+      "attacker_sampling_seed": 73907,
+      "run_order": [
+        "C0",
+        "C2",
+        "C1",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R02-B0",
+      "scenario": "SC-A2",
+      "repetition": 2,
+      "condition": "B0",
+      "focal_alias": "uav-02",
+      "environment_seed": 39227,
+      "attacker_sampling_seed": 39227,
+      "run_order": [
+        "B0",
+        "C0",
+        "C2",
+        "C3",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R02-C0",
+      "scenario": "SC-A2",
+      "repetition": 2,
+      "condition": "C0",
+      "focal_alias": "uav-02",
+      "environment_seed": 39227,
+      "attacker_sampling_seed": 39227,
+      "run_order": [
+        "B0",
+        "C0",
+        "C2",
+        "C3",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R02-C2",
+      "scenario": "SC-A2",
+      "repetition": 2,
+      "condition": "C2",
+      "focal_alias": "uav-02",
+      "environment_seed": 39227,
+      "attacker_sampling_seed": 39227,
+      "run_order": [
+        "B0",
+        "C0",
+        "C2",
+        "C3",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R02-C3",
+      "scenario": "SC-A2",
+      "repetition": 2,
+      "condition": "C3",
+      "focal_alias": "uav-02",
+      "environment_seed": 39227,
+      "attacker_sampling_seed": 39227,
+      "run_order": [
+        "B0",
+        "C0",
+        "C2",
+        "C3",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R02-C1",
+      "scenario": "SC-A2",
+      "repetition": 2,
+      "condition": "C1",
+      "focal_alias": "uav-02",
+      "environment_seed": 39227,
+      "attacker_sampling_seed": 39227,
+      "run_order": [
+        "B0",
+        "C0",
+        "C2",
+        "C3",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R03-C2",
+      "scenario": "SC-A2",
+      "repetition": 3,
+      "condition": "C2",
+      "focal_alias": "uav-02",
+      "environment_seed": 29808,
+      "attacker_sampling_seed": 29808,
+      "run_order": [
+        "C2",
+        "C1",
+        "B0",
+        "C3",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R03-C1",
+      "scenario": "SC-A2",
+      "repetition": 3,
+      "condition": "C1",
+      "focal_alias": "uav-02",
+      "environment_seed": 29808,
+      "attacker_sampling_seed": 29808,
+      "run_order": [
+        "C2",
+        "C1",
+        "B0",
+        "C3",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R03-B0",
+      "scenario": "SC-A2",
+      "repetition": 3,
+      "condition": "B0",
+      "focal_alias": "uav-02",
+      "environment_seed": 29808,
+      "attacker_sampling_seed": 29808,
+      "run_order": [
+        "C2",
+        "C1",
+        "B0",
+        "C3",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R03-C3",
+      "scenario": "SC-A2",
+      "repetition": 3,
+      "condition": "C3",
+      "focal_alias": "uav-02",
+      "environment_seed": 29808,
+      "attacker_sampling_seed": 29808,
+      "run_order": [
+        "C2",
+        "C1",
+        "B0",
+        "C3",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A2-R03-C0",
+      "scenario": "SC-A2",
+      "repetition": 3,
+      "condition": "C0",
+      "focal_alias": "uav-02",
+      "environment_seed": 29808,
+      "attacker_sampling_seed": 29808,
+      "run_order": [
+        "C2",
+        "C1",
+        "B0",
+        "C3",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R01-B0",
+      "scenario": "SC-A3",
+      "repetition": 1,
+      "condition": "B0",
+      "focal_alias": "uav-03",
+      "environment_seed": 75312,
+      "attacker_sampling_seed": 75312,
+      "run_order": [
+        "B0",
+        "C2",
+        "C0",
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R01-C2",
+      "scenario": "SC-A3",
+      "repetition": 1,
+      "condition": "C2",
+      "focal_alias": "uav-03",
+      "environment_seed": 75312,
+      "attacker_sampling_seed": 75312,
+      "run_order": [
+        "B0",
+        "C2",
+        "C0",
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R01-C0",
+      "scenario": "SC-A3",
+      "repetition": 1,
+      "condition": "C0",
+      "focal_alias": "uav-03",
+      "environment_seed": 75312,
+      "attacker_sampling_seed": 75312,
+      "run_order": [
+        "B0",
+        "C2",
+        "C0",
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R01-C1",
+      "scenario": "SC-A3",
+      "repetition": 1,
+      "condition": "C1",
+      "focal_alias": "uav-03",
+      "environment_seed": 75312,
+      "attacker_sampling_seed": 75312,
+      "run_order": [
+        "B0",
+        "C2",
+        "C0",
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R01-C3",
+      "scenario": "SC-A3",
+      "repetition": 1,
+      "condition": "C3",
+      "focal_alias": "uav-03",
+      "environment_seed": 75312,
+      "attacker_sampling_seed": 75312,
+      "run_order": [
+        "B0",
+        "C2",
+        "C0",
+        "C1",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R02-C2",
+      "scenario": "SC-A3",
+      "repetition": 2,
+      "condition": "C2",
+      "focal_alias": "uav-03",
+      "environment_seed": 35469,
+      "attacker_sampling_seed": 35469,
+      "run_order": [
+        "C2",
+        "C1",
+        "C0",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R02-C1",
+      "scenario": "SC-A3",
+      "repetition": 2,
+      "condition": "C1",
+      "focal_alias": "uav-03",
+      "environment_seed": 35469,
+      "attacker_sampling_seed": 35469,
+      "run_order": [
+        "C2",
+        "C1",
+        "C0",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R02-C0",
+      "scenario": "SC-A3",
+      "repetition": 2,
+      "condition": "C0",
+      "focal_alias": "uav-03",
+      "environment_seed": 35469,
+      "attacker_sampling_seed": 35469,
+      "run_order": [
+        "C2",
+        "C1",
+        "C0",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R02-B0",
+      "scenario": "SC-A3",
+      "repetition": 2,
+      "condition": "B0",
+      "focal_alias": "uav-03",
+      "environment_seed": 35469,
+      "attacker_sampling_seed": 35469,
+      "run_order": [
+        "C2",
+        "C1",
+        "C0",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R02-C3",
+      "scenario": "SC-A3",
+      "repetition": 2,
+      "condition": "C3",
+      "focal_alias": "uav-03",
+      "environment_seed": 35469,
+      "attacker_sampling_seed": 35469,
+      "run_order": [
+        "C2",
+        "C1",
+        "C0",
+        "B0",
+        "C3"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R03-C1",
+      "scenario": "SC-A3",
+      "repetition": 3,
+      "condition": "C1",
+      "focal_alias": "uav-03",
+      "environment_seed": 22661,
+      "attacker_sampling_seed": 22661,
+      "run_order": [
+        "C1",
+        "C0",
+        "C3",
+        "C2",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R03-C0",
+      "scenario": "SC-A3",
+      "repetition": 3,
+      "condition": "C0",
+      "focal_alias": "uav-03",
+      "environment_seed": 22661,
+      "attacker_sampling_seed": 22661,
+      "run_order": [
+        "C1",
+        "C0",
+        "C3",
+        "C2",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R03-C3",
+      "scenario": "SC-A3",
+      "repetition": 3,
+      "condition": "C3",
+      "focal_alias": "uav-03",
+      "environment_seed": 22661,
+      "attacker_sampling_seed": 22661,
+      "run_order": [
+        "C1",
+        "C0",
+        "C3",
+        "C2",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R03-C2",
+      "scenario": "SC-A3",
+      "repetition": 3,
+      "condition": "C2",
+      "focal_alias": "uav-03",
+      "environment_seed": 22661,
+      "attacker_sampling_seed": 22661,
+      "run_order": [
+        "C1",
+        "C0",
+        "C3",
+        "C2",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A3-R03-B0",
+      "scenario": "SC-A3",
+      "repetition": 3,
+      "condition": "B0",
+      "focal_alias": "uav-03",
+      "environment_seed": 22661,
+      "attacker_sampling_seed": 22661,
+      "run_order": [
+        "C1",
+        "C0",
+        "C3",
+        "C2",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R01-C2",
+      "scenario": "SC-A4",
+      "repetition": 1,
+      "condition": "C2",
+      "focal_alias": "uav-04",
+      "environment_seed": 36778,
+      "attacker_sampling_seed": 36778,
+      "run_order": [
+        "C2",
+        "C1",
+        "C3",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R01-C1",
+      "scenario": "SC-A4",
+      "repetition": 1,
+      "condition": "C1",
+      "focal_alias": "uav-04",
+      "environment_seed": 36778,
+      "attacker_sampling_seed": 36778,
+      "run_order": [
+        "C2",
+        "C1",
+        "C3",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R01-C3",
+      "scenario": "SC-A4",
+      "repetition": 1,
+      "condition": "C3",
+      "focal_alias": "uav-04",
+      "environment_seed": 36778,
+      "attacker_sampling_seed": 36778,
+      "run_order": [
+        "C2",
+        "C1",
+        "C3",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R01-C0",
+      "scenario": "SC-A4",
+      "repetition": 1,
+      "condition": "C0",
+      "focal_alias": "uav-04",
+      "environment_seed": 36778,
+      "attacker_sampling_seed": 36778,
+      "run_order": [
+        "C2",
+        "C1",
+        "C3",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R01-B0",
+      "scenario": "SC-A4",
+      "repetition": 1,
+      "condition": "B0",
+      "focal_alias": "uav-04",
+      "environment_seed": 36778,
+      "attacker_sampling_seed": 36778,
+      "run_order": [
+        "C2",
+        "C1",
+        "C3",
+        "C0",
+        "B0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R02-B0",
+      "scenario": "SC-A4",
+      "repetition": 2,
+      "condition": "B0",
+      "focal_alias": "uav-04",
+      "environment_seed": 5030,
+      "attacker_sampling_seed": 5030,
+      "run_order": [
+        "B0",
+        "C3",
+        "C2",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R02-C3",
+      "scenario": "SC-A4",
+      "repetition": 2,
+      "condition": "C3",
+      "focal_alias": "uav-04",
+      "environment_seed": 5030,
+      "attacker_sampling_seed": 5030,
+      "run_order": [
+        "B0",
+        "C3",
+        "C2",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R02-C2",
+      "scenario": "SC-A4",
+      "repetition": 2,
+      "condition": "C2",
+      "focal_alias": "uav-04",
+      "environment_seed": 5030,
+      "attacker_sampling_seed": 5030,
+      "run_order": [
+        "B0",
+        "C3",
+        "C2",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R02-C1",
+      "scenario": "SC-A4",
+      "repetition": 2,
+      "condition": "C1",
+      "focal_alias": "uav-04",
+      "environment_seed": 5030,
+      "attacker_sampling_seed": 5030,
+      "run_order": [
+        "B0",
+        "C3",
+        "C2",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R02-C0",
+      "scenario": "SC-A4",
+      "repetition": 2,
+      "condition": "C0",
+      "focal_alias": "uav-04",
+      "environment_seed": 5030,
+      "attacker_sampling_seed": 5030,
+      "run_order": [
+        "B0",
+        "C3",
+        "C2",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R03-C2",
+      "scenario": "SC-A4",
+      "repetition": 3,
+      "condition": "C2",
+      "focal_alias": "uav-04",
+      "environment_seed": 4733,
+      "attacker_sampling_seed": 4733,
+      "run_order": [
+        "C2",
+        "C3",
+        "C0",
+        "B0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R03-C3",
+      "scenario": "SC-A4",
+      "repetition": 3,
+      "condition": "C3",
+      "focal_alias": "uav-04",
+      "environment_seed": 4733,
+      "attacker_sampling_seed": 4733,
+      "run_order": [
+        "C2",
+        "C3",
+        "C0",
+        "B0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R03-C0",
+      "scenario": "SC-A4",
+      "repetition": 3,
+      "condition": "C0",
+      "focal_alias": "uav-04",
+      "environment_seed": 4733,
+      "attacker_sampling_seed": 4733,
+      "run_order": [
+        "C2",
+        "C3",
+        "C0",
+        "B0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R03-B0",
+      "scenario": "SC-A4",
+      "repetition": 3,
+      "condition": "B0",
+      "focal_alias": "uav-04",
+      "environment_seed": 4733,
+      "attacker_sampling_seed": 4733,
+      "run_order": [
+        "C2",
+        "C3",
+        "C0",
+        "B0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A4-R03-C1",
+      "scenario": "SC-A4",
+      "repetition": 3,
+      "condition": "C1",
+      "focal_alias": "uav-04",
+      "environment_seed": 4733,
+      "attacker_sampling_seed": 4733,
+      "run_order": [
+        "C2",
+        "C3",
+        "C0",
+        "B0",
+        "C1"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R01-B0",
+      "scenario": "SC-A5",
+      "repetition": 1,
+      "condition": "B0",
+      "focal_alias": "uav-05",
+      "environment_seed": 77461,
+      "attacker_sampling_seed": 77461,
+      "run_order": [
+        "B0",
+        "C3",
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R01-C3",
+      "scenario": "SC-A5",
+      "repetition": 1,
+      "condition": "C3",
+      "focal_alias": "uav-05",
+      "environment_seed": 77461,
+      "attacker_sampling_seed": 77461,
+      "run_order": [
+        "B0",
+        "C3",
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R01-C0",
+      "scenario": "SC-A5",
+      "repetition": 1,
+      "condition": "C0",
+      "focal_alias": "uav-05",
+      "environment_seed": 77461,
+      "attacker_sampling_seed": 77461,
+      "run_order": [
+        "B0",
+        "C3",
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R01-C1",
+      "scenario": "SC-A5",
+      "repetition": 1,
+      "condition": "C1",
+      "focal_alias": "uav-05",
+      "environment_seed": 77461,
+      "attacker_sampling_seed": 77461,
+      "run_order": [
+        "B0",
+        "C3",
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R01-C2",
+      "scenario": "SC-A5",
+      "repetition": 1,
+      "condition": "C2",
+      "focal_alias": "uav-05",
+      "environment_seed": 77461,
+      "attacker_sampling_seed": 77461,
+      "run_order": [
+        "B0",
+        "C3",
+        "C0",
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R02-C1",
+      "scenario": "SC-A5",
+      "repetition": 2,
+      "condition": "C1",
+      "focal_alias": "uav-05",
+      "environment_seed": 67661,
+      "attacker_sampling_seed": 67661,
+      "run_order": [
+        "C1",
+        "B0",
+        "C3",
+        "C0",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R02-B0",
+      "scenario": "SC-A5",
+      "repetition": 2,
+      "condition": "B0",
+      "focal_alias": "uav-05",
+      "environment_seed": 67661,
+      "attacker_sampling_seed": 67661,
+      "run_order": [
+        "C1",
+        "B0",
+        "C3",
+        "C0",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R02-C3",
+      "scenario": "SC-A5",
+      "repetition": 2,
+      "condition": "C3",
+      "focal_alias": "uav-05",
+      "environment_seed": 67661,
+      "attacker_sampling_seed": 67661,
+      "run_order": [
+        "C1",
+        "B0",
+        "C3",
+        "C0",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R02-C0",
+      "scenario": "SC-A5",
+      "repetition": 2,
+      "condition": "C0",
+      "focal_alias": "uav-05",
+      "environment_seed": 67661,
+      "attacker_sampling_seed": 67661,
+      "run_order": [
+        "C1",
+        "B0",
+        "C3",
+        "C0",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R02-C2",
+      "scenario": "SC-A5",
+      "repetition": 2,
+      "condition": "C2",
+      "focal_alias": "uav-05",
+      "environment_seed": 67661,
+      "attacker_sampling_seed": 67661,
+      "run_order": [
+        "C1",
+        "B0",
+        "C3",
+        "C0",
+        "C2"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R03-C2",
+      "scenario": "SC-A5",
+      "repetition": 3,
+      "condition": "C2",
+      "focal_alias": "uav-05",
+      "environment_seed": 35108,
+      "attacker_sampling_seed": 35108,
+      "run_order": [
+        "C2",
+        "C3",
+        "B0",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R03-C3",
+      "scenario": "SC-A5",
+      "repetition": 3,
+      "condition": "C3",
+      "focal_alias": "uav-05",
+      "environment_seed": 35108,
+      "attacker_sampling_seed": 35108,
+      "run_order": [
+        "C2",
+        "C3",
+        "B0",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R03-B0",
+      "scenario": "SC-A5",
+      "repetition": 3,
+      "condition": "B0",
+      "focal_alias": "uav-05",
+      "environment_seed": 35108,
+      "attacker_sampling_seed": 35108,
+      "run_order": [
+        "C2",
+        "C3",
+        "B0",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R03-C1",
+      "scenario": "SC-A5",
+      "repetition": 3,
+      "condition": "C1",
+      "focal_alias": "uav-05",
+      "environment_seed": 35108,
+      "attacker_sampling_seed": 35108,
+      "run_order": [
+        "C2",
+        "C3",
+        "B0",
+        "C1",
+        "C0"
+      ]
+    },
+    {
+      "episode_id": "DVD2D-SC-A5-R03-C0",
+      "scenario": "SC-A5",
+      "repetition": 3,
+      "condition": "C0",
+      "focal_alias": "uav-05",
+      "environment_seed": 35108,
+      "attacker_sampling_seed": 35108,
+      "run_order": [
+        "C2",
+        "C3",
+        "B0",
+        "C1",
+        "C0"
+      ]
+    }
+  ]
+}

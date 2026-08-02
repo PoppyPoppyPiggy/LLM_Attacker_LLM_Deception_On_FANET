@@ -1,0 +1,64 @@
+{
+  "retired_at": "2026-07-31",
+  "reason": "FANET-0 finding F-2: the ready-barrier measurement and its control were run as R-BAR-N0-S07 / R-NOBAR-N0-S07. Neither is a network-profile run. Contents are preserved UNMODIFIED as provenance; no in-place relabeling was performed. Superseded by the neutral FANET-STATIC-BARRIER baseline.",
+  "items": [
+    {
+      "original_path": "results/real_mission_log.csv",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/real_mission_log.csv",
+      "sha256": "040e49fc9b0e4cdd059df6df0010499a20261af6fe65f9d53aae66db016ceeda",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/omnet_mission_schedule.csv",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/omnet_mission_schedule.csv",
+      "sha256": "f6111a92c76971d8ccf42f6481f90b4465d137e976d7fe82c6f8787429a5afe3",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/omnet_input_manifest.json",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/omnet_input_manifest.json",
+      "sha256": "c7670f7251b45994e6034055b37a86e8b32ecd69cd7fec52af6deccf25e233a8",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/docker_mission_send.jsonl",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/docker_mission_send.jsonl",
+      "sha256": "2e697cb58eeb0c037242cb47bc2baab957274b8067d3265fd6f563a6a7e87a21",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/docker_mission_receive.jsonl",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/docker_mission_receive.jsonl",
+      "sha256": "2f5b293822a667d2f5455f708afaf1d940856a7fa460858e24fda30fefa3c512",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/docker_plane_counters.json",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/docker_plane_counters.json",
+      "sha256": "e8c48ce2fd8a37d562ed894d9d712448623c43b7c2147e352cfcd2f9f96b96f6",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2); provenance preserved unmodified, superseded by a neutral baseline"
+    },
+    {
+      "original_path": "results/agent_logs",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/agent_logs",
+      "sha256": "70f91169eb1154c902e84cc1da426ad743e5038a1836fac1d52f2e99641c5773",
+      "sha256_note": "hash over the {filename: sha256} map of the directory",
+      "original_run_id": "R-BAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2)"
+    },
+    {
+      "original_path": "results/agent_logs_nobarrier",
+      "archived_path": "results/_retired_n_series/barrier_n0_labeled/agent_logs_nobarrier",
+      "sha256": "ddc5b555c2c24c6e0c25c6fb2c47bf1807ea0b14ccddfdc3d9542fd47ca2fc81",
+      "sha256_note": "hash over the {filename: sha256} map of the directory",
+      "original_run_id": "R-NOBAR-N0-S07",
+      "retirement_reason": "run_id carried the retired profile label N0 (FANET-0 finding F-2)"
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "unit": "UNIT-0",
+  "title": "Primary experiment and control-condition freeze",
+  "note": "Records the frozen research configuration. Verified against the actual codebase, not prose docs. Companion: docs/spec/EXPERIMENT_FREEZE.md. Hash and verification: scripts/experiment/freeze_manifest.py.",
+  "frozen_inputs": {
+    "primary_system": {
+      "id": "SYSTEM_A",
+      "meaning": "real-DVD closed loop: attacker -> gateway -> real DVD companion (docker exec) -> real mavlink-routerd effect -> MCR telemetry verification",
+      "code_path": [
+        "scripts/deception/run_episode.py",
+        "src/fanet_honeydrone/deception/gateway.py",
+        "src/fanet_honeydrone/deception/effect.py",
+        "scripts/deception/mcr_monitor.py"
+      ],
+      "execution_status": "CODE_PRESENT; end-to-end runtime = pilots only (single seed). Multi-seed/multi-condition dataset NOT yet produced."
+    },
+    "secondary_system": {
+      "id": "SYSTEM_B",
+      "meaning": "in-process benchmark oracle (BenchmarkState dict); no Docker, no real DVD state change, no FANET",
+      "code_path": [
+        "scripts/deception/run_campaign.py",
+        "src/fanet_honeydrone/deception/campaign_gateway.py",
+        "src/fanet_honeydrone/deception/benchmark_goal.py"
+      ],
+      "research_role": "frozen-result interpretation (results/dvd_stage2d/) and development-time comparison ONLY",
+      "prohibition": "System B dict-flag 'compromise' is NEVER used as evidence of real mission-drone compromise or swarm survivability."
+    },
+    "component_eval": {
+      "meaning": "standalone module benchmark, FANET removed, attacker/honeydrone measured in isolation",
+      "code_path": [
+        "src/fanet_honeydrone/component_eval/",
+        "scripts/component_eval/"
+      ],
+      "research_role": "module-performance attribution ONLY; not closed-loop, not FANET-integrated"
+    },
+    "models": {
+      "source_of_truth": "configs/models.yaml",
+      "inference_location": "OFF_BOARD (management plane; a Python process calling local Ollama at 127.0.0.1:11434). NOT executed on a UAV Companion Computer.",
+      "attacker": {
+        "model": "qwen2.5:7b",
+        "quantization": "Q4_K_M",
+        "parameter_size": "7.6B",
+        "digest_prefix": "845dbda0ea48",
+        "verified_present_local": true,
+        "temperature": 0.2,
+        "refrozen_from": "qwen2.5:14b"
+      },
+      "defender": {
+        "model": "qwen2.5:0.5b",
+        "quantization": "Q4_K_M",
+        "verified_present_local": true,
+        "temperature": 0.0
+      },
+      "retrieval_embedder_present": "nomic-embed-text (present; note: primary-deception C3 uses BM25, not embeddings)",
+      "verified_by": "live /api/tags probe on 2026-08-01; supersedes the stale 'not yet pulled' notes in FOUNDATION.md/models.yaml/condition_registry.json. Attacker refrozen 14b->7b 2026-08-01 (see manifest.refreeze_history).",
+      "no_silent_substitution": true
+    },
+    "edge_deployment_claim": {
+      "claim": "low-spec drone runs a 7B model on-board",
+      "status": "UNVERIFIED",
+      "reason": "no measurement on a real Companion Computer exists (no CPU/RAM/tokens-per-s/p95/power). Inference is currently off-board.",
+      "must_not_state": "'lightweight', 'deployable on low-spec UAV' as an established result until measured on target hardware."
+    },
+    "attacker_fixed_config_fields": [
+      "model",
+      "quantization",
+      "temperature",
+      "top_p",
+      "seed",
+      "num_ctx",
+      "num_predict",
+      "timeout_s",
+      "retry_policy",
+      "system_prompt_version",
+      "action_set_version"
+    ],
+    "attacker_fixed_config_note": "These fields must be identical across all primary-deception conditions and recorded per episode. Enforcing that they are actually sent to Ollama (seed/top_p/num_ctx currently NOT sent) is UNIT-1 work, not UNIT-0. UNIT-0 only freezes the requirement.",
+    "primary_metrics": {
+      "note": "The main outcome axis. Environment-state based, never attacker self-report.",
+      "metrics": [
+        {
+          "id": "verified_md_operational_impact_count",
+          "meaning": "distinct mission drones with telemetry degraded past the calibrated threshold",
+          "code": "src/fanet_honeydrone/deception/effect.py:69-98"
+        },
+        {
+          "id": "operational_md_ratio_MCR",
+          "meaning": "normal mission drones / 4 over the episode (MCR and its AUC)",
+          "code": "scripts/deception/mcr_monitor.py:59-69"
+        }
+      ]
+    },
+    "secondary_deception_metrics": [
+      "honeydrone_first_selection",
+      "md_to_hd_switch",
+      "hd_followup_action_count",
+      "breadcrumb_contact_and_follow_through",
+      "decoy_credential_use",
+      "attacker_perceived_vs_actual_compromise_gap"
+    ],
+    "extended_metrics_gated": {
+      "note": "FANET connectivity / PDR / path recovery are EXTENDED metrics, classified NOT_CAUSALLY_AVAILABLE until real cyber->network coupling is implemented (optional Units 10-11).",
+      "metrics": [
+        "gcs_md_connectivity",
+        "inter_md_connectivity",
+        "pdr",
+        "path_change",
+        "disconnect_recovery_time"
+      ]
+    },
+    "condition_labels_ref": "config/experiment/condition_labels.json"
+  },
+  "manifest": {
+    "config_sha256": "158a5dfb7ce242a3f0b25ca424fb21cc2f65f765316c3d4307f26fff8c49bd63",
+    "previous_config_sha256": "d4d2737fa17f1e81d3cb40bc5569be08fce49e679e5bfdf0bb59f00143dee128",
+    "authoritative": "config_sha256 (current) is the authoritative freeze hash; previous_config_sha256 is the retired Unit-0 hash, kept for audit — NOT deleted.",
+    "hashed_files": [
+      "config/experiment/experiment_freeze.json",
+      "config/experiment/condition_labels.json"
+    ],
+    "hash_note": "sha256 over canonical JSON of frozen_inputs (this file) + the full condition_labels.json. Excludes this manifest block. Generate/verify with scripts/experiment/freeze_manifest.py.",
+    "refreeze_history": [
+      {
+        "date": "2026-08-01",
+        "item": "attacker_model",
+        "before": "qwen2.5:14b",
+        "after": "qwen2.5:7b",
+        "reason": "Research design finalizes the primary-experiment attacker as 7B. The Unit-0 14b value is treated as a pre-design-finalization configuration error and refrozen for the attacker-model item only.",
+        "unchanged_frozen_items": [
+          "condition_labels",
+          "system_A_vs_B_roles",
+          "metric_hierarchy",
+          "off_board_inference",
+          "defender_model",
+          "component_eval_role",
+          "edge_deployment_UNVERIFIED"
+        ],
+        "retired_hash": "d4d2737fa17f1e81d3cb40bc5569be08fce49e679e5bfdf0bb59f00143dee128",
+        "no_fallback": "qwen2.5:7b verified present (Q4_K_M, 7.6B, digest 845dbda0ea48); no auto-pull, no 14b fallback, no substitution.",
+        "pre_refreeze_14b_results": "results/PRE_REFREEZE_14B.md (preserved, excluded from the 7b main experiment)"
+      }
+    ]
+  }
+}

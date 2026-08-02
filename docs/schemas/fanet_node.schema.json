@@ -2,33 +2,90 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://honeydrone/schemas/fanet_node.schema.json",
   "title": "FANET Node",
-  "description": "N0 design-time definition of one logical FANET radio node (a graph vertex). Pod-internal DVD components (FC, serial bridge, pod-local MAVProxy control harness, simulator) are NOT FANET nodes. The FANET-facing component of each UAV is its Companion/FANET adapter.",
+  "description": "Design-time definition of one logical FANET radio node (a graph vertex). NETWORK ATTRIBUTES ONLY. Pod-internal DVD components (FC, serial bridge, pod-local MAVProxy control harness, simulator) are NOT FANET nodes; the FANET-facing component of each UAV is its Companion/FANET adapter. Experiment-role and ground-truth fields are DELIBERATELY ABSENT from this schema; they live in the evaluator-only manifest docs/schemas/deception_evaluator_role.schema.json and must never be reachable from the OMNeT application, the mission-agent, the attacker, attacker-visible logs, or a normal Companion response. See docs/audit/FANET_STAGE0_REMEDIATION.md section F-3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "node_id", "node_role", "ground_truth_role", "fanet_ip", "mavlink_sysid",
-    "forwarding_enabled", "mobility_profile", "radio_profile", "initial_position",
-    "mission_critical", "decoy_capable"
+    "node_id",
+    "fanet_ip",
+    "forwarding_enabled",
+    "mobility_profile",
+    "radio_profile",
+    "routing_profile",
+    "initial_position",
+    "traffic_role"
   ],
   "properties": {
-    "node_id": {"type": "string", "enum": ["GCS", "MD1", "MD2", "MD3", "MD4", "HD1", "ATT"]},
-    "node_role": {"type": "string", "enum": ["ground_control", "mission_uav", "honeydrone_uav", "attacker"],
-                  "description": "Attacker-facing/operational role class."},
-    "ground_truth_role": {"type": "string", "enum": ["gcs", "mission_drone", "honeydrone", "attacker"],
-                          "description": "Researcher-side ground truth; the verifier knows this, the attacker must not be told it."},
-    "fanet_ip": {"type": "string", "description": "Future FANET logical address (10.20.0.x); NOT the A3 control-plane 10.31.x address."},
-    "mavlink_sysid": {"type": ["integer", "null"], "minimum": 1, "maximum": 255,
-                      "description": "Ground-truth MAVLink SYSID for UAV/GCS nodes; null for the attacker (not a MAVLink vehicle)."},
-    "forwarding_enabled": {"type": "boolean", "description": "Whether this node may act as a multi-hop relay for other nodes' traffic."},
-    "mobility_profile": {"type": "string", "description": "Reference to a mobility phase/profile (M0..M4)."},
-    "radio_profile": {"type": "string", "description": "Reference to a radio/PHY profile placeholder (values TBD_MEASURED/TBD_PILOT until parameterized)."},
-    "initial_position": {
-      "type": "object", "additionalProperties": false,
-      "required": ["x", "y", "z"],
-      "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "z": {"type": "number"}}
+    "node_id": {
+      "type": "string",
+      "enum": [
+        "GCS",
+        "MD1",
+        "MD2",
+        "MD3",
+        "MD4",
+        "HD1",
+        "ATT"
+      ],
+      "description": "Opaque vertex identifier. The MD*/HD1 spelling is historical repository naming and carries NO experiment role in this schema."
     },
-    "mission_critical": {"type": "boolean"},
-    "decoy_capable": {"type": "boolean",
-                      "description": "Future capability metadata only. HD1 is decoy_capable=true but active deception is NOT implemented in N0; HD1 behaves identically to a Mission Drone in the network model."}
+    "fanet_ip": {
+      "type": "string",
+      "description": "FANET logical address (10.20.0.x). NOT the Docker control-plane 10.31.x address."
+    },
+    "mavlink_sysid": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 255,
+      "description": "MAVLink system id for nodes that are MAVLink vehicles; null otherwise. A transport identifier, not a role."
+    },
+    "forwarding_enabled": {
+      "type": "boolean",
+      "description": "Whether this node may act as a multi-hop relay for other nodes' traffic."
+    },
+    "mobility_profile": {
+      "type": "string",
+      "description": "Reference to a mobility profile. The N-series profiles are retired and MUST NOT be referenced here (docs/audit/N_SERIES_RETIRED.md)."
+    },
+    "radio_profile": {
+      "type": "string",
+      "description": "Reference to a radio/PHY profile. The current baseline is a deterministic validation radio (UnitDiskRadio + AckingMac), not a calibrated 802.11 model."
+    },
+    "routing_profile": {
+      "type": "string",
+      "description": "Reference to a routing profile (protocol plus its parameter set)."
+    },
+    "initial_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "traffic_role": {
+      "type": "string",
+      "enum": [
+        "traffic_source",
+        "traffic_sink",
+        "traffic_peer"
+      ],
+      "description": "Communication role only. Values naming an experiment role or ground truth are forbidden here and are deliberately not in this enum; such fields belong to the evaluator-only manifest."
+    }
   }
 }

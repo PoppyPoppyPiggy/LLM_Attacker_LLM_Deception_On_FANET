@@ -1,0 +1,209 @@
+{
+  "phase": "after",
+  "host_netns": null,
+  "processes": [
+    {
+      "pid": 540218,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node HD1 --role deception --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpoevctpsz.jsonl",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "/dev/null",
+        "1": "pipe:[94508872]",
+        "2": "pipe:[94508872]",
+        "3": "socket:[94509333]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmpoevctpsz.jsonl"
+      ],
+      "log_targets_exist": [
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    },
+    {
+      "pid": 607834,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD1 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpx_viry8l.jsonl",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "pipe:[95924119]",
+        "1": "pipe:[95924120]",
+        "2": "pipe:[95924120]",
+        "3": "socket:[95918899]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmpx_viry8l.jsonl"
+      ],
+      "log_targets_exist": [
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    },
+    {
+      "pid": 607835,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD2 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpih2s7uec.jsonl",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "pipe:[95924119]",
+        "1": "pipe:[95924122]",
+        "2": "pipe:[95924122]",
+        "3": "socket:[95925541]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmpih2s7uec.jsonl"
+      ],
+      "log_targets_exist": [
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    },
+    {
+      "pid": 607836,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD3 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmpz1kh0a8w.jsonl",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "pipe:[95924119]",
+        "1": "pipe:[95924124]",
+        "2": "pipe:[95924124]",
+        "3": "socket:[95933540]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmpz1kh0a8w.jsonl"
+      ],
+      "log_targets_exist": [
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    },
+    {
+      "pid": 607840,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node MD4 --role mission --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D0 --compromise-log /tmp/tmp8up0njc9.jsonl",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "pipe:[95924119]",
+        "1": "pipe:[95924126]",
+        "2": "pipe:[95924126]",
+        "3": "socket:[95930419]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmp8up0njc9.jsonl"
+      ],
+      "log_targets_exist": [
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    },
+    {
+      "pid": 607841,
+      "ppid": 874855,
+      "uid": 1000,
+      "cmdline": "/usr/bin/python3 /home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py --node HD1 --role deception --host 127.0.0.1 --port 0 --episode-seed a1b2c3d4e5f60718 --catalog-version N3.4B --condition D-LR --compromise-log /tmp/tmp_rcig0v0.jsonl --model qwen2.5:0.5b --attestation-log /tmp/tmpioggoabj.jsonl --defender-family restored",
+      "cwd": "/home/user/honeydrone",
+      "exe": "/usr/bin/python3.12",
+      "netns": "net:[4026531840]",
+      "fds": {
+        "0": "pipe:[95924119]",
+        "1": "pipe:[95924128]",
+        "2": "pipe:[95924128]",
+        "3": "socket:[95912166]"
+      },
+      "script_path": "/home/user/honeydrone/dvd/runtime/n3_4_cyber_service.py",
+      "script_exists_on_disk": false,
+      "in_this_repo": true,
+      "log_targets": [
+        "/tmp/tmp_rcig0v0.jsonl",
+        "/tmp/tmpioggoabj.jsonl"
+      ],
+      "log_targets_exist": [
+        false,
+        false
+      ],
+      "orphaned_ppid_is_init": false,
+      "same_netns_as_host_pid1": false,
+      "owned_by_repo_user": true,
+      "safe_to_terminate": true
+    }
+  ],
+  "termination": [
+    {
+      "pid": 540218,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    },
+    {
+      "pid": 607834,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    },
+    {
+      "pid": 607835,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    },
+    {
+      "pid": 607836,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    },
+    {
+      "pid": 607840,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    },
+    {
+      "pid": 607841,
+      "alive_after_sigterm": false,
+      "escalated_to_sigkill": false
+    }
+  ],
+  "termination_policy": "per-PID SIGTERM -> 6s grace -> re-check -> SIGKILL only that PID; no pkill -f"
+}

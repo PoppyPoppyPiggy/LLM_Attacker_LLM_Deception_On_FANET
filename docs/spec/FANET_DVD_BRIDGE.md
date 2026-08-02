@@ -1,4 +1,11 @@
-# FANET–DVD BRIDGE — feasibility & required components (2026-07-31)
+# FANET–DVD BRIDGE — ⟨PRE-BASELINE · 전제 은퇴⟩ (구 2026-07-31)
+
+> ⚠️ **전제 은퇴.** 이 문서의 목표("요청·응답이 실제로 FANET을 통과", 브리지 Option A/B, RT 스케줄러,
+> reachability-gate 논쟁)는 **네트워크 인과 배제(CLAUDE.md rule 6)로 전부 은퇴**했다. 현행: 공격자는
+> DVD companion과 **직접** 상호작용하고, **OMNeT++는 오프라인 FANET 분석**(환경 컨텍스트/§4)일 뿐
+> 공격·기만 루프에 결합하지 않는다. 정본: [`TERMINOLOGY.md`](TERMINOLOGY.md) **§H**.
+> **여전히 참고 유효:** §1(보존된 OMNeT/INET 프로젝트의 정적 사실 — `FanetT3Network`, AODV, 위치/사거리).
+> §3 브리지 아키텍처·§5 블로커·§6 결정 게이트는 **미채택(향후 확장)**이다. 아래 본문은 이력 보존용.
 
 > Goal: **Actual FANET-mediated service interaction** — a request and its
 > response actually traverse the OMNeT++/INET FANET; the DVD service runs only
@@ -37,9 +44,13 @@ running FANET, nor receive a FANET-delivered response.** The only historical
 coupling was the (now-discarded) trace reader that consumed offline output — i.e.
 category **C, reachability-gated**, which is exactly what we are moving away from.
 
-Also, in THIS environment OMNeT itself is **STATIC ONLY**: `opp_run`,
-`opp_makemake`, INET, and `OMNETPP_ROOT` are all absent, so the bridge cannot be
-built or tested here yet.
+CORRECTION (2026-07-31): OMNeT++ 6.0.3 and INET 4.5 **are installed and built**
+here (`/home/user/omnetpp-6.0.3`, `/home/user/inet4.5/src/libINET.so`); after
+`source /home/user/omnetpp-6.0.3/setenv`, `opp_run` runs the FANET project and
+`T3-M0-AODV` passes in Cmdenv (see `docs/audit/FANET_CLI_VALIDATION.md`). The
+earlier "STATIC ONLY / toolchain absent" note was wrong (setenv was not sourced).
+What remains unbuilt is only the **DVD↔OMNeT external-transport bridge** (INET
+emulation), not the toolchain.
 
 ## 3. Two viable bridge architectures (choose one — needs researcher decision)
 
@@ -78,8 +89,9 @@ timeout_reason` — mapped onto `NetworkDeliveryResult` + `ServiceResponse`.
 ## 5. Blockers (must clear before implementation)
 1. **No external interface / RT scheduler in the OMNeT project** — must be added
    (Option A or B). *Design decision required.*
-2. **OMNeT toolchain absent in this environment** (`opp_*`/INET/`OMNETPP_ROOT`) —
-   cannot build/run/emulate here; a host with OMNeT 6 + INET is required.
+2. ~~OMNeT toolchain absent~~ **CORRECTED**: OMNeT++ 6.0.3 + INET 4.5 are installed
+   and built here and run the FANET project (Cmdenv). No toolchain blocker; only the
+   emulation bridge (Option A/B) remains to be added.
 3. **DVD service surface**: the real DVD exposes SITL/MAVLink + web/companion
    HTTP, not the archived synthetic `status/read_artifact/access_protected_resource`
    endpoints. The action set must be re-grounded onto real DVD endpoints (or a

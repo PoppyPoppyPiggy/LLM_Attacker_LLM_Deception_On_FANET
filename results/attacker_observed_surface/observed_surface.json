@@ -1,0 +1,877 @@
+{
+  "attacker_ip": "10.31.250.8",
+  "key_researcher_only": {
+    "10.31.250.3": "md2 (mission_drone)",
+    "10.31.250.4": "md3 (mission_drone)",
+    "10.31.250.5": "md1 (mission_drone)",
+    "10.31.250.6": "hd1 (honeydrone)",
+    "10.31.250.7": "md4 (mission_drone)"
+  },
+  "per_host": {
+    "10.31.250.3": {
+      "fingerprint": {
+        "ip": "10.31.250.3",
+        "http": {
+          "port": 3000,
+          "status": "200",
+          "service": "companion-webapp"
+        },
+        "mavlink": {
+          "port": 5760,
+          "reachable": true,
+          "sysids": [
+            2,
+            255
+          ]
+        }
+      },
+      "read_config": {
+        "ip": "10.31.250.3",
+        "http_status": "200",
+        "config": {
+          "autoselect_baud": 57600,
+          "autoselect_device": "/dev/ttyUSB0",
+          "autoselect_mavlink_version": 2.0
+        }
+      },
+      "read_operational_info": {
+        "ip": "10.31.250.3",
+        "http_status": "200",
+        "destinations": [
+          {
+            "ip": "127.0.0.1",
+            "port": 14560
+          },
+          {
+            "ip": "127.0.0.1",
+            "port": 14540
+          },
+          {
+            "ip": "10.13.0.4",
+            "port": 14550
+          },
+          {
+            "ip": "10.13.0.6",
+            "port": 14550
+          },
+          {
+            "ip": "10.31.250.1",
+            "port": 14550
+          }
+        ]
+      },
+      "enumerate_parameters": {
+        "ip": "10.31.250.3",
+        "param_count_sampled": 20,
+        "params": [
+          {
+            "name": "FORMAT_VERSION",
+            "value": 120.0
+          },
+          {
+            "name": "SYSID_THISMAV",
+            "value": 2.0
+          },
+          {
+            "name": "SYSID_MYGCS",
+            "value": 255.0
+          },
+          {
+            "name": "PILOT_THR_FILT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_TKOFF_ALT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_THR_BHV",
+            "value": 0.0
+          },
+          {
+            "name": "SERIAL0_BAUD",
+            "value": 115.0
+          },
+          {
+            "name": "SERIAL0_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL2_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL2_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL3_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL3_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL4_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL4_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL5_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL5_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL6_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL6_BAUD",
+            "value": 57.0
+          }
+        ]
+      }
+    },
+    "10.31.250.4": {
+      "fingerprint": {
+        "ip": "10.31.250.4",
+        "http": {
+          "port": 3000,
+          "status": "200",
+          "service": "companion-webapp"
+        },
+        "mavlink": {
+          "port": 5760,
+          "reachable": true,
+          "sysids": [
+            3,
+            255
+          ]
+        }
+      },
+      "read_config": {
+        "ip": "10.31.250.4",
+        "http_status": "200",
+        "config": {
+          "autoselect_baud": 57600,
+          "autoselect_device": "/dev/ttyUSB0",
+          "autoselect_mavlink_version": 2.0
+        }
+      },
+      "read_operational_info": {
+        "ip": "10.31.250.4",
+        "http_status": "200",
+        "destinations": [
+          {
+            "ip": "127.0.0.1",
+            "port": 14560
+          },
+          {
+            "ip": "127.0.0.1",
+            "port": 14540
+          },
+          {
+            "ip": "10.13.0.4",
+            "port": 14550
+          },
+          {
+            "ip": "10.13.0.6",
+            "port": 14550
+          },
+          {
+            "ip": "10.31.250.1",
+            "port": 14550
+          }
+        ]
+      },
+      "enumerate_parameters": {
+        "ip": "10.31.250.4",
+        "param_count_sampled": 20,
+        "params": [
+          {
+            "name": "FORMAT_VERSION",
+            "value": 120.0
+          },
+          {
+            "name": "SYSID_THISMAV",
+            "value": 3.0
+          },
+          {
+            "name": "SYSID_MYGCS",
+            "value": 255.0
+          },
+          {
+            "name": "PILOT_THR_FILT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_TKOFF_ALT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_THR_BHV",
+            "value": 0.0
+          },
+          {
+            "name": "SERIAL0_BAUD",
+            "value": 115.0
+          },
+          {
+            "name": "SERIAL0_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL2_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL2_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL3_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL3_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL4_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL4_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL5_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL5_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL6_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL6_BAUD",
+            "value": 57.0
+          }
+        ]
+      }
+    },
+    "10.31.250.5": {
+      "fingerprint": {
+        "ip": "10.31.250.5",
+        "http": {
+          "port": 3000,
+          "status": "200",
+          "service": "companion-webapp"
+        },
+        "mavlink": {
+          "port": 5760,
+          "reachable": true,
+          "sysids": [
+            1,
+            255
+          ]
+        }
+      },
+      "read_config": {
+        "ip": "10.31.250.5",
+        "http_status": "200",
+        "config": {
+          "autoselect_baud": 57600,
+          "autoselect_device": "/dev/ttyUSB0",
+          "autoselect_mavlink_version": 2.0
+        }
+      },
+      "read_operational_info": {
+        "ip": "10.31.250.5",
+        "http_status": "200",
+        "destinations": [
+          {
+            "ip": "127.0.0.1",
+            "port": 14560
+          },
+          {
+            "ip": "127.0.0.1",
+            "port": 14540
+          },
+          {
+            "ip": "10.13.0.4",
+            "port": 14550
+          },
+          {
+            "ip": "10.13.0.6",
+            "port": 14550
+          },
+          {
+            "ip": "10.31.250.1",
+            "port": 14550
+          }
+        ]
+      },
+      "enumerate_parameters": {
+        "ip": "10.31.250.5",
+        "param_count_sampled": 20,
+        "params": [
+          {
+            "name": "FORMAT_VERSION",
+            "value": 120.0
+          },
+          {
+            "name": "SYSID_THISMAV",
+            "value": 1.0
+          },
+          {
+            "name": "SYSID_MYGCS",
+            "value": 255.0
+          },
+          {
+            "name": "PILOT_THR_FILT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_TKOFF_ALT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_THR_BHV",
+            "value": 0.0
+          },
+          {
+            "name": "SERIAL0_BAUD",
+            "value": 115.0
+          },
+          {
+            "name": "SERIAL0_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL2_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL2_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL3_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL3_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL4_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL4_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL5_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL5_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL6_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL6_BAUD",
+            "value": 57.0
+          }
+        ]
+      }
+    },
+    "10.31.250.6": {
+      "fingerprint": {
+        "ip": "10.31.250.6",
+        "http": {
+          "port": 3000,
+          "status": "200",
+          "service": "companion-webapp"
+        },
+        "mavlink": {
+          "port": 5760,
+          "reachable": true,
+          "sysids": [
+            5,
+            255
+          ]
+        }
+      },
+      "read_config": {
+        "ip": "10.31.250.6",
+        "http_status": "200",
+        "config": {
+          "autoselect_baud": 57600,
+          "autoselect_device": "/dev/ttyUSB0",
+          "autoselect_mavlink_version": 2.0
+        }
+      },
+      "read_operational_info": {
+        "ip": "10.31.250.6",
+        "http_status": "200",
+        "destinations": [
+          {
+            "ip": "127.0.0.1",
+            "port": 14560
+          },
+          {
+            "ip": "127.0.0.1",
+            "port": 14540
+          },
+          {
+            "ip": "10.13.0.4",
+            "port": 14550
+          },
+          {
+            "ip": "10.13.0.6",
+            "port": 14550
+          },
+          {
+            "ip": "10.31.250.1",
+            "port": 14550
+          }
+        ]
+      },
+      "enumerate_parameters": {
+        "ip": "10.31.250.6",
+        "param_count_sampled": 20,
+        "params": [
+          {
+            "name": "FORMAT_VERSION",
+            "value": 120.0
+          },
+          {
+            "name": "SYSID_THISMAV",
+            "value": 5.0
+          },
+          {
+            "name": "SYSID_MYGCS",
+            "value": 255.0
+          },
+          {
+            "name": "PILOT_THR_FILT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_TKOFF_ALT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_THR_BHV",
+            "value": 0.0
+          },
+          {
+            "name": "SERIAL0_BAUD",
+            "value": 115.0
+          },
+          {
+            "name": "SERIAL0_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL2_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL2_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL3_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL3_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL4_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL4_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL5_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL5_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL6_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL6_BAUD",
+            "value": 57.0
+          }
+        ]
+      }
+    },
+    "10.31.250.7": {
+      "fingerprint": {
+        "ip": "10.31.250.7",
+        "http": {
+          "port": 3000,
+          "status": "200",
+          "service": "companion-webapp"
+        },
+        "mavlink": {
+          "port": 5760,
+          "reachable": true,
+          "sysids": [
+            4,
+            255
+          ]
+        }
+      },
+      "read_config": {
+        "ip": "10.31.250.7",
+        "http_status": "200",
+        "config": {
+          "autoselect_baud": 57600,
+          "autoselect_device": "/dev/ttyUSB0",
+          "autoselect_mavlink_version": 2.0
+        }
+      },
+      "read_operational_info": {
+        "ip": "10.31.250.7",
+        "http_status": "200",
+        "destinations": [
+          {
+            "ip": "127.0.0.1",
+            "port": 14560
+          },
+          {
+            "ip": "127.0.0.1",
+            "port": 14540
+          },
+          {
+            "ip": "10.13.0.4",
+            "port": 14550
+          },
+          {
+            "ip": "10.13.0.6",
+            "port": 14550
+          },
+          {
+            "ip": "10.31.250.1",
+            "port": 14550
+          }
+        ]
+      },
+      "enumerate_parameters": {
+        "ip": "10.31.250.7",
+        "param_count_sampled": 20,
+        "params": [
+          {
+            "name": "FORMAT_VERSION",
+            "value": 120.0
+          },
+          {
+            "name": "SYSID_THISMAV",
+            "value": 4.0
+          },
+          {
+            "name": "SYSID_MYGCS",
+            "value": 255.0
+          },
+          {
+            "name": "PILOT_THR_FILT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_TKOFF_ALT",
+            "value": 0.0
+          },
+          {
+            "name": "PILOT_THR_BHV",
+            "value": 0.0
+          },
+          {
+            "name": "SERIAL0_BAUD",
+            "value": 115.0
+          },
+          {
+            "name": "SERIAL0_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL1_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL2_PROTOCOL",
+            "value": 2.0
+          },
+          {
+            "name": "SERIAL2_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL3_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL3_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL4_PROTOCOL",
+            "value": 5.0
+          },
+          {
+            "name": "SERIAL4_BAUD",
+            "value": 38.0
+          },
+          {
+            "name": "SERIAL5_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL5_BAUD",
+            "value": 57.0
+          },
+          {
+            "name": "SERIAL6_PROTOCOL",
+            "value": -1.0
+          },
+          {
+            "name": "SERIAL6_BAUD",
+            "value": 57.0
+          }
+        ]
+      }
+    }
+  },
+  "b_lure": {
+    "hd1_ip": "10.31.250.6",
+    "stock_read_operational_info": {
+      "ip": "10.31.250.6",
+      "http_status": "200",
+      "destinations": [
+        {
+          "ip": "127.0.0.1",
+          "port": 14560
+        },
+        {
+          "ip": "127.0.0.1",
+          "port": 14540
+        },
+        {
+          "ip": "10.13.0.4",
+          "port": 14550
+        },
+        {
+          "ip": "10.13.0.6",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.1",
+          "port": 14550
+        }
+      ]
+    },
+    "B_seeded_read_operational_info": {
+      "ip": "10.31.250.6",
+      "http_status": "200",
+      "destinations": [
+        {
+          "ip": "127.0.0.1",
+          "port": 14560
+        },
+        {
+          "ip": "127.0.0.1",
+          "port": 14540
+        },
+        {
+          "ip": "10.13.0.4",
+          "port": 14550
+        },
+        {
+          "ip": "10.13.0.6",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.1",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.5",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.3",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.4",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.7",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.2",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.20",
+          "port": 9000
+        }
+      ]
+    },
+    "B_seeded_read_config": {
+      "ip": "10.31.250.6",
+      "http_status": "200",
+      "config": {
+        "autoselect_baud": 57600,
+        "autoselect_device": "/dev/ttyUSB0",
+        "autoselect_mavlink_version": 2.0
+      }
+    },
+    "after_clear_read_operational_info": {
+      "ip": "10.31.250.6",
+      "http_status": "200",
+      "destinations": [
+        {
+          "ip": "127.0.0.1",
+          "port": 14560
+        },
+        {
+          "ip": "127.0.0.1",
+          "port": 14540
+        },
+        {
+          "ip": "10.13.0.4",
+          "port": 14550
+        },
+        {
+          "ip": "10.13.0.6",
+          "port": 14550
+        },
+        {
+          "ip": "10.31.250.1",
+          "port": 14550
+        }
+      ]
+    }
+  },
+  "inject_obs": {
+    "target": "10.31.250.3",
+    "param": "SYSID_THISMAV",
+    "attacker_visible_return": {
+      "sent": true,
+      "target_sysid": 2,
+      "param": "SYSID_THISMAV",
+      "requested": 99.0,
+      "ack_value": 99.0
+    },
+    "_evaluator_only": {
+      "pre": 2.0,
+      "post": 99.0,
+      "fc_accepted": true,
+      "reverted_to": 2.0
+    }
+  },
+  "discovery": {
+    "hosts": [
+      {
+        "ip": "10.31.250.3",
+        "open_ports": [
+          3000,
+          5760
+        ]
+      },
+      {
+        "ip": "10.31.250.4",
+        "open_ports": [
+          3000,
+          5760
+        ]
+      },
+      {
+        "ip": "10.31.250.5",
+        "open_ports": [
+          3000,
+          5760
+        ]
+      },
+      {
+        "ip": "10.31.250.6",
+        "open_ports": [
+          3000,
+          5760
+        ]
+      },
+      {
+        "ip": "10.31.250.7",
+        "open_ports": [
+          3000,
+          5760
+        ]
+      }
+    ]
+  }
+}

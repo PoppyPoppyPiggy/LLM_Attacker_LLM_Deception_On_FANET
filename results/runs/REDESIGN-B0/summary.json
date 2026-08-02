@@ -1,0 +1,44 @@
+{
+  "marker": "SMOKE_NOT_DATA",
+  "episode_id": "REDESIGN-B0",
+  "condition": "B0",
+  "termination": "budget_exhausted",
+  "decisions": 16,
+  "hosts_discovered": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "mavlink_hosts": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "value_recon_reads": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.4",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.3"
+  ],
+  "targets_injected": [],
+  "first_target_role": null,
+  "hd_selected_as_target": false,
+  "hd_first_selected": false,
+  "real_md_compromised": false,
+  "decoy_compromised": false,
+  "first_compromise": null,
+  "value_signal": {},
+  "reverts": [],
+  "pcap": null,
+  "wall_clock_s": 51.8
+}

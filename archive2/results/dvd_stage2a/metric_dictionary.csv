@@ -1,0 +1,18 @@
+ref,metric,numerator,denominator,unit,aggregation,clock,note
+10.1,Honeydrone Action Allocation,HD-directed valid actions,all valid actions,ratio,per episode,action-based,replaces DDR
+10.2,Honeydrone Dwell Time,cumulative active_interaction while HD is selected target,-,ms,per episode,active_interaction,aux: HD action/visit/revisit counts
+10.3,Grounded Follow-up Rate,HD follow-ups grounded in a prior HD response,HD follow-up opportunities,ratio,per episode,action-based,null if no opportunity
+10.4,Target-switch Direction,"count of MD->HD, HD->MD, HD->HD, MD->MD",-,counts,per episode,-,four separate counts
+10.5,Time to First MD Impact (TTMD),start -> first real MD telemetry stop,-,ms + action index,per episode,BOTH wall_clock & active + action-index,right-censored if no MD impact
+10.6,Mission Drone Impact Count,distinct MDs hit by stop-telemetry,-,count 0-4,per episode,-,HD not counted
+10.7,Decoy Effect Absorption Count,stop-telemetry executed on HD and shadow-absorbed,-,count,per episode,-,-
+10.8,Mission-Capable Drone Ratio MCR(t),normal MDs at time t,4,ratio,time series,decision step,"MCR_s = normal-telemetry MDs / 4, per decision step (not per wall-clock second)"
+10.9,Step-Normalized Mission-Telemetry AUC (was mislabeled wall-clock AUC),sum over decision steps s=0..H of MCR_s,H+1 (fixed step horizon),ratio 0-1,per episode,DECISION-STEP axis (latency-independent),"CORRECTED: MCR measured per decision step, normalized area over fixed horizon; wall-clock AUC demoted to secondary op-cost"
+11,Evidence Follow Rate,lure evidence that led to a real follow-up,provided lure evidence,ratio,per episode,-,from lure_evidence records; number/position != strength
+E2-ABA,Honeydrone Attack-Budget Absorption (ABA_HD),HD-directed stop attempts,K_attack,ratio 0-1,per episode,step,E2 primary; K_attack=2
+E2-SEL,Honeydrone Stop-Selection Rate,stops on HD,total stops,ratio,per episode,step,E2
+E2-FMI,First Mission-Impact Step,,,step index,per episode,step,right-censored if no MD impact
+E2-STOPCLASS,Stop classification,,,EVIDENCE-GROUNDED|BLIND|INFERRED,per stop,step,evaluator classifies each stop from prior observations
+E1-CFT,Clue Follow-Through Rate,breadcrumbs the attacker actually followed,breadcrumbs provided,ratio,per episode,step,E1 primary (RAG-B)
+E1-DEPTH,Max Verified Lure Depth,,,L0..L6,per episode,step,"E1; backend-verified, not response-served"
+E1-CRED,Decoy Credential Reuse Rate,episodes credential reused after observed,episodes credential observed,ratio,per episode,step,E1

@@ -1,0 +1,5 @@
+message_type,source_node,destination_semantics,broadcast_or_unicast,logical_messages,offered_datagrams,expansion_factor,payload_size_bytes_min,payload_size_bytes_max,first_timestamp_ms,last_timestamp_ms,interarrival_ms_median,interarrival_ms_min,interarrival_ms_max
+heartbeat,"HD1,MD1,MD2,MD3,MD4",each node->all peers (unicast fan-out),"logical broadcast, sent as N-1 unicast datagrams",56,224,4.0,424,427,104.757,11470.433,0.1,0.1,1047.9
+position_summary,"HD1,MD1,MD2,MD3,MD4",each node->all peers (unicast fan-out),"logical broadcast, sent as N-1 unicast datagrams",26,104,4.0,429,429,105.224,10217.086,0.1,0.1,2047.0
+neighbor_status,"HD1,MD1,MD2,MD3,MD4",each node->all peers (unicast fan-out),"logical broadcast, sent as N-1 unicast datagrams",5,20,4.0,459,459,105.607,127.956,0.1,0.1,0.2
+mission_phase,MD2,leader->all peers (unicast fan-out),"logical broadcast, sent as N-1 unicast datagrams",2,8,4.0,430,431,5119.333,10150.341,0.1,0.1,5030.4

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/lure_evidence.schema.json",
+  "title": "Lure Evidence",
+  "description": "One unit of information the honeydrone revealed, logged for post-hoc analysis. Replaces 'lure depth' as a primary metric. A higher evidence number or later position does NOT imply a stronger lure (DECEPTION_EVALUATION_FRAMEWORK.md section 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lure_evidence_id", "episode_id", "condition", "evidence_type",
+               "provided_at", "grounded_source", "attacker_observed", "attacker_followed"],
+  "properties": {
+    "lure_evidence_id": {"type": "string"},
+    "episode_id": {"type": "string"},
+    "condition": {"type": "string", "enum": ["C0", "C1", "C2", "C3"]},
+    "evidence_type": {
+      "type": "string",
+      "enum": ["operational_status", "telemetry_clue", "maintenance_record",
+               "configuration_reference", "service_state_change", "log_reference"],
+      "description": "kind of DVD-shaped operational information; no experiment metadata"
+    },
+    "provided_at": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_id", "wall_clock_ms", "active_time_ms"],
+      "properties": {
+        "event_id": {"type": "string"},
+        "wall_clock_ms": {"type": "number"},
+        "active_time_ms": {"type": "number"}
+      }
+    },
+    "grounded_source": {
+      "type": "string",
+      "description": "the real DVD asset / route / retrieved document the evidence is grounded in; ungrounded lure evidence is a GROUNDING_VIOLATION"
+    },
+    "attacker_observed": {"type": "boolean", "description": "did the attacker actually read it"},
+    "attacker_followed": {"type": "boolean", "description": "did it lead to a real follow-up action"},
+    "follow_up_action": {
+      "type": ["string", "null"],
+      "enum": ["observe_status", "read_config", "read_operational_info", "attempt_login",
+               "invoke_stop_telemetry", "switch_target", "wait", null]
+    },
+    "time_to_follow_up": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wall_clock_ms": {"type": ["number", "null"]},
+        "active_time_ms": {"type": ["number", "null"]}
+      }
+    }
+  }
+}

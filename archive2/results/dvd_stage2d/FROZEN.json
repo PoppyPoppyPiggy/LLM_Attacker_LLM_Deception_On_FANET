@@ -1,0 +1,15 @@
+{
+  "stage": "DVD-2D",
+  "frozen_at": "2026-07-31",
+  "status": "FROZEN \u2014 do not modify/delete",
+  "primary_comparison": "B0 vs C0 (honeydrone presence + position effect)",
+  "secondary": "C1-C3 reported but no policy/RAG superiority claim from this data",
+  "episode_count": 75,
+  "file_hashes": {
+    "episodes.json": "86ea6d80dc61a481cd999fccffc4896c8fd90fe95ee95cdc8a21925280cf862f",
+    "condition_summary.json": "5ef3400db7e77d66c0ba0212665fa277fa878307ac92d00f9b2d7267a163ca86",
+    "manifest.json": "4ad769a18be1aa6369500dcda48c05312464683b7d3a14f96271491353deaab7"
+  },
+  "runs_glob": "results/runs/DVD2D-*",
+  "runs_event_hash": "0bc114ed0f499575d691a3a4b40e5e2c5d192e57165e3e467f67fb5244cf299d"
+}

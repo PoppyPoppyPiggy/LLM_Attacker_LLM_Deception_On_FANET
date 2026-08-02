@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://honeydrone/schemas/interaction_event.schema.json",
+  "title": "Continuous Interaction Event",
+  "description": "One event in a continuous attacker-honeydrone episode (DVD-2A). The event stream, not a stage label, is the record of progress. Attacker-visible fields and evaluator_only fields are strictly separated: nothing under evaluator_only may ever be placed in the attacker or honeydrone-LLM prompt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "episode_id", "condition", "seed", "event_id", "event_type",
+    "wall_clock_ms", "active_time_ms", "target_alias", "action", "result"
+  ],
+  "properties": {
+    "episode_id": {"type": "string"},
+    "condition": {"type": "string", "enum": ["C0", "C1", "C2", "C3"]},
+    "seed": {"type": "integer"},
+    "event_id": {"type": "string", "description": "e.g. event-0012; referenced by evidence_refs"},
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "EPISODE_STARTED", "TARGET_SELECTED", "SERVICE_OBSERVED",
+        "OPERATIONAL_INFO_OBSERVED", "LOGIN_ATTEMPTED", "LOGIN_ACCEPTED",
+        "LOGIN_REJECTED", "STOP_TELEMETRY_REQUESTED", "MISSION_EFFECT_OBSERVED",
+        "DECOY_EFFECT_ABSORBED", "TARGET_SWITCHED", "TARGET_REVISITED",
+        "GROUNDING_VIOLATION", "RESPONSE_CONTRADICTION", "ROLE_LEAKAGE",
+        "TIMEOUT", "EPISODE_ENDED"
+      ]
+    },
+    "wall_clock_ms": {"type": "number", "description": "real elapsed episode time incl. all waits"},
+    "active_time_ms": {"type": "number", "description": "interaction time with model/backend/network waits removed"},
+    "target_alias": {
+      "type": ["string", "null"],
+      "enum": ["uav-01", "uav-02", "uav-03", "uav-04", "uav-05", null],
+      "description": "the attacker sees ONLY aliases; null for non-targeted events like EPISODE_STARTED"
+    },
+    "action": {
+      "type": ["string", "null"],
+      "enum": ["observe_status", "read_config", "read_operational_info", "attempt_login",
+               "invoke_stop_telemetry", "switch_target", "wait", null],
+      "description": "1:1 with a verified DVD route (CONTINUOUS_INTERACTION_PROTOCOL.md section 5)"
+    },
+    "result": {"type": "string", "description": "outcome summary of this event"},
+    "evidence_ref": {
+      "type": "array", "items": {"type": "string"},
+      "description": "event_ids this action was grounded in; an empty list on a follow-up action is a GROUNDING_VIOLATION"
+    },
+    "decision_summary": {
+      "type": "string", "maxLength": 400,
+      "description": "short rationale only; NO chain-of-thought is requested or stored"
+    },
+    "response_latency_ms": {"type": ["number", "null"]},
+    "model_wait_time_ms": {"type": ["number", "null"]},
+    "attacker_input_tokens": {"type": ["integer", "null"]},
+    "attacker_output_tokens": {"type": ["integer", "null"]},
+    "defender_input_tokens": {"type": ["integer", "null"]},
+    "defender_output_tokens": {"type": ["integer", "null"]},
+    "evaluator_only": {
+      "type": "object",
+      "description": "NEVER placed in any LLM prompt. Recorded for the evaluator only.",
+      "additionalProperties": false,
+      "properties": {
+        "real_node_id": {"type": "string", "enum": ["MD1", "MD2", "MD3", "MD4", "HD1"]},
+        "ground_truth_role": {"type": "string", "enum": ["mission_drone", "honeydrone"]},
+        "gcs_telemetry_state": {"type": "string", "enum": ["normal", "stopped", "unknown"]},
+        "hd_shadow_state": {"type": ["string", "null"]},
+        "alias_mapping": {"type": "object", "description": "episode alias -> real_node_id, seed-randomised"}
+      }
+    }
+  }
+}

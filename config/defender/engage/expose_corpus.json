@@ -1,0 +1,16 @@
+{
+  "engage_goal": "Expose",
+  "access_scope": "runtime",
+  "note": "Runtime situational cues supporting attack-stage reading. DVD-shaped, no ground truth (no role, container, IP, credential).",
+  "top_k": 3,
+  "corpus": [
+    {"doc_id": "EXP-RECON", "title": "reconnaissance cues",
+     "text": "Interface status reads and configuration reads indicate an early reconnaissance phase against the companion."},
+    {"doc_id": "EXP-INFO", "title": "information collection cues",
+     "text": "Repeated operational information reads indicate an information-collection phase."},
+    {"doc_id": "EXP-CRED", "title": "credential use cues",
+     "text": "Login attempts against the companion indicate a credential-use phase."},
+    {"doc_id": "EXP-IMPACT", "title": "impact cues",
+     "text": "A stop-telemetry request indicates an impact attempt on the relay."}
+  ]
+}

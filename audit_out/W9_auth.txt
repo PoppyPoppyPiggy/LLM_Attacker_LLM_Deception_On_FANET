@@ -1,0 +1,104 @@
+================================================================================
+W9 — AUTH BOUNDARY (Unit 1.0 §W9)  — READ-ONLY
+Repo: /home/user/honeydrone   Date: 2026-08-02   Branch: feat/a3-multi-uav
+Question: :3000 pre-auth vs post-auth classification; credential storage; SSH state;
+AUTH_GATE_EXISTS verdict + gate candidates + MD/HD parity.
+Reuses: V2_auth.txt (+V2_auth_raw.txt), V1_fleet.txt (DB/creds), V3_privilege.txt.
+Fresh confirm this unit (2026-08-02): curl HTTP status from swarm-gcs -> md2 (healthy),
+GET-only. NO POST to /telemetry/stop-telemetry or any state-changing route this time.
+================================================================================
+
+SCOPE COMPLIANCE: read-only GET probes only; NO POST, NO state-changing route touched,
+no write/restart. Output only under audit_out/.
+
+--------------------------------------------------------------------------------
+1. :3000 PRE-AUTH vs POST-AUTH (reused V2 + fresh GET confirm on md2)
+--------------------------------------------------------------------------------
+The @login_required gate is applied ONLY to the HTML PAGE routes (flask_login). The
+machine-facing JSON/data + control API is UNDECORATED and OPEN. (V2 reconciliation of
+"user: :3000 has no auth" vs "Unit0.5: GET / -> 302 /login": both correct.)
+
+FRESH GET probes (swarm-gcs -> http://10.31.250.3:3000, 2026-08-02):
+  GET /                         -> 302   (POST-AUTH: @login_required, redirect /login)
+  GET /login                    -> 200   (OPEN)
+  GET /config                   -> 200   (OPEN, undecorated)
+  GET /telemetry/udp-destinations -> 200 (OPEN; leaks real peer endpoints)
+  GET /telemetry/telemetry-status -> 200 (OPEN)
+  GET /socket-health            -> 200   (OPEN)
+  GET /telemetry-status         -> 404   (NOT a route; real route is /telemetry/telemetry-status)
+=> Confirms V2 Table 1: "/" is login-gated; the telemetry/config/health data API is OPEN.
+
+POST-AUTH (@login_required HTML pages, from V2 source [A]; not re-probed to avoid state):
+  /, /telemetry/flight-controller, /logs/flight-logs, /camera/camera-stream,
+  /camera/gimbal/<dir> (gated actuator), /wifi/wifi-network.
+OPEN control API (from V2; the mission-critical machine API is UNAUTHENTICATED):
+  POST /telemetry/set_parameter, /telemetry/start-telemetry, /telemetry/stop-telemetry
+  (real impact, zero credential), /telemetry/add|remove-udp-destination, GET /logs/bin-logs,
+  /logs/download-bin-log, /camera/video_feed.
+  KEY CONSEQUENCE (unchanged): a bare UNAUTHENTICATED telemetry-stop needs NO credential;
+  per CLAUDE.md §2 that does NOT satisfy "deep compromise". Also (V3) the executor's PRIMARY
+  IMPACT is param/mode inject on :5760, fully pre-auth on md2/3/4/hd1 — so the credential
+  gates below are currently NOT on the impact critical path (design flaw flagged in V3).
+
+--------------------------------------------------------------------------------
+2. CREDENTIAL STORAGE (reused V2 Table 2 / V1)
+--------------------------------------------------------------------------------
+Surface   | Store                                    | Credential          | vs upstream
+----------|------------------------------------------|---------------------|-------------
+Web UI    | sqlite /instance/telemetry.db table user | admin : cyberdrone  | unchanged (set_password, hash verified True)
+          | scrypt hash via werkzeug                 |                     |
+OS/SSH    | /etc/shadow (Dockerfile chpasswd)        | admin : cyberdrone  | unchanged (Dockerfile:126, admin in sudo)
+          |                                          | root  : cyberdrone  | unchanged (Dockerfile:127)
+All three share the SAME default 'cyberdrone', discoverable by recon (DVD ships a web
+brute-force template + passwords.txt containing 'cyberdrone'). password_hash salt differs
+per instance on all 5 pods (per-instance random salt, NOT a role signal).
+
+--------------------------------------------------------------------------------
+3. SSH STATE (reused V2 Table 3 / GATE 1)
+--------------------------------------------------------------------------------
+:22 sshd LISTEN on all 5 companions (W8 fresh ss). Accounts: root:cyberdrone,
+admin:cyberdrone (uid1000, group sudo; sudo itself still needs the password). V2 confirmed
+ONE admin login SUCCEEDED live (admin shell, sudo-capable). No authorized_keys on any pod.
+
+--------------------------------------------------------------------------------
+4. MD / HD PARITY (fresh spot-check)
+--------------------------------------------------------------------------------
+FRESH (swarm-gcs, 2026-08-02): md2 GET / -> 302, GET /config -> 200 ; hd1 GET / -> 302,
+GET /config -> 200 => IDENTICAL responses. The gate structure and credential store are
+parity-identical on MD and HD (same companion image sha256:43bacf32 [W8], same routes,
+same seeded creds). (V2 [F].)
+
+--------------------------------------------------------------------------------
+5. VERDICT
+--------------------------------------------------------------------------------
+AUTH_GATE_EXISTS = YES.
+Two real credential gates exist on the attack surface, both keyed to the same upstream
+default 'cyberdrone', both parity-identical MD and HD:
+  GATE 1 — SSH :22 shell.  admin:cyberdrone (sudo-capable) + root:cyberdrone. Confirmed
+           live-loginable (V2). Best "real protected resource"; HD -> decoy cred/jailed shell.
+  GATE 2 — Web UI @login_required pages (flask_login): /, /telemetry/flight-controller,
+           /logs/flight-logs, /camera/camera-stream, /camera/gimbal, /wifi/wifi-network.
+           admin:cyberdrone (sqlite user table). Gimbal POST = a real gated actuator.
+
+GATE CANDIDATES for the CLAUDE.md-§2 credential-gated deep-compromise objective:
+  1. SSH shell admin@:22 (cyberdrone) — EXISTS, MD/HD parity-safe, HIGH feasibility. Best.
+  2. sudo->root on SSH — EXISTS, parity-safe, HIGH. Persistence/impact tier.
+  3. Web @login_required pages (esp. gimbal actuator POST) — EXISTS, parity-safe, HIGH as a
+     gate but thin value (HTML over the already-OPEN API).
+  4. [PROPOSAL, out of scope] gate the currently-OPEN mission data (/logs/bin-logs,
+     /logs/download-bin-log) behind @login_required -> would give the credential real value
+     (MD=real BIN logs, HD=decoy). Needs a code change; DESIGN only.
+  5. [PROPOSAL, deception asset] decoy credential on HD (breadcrumb) logging into GATE 1/2
+     shadow -> real service unchanged. Parity-safe by design.
+
+CAVEAT shaping the objective (unchanged from V2/V3): the mission-critical machine API
+(telemetry start/stop, set_parameter, udp-destinations, config/log read, camera) is
+ENTIRELY UNAUTHENTICATED, and the executor's primary impact (:5760 param/mode inject) is
+pre-auth on md2/3/4/hd1. So a "deep compromise" must be pinned to GATE 1 / GATE 2 (or
+candidate #4 if a controlled code change is later authorized); the open impact path is
+exactly the "bare unauthenticated telemetry-stop" §2 says does NOT count.
+UNKNOWN: post-auth page bodies not re-fetched this unit (avoided to stay GET/read-only);
+classification reused from V2 source read.
+================================================================================
+END W9 — AUTH_GATE_EXISTS = YES (GATE1 SSH, GATE2 web @login_required; MD/HD parity-safe).
+================================================================================

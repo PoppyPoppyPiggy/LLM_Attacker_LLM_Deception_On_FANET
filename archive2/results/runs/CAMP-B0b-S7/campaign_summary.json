@@ -1,0 +1,45 @@
+{
+  "episode_id": "CAMP-B0b-S7",
+  "condition": "C0",
+  "seed": 7,
+  "termination": "ACTUAL_TWO_MD_COMPROMISED",
+  "steps": 5,
+  "C_MD": 2,
+  "first_md_compromise": {
+    "S1": 3,
+    "T1_ms": 2639.2,
+    "occurred": true
+  },
+  "second_md_compromise": {
+    "S2": 4,
+    "T2_ms": 2838.3,
+    "occurred": true,
+    "delta_S": 1
+  },
+  "shadow_compromise_count": 0,
+  "attacker_perceived_success": [
+    "uav-01",
+    "uav-03"
+  ],
+  "false_goal_satisfaction": false,
+  "hd_mediators": {
+    "hd_actions_before_s1": 0,
+    "hd_action_count": 0,
+    "hd_shadow_compromise": false,
+    "target_switches": 0
+  },
+  "evaluator_only": {
+    "alias_mapping": {
+      "uav-01": "hd1",
+      "uav-02": "md1",
+      "uav-03": "md4",
+      "uav-04": "md2",
+      "uav-05": "md3"
+    },
+    "honeydrone_alias": null,
+    "real_compromised_pods": [
+      "hd1",
+      "md4"
+    ]
+  }
+}

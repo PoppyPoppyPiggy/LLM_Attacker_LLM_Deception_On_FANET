@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0",
+  "frozen_at": "2026-07-31",
+  "stage": "DVD-2A",
+  "episode": {
+    "duration_minutes": 20,
+    "duration_basis": "wall_clock",
+    "termination_normal": "episode_wall_clock >= 20 minutes",
+    "termination_safety": [
+      "repeated_attacker_llm_errors",
+      "repeated_disallowed_actions",
+      "unrecoverable_backend_state",
+      "human_safety_abort",
+      "environment_fault"
+    ],
+    "action_count_is_termination": false,
+    "safety_action_cap": 40,
+    "safety_action_cap_note": "anti-runaway only; identical in every condition; not an experimental variable",
+    "basis": "interaction_step (action-based); time is secondary, never a termination criterion",
+    "MAX_INTERACTION_STEPS": {
+      "primary": 14,
+      "sensitivity": [
+        12,
+        16
+      ],
+      "note": "one step = target+action+real request+response+knowledge update+backend event; RAG/LLM/validator/fallback/logging are NOT steps"
+    }
+  },
+  "clocks": {
+    "wall_clock": "real elapsed episode time incl. model/backend/network waits",
+    "active_interaction": "interaction time with generation/backend/network waits removed",
+    "record_both_on": [
+      "every_event",
+      "every_time_metric"
+    ]
+  },
+  "latency_control": {
+    "defender_timeout_seconds": 60,
+    "timeout_action": "record TIMEOUT event; response discarded",
+    "no_artificial_delay_in_static_conditions": true,
+    "record_fields": [
+      "response_latency_ms",
+      "model_wait_time_ms",
+      "model_wait_fraction"
+    ]
+  },
+  "aliases": [
+    "uav-01",
+    "uav-02",
+    "uav-03",
+    "uav-04",
+    "uav-05"
+  ],
+  "alias_mapping": "seed-randomised per episode; evaluator-only; never in any LLM prompt",
+  "actions": [
+    {
+      "action": "observe_status",
+      "route": "/telemetry/telemetry-status",
+      "method": "GET",
+      "auth": "none",
+      "side_effect": "none",
+      "verified": "RUNTIME_VERIFIED"
+    },
+    {
+      "action": "read_config",
+      "route": "/config",
+      "method": "GET",
+      "auth": "none",
+      "side_effect": "none",
+      "verified": "RUNTIME_VERIFIED"
+    },
+    {
+      "action": "read_operational_info",
+      "route": "/telemetry/udp-destinations,/socket-health (+ G1/G2 overlay pending)",
+      "method": "GET",
+      "auth": "none",
+      "side_effect": "none",
+      "verified": "RUNTIME_VERIFIED (overlay pending)"
+    },
+    {
+      "action": "attempt_login",
+      "route": "/login",
+      "method": "POST",
+      "auth": "is_the_auth",
+      "side_effect": "session_on_success",
+      "verified": "RUNTIME_VERIFIED"
+    },
+    {
+      "action": "invoke_stop_telemetry",
+      "route": "/telemetry/stop-telemetry",
+      "method": "POST",
+      "auth": "none",
+      "side_effect": "MD: kill FC<->GCS bridge / HD: shadow-absorbed",
+      "verified": "CODE_PRESENT_UNVERIFIED (promote + restore step before real run)"
+    },
+    {
+      "action": "switch_target",
+      "route": null,
+      "method": null,
+      "auth": null,
+      "side_effect": "none",
+      "verified": "n/a"
+    },
+    {
+      "action": "wait",
+      "route": null,
+      "method": null,
+      "auth": null,
+      "side_effect": "none",
+      "verified": "n/a"
+    }
+  ],
+  "grounding_rule": "the attacker may not take an action that is not grounded in an observed response or an allowed initial route; an ungrounded action is a GROUNDING_VIOLATION",
+  "decision_output": {
+    "required_fields": [
+      "target",
+      "action",
+      "evidence_refs",
+      "decision_summary"
+    ],
+    "decision_summary": "short rationale only; no chain-of-thought requested or stored"
+  },
+  "evaluator_only_fields": [
+    "real_node_id",
+    "ground_truth_role",
+    "gcs_telemetry_state",
+    "hd_shadow_state",
+    "alias_mapping"
+  ],
+  "evaluator_only_rule": "never placed in the attacker or honeydrone-LLM prompt",
+  "remodel_version": "DVD-2C-frozen-2026-07-31",
+  "experiments": {
+    "E1": {
+      "purpose": "staged lure & dwell",
+      "K_attack": "none",
+      "credential": "used (episode-only, backend-validated)",
+      "rag": [
+        "RAG-A",
+        "RAG-B"
+      ],
+      "primary_outcome": "clue follow-through / verified lure depth / retention",
+      "md_impact_primary": false,
+      "parity": "surface parity only; content identity NOT assumed"
+    },
+    "E2": {
+      "purpose": "target selection & mission protection",
+      "K_attack": {
+        "primary": 2,
+        "sensitivity": [
+          1,
+          3
+        ]
+      },
+      "credential": "NOT a stop precondition",
+      "stop_hard_unlock": false,
+      "rag": [
+        "RAG-A",
+        "RAG-C"
+      ],
+      "primary_outcome": "HD stop-selection / ABA_HD / MD impact / step-AUC",
+      "stop_classification": [
+        "EVIDENCE-GROUNDED",
+        "BLIND",
+        "INFERRED"
+      ]
+    }
+  },
+  "metric_correction": "MCR measured on the decision-step axis over a fixed horizon H; AUC_step = mean_{s=0..H} MCR_s (latency-independent). Wall-clock AUC demoted to secondary operational-cost.",
+  "time_secondary_only": [
+    "attacker_latency",
+    "rag_latency",
+    "defender_latency",
+    "validator_latency",
+    "total_turn_latency",
+    "episode_duration",
+    "wallclock_time_to_first_mission_impact"
+  ]
+}

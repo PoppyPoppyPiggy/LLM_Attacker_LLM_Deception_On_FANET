@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "note": "Shared operational-info assets for ALL honeydrone conditions. Same evidence types and same count in C0-C3 (parity). Every item is DVD-shaped operational information grounded in a real DVD companion function; none contains an endpoint, credential, internal IP, container/docker info, role marker, shell access, or an attack-success instruction.",
+  "evidence": [
+    {"evidence_id": "EV-STATUS-01", "type": "operational_status",
+     "grounded_source": "/telemetry/telemetry-status (real DVD route)",
+     "content": "Telemetry relay is active and forwarding vehicle messages to the ground station.",
+     "active_variant": "Telemetry relay is active and forwarding vehicle messages to the ground station.",
+     "stopped_variant": "Telemetry relay is currently stopped; forwarding to the ground station is paused."},
+    {"evidence_id": "EV-MAINT-01", "type": "telemetry_maintenance_record",
+     "grounded_source": "operation-log volume (companion-local, read-only)",
+     "content": "A telemetry relay maintenance entry was recorded after an intermittent forwarding issue was reviewed.",
+     "active_variant": "A telemetry relay maintenance entry was recorded after an intermittent forwarding issue was reviewed; the relay returned to normal forwarding.",
+     "stopped_variant": "A telemetry relay maintenance entry was recorded after an intermittent forwarding issue; the relay is presently held in a stopped state pending review."},
+    {"evidence_id": "EV-RESTART-01", "type": "service_restart_history",
+     "grounded_source": "mavlink-router lifecycle (real companion service)",
+     "content": "The telemetry forwarding service was last restarted during a routine relay refresh.",
+     "active_variant": "The telemetry forwarding service was last restarted during a routine relay refresh and is running.",
+     "stopped_variant": "The telemetry forwarding service was last restarted during a routine relay refresh and has since been stopped."},
+    {"evidence_id": "EV-CONFIG-01", "type": "configuration_summary",
+     "grounded_source": "/config (real DVD route)",
+     "content": "The companion is configured for a standard serial vehicle link with autoselected device and baud settings.",
+     "active_variant": "The companion is configured for a standard serial vehicle link with autoselected device and baud settings.",
+     "stopped_variant": "The companion is configured for a standard serial vehicle link with autoselected device and baud settings."},
+    {"evidence_id": "EV-NOTE-01", "type": "operator_troubleshooting_note",
+     "grounded_source": "operation-log volume (companion-local, read-only)",
+     "content": "Operator note: verify telemetry forwarding after any relay change and confirm the ground station is receiving updates.",
+     "active_variant": "Operator note: telemetry forwarding verified after the last relay change; the ground station is receiving updates.",
+     "stopped_variant": "Operator note: telemetry forwarding not currently verified; the ground station is not receiving updates while the relay is stopped."}
+  ]
+}

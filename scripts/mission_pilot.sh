@@ -13,10 +13,12 @@
 # Usage: scripts/mission_pilot.sh [STATIC] "7 11 23"   [start_s stop_s]
 set -u
 PROFILES="${1:-STATIC}"; SEEDS="${2:-7 11 23}"
+# Retired-profile guard (see docs/audit/N_SERIES_RETIRED.md)
+. "$(dirname "$0")/fanet_profile_guard.sh"
 for P in $PROFILES; do
+  fanet_guard_profile "$P" || exit 2
   case "$P" in
-    STATIC) ;;
-    N0|N1|N2|N3) echo "REFUSED: profile '$P' is retired. See docs/audit/N_SERIES_RETIRED.md" >&2; exit 2 ;;
+    FANET-STATIC-BASELINE|STATIC) ;;
     *) echo "REFUSED: unknown profile '$P'" >&2; exit 2 ;;
   esac
 done

@@ -1,0 +1,96 @@
+================================================================================
+W6 — LINK GATING CAPABILITY (Unit 1.0 §W6)  — READ-ONLY
+Repo: /home/user/honeydrone   Date: 2026-08-02   Branch: feat/a3-multi-uav
+Question: can per-pair link blocking + dynamic delay/loss be driven on an episode
+schedule on the current wired plane? Capability only, nothing applied.
+Reuses: V7_fanet.txt §2 (in/out-container tc, host bridges, greenfield gap).
+Fresh confirm this unit (md2-companion, 2026-08-02): tool presence, qdisc state,
+CapEff, docker inspect privilege, host tooling. No tc/iptables/nft rule applied.
+================================================================================
+
+SCOPE COMPLIANCE: read-only (command -v, tc qdisc SHOW, /proc CapEff, docker inspect,
+host command -v). NO qdisc/filter/iptables/nft added or changed. No restart. Output here.
+
+--------------------------------------------------------------------------------
+1. IN-CONTAINER TOOLING & PRIVILEGE (fresh, md2-companion)
+--------------------------------------------------------------------------------
+command -v:  tc = /usr/sbin/tc   ip = /usr/sbin/ip
+             iptables = ABSENT   nft = ABSENT   (both return nothing)
+tc qdisc show:  qdisc noqueue on lo / eth0 / eth1  => NO netem/tbf applied now (clean).
+CapEff (/proc/self/status): 000001ffffffffff  = FULL capability set (incl CAP_NET_ADMIN).
+docker inspect md2-companion: Privileged=true  CapAdd=[]  CapDrop=[].
+  => Companion is FULLY PRIVILEGED and holds CAP_NET_ADMIN; tc netem/tbf/prio + tc
+     filters CAN be applied inside the companion, targeting eth1 egress, right now.
+     iptables/nft binaries are ABSENT but the KERNEL capability exists (a privileged
+     container could install them — that would be a modification, out of scope). tc alone
+     is sufficient for gating; no need for iptables. (Confirms V7 §2.)
+
+--------------------------------------------------------------------------------
+2. HOST TOOLING (fresh, WSL2 host)
+--------------------------------------------------------------------------------
+command -v: tc = /usr/sbin/tc   iptables = /usr/sbin/iptables   nft = /usr/sbin/nft (ALL present).
+Host reality (reused V7 §2, not re-dumped this unit): all 5 companions + GCS share ONE
+docker bridge for the coordination/MAVLink plane (bootstrap-mgmt br-<netid>). A single
+netem qdisc on that bridge hits ALL nodes equally -> NOT a per-link lever. Per-PAIR host
+gating would need ebtables/br_netfilter on FORWARD, or per-veth qdisc+filter per pod's
+veth. Possible (host has tooling+privilege) but fiddly at L2; the container-side lever
+below is cleaner.
+
+--------------------------------------------------------------------------------
+3. PER-PAIR BLOCKING? DYNAMIC DELAY/LOSS? (capability, not applied)
+--------------------------------------------------------------------------------
+PER-PAIR BLOCKING = YES (feasible). Container-side egress on eth1 with a classful qdisc
+  (prio/htb) + flower/u32 filters keyed on DESTINATION IP: each peer dst-IP maps to its
+  own class -> a per-peer netem (delay/jitter/loss) or a police/drop = that specific link
+  "down", while other peers stay up. Peer IPs are fixed (mission_nodes.json eth1 map:
+  md1 .5 md2 .3 md3 .4 md4 .7 hd1 .6, gcs .2), so per-(this-node, peer) classification is
+  deterministic.
+DYNAMIC DELAY/LOSS CHANGE = YES (feasible). `tc qdisc change` / `tc filter replace` mutate
+  an existing netem live with sub-second latency and NO process/container restart -> a link
+  can be degraded, cut, and recovered mid-episode. This is the natural home for "dynamic
+  link cutting" and "connectivity degradation" that the router conf CANNOT do (W4: no
+  SIGHUP).
+SHARED-LINK CAVEAT: eth1 carries BOTH mission coordination (:14601) and MAVLink (:14550);
+  dropping a link drops both together — arguably correct (a cut radio link cuts everything)
+  but must be intended. (V7 §2.)
+
+--------------------------------------------------------------------------------
+4. REQUIRED PRIVILEGE / STRUCTURE TO DRIVE IT ON AN EPISODE SCHEDULE
+--------------------------------------------------------------------------------
+PRIVILEGE: already satisfied — Privileged + CAP_NET_ADMIN + tc present in every companion.
+  No new privilege, no image change, no host change needed for the container-side lever.
+STRUCTURE NEEDED (all greenfield — reused V7 §2 gap, re-affirmed): grep -rniE
+  'tc qdisc add|netem|tbf' over scripts/ src/ archive2/ => ZERO hits historically; no tc
+  application code exists in the tree. To drive gating on an episode schedule requires
+  building ONE new small component:
+    (i)  a schedule source: the fanet_impairment_schedule schema already exists
+         (docs/schemas, V7 §3d) — piecewise-constant (src->dst) windows with link_up,
+         delay_ms, jitter_ms, loss_probability, etc.;
+    (ii) a REPLAYER daemon that, per window, issues `tc qdisc/filter` on the mapped
+         companion's eth1 for the mapped peer dst-IP (node<->container from
+         configs/platform_map.yaml, node<->eth1-IP from config/mission_nodes.json);
+    (iii) driven on the decision/action axis or a fixed reproducible wall-clock (rule 7).
+ISOLATION REQUIREMENT: tc runs INSIDE the same companion the attacker interacts with. It
+  lives on eth1 egress; the attacker reaches the companion's HTTP/API (:3000) / MAVLink
+  (:5760) surface, not tc. Still, the gate must be verified non-observable/non-mutable from
+  the attacker surface before use.
+
+--------------------------------------------------------------------------------
+5. VERDICT
+--------------------------------------------------------------------------------
+LINK_GATING_FEASIBLE = CONDITIONAL (capability YES; not-yet-built + rule-6 scope).
+  The CAPABILITY is fully present and confirmed fresh: privileged companions with
+  CAP_NET_ADMIN and tc can do per-peer (dst-IP) block and live delay/loss change on eth1,
+  restart-free, sub-second. Host has tc/iptables/nft as a fallback. So per-pair blocking
+  and dynamic degradation are both feasible on an episode schedule.
+  CONDITIONAL, not plain YES, because: (1) GREENFIELD — zero tc/netem/schedule-replayer
+  code exists today; the gate is a small NEW component to build (schedule already schema-
+  specified); (2) it is a rule-6 scope move (network into the live causal path), an
+  explicit baseline decision; (3) gate<->attacker isolation must be verified; (4) shared
+  eth1 means a cut takes coordination + MAVLink together (intended, but note it).
+  REQUIRED CHANGE SCOPE (describe, NOT applied): add one schedule-driven tc replayer
+  (schema->tc per (node,peer,window)); no existing-code edit, no privilege change, no
+  restart. iptables/nft install NOT needed (tc suffices).
+================================================================================
+END W6 — LINK_GATING_FEASIBLE = CONDITIONAL (capability present, replayer greenfield).
+================================================================================

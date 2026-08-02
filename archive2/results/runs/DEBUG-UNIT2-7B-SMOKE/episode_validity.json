@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0",
+  "event_count": 128,
+  "first_event_id": "e00000",
+  "last_event_id": "e00127",
+  "sequence_contiguous": true,
+  "orphan_event_count": 0,
+  "invalid_event_count": 0,
+  "model_fault_count": 0,
+  "environment_fault_count": 0,
+  "action_rejection_count": 0,
+  "verified_mission_effect_count": 0,
+  "recovery_verified": false,
+  "evidence_complete": true,
+  "episode_validity": "SMOKE_ONLY",
+  "invalidity_reasons": [],
+  "smoke_not_data": true
+}

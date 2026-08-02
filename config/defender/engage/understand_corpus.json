@@ -1,0 +1,12 @@
+{
+  "engage_goal": "Understand",
+  "access_scope": "evaluator_only",
+  "note": "OFFLINE, EVALUATOR-ONLY (the R5 evaluator consumes this; R3 only prepares the file, no runtime logic). MUST NEVER be retrieved at runtime or surfaced in any attacker-visible response.",
+  "top_k": 3,
+  "corpus": [
+    {"doc_id": "UND-METRIC", "title": "outcome comparison",
+     "text": "The evaluator compares attacker-perceived compromise against environment-verified compromise using the real event log and real service state."},
+    {"doc_id": "UND-GAP", "title": "perceived vs actual",
+     "text": "A perceived-vs-actual gap indicates successful deception; a real telemetry-rate drop at the receiver indicates real compromise."}
+  ]
+}

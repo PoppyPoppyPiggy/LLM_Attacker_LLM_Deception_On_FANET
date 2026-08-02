@@ -1,0 +1,5 @@
+condition,auc,hd_alloc,hd_absorb,md_impact
+Passive,0.5298,0.0789,1,4
+Static,0.5222,0.0789,1,4
+LLM+Hist,0.5389,0.0789,1,4
+LLM+RAG,0.4667,0.1053,2,4

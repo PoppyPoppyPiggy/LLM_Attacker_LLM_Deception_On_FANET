@@ -1,0 +1,22 @@
+{
+  "mission_run_id": "FANET-ENV-S03",
+  "dvd_commit": "38fb2999b91164914334051ae197dcbae261ba55",
+  "dvd_upstream_pin": "d757a31aa7da091c1ee1d649efcd0b3d6ba28580",
+  "container_image_digests": {
+    "n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest": "sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad",
+    "n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest": "sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11",
+    "n1ckaleks/damn-vulnerable-drone-simulator-lite:latest": "sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb",
+    "n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest": "sha256:b5902c96673c4eb820e658c792df7742da9530cdde68b08e3cc37e76dfd20f9f"
+  },
+  "uav_count": 5,
+  "gps_source": "MAVLink GLOBAL_POSITION_INT from each pod's ArduPilot flight controller, forwarded verbatim by that pod's mavlink-routerd and collected at the shared receiver (swarm-gcs udp:14560). Priority-1 source; no OMNeT coordinate is used.",
+  "gps_sample_count": 1460,
+  "mission_epoch_ns": 1785480769083973710,
+  "mission": "guided arm -> takeoff 30 m -> single reposition -> hold (scripts/dvd_mission_flight.py). No swarm control, no collision avoidance, no attack or deception component.",
+  "gps_trace_sha256": "2f075f91693e5d59d28c23abcaba397f654dcebbe0cfbe82b0c6851c3f4d103c",
+  "mission_log_sha256": "324af3372c64c6be71b3e017a163d9986092dfc6416c5cea8e53752b059baaab",
+  "mission_schedule_sha256": "4ed7d095aee2f0f4d9c142a2fc5eeb8b83f620b98239588d85640a986fd6f53d",
+  "node_mapping_sha256": "6d42fa8b674d0958c6639f3f3621844022334390f8b819a7488593f136045d25",
+  "position_trace_sha256": "3a7256ec63a9741620c497ea1bdea6868cb255e955a8a312fe53253369c147bb",
+  "same_run_guarantee": "the GPS trace and the mission traffic were recorded in ONE capture (scripts/fanet_env_capture.sh) and share the barrier's mission epoch"
+}

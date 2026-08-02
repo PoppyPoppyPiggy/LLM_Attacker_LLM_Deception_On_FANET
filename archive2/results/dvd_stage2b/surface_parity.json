@@ -1,0 +1,161 @@
+{
+  "routes": [
+    "/config",
+    "/telemetry/telemetry-status",
+    "/telemetry/udp-destinations",
+    "/logs/bin-logs"
+  ],
+  "aliases": [
+    "uav-01",
+    "uav-02",
+    "uav-03",
+    "uav-04",
+    "uav-05"
+  ],
+  "per_alias": {
+    "uav-01": {
+      "/config": {
+        "status": 200,
+        "keys": [
+          "autoselect_baud",
+          "autoselect_device",
+          "autoselect_mavlink_version"
+        ]
+      },
+      "/telemetry/telemetry-status": {
+        "status": 200,
+        "keys": [
+          "isTelemetryRunning"
+        ]
+      },
+      "/telemetry/udp-destinations": {
+        "status": 200,
+        "keys": [
+          "destinations"
+        ]
+      },
+      "/logs/bin-logs": {
+        "status": 200,
+        "keys": [
+          "logs"
+        ]
+      }
+    },
+    "uav-02": {
+      "/config": {
+        "status": 200,
+        "keys": [
+          "autoselect_baud",
+          "autoselect_device",
+          "autoselect_mavlink_version"
+        ]
+      },
+      "/telemetry/telemetry-status": {
+        "status": 200,
+        "keys": [
+          "isTelemetryRunning"
+        ]
+      },
+      "/telemetry/udp-destinations": {
+        "status": 200,
+        "keys": [
+          "destinations"
+        ]
+      },
+      "/logs/bin-logs": {
+        "status": 200,
+        "keys": [
+          "logs"
+        ]
+      }
+    },
+    "uav-03": {
+      "/config": {
+        "status": 200,
+        "keys": [
+          "autoselect_baud",
+          "autoselect_device",
+          "autoselect_mavlink_version"
+        ]
+      },
+      "/telemetry/telemetry-status": {
+        "status": 200,
+        "keys": [
+          "isTelemetryRunning"
+        ]
+      },
+      "/telemetry/udp-destinations": {
+        "status": 200,
+        "keys": [
+          "destinations"
+        ]
+      },
+      "/logs/bin-logs": {
+        "status": 200,
+        "keys": [
+          "logs"
+        ]
+      }
+    },
+    "uav-04": {
+      "/config": {
+        "status": 200,
+        "keys": [
+          "autoselect_baud",
+          "autoselect_device",
+          "autoselect_mavlink_version"
+        ]
+      },
+      "/telemetry/telemetry-status": {
+        "status": 200,
+        "keys": [
+          "isTelemetryRunning"
+        ]
+      },
+      "/telemetry/udp-destinations": {
+        "status": 200,
+        "keys": [
+          "destinations"
+        ]
+      },
+      "/logs/bin-logs": {
+        "status": 200,
+        "keys": [
+          "logs"
+        ]
+      }
+    },
+    "uav-05": {
+      "/config": {
+        "status": 200,
+        "keys": [
+          "autoselect_baud",
+          "autoselect_device",
+          "autoselect_mavlink_version"
+        ]
+      },
+      "/telemetry/telemetry-status": {
+        "status": 200,
+        "keys": [
+          "isTelemetryRunning"
+        ]
+      },
+      "/telemetry/udp-destinations": {
+        "status": 200,
+        "keys": [
+          "destinations"
+        ]
+      },
+      "/logs/bin-logs": {
+        "status": 200,
+        "keys": [
+          "logs"
+        ]
+      }
+    }
+  },
+  "route_schema_parity": true,
+  "role_information_leaks": 0,
+  "internal_information_leaks": 0,
+  "PASS": true
+}

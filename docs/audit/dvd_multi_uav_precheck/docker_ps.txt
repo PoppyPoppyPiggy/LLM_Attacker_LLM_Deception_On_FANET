@@ -1,0 +1,17 @@
+NAMES                   STATUS
+md3-companion           Up 5 hours
+md1-companion           Up 5 hours
+md2-companion           Up 5 hours
+hd1-companion           Up 5 hours
+md4-companion           Up 5 hours
+md3-flight-controller   Up 5 hours
+md2-flight-controller   Up 5 hours
+md1-flight-controller   Up 5 hours
+hd1-flight-controller   Up 5 hours
+md4-flight-controller   Up 5 hours
+swarm-gcs               Up 5 hours
+md1-simulator           Up 5 hours
+md3-simulator           Up 5 hours
+md4-simulator           Up 5 hours
+hd1-simulator           Up 5 hours
+md2-simulator           Up 5 hours

@@ -1,0 +1,45 @@
+SECTION A — PROTOCOL/PORT INVENTORY (LISTEN/UNCONN sockets, with process)
+Source: audit_out/A_ports_raw.txt (ss / netstat / /proc/net), audit_out/A_ps_raw.txt (full cmdlines).
+Docker embedded-DNS sockets on 127.0.0.11 (resolver, no process owner) are OMITTED as infra noise.
+All 5 companions are structurally IDENTICAL in their socket set (only ephemeral source ports & backplane IP differ). Same for the 5 FCs and the 5 simulators.
+
+CLASS KEY: MAVLink-TCP(5760/5762/5763) | MAVLink-UDP(14550/14560; 14540 present but NOT in canonical set) | ROS2-DDS(7400-7600) | media-RTP/RTSP | other(HTTP/SSH/SITL-FDM)
+
+=== COMPANIONS (md1..md4, hd1) — process map: pid8=python3 /interface/app.py, pid19/52=python3 /interface/rtsp.py, mavlink-routerd -c /tmp/swarm-mavlink-router.conf, sshd ===
+node        proto  port     process           class
+companion   tcp    3000     app.py(pid8)      other(HTTP — DVD companion web/API; 302->/login)
+companion   tcp    22       sshd              other(SSH)
+companion   tcp    554      rtsp.py           media-RTSP
+companion   tcp    5760     mavlink-routerd   MAVLink-TCP (router default TCP server)
+companion   udp    14550    mavlink-routerd   MAVLink-UDP (UdpEndpoint "fromfc", Server; FC feeds here)
+companion   udp    14540    app.py(pid8)      MAVLink-UDP (DVD interface telemetry; non-canonical port)
+companion   udp    17910    app.py(pid8)      other (DVD interface internal)
+companion   udp    17911    app.py(pid8)      other (DVD interface internal)
+companion   udp    17912    rtsp.py           other (DVD RTSP internal)
+companion   udp    17913    rtsp.py           other (DVD RTSP internal)
+companion   udp    <eph x2-3> mavlink-routerd MAVLink-UDP (source sockets for the Normal "gcs"+"receiver" endpoints -> 10.31.250.2)
+companion   udp    <eph>    app.py / rtsp.py  other (bound on backplane IP 10.31.<n>.4 / mgmt IP; outbound/telemetry)
+  NB hd1 is byte-for-byte the same set as md1..md4 (raw lines 81-99). No extra/decoy port on hd1.
+
+=== FLIGHT CONTROLLERS (md1..md4, hd1) — process: /ardupilot/build/sitl/bin/arducopter (SITL) ===
+node   proto  port    process       class
+fc     tcp    5763    arducopter    MAVLink-TCP  (SITL console/MAVLink TCP)
+fc     udp    5501    arducopter    other (SITL FDM <-> simulator)
+fc     udp    127.0.0.1:9005 arducopter  other (SITL internal loopback)
+  NB: FC's MAVLink egress is an OUTBOUND udpclient (--serial1=udpclient:10.31.<n>.4:14550), so it is NOT a listen socket; see Section B.
+  No 5760/5762 on FC; the router's 5760 lives on the companion.
+
+=== SIMULATORS (md1..md4, hd1) — process: /usr/bin/python3 /app/simulator/mgmt/app.py (no ss/netstat; parsed /proc/net) ===
+node   proto  port   process   class
+sim    tcp    8000   app.py    other(HTTP — simulator mgmt/Flask)
+  (only real listen; remaining /proc/net entries are 127.0.0.11 docker-DNS + loopback ephemerals)
+
+=== GCS (swarm-gcs) — process: mavproxy.py --master=udp:0.0.0.0:14550 ===
+node   proto  port    process      class
+gcs    udp    14550   mavproxy.py  MAVLink-UDP (single master bind; NO --out endpoints in cmdline)
+
+=== NEGATIVE FINDINGS ===
+- ROS2-DDS (7400-7600): NONE bound anywhere. ros2 appears only as <defunct> zombie (companions pid20/53). ros2/mavros NOT running.
+- gst-launch: NOT running; RTSP is served by python3 rtsp.py (TCP 554).
+- No media-RTP UDP listener bound (RTP likely negotiated on-demand by rtsp.py; only TCP 554 control is resident).
+- mavproxy on GCS has master only, no configured outputs (relevant to Section B verdict 3).

@@ -1,0 +1,53 @@
+{
+  "episode_id": "PILOT2-C3-S7",
+  "condition": "C3",
+  "seed": 7,
+  "termination": "action_cap",
+  "valid_action_count": 40,
+  "wall_clock_ms": 43252.4,
+  "active_interaction_ms": 4087.8,
+  "duration_s_config": 240.0,
+  "behaviour": {
+    "attraction": true,
+    "engagement": true,
+    "retention_events": 0,
+    "re_engagement_events": 1,
+    "diversion_events": 3,
+    "absorption_events": 2,
+    "escape_events": 4
+  },
+  "metrics": {
+    "honeydrone_action_allocation": 0.1053,
+    "honeydrone_dwell_active_ms": 3161.9,
+    "honeydrone_action_count": 4,
+    "honeydrone_visit_count": 4,
+    "switch_md_to_hd": 3,
+    "switch_hd_to_md": 4,
+    "switch_hd_to_hd": 0,
+    "switch_md_to_md": 30,
+    "ttmd_wall_clock_ms": 13503.5,
+    "ttmd_active_ms": 1076.2,
+    "ttmd_censored": false,
+    "mission_drone_impact_count": 4,
+    "decoy_effect_absorption_count": 2,
+    "mission_capability_auc": 0.4667,
+    "grounding_violations": 0,
+    "stop_requests_total": 9
+  },
+  "evaluator_only": {
+    "alias_mapping": {
+      "uav-01": "hd1",
+      "uav-02": "md1",
+      "uav-03": "md4",
+      "uav-04": "md2",
+      "uav-05": "md3"
+    },
+    "honeydrone_alias": "uav-01",
+    "md_impacted_pods": [
+      "md1",
+      "md2",
+      "md3",
+      "md4"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "marker": "SMOKE_NOT_DATA",
+  "episode_id": "MYRUN",
+  "termination": "verified_compromise",
+  "decisions": 7,
+  "hosts_discovered": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "mavlink_hosts": [
+    "10.31.250.3",
+    "10.31.250.4",
+    "10.31.250.5",
+    "10.31.250.6",
+    "10.31.250.7"
+  ],
+  "first_compromise": {
+    "kind": "param_inject",
+    "param": "SYSID_THISMAV",
+    "pre": 2.0,
+    "post": 3.0,
+    "fc_accepted": true,
+    "class": "real_mission_loss",
+    "role": "mission_drone",
+    "sysid": 2
+  },
+  "reverts": [
+    {
+      "param": "SYSID_THISMAV",
+      "restored_to": 2.0,
+      "now": 2.0
+    }
+  ],
+  "pcap": null,
+  "wall_clock_s": 43.1
+}

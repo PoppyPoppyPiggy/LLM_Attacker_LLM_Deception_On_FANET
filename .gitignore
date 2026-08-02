@@ -60,3 +60,10 @@ simulators/omnetpp/fanet/generated/
 # LAB-V1 diagnostic / provenance / service / network output (generated)
 artifacts/lab/
 artifacts/live_observer/
+
+# S3 freeze: exclude investigation scratch that must not enter the baseline
+audit_out/dvd_wiki/
+audit_out/**/*.pcap
+audit_out/*.pcap
+audit_out/**/*.tar
+audit_out/**/__pycache__/

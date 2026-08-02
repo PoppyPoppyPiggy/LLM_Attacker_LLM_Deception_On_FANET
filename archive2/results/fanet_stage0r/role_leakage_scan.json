@@ -1,0 +1,125 @@
+{
+  "forbidden_tokens": [
+    "decoy_capable",
+    "honeydrone",
+    "mission_drone",
+    "is_decoy",
+    "is_honeydrone",
+    "ground_truth_role",
+    "node_role"
+  ],
+  "note": "the project name 'honeydrone' appears in $id URLs and repository paths; a hit is only a leak when the token assigns a role to a node. Path/URL occurrences are listed separately.",
+  "targets": [
+    {
+      "file": "docs/schemas/fanet_node.schema.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/omnet_mission_schedule.csv",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/real_mission_log.csv",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/omnet_input_manifest.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/docker_mission_send.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/docker_mission_receive.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/barrier_HD1.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/barrier_MD1.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/barrier_MD2.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/barrier_MD3.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/barrier_MD4.json",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/recv_HD1.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/recv_MD1.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/recv_MD2.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/recv_MD3.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/recv_MD4.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/run_meta.txt",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/send_HD1.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/send_MD1.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/send_MD2.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/send_MD3.jsonl",
+      "leaks": 0
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/send_MD4.jsonl",
+      "leaks": 0
+    }
+  ],
+  "leaks": [],
+  "path_only_occurrences": [
+    {
+      "file": "docs/schemas/fanet_node.schema.json",
+      "line": 3,
+      "token": "honeydrone",
+      "context": "  \"$id\": \"https://honeydrone/schemas/fanet_node.schema.json\","
+    },
+    {
+      "file": "results/fanet_baseline/agent_logs/run_meta.txt",
+      "line": 4,
+      "token": "honeydrone",
+      "context": "RUN_DIR=/home/user/honeydrone/results/runs/FANET-STATIC-BARRIER-S07"
+    }
+  ],
+  "mission_agent_env_role_fields": [],
+  "config_mission_nodes_role_for_runtime": {
+    "present": true,
+    "consumed_by_agent": false,
+    "reaches_fanet_input": false
+  },
+  "leak_count": 0,
+  "PASS": true
+}

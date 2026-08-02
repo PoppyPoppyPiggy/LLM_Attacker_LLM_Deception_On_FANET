@@ -20,15 +20,21 @@ code was removed; an external safety backup exists outside the tree).
 | `docs/spec/` | Foundation, terminology, FANET–DVD bridge design |
 | `docs/schemas/` | FANET trace schemas (used by the OMNeT scripts) |
 
-## Current status (2026-07-31)
-- **Skeleton only.** `models.py` and `ollama_client.py` are implemented; the
-  attacker, Honeydrone, DVD adapter, FANET bridge, and runner are interfaces that
-  raise `NotImplementedError`. No attacker prompts, no lure FSM, no RAG, no metrics.
-- **OMNeT — STATIC ONLY**: OMNeT++/INET is **not installed** in this environment;
-  the project is verified by reading, not by running.
-- **DVD — STATIC ONLY**: Docker is present; containers were not run.
-- **Ollama — reachable**; `qwen2.5:7b`/`32b` present, the target `qwen2.5:14b`
-  (attacker) and `qwen2.5:0.5b` (defender) are **not yet pulled**.
+## Current status (updated 2026-08-01 — see `docs/spec/EXPERIMENT_FREEZE.md`)
+- **The original top-level skeletons still raise `NotImplementedError`**
+  (`attacker.py`, `honeydrone.py`, `dvd_adapter.py`, `fanet_bridge.py`, `runner.py`),
+  but the implemented work lives in `src/fanet_honeydrone/deception/` (attacker,
+  four defender conditions C0–C3, BM25 RAG, shadow state, validator, metrics) and its
+  runners under `scripts/deception/`. The lure FSM was intentionally retired in favour
+  of continuous interaction; the FANET↔DVD bridge is **not** implemented.
+- **Primary experiment = System A** (real-DVD closed loop); System B (in-process
+  benchmark oracle) and `component_eval` are secondary. See the freeze doc.
+- **OMNeT — RUNNABLE** (corrected): OMNeT++ 6.0.3 + INET 4.5 are installed/built; the
+  FANET project runs in Cmdenv. The FANET is used as an offline, one-way mission-traffic
+  analysis (feasibility), not as the attacker/DVD medium.
+- **DVD — Docker present**; companion containers are exercised only by System A pilots.
+- **Ollama — reachable**; `qwen2.5:14b` (attacker) and `qwen2.5:0.5b` (defender) are
+  **present locally** (Q4_K_M), plus `nomic-embed-text`. Inference is **off-board**.
 
 ## The target invariant (FANET-mediated service interaction)
 A request is injected into the FANET → routed over the current topology →
@@ -40,9 +46,12 @@ directly") is **forbidden**. Feasibility and required OMNeT modules:
 `docs/spec/FANET_DVD_BRIDGE.md`.
 
 ## Not implemented yet
-Attacker decision policy, Honeydrone response/lure/RAG, the FANET↔DVD bridge,
-time-based metrics, mission/energy models. Implementation is gated on selecting a
-bridge architecture and obtaining an OMNeT 6 + INET host — see
+The **FANET↔DVD bridge** (`fanet_bridge.py`/`dvd_adapter.py`/`runner.py` still raise
+`NotImplementedError`), so the closed loop is not FANET-mediated; cyber→network coupling
+and mission/energy models are absent. The staged lure FSM was retired by design. Attacker
+decision policy, Honeydrone response, and RAG **are** implemented in
+`src/fanet_honeydrone/deception/`. Remaining bridge work is gated on selecting a bridge
+architecture and is optional (Units 10–11) — see `docs/spec/EXPERIMENT_FREEZE.md` and
 `docs/spec/FOUNDATION.md` §7.
 
 ## Commands

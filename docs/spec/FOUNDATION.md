@@ -1,4 +1,11 @@
-# FOUNDATION — clean-slate FANET–DVD rebuild (2026-07-31)
+# FOUNDATION — ⟨PRE-BASELINE · 은퇴⟩ (구 clean-slate rebuild, 2026-07-31)
+
+> ⚠️ **은퇴.** 현행 연구/구현 baseline은 **`CLAUDE.md`(2026-08-01)** + **`TERMINOLOGY.md`**이다.
+> 이 문서의 전제 다수가 폐기: **FANET-mediated interaction invariant**(요청·응답이 FANET 통과)는
+> 네트워크 인과 배제(rule 6)로 은퇴 → OMNeT은 **오프라인 분석**; **FANET–DVD 브리지 "NOT POSSIBLE"
+> 게이트**는 미채택(향후 확장); `src/fanet_honeydrone/` 스켈레톤 → **`src/honeydrone/`**(구현됨);
+> 모델 attacker `14b`/defender `0.5b` → **둘 다 `qwen2.5:7b`**(defender +RAG).
+> 정본: [`TERMINOLOGY.md`](TERMINOLOGY.md) **§H**. 아래 본문은 이력 보존용.
 
 This is the sole research/implementation baseline for the rebuilt package. All
 prior designs and the prior implementation were **removed from the repository**;
@@ -48,8 +55,11 @@ success. The "check reachable then call DVD directly" shortcut is forbidden.
 See `FANET_DVD_BRIDGE.md`.
 
 ## 5. Baseline status (2026-07-31, this environment)
-- **OMNeT — STATIC ONLY**: real INET project verified by reading; OMNeT/INET
-  toolchain absent here → cannot build/run.
+- **OMNeT — RUNNABLE** (corrected 2026-07-31): OMNeT++ 6.0.3 + INET 4.5 are
+  installed and built (`/home/user/omnetpp-6.0.3`, `/home/user/inet4.5`); after
+  `source .../setenv`, `opp_run` runs the FANET project and `T3-M0-AODV` passes
+  (Cmdenv). The prior "STATIC ONLY / toolchain absent" was wrong. See
+  `docs/audit/FANET_CLI_VALIDATION.md`.
 - **DVD — STATIC ONLY**: Docker present; overlay compose over the pinned lite
   stack verified by reading; not run.
 - **Ollama — RUN/OK**: endpoint `127.0.0.1:11434` reachable; has `qwen2.5:32b`,

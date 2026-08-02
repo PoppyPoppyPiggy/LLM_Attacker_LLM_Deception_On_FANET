@@ -1,0 +1,21 @@
+# Honeydrone overlay — applies ONLY to hd1-companion (the honeydrone).
+# Layer on top of swarm-platforms-lite.yaml and recreate just this one service:
+#   docker compose -p honeydrone-swarm \
+#     -f dvd/compose/swarm-platforms-lite.yaml \
+#     -f dvd/compose/honeydrone.override.yaml \
+#     up -d --no-deps hd1-companion
+# Mission drones (md1..md4), FCs, simulators, GCS and the FANET are untouched.
+# Reverse by recreating hd1-companion WITHOUT this -f file.
+services:
+  hd1-companion:
+    environment:
+      - DVD_HONEYDRONE=1
+      - DVD_HD_CONDITION=C3
+      - DVD_HD_MODEL=qwen2.5:7b
+      - DVD_OLLAMA_URL=http://10.31.250.1:11435
+      - DVD_DECEPTION_CFG=/opt/honeydrone/config
+      - DVD_HD_TIMEOUT=60
+    volumes:
+      - ../overlay/companion-computer/interface/routes/telemetry_honeydrone.py:/interface/routes/telemetry.py:ro
+      - ../../src/fanet_honeydrone/native/honeydrone_responder.py:/opt/honeydrone/honeydrone_responder.py:ro
+      - ../../config/deception:/opt/honeydrone/config:ro

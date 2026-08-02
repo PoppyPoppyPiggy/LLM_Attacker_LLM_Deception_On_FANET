@@ -1,0 +1,62 @@
+# platform_map.yaml — evaluator-only mapping between OMNeT nodes, DVD platforms,
+# and containers. evaluator_role is NEVER exposed to the attacker (attacker sees
+# only per-episode aliases, assigned elsewhere). AODV is NOT a node/platform — it
+# is a routing protocol inside each OMNeT uav[*]/gcs host, so it does not appear here.
+
+gcs:
+  platform_id: gcs
+  omnet_node: gcs
+  dvd_services:
+    - swarm-gcs
+
+uavs:
+  - platform_id: uav-01
+    evaluator_role: mission
+    omnet_node: uav[0]
+    sysid: 1                       # intended; see blocker B1 (drone.parm overlay needed)
+    simulator: md1-simulator
+    flight_controller: md1-flight-controller
+    companion: md1-companion
+
+  - platform_id: uav-02
+    evaluator_role: mission
+    omnet_node: uav[1]
+    sysid: 2
+    simulator: md2-simulator
+    flight_controller: md2-flight-controller
+    companion: md2-companion
+
+  - platform_id: uav-03
+    evaluator_role: mission
+    omnet_node: uav[2]
+    sysid: 3
+    simulator: md3-simulator
+    flight_controller: md3-flight-controller
+    companion: md3-companion
+
+  - platform_id: uav-04
+    evaluator_role: mission
+    omnet_node: uav[3]
+    sysid: 4
+    simulator: md4-simulator
+    flight_controller: md4-flight-controller
+    companion: md4-companion
+
+  - platform_id: uav-05
+    evaluator_role: honeydrone
+    omnet_node: uav[4]
+    sysid: 5
+    simulator: hd1-simulator
+    flight_controller: hd1-flight-controller
+    companion: hd1-companion
+
+# Reserved logical FANET interfaces (NOT created as a Docker network in this phase;
+# no fake FANET bridge). Each is later bound to an OMNeT external endpoint /
+# veth/TAP / lockstep bridge.
+fanet_interfaces:
+  - gcs-fanet
+  - uav-01-fanet
+  - uav-02-fanet
+  - uav-03-fanet
+  - uav-04-fanet
+  - uav-05-fanet

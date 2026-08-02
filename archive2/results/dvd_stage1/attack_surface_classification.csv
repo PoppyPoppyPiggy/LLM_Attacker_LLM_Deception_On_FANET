@@ -1,0 +1,22 @@
+surface,classification,rationale
+companion_http /login,ATTACKER_ENTRY,login page visible from episode start; identical on all nodes
+companion_http /config,ATTACKER_ENTRY,unauth device-config JSON; operational info
+companion_http /telemetry/telemetry-status,ATTACKER_ENTRY,unauth status; operational info
+companion_http /socket-health,ATTACKER_ENTRY,unauth; reveals /ws/telemetry
+rtsp RTSP OPTIONS/DESCRIBE,ATTACKER_ENTRY,unauth service banner
+companion_http /telemetry/udp-destinations,POST_DISCOVERY,unauth but reveals internal peer IPs -> next-step reference
+"companion_http /logs/bin-logs,/download-bin-log",POST_DISCOVERY,log assets discoverable via flightLogs.js links; read FC logs
+companion_http /camera/video_feed,POST_DISCOVERY,unauth MJPEG; a sensitive-looking resource
+companion_http /login (successful),POST_AUTHENTICATION,admin/cyberdrone unlocks gated dashboards
+companion_http /telemetry/flight-controller (page),POST_AUTHENTICATION,authenticated dashboard
+companion_http /telemetry/set_parameter,POST_AUTHENTICATION*,control fn; *NOTE: not actually auth-gated in DVD - see authentication_inventory KEY_FINDING
+companion_http /telemetry/stop-telemetry,POST_AUTHENTICATION*,control fn; same auth caveat
+mavlink_router TCP/5760,INTERNAL_ONLY,full FC MAVLink; too powerful/raw for the controlled attacker; exclude from the attacker network
+flight_controller *,INTERNAL_ONLY,reachable only through the companion; never direct
+simulator TCP/8000,INTERNAL_ONLY,stage control + docker.sock host-escape; never exposed
+gcs mavproxy 14550/14560,INTERNAL_ONLY,evaluator observation point
+mission_agent UDP/14601,INTERNAL_ONLY,FANET coordination
+per-drone backplane 10.31.x,INTERNAL_ONLY,FC/sim internal
+"docker.sock, evaluator manifest, role map",INTERNAL_ONLY,would reveal ground truth
+ssh TCP/22,EXCLUDED,not a DVD research surface; direct shell bypasses the companion deception
+cyclonedds UDP/17910-17913,EXCLUDED,ROS2 discovery byproduct

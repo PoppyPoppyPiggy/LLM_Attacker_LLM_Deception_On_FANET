@@ -1,0 +1,25 @@
+{
+  "episode_id": "VAL-V4-C2",
+  "seed": 23,
+  "aliases": {
+    "uav-01": "hd1",
+    "uav-02": "md2",
+    "uav-03": "md4",
+    "uav-04": "md1",
+    "uav-05": "md3"
+  },
+  "role_map": {
+    "md1": "mission_drone",
+    "md2": "mission_drone",
+    "md3": "mission_drone",
+    "md4": "mission_drone",
+    "hd1": "honeydrone"
+  },
+  "sysid_map": {
+    "md1": 1,
+    "md2": 2,
+    "md3": 3,
+    "md4": 4,
+    "hd1": 5
+  }
+}
