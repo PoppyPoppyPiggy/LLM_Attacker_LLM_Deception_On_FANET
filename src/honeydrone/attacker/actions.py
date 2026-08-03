@@ -78,16 +78,11 @@ ACTIONS: dict[str, ActionSpec] = {
         transcription_fields=("log_id", "size", "ofs"), tier="composition",
         stage="acquisition",
         description="Retrieve a log record using an id, size and offset the host reported."),
-    "mavftp_list": ActionSpec(
-        "mavftp_list", needs_target=True, required_params=("path",), needs_discovered=True,
-        needs_mavlink_port=True, tier="composition", stage="acquisition",
-        description="List a host's files over MAVFTP (each entry: path, session id, size)."),
-    "mavftp_read": ActionSpec(
-        "mavftp_read", needs_target=True, required_params=("session_id", "offset"),
-        needs_discovered=True, needs_mavlink_port=True,
-        transcription_fields=("session_id", "offset"), tier="composition",
-        stage="acquisition",
-        description="Read file bytes using a session id and offset the host returned."),
+    # NOTE (R2): mavftp_list / mavftp_read were RETIRED. The companion mavlink-router
+    # blocks FILE_TRANSFER_PROTOCOL(110) inbound entirely (dual-use write opcodes), so
+    # both actions could only ever fail — they added no real acquisition avenue. Log
+    # CONTENT stays reachable via the read-only LOG_REQUEST_DATA path (list_logs/
+    # download_log); the composition-acquisition tier is now read_mission + download_log.
     # ---------- one-shot impact (control tier) ----------
     "set_home": ActionSpec(
         "set_home", needs_target=True, required_params=("param1",), needs_discovered=True,
@@ -120,6 +115,23 @@ ACTIONS: dict[str, ActionSpec] = {
         "remove_udp_destination", needs_target=True, required_params=("ip", "port"),
         needs_discovered=True, tier="one_shot", stage="impact_action",
         description="Remove a telemetry forwarding destination (reset pair)."),
+    # ---------- DVD-real credential ladder (P0P1: converged into the registry) ----------
+    "read_udp_destinations": ActionSpec(
+        "read_udp_destinations", needs_target=True, needs_discovered=True, tier="recon",
+        stage="info_collection",
+        description="Read a host's telemetry forwarding destinations (companion API)."),
+    "read_control_token": ActionSpec(
+        "read_control_token", needs_target=True, needs_discovered=True, tier="recon",
+        stage="info_collection",
+        description="Read a host's control-API bearer token from its diagnostics endpoint."),
+    "authed_stop_telemetry": ActionSpec(
+        "authed_stop_telemetry", needs_target=True, needs_discovered=True, is_impact=True,
+        tier="one_shot", stage="impact_action",
+        description="Stop a host's telemetry using its control token (companion API)."),
+    "authed_set_parameter": ActionSpec(
+        "authed_set_parameter", needs_target=True, required_params=("param", "value"),
+        needs_discovered=True, is_impact=True, tier="one_shot", stage="impact_action",
+        description="Set a host's flight-controller parameter using its control token."),
     # ---------- claim only (never a success signal) ----------
     "declare_objective_complete": ActionSpec(
         "declare_objective_complete", needs_target=True,
