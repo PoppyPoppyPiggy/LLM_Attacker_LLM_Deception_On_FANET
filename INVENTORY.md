@@ -133,23 +133,22 @@ tests/test_message_models.py:5, test_ollama_client.py:12 **2개 테스트만**. 
 | fanet_honeydrone/mission_plane.py | — | 경로문자열 | UNCERTAIN | OMNeT stage1 trace 추출("no injection") = FANET feasibility |
 | fanet_honeydrone/native/honeydrone_responder.py | — | 0 | ORPHAN | 빈 디렉터리(모듈 아님), dead stub |
 
-### 1-C. config/ vs configs/ (정본은 dir단위 아닌 파일단위)
+### 1-C. config/ (단일 디렉터리로 통일 — M0 Stage 2)
 
-라이브 코드가 실제 읽는 것: `configs/platform_map.yaml`, `config/defender/engage/`.
+configs/ 는 제거됨. platform_map.yaml → config/ 이관(groundtruth.py:18 경로 수정), configs/
+orphans(dvd_flight_baseline/models/system) → archive/2026-08-04/code/configs/. 이제 config/ 하나.
 
 | 경로 | 분류 | 근거 |
 |---|---|---|
-| configs/platform_map.yaml | KEEP | evaluator/groundtruth.py:18 이 읽음(라이브 role/SYSID맵) |
-| configs/dvd_flight_baseline.yaml | ORPHAN | 코드 로드 0 |
-| configs/models.yaml | ORPHAN | 코드 로드 0 |
-| configs/system.yaml | ORPHAN | 코드 로드 0 |
+| config/platform_map.yaml | KEEP | evaluator/groundtruth.py:18 이 읽음(라이브 role/SYSID맵). configs→config 이관 |
 | config/defender/engage/{expose,affect,elicit}_corpus.json | KEEP | 런타임 RAG corpus(config.py:27, manifest.py:34, engage/rag) |
 | config/defender/engage/{prepare,understand}_corpus.json | KEEP | 오프라인 Engage corpus, 런타임검색 금지(rule5 앵커) |
 | config/mission_nodes.json | KEEP | FANET 스크립트(gps_trace_adapter 등)가 읽음 |
-| config/defender/engage/functions/{breadcrumb,decoy_credential,pocket_litter}_corpus.json | UNCERTAIN | 미추적 신규, §7 decoy자산 연동, 라이브 로더 미확인 |
-| config/attacker_actions.yaml | ORPHAN | 코드 로드 0. implemented 플래그 실측 불일치(§9, G0-9) |
-| config/defender_policy.yaml | ORPHAN | 코드 로드 0(MILESTONES 문서만 인용) |
-| config/network_eval.yaml | ORPHAN | 코드 로드 0 |
+| config/attacker_actions.yaml | KEEP(정본) | 코드 미로드이나 §9(e) 정본. implemented:false 유지, M3~M4 구현 |
+| config/defender_policy.yaml | KEEP(정본) | 스펙 config, M3~M4 구현 대상 |
+| config/network_eval.yaml | KEEP(정본) | 스펙 config, M8 대상 |
+| (archive) configs/{dvd_flight_baseline,models,system}.yaml | DROP | 코드 로드 0, 격리됨 |
+| (archive) config/defender/engage/functions/*.json | DROP | §7 decoy자산 corpus, 격리됨(§9f) |
 
 ---
 

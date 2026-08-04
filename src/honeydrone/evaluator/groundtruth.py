@@ -15,7 +15,7 @@ import json
 import subprocess
 
 REPO = "/home/user/honeydrone"
-PLATFORM_MAP = f"{REPO}/configs/platform_map.yaml"
+PLATFORM_MAP = f"{REPO}/config/platform_map.yaml"
 MGMT_PREFIX = "10.31.250."
 
 # pod -> (sysid, role, mission_critical) from platform_map.yaml (evaluator_role)
