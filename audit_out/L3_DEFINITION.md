@@ -1,8 +1,22 @@
-# L3 DEFINITION — operational-state tampering (post-GATE-0)
+# L3 DEFINITION — operational-state tampering
 
-GATE 0 verdict = C (horizontal nav achievable but non-deterministic; see GATE0_HORIZONTAL_NAV.md).
-Per the PHASE-2 decision table, L3 is redefined onto the reliable substrate now; the literal
-horizontal trajectory becomes bounded future work (REMAINING_GAPS).
+> UPDATE (GATE 0 RE-JUDGE = VERDICT A, see GATE0_REJUDGE.md): horizontal nav IS deterministic via
+> the upstream AUTO method (18/18 runs moved, 3-20 m scales). The command/mission-layer redefinition
+> below is WITHDRAWN as a *fallback*; **literal-trajectory L3 is restored as primary** — mission
+> change now has a deterministic AUTO executor, so RQ4 mission-change -> path-change is a real
+> trajectory. The command/mission-layer + vertical evidence below is RETAINED as corroborating
+> signal (it is all still true and rule-2 verified), not as a substitute for the trajectory.
+
+## L3 (primary, restored) — literal route change
+
+> **L3 (route / operational tampering)** = the mission that governs flight is changed and the
+> vehicle's **actual trajectory deviates** accordingly, verified on the backplane (:5763) — plus the
+> corroborating command/mission-layer state changes below. Flight is driven by AUTO mission execution
+> (deterministic, GATE0_REJUDGE.md), started from an uploaded waypoint mission.
+
+## Corroborating command/mission-layer + vertical evidence (retained)
+
+(original text below — now supporting signal, no longer the sole definition)
 
 ## 1-1. Definition
 

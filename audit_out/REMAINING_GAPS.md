@@ -3,15 +3,23 @@
 Open items with honest status. No fabricated numbers; unfinished = listed, not hidden.
 
 ## Flight / L3
-- **Horizontal GUIDED nav is achievable but non-deterministic** (GATE 0 verdict C). Real 37 m
-  translation observed; engagement of position targets is ~50%, velocity targets never engage. Root
-  cause = GUIDED post-takeoff target-engagement state. Needs a deterministic sub-mode transition
-  (pin engage condition: takeoff_result 0 vs 4; try LOITER->GUIDED reset or DO_REPOSITION-with-
-  confirm). Until then, L3 rests on command/mission layer + vertical axis. Literal horizontal
-  trajectory = future work (full SITL). See GATE0_HORIZONTAL_NAV.md, L3_DEFINITION.md.
-- **Gate 1 empirics NOT RUN**: mission-change -> command-layer state change + real altitude change,
-  5 pods, 2x reproduce. Definition fixed (L3_DEFINITION.md); demonstration pending. Backends still
-  to build: guide_run.sh, mission_swap.py, land_pod.sh, fly_all.py, diag_scale.py.
+- **RESOLVED (GATE 0 RE-JUDGE = A):** horizontal nav is deterministic via the upstream AUTO method
+  (18/18 moved, 3-20 m). Literal-trajectory L3 restored. See GATE0_REJUDGE.md.
+- **Velocity targets (SET_POSITION_TARGET_LOCAL_NED) never engage** — worked around by using AUTO
+  missions (position/waypoint path). Root cause UNPINNED. Low priority (AUTO is the path executor).
+- **GUIDED reposition (SET_POSITION_TARGET_GLOBAL_INT) is non-deterministic** (0/6/37 m) — do NOT use
+  it as the path primitive; use AUTO missions. Root cause unpinned; not needed given AUTO works.
+- **AUTO speed is modest (~0.3-0.4 m/s)** — at radius 20 m only ~12 m covered in 30 s. Tuning item
+  (WPNAV_SPEED / mission spacing / observation window), not a determinism issue.
+- **landed_state not driven** by the lite build (EXTENDED_SYS_STATE never IN_AIR) — use altitude/mode
+  for airborne detection, not landed_state.
+- **Channel choice for the swarm**: STEP C used clean backplane :5763; upstream uses shared GCS
+  MAVProxy :14550 (merges 5 drones). Decide per-drone command channel when wiring the AUTO backend.
+- **PROPOSED (not executed)**: replace fly_pod.py/companion_guidance.py with the upstream sequence
+  (GUIDED takeoff + AUTO mission) as make fly/guide backends. See GATE0_REJUDGE.md consequence 2.
+- **Gate 1 empirics NOT RUN**: mission-change -> path change (now literal trajectory via AUTO) + the
+  corroborating command-layer state changes, 5 pods, 2x. Backends still to build (on the AUTO
+  executor): guide_run.sh, mission_swap.py, land_pod.sh, fly_all.py, diag_scale.py.
 
 ## Auth (T2) — NOT STARTED
 - web_ui_bruteforce action; session auth; remove control-token / stop-telemetry OVERLAY chain;
