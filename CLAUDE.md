@@ -27,6 +27,9 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 5. **FC 컨테이너 `docker restart`/recreate 금지.** SITL이 죽는다.
 6. **force-disarm 금지.** LAND 또는 boot 스크립트 사용.
 7. **문서 추가 생성 금지.** 루트 md는 정해진 것만. 보고는 대화로.
+8. **커밋 규약.** 모든 커밋의 `Co-Authored-By` 는
+   `Minseong Kim <PoppyPoppyPiggy@github.com>` 로 고정한다.
+   Claude 를 co-author 로 넣지 마라.
 
 ## 2. 매 세션 시작 시
 

@@ -72,8 +72,8 @@
 
 | 항목 | 상태 | 재현 명령 | 증거 |
 |---|---|---|---|
-| 노드 간 MAVLink 도달 | NOT_MEASURED | | |
-| 다중 홉 전달 | NOT_MEASURED | | |
+| 노드 간 MAVLink 도달 | 불가(미구현) | docker network inspect honeydrone-swarm_*-backplane; docker exec md1-companion cat /tmp/swarm-mavlink-router.conf | star는 존재: 각 companion→swarm-gcs(10.31.250.2:14550) forward. 그러나 companion↔companion peer 도달 없음. FC는 자기 pod backplane 전용(md1-FC 10.31.1.2 / hd1-FC 10.31.5.2). 공유 L2=bootstrap-mgmt(10.31.250.0/24) 1홉 스타뿐. upstream 대조: upstream/docker-compose.yaml=단일 드론(FC/companion/GCS/sim 각1)→노드 간 forwarding 개념 자체 부재 ⇒ 우리 수정본 결함 아님 = 미구현(never built), M1 신규 설계 대상 |
+| 다중 홉 전달 | 불가(미구현) | docker exec md1-companion cat /tmp/swarm-mavlink-router.conf | md1 엔드포인트 = fromfc(:14550) / attacker(:5760, 0.0.0.0) / companion_local(127.0.0.1:14540 루프백) / gcs(10.31.250.2:14550). peer-forward 엔드포인트 없음 → 단일 홉 companion→GCS만, A→B→C 릴레이 없음. upstream=단일 드론이라 multi-hop 개념 자체 부재 ⇒ 미구현(never built), 복구 아님 |
 | pcap 캡처 (인터페이스별) | NOT_MEASURED | | |
 | 캡처된 MAVLink 파싱 | NOT_MEASURED | | |
 | 토폴로지 변화 관측 | NOT_MEASURED | | |
@@ -90,6 +90,7 @@
 | SITL 리셋 | NOT_MEASURED | | |
 | 5노드 동시 기동 | NOT_MEASURED | | |
 | 검증 채널(공격 경로와 분리) | NOT_MEASURED | | |
+| swarm-gcs MAVProxy 정상 동작 | NOT_MEASURED | docker exec swarm-gcs ps -eo args | 프로세스 존재: python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550. 단 자식 python 다수 defunct(좀비). FC 텔레메트리 실제 수신·처리 여부는 미측정 |
 
 ---
 
