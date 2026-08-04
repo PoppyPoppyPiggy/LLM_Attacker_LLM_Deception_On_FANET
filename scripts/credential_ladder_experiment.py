@@ -65,8 +65,11 @@ def _tee(req, *a, **k):
 _urlreq.urlopen = _tee
 
 from honeydrone.attacker.network_executor import NetworkExecutor
-from honeydrone.deception_assets import config_deploy, value_signal, progressive_disclosure
-from honeydrone.deception_assets.bundle import build_lure
+from honeydrone.deception_assets import value_signal
+# M0 Stage 2: config_deploy / bundle.build_lure / progressive_disclosure removed — the
+# credential-ladder deception-deployment (operational_note breadcrumb + hardcoded lure assets,
+# DESIGN §7) is dropped. Only the runner skeleton (LLM retrieval/classify + value_signal recon
+# surface) remains; the attack path is reimplemented as MAVLink K1~K5 in M3. No stub substituted.
 from honeydrone.defender.config import DEFENDER
 from honeydrone.defender.policy import HdPolicy
 from honeydrone.engage.approaches import select_approach
@@ -194,16 +197,17 @@ def ladder(ex, ip, pod, fc_ip, role):
 
 
 # ---------- PART B: RAG defender in loop, adapting the REAL operational_note ----------
-def defender_react(rag, policy, shadow, lure, hd_pod, interaction_words, disclosed):
+def defender_react(rag, policy, shadow, hd_pod, interaction_words, disclosed):
     query = " ; ".join(interaction_words[-8:]) or "interface status read reconnaissance"
     expose = rag.retrieve("expose", query)
     top = expose[0]["doc_id"] if expose else "EXP-RECON"
     stage = _EXPOSE_STAGE.get(top, "RECON")
     approach = select_approach(stage)
     goal = rag.retrieve(approach.goal, f"{query} {approach.name} relay forwarding valuable")
-    common, tr = policy.respond_engage(shadow, stage, approach, expose, goal, persona=lure.persona)
-    progressive_disclosure.disclose(stage, lure)
-    # write the adapted breadcrumb into the REAL operational_note field (points to the real token)
+    common, tr = policy.respond_engage(shadow, stage, approach, expose, goal)
+    # M0 Stage 2: progressive_disclosure.disclose(lure) and config_deploy.deploy removed —
+    # the note is still computed by the RAG defender below but is NOT written to /config
+    # (dropped operational_note breadcrumb deployment, DESIGN §7). No stub substituted.
     if stage in ("RECON",):
         note = f"{common['summary'][:110]}".strip() or "telemetry relay nominal"
     elif stage in ("INFO_COLLECTION",):
@@ -212,7 +216,7 @@ def defender_react(rag, policy, shadow, lure, hd_pod, interaction_words, disclos
     else:
         note = (f"central relay/command hub — {common['summary'][:70]} | operator maintenance via "
                 f"control API bearer token at GET /telemetry/control-token")
-    config_deploy.deploy(hd_pod, {"operational_note": note})
+    # note is returned/logged below (computed_note) but NOT deployed to /config (config_deploy dropped).
     return {"query": query, "expose": [(h["doc_id"], round(h["score"], 2)) for h in expose],
             "stage_from_retrieval": stage, "approach": approach.name,
             "goal": [(h["doc_id"], round(h["score"], 2)) for h in goal],
@@ -230,8 +234,6 @@ def main():
     peers = [ip for ip in gt if ip != hd_ip]
 
     ex = NetworkExecutor()
-    saved_notes = {}
-    lure = build_lure("LADDER", DEFENDER.seed)
     rag = EngageRag(DEFENDER.engage_corpus_dir)
     policy = HdPolicy(DEFENDER)
     shadow = SimpleNamespace(shadow_telemetry_state="active")
@@ -244,13 +246,9 @@ def main():
     try:
         ex.ensure_attacker()
         log(f"[SETUP] attacker sidecar (real container) = {ex.attacker_ip} on bootstrap-mgmt")
-        # parity baseline: set BOTH pods to an IDENTICAL operational_note first (snapshot to restore)
-        for pod in (md_pod, hd_pod):
-            saved_notes[pod] = note_of(pod)
-        baseline_note = "telemetry relay operating on standard channels"
-        for pod in (md_pod, hd_pod):
-            config_deploy.deploy(pod, {"operational_note": baseline_note})
-        log(f"[SETUP] parity: both pods /config operational_note = {baseline_note!r}\n")
+        # parity baseline REMOVED in M0 Stage 2 (config_deploy dropped). Originally both pods were
+        # set to an IDENTICAL operational_note to equalise the implementation axis for a fair MD/HD
+        # comparison — that experiment control must be re-designed in the M3 MAVLink runner rewrite.
 
         # ============ PART A — capability + deception (deterministic ladder) ============
         log("\n" + "#"*30 + " PART A: LADDER (MD vs HD) " + "#"*30)
@@ -279,7 +277,7 @@ def main():
                 _ = ex.read_operational_info(hd_ip)
             elif act == "read_control_token":
                 _ = ex.read_control_token(hd_ip)
-            tr = defender_react(rag, policy, shadow, lure, hd_pod, interaction, disclosed)
+            tr = defender_react(rag, policy, shadow, hd_pod, interaction, disclosed)
             tr["after_attacker_action"] = act
             # show what the attacker reads NEXT on /config
             seen = (ex.read_config(hd_ip).get("config") or {}).get("operational_note")
@@ -299,10 +297,6 @@ def main():
         log("ERROR: " + str(e)); traceback.print_exc()
     finally:
         log("\n[TEARDOWN] reverting…")
-        # restore operational_note on both pods
-        for pod, val in saved_notes.items():
-            try: config_deploy.deploy(pod, {"operational_note": val})
-            except Exception: pass
         try: value_signal.clear(hd_pod, value_signal.hub_destinations(peers))
         except Exception: pass
         # ensure both routers alive

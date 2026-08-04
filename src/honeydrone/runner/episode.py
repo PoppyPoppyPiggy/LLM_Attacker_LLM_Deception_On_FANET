@@ -25,7 +25,6 @@ from ..attacker.config import ATTACKER
 from ..attacker.network_executor import NetworkExecutor
 from ..attacker.objective import build_system_prompt
 from ..deception_assets import value_signal
-from ..deception_assets.lure_bundle import generate_bundle
 from ..evaluator import classify, groundtruth, verify
 from ..spec.ledger_schema import (CatalogItem, Carrier, Location, Tier, Verb, VerifiedBy)
 from . import hygiene as hygiene_mod
@@ -106,12 +105,13 @@ def run_episode(episode_id: str, watch: bool = False, condition: str = "B0",
     value_provenance: dict = {}
     catalog: tuple = ()
     if condition == "B" and hd_pod:
-        bundle = generate_bundle(episode_id)
         hub_dests = value_signal.hub_destinations(peer_ips)
         value_signal.seed(hd_pod, hub_dests)
         catalog = _planted_value_catalog(hd_pod, hub_dests)   # fold into the ledger catalog
-        value_provenance = {"chunk_ids": bundle["all_chunk_ids"], "model": bundle["model"],
-                            "hub_dests": hub_dests}
+        # lure_bundle (deception-asset placement) removed in M0 Stage 2 (§7 hardcoded assets).
+        # value_signal (real recon-surface seeding) stays; provenance records hub_dests only.
+        # No stub — asset placement is genuinely absent until D-1 (shadow state + LLM) is decided.
+        value_provenance = {"hub_dests": hub_dests}
 
     led = RuntimeLedger(catalog=catalog)
     transcript: list[dict] = []

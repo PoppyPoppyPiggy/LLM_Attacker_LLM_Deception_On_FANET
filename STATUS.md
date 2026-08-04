@@ -39,6 +39,10 @@
 ## M5 — 허니드론 : NOT_STARTED
 
 - defender/{policy,rag,validator} + engage 골격 = KEEP. 기만자산 하드코딩분 격리(§9d).
+- 기만자산 배치 경로 부재: episode.py의 lure_bundle + credential_ladder의 config_deploy/
+  build_lure 제거됨(M0 Stage 2). D-1 확정 후 shadow state + LLM 표현으로 신규(스텁 금지).
+- parity baseline(MD/HD 동일 operational_note 사전설정) 상실: config_deploy 제거로 사라짐.
+  원래 구현 축을 동일화해 공정한 MD/HD 비교를 만든 실험통제 — M3 MAVLink 러너 재작성 시 재설계.
 - 차단: DESIGN D-1(허니드론 LLM 생성물) 미결 — 확정 전 M5 착수 금지.
 
 ## M6 — RQ1·RQ2 (판별) : NOT_STARTED

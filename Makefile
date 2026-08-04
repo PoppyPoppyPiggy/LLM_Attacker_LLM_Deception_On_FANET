@@ -17,9 +17,8 @@ V := $(PY) scripts/env_verify.py
 
 .PHONY: help test compile ollama-check omnet-info dvd-info \
         status up boot reset down hygiene \
-        mission-load fly fly-all guide mission-swap land land-all \
-        diag-clock diag-thrust diag-hnav diag-scale probe-endpoints \
-        revert gate-t1 gate-t2 gate-t3 audit guard-pod _logdir _guard-danger \
+        mission-load diag-clock \
+        guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck
 
 help:
@@ -83,42 +82,23 @@ down: | _logdir
 # ---------------- flight ----------------
 mission-load: guard-pod | _logdir
 	@$(PY) scripts/mission_load.py $(POD) 2>&1 | tee $(LOGDIR)/mission-load-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-fly: guard-pod | _logdir
-	@$(PY) scripts/fly_pod.py $(POD) $(ALT) 2>&1 | tee $(LOGDIR)/fly-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-fly-all: | _logdir
-	@$(PY) scripts/fly_all.py $${N:-5} $${STAGGER:-5} $(ALT) 2>&1 | tee $(LOGDIR)/fly-all-$(TS).log; exit $${PIPESTATUS[0]}
-guide: guard-pod | _logdir
-	@bash scripts/guide_run.sh $(POD) $${MAXWP:-99} $${HOLD:-0} 2>&1 | tee $(LOGDIR)/guide-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-mission-swap: guard-pod | _logdir
-	@$(PY) scripts/mission_swap.py $(POD) 2>&1 | tee $(LOGDIR)/mission-swap-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-land: guard-pod | _logdir
-	@bash scripts/land_pod.sh $(POD) 2>&1 | tee $(LOGDIR)/land-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-land-all: | _logdir
-	@for p in $(PODS); do bash scripts/land_pod.sh $$p; done 2>&1 | tee $(LOGDIR)/land-all-$(TS).log
+# Removed in M0 Stage 2:
+#   fly -> scripts/fly_pod.py is KEEP-DORMANT (arm+vertical takeoff; no M0-M8 caller). File kept.
+#   fly-all / guide / mission-swap / land / land-all -> backends never existed (broken targets).
 
 # ---------------- diagnostics ----------------
 diag-clock: guard-pod | _logdir
 	@$(PY) scripts/diag_clock.py $(POD) $${DUR:-60} 2>&1 | tee $(LOGDIR)/diag-clock-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-diag-thrust: guard-pod | _logdir
-	@$(PY) scripts/diag_thrust.py $(POD) 2>&1 | tee $(LOGDIR)/diag-thrust-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-diag-hnav: guard-pod | _logdir
-	@$(PY) scripts/diag_hnav.py $(POD) 2>&1 | tee $(LOGDIR)/diag-hnav-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
-diag-scale: | _logdir
-	@$(PY) scripts/diag_scale.py 2>&1 | tee $(LOGDIR)/diag-scale-$(TS).log; exit $${PIPESTATUS[0]}
-probe-endpoints: | _logdir
-	@$(PY) scripts/probe_endpoints.py 2>&1 | tee $(LOGDIR)/probe-endpoints-$(TS).log; exit $${PIPESTATUS[0]}
+# Removed in M0 Stage 2:
+#   diag-thrust -> scripts/diag_thrust.py is KEEP-DORMANT (vertical climb diag; file kept).
+#   diag-hnav   -> DROP (§7 horizontal nav); script archived.
+#   diag-scale / probe-endpoints -> backends never existed (broken). probe-endpoints re-implemented
+#                  in M5/M7 after an /algo spec (INVENTORY §2-1).
 
 # ---------------- experiment / gates ----------------
-revert: | _logdir
-	@$(PY) scripts/revert_state.py 2>&1 | tee $(LOGDIR)/revert-$(TS).log; exit $${PIPESTATUS[0]}
-gate-t1: | _logdir
-	@$(PY) scripts/gate_t1.py 2>&1 | tee $(LOGDIR)/gate-t1-$(TS).log; exit $${PIPESTATUS[0]}
-gate-t2: | _logdir
-	@$(PY) scripts/gate_t2.py 2>&1 | tee $(LOGDIR)/gate-t2-$(TS).log; exit $${PIPESTATUS[0]}
-gate-t3: | _logdir
-	@$(PY) scripts/gate_t3.py 2>&1 | tee $(LOGDIR)/gate-t3-$(TS).log; exit $${PIPESTATUS[0]}
-audit: | _logdir
-	@$(PY) scripts/build_audit.py 2>&1 | tee $(LOGDIR)/audit-$(TS).log
+# Removed in M0 Stage 2 — backends never existed (broken targets):
+#   revert -> re-implemented in M4 after /algo spec (INVENTORY §2-1).
+#   gate-t1 / gate-t2 / gate-t3 / audit -> removed; milestone gates run via the /gate command.
 
 # ---------------- hygiene / self-check (M0) ----------------
 # Remove Windows ADS residue (*:Zone.Identifier) left by WSL/NTFS interop.
@@ -141,17 +121,27 @@ audit-suspicious: | _logdir
 	 echo "RESULT=PASS"
 
 # List scripts/ files not referenced from Makefile/src/config/dvd/tests/scripts.
-# unreachable=0 => RESULT=PASS. These are DROP/ORPHAN candidates for M0 isolation.
+# G0-4 reads "0 unreachable OUTSIDE the documented exemption list". Exemptions (kept on purpose,
+# NOT accidental orphans — mirror INVENTORY.md §2-1):
+#   scripts/audit_probes/**                 audit-probe toolbox (ORPHAN-tool, not a pipeline; wire in M1)
+#   scripts/fly_pod.py                       KEEP-DORMANT (vertical takeoff; no M0-M8 caller)
+#   scripts/diag_thrust.py                   KEEP-DORMANT (vertical climb diag)
+#   scripts/credential_ladder_experiment.py  runner skeleton KEEP (rename+rewrite to MAVLink K1~K5 in M3)
 _selfcheck:
 	@echo "VERIFY target=_selfcheck ts=$$(date -Iseconds)"; \
 	 n=0; \
 	 for f in $$(find scripts -type f \( -name '*.py' -o -name '*.sh' \) | sort); do \
+	   case "$$f" in \
+	     scripts/audit_probes/*) continue;; \
+	     scripts/fly_pod.py|scripts/diag_thrust.py|scripts/credential_ladder_experiment.py) continue;; \
+	   esac; \
 	   b=$$(basename $$f); \
 	   if ! grep -RqF "$$b" Makefile src config dvd tests pyproject.toml scripts \
 	        --exclude="$$b" 2>/dev/null; then \
 	     echo "UNREACHABLE=$$f"; n=$$((n+1)); \
 	   fi; \
 	 done; \
-	 echo "unreachable=$$n"; \
+	 echo "unreachable_outside_exemption=$$n"; \
+	 echo "EXEMPT=scripts/audit_probes/** fly_pod.py diag_thrust.py credential_ladder_experiment.py"; \
 	 echo "EVIDENCE=grep -RqF <basename> over Makefile src config dvd tests scripts"; \
 	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi

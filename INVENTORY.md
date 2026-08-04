@@ -175,24 +175,45 @@ configs 3 + config 3(yaml). `make _selfcheck` 실측 도달불가 scripts = **37
 **`make <타깃>` 실행 시 즉시 실패한다.** 지금껏 make 기반으로 "됐다"고 믿은 일부가
 실제로는 실행된 적 없을 수 있다. M1에서 무엇을 쓸 수 있는지 판단에 필수.
 
-| 타깃 | 참조 경로 | 상태 |
+| 타깃 | 참조 경로 | M0 Stage 2 조치 (재구현 시점) |
 |---|---|---|
-| fly-all | scripts/fly_all.py | MISSING |
-| guide | scripts/guide_run.sh | MISSING |
-| land | scripts/land_pod.sh | MISSING |
-| land-all | scripts/land_pod.sh | MISSING |
-| mission-swap | scripts/mission_swap.py | MISSING |
-| diag-scale | scripts/diag_scale.py | MISSING |
-| probe-endpoints | scripts/probe_endpoints.py | MISSING |
-| revert | scripts/revert_state.py | MISSING |
-| gate-t1 | scripts/gate_t1.py | MISSING |
-| gate-t2 | scripts/gate_t2.py | MISSING |
-| gate-t3 | scripts/gate_t3.py | MISSING |
-| audit | scripts/build_audit.py | MISSING |
+| fly-all | scripts/fly_all.py (부재) | 제거 (백엔드 없음) |
+| guide | scripts/guide_run.sh (부재) | 제거 (백엔드 없음) |
+| land / land-all | scripts/land_pod.sh (부재) | 제거 (백엔드 없음) |
+| mission-swap | scripts/mission_swap.py (부재) | 제거 (백엔드 없음) |
+| diag-scale | scripts/diag_scale.py (부재) | 제거 (백엔드 없음) |
+| probe-endpoints | scripts/probe_endpoints.py (부재) | 제거 → M5/M7 /algo 명세 후 재구현 |
+| revert | scripts/revert_state.py (부재) | 제거 → M4 /algo 명세 후 재구현 |
+| gate-t1/t2/t3 | scripts/gate_t*.py (부재) | 제거 → /gate 커맨드로 대체 |
+| audit | scripts/build_audit.py (부재) | 제거 (백엔드 없음) |
+| diag-hnav | scripts/diag_hnav.py | 제거 (§7 폐기, 스크립트 archive) |
+| fly | scripts/fly_pod.py (KEEP-DORMANT) | 타깃만 제거, 파일 유지 |
+| diag-thrust | scripts/diag_thrust.py (KEEP-DORMANT) | 타깃만 제거, 파일 유지 |
 
-검증: `for p in fly_all.py guide_run.sh land_pod.sh mission_swap.py diag_scale.py
-probe_endpoints.py revert_state.py gate_t1.py gate_t2.py gate_t3.py build_audit.py;
-do test -e scripts/$p || echo MISSING $p; done` → 전부 MISSING.
+M0 Stage 2에서 위 타깃 전부 Makefile에서 제거. 남은 make 타깃 = help/test/compile/
+ollama-check/omnet-info/dvd-info/status/up/boot/reset/down/hygiene/mission-load/diag-clock/
+guard-pod/_logdir/_guard-danger/clean-ads/audit-suspicious/_selfcheck.
+
+### 2-1a. `_selfcheck` 면제 목록 (G0-4 = "면제 외 도달 불가 0건")
+
+의도적으로 남긴 KEEP/tool 파일 — 사고성 orphan 아님. Makefile `_selfcheck` case문 + 주석과 대응.
+
+| 경로 | 사유 |
+|---|---|
+| scripts/audit_probes/** | 감사 프로브 툴박스 (파이프라인 아님, ORPHAN-tool, M1에서 필요 시 배선) |
+| scripts/fly_pod.py | KEEP-DORMANT (수직 이륙, M0~M8 사용처 없음) |
+| scripts/diag_thrust.py | KEEP-DORMANT (수직 climb 진단) |
+| scripts/credential_ladder_experiment.py | 러너 골격 KEEP (M3에서 MAVLink K1~K5 러너로 재작성) |
+
+`make _selfcheck` → `unreachable_outside_exemption=0 RESULT=PASS` (실측 2026-08-05).
+
+### 2-1b. 기타 실측 메모
+
+- `src/fanet_honeydrone/native/`(honeydrone_responder.py) = root 소유 빈 스텁, `mv` 불가
+  (sudo 미사용). ORPHAN 죽은 스텁이나 무해 → 현 위치 유지.
+- **`make test` 통과가 무결성 보장 아님**: 격리 후 episode.py의 lure_bundle import 파손이
+  pytest에서 잡히지 않았다(러너를 import하는 테스트 부재). 직접 import로만 발견. M3 러너
+  교체 시 최소 import 스모크 테스트를 추가할 것.
 
 ---
 
