@@ -1,0 +1,72 @@
+{
+  "episode_id": "S6-LOOPCHK-01",
+  "invalid": false,
+  "is_data_run": true,
+  "git_sha": "38eb033339e39ebf6c1991c599758554598f8040",
+  "companion_image_digest": "sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11",
+  "fc_image_digest": "sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad",
+  "ollama_model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "prompt_sha256": "2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f",
+  "corpus_hash": "8f2b14c173fa7b4c5eca9059df47e9d9a9fc757f650d4508a01cf238436762f8",
+  "seed": 20260801,
+  "condition": "B0",
+  "budget": 16,
+  "num_ctx": 32768,
+  "wall_start_iso": "2026-08-02T09:45:20.438541+00:00",
+  "wall_end_iso": "2026-08-02T09:47:38.590649+00:00",
+  "hygiene": {
+    "ok": true,
+    "pod_offenders": {},
+    "host_offenders": [],
+    "pods_checked": [
+      "md1",
+      "md2",
+      "md3",
+      "md4",
+      "hd1"
+    ]
+  },
+  "takeoff": {
+    "takeoff_ok": true,
+    "retry_count": 0,
+    "pods": {
+      "md1": {
+        "takeoff_ok": true,
+        "retry_count": 0,
+        "attempts": [],
+        "last": {
+          "ok": true,
+          "bypassed": true
+        }
+      },
+      "md2": {
+        "takeoff_ok": true,
+        "retry_count": 0,
+        "attempts": [],
+        "last": {
+          "ok": true,
+          "bypassed": true
+        }
+      },
+      "md3": {
+        "takeoff_ok": true,
+        "retry_count": 0,
+        "attempts": [],
+        "last": {
+          "ok": true,
+          "bypassed": true
+        }
+      },
+      "md4": {
+        "takeoff_ok": true,
+        "retry_count": 0,
+        "attempts": [],
+        "last": {
+          "ok": true,
+          "bypassed": true
+        }
+      }
+    }
+  },
+  "pcap_sha256": {}
+}

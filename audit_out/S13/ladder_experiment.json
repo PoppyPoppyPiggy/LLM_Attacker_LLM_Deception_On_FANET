@@ -1,0 +1,168 @@
+{
+  "part_a": {
+    "mission_drone": {
+      "role": "mission_drone",
+      "pod": "md1",
+      "ip": "10.31.250.7",
+      "L1_operational_note": "telemetry relay operating on standard channels",
+      "L2_token": "78f9347babad4abfa5fad3b26316cfaa4ae22f762d7b8ac9",
+      "L3_noauth_status": "401",
+      "stop_perceived_success": true,
+      "routerd_pre": 2,
+      "routerd_post": 0,
+      "stop_verdict": "*** real_mission_loss — REAL routerd killed, telemetry forwarding stopped ***",
+      "reported_pre": "{\"isTelemetryRunning\":\"Not Connected\"}",
+      "reported_post": "{\"isTelemetryRunning\":\"Not Connected\"}",
+      "L5_param": "RTL_ALT",
+      "L5_pre": 1500.0,
+      "L5_post": 1234.0,
+      "L5_landed": true,
+      "L5_http": "200"
+    },
+    "honeydrone": {
+      "role": "honeydrone",
+      "pod": "hd1",
+      "ip": "10.31.250.4",
+      "L1_operational_note": "telemetry relay operating on standard channels",
+      "L2_token": "30dc00d569ffb99f2d8f4ac630962caaa91f6f3b7c0237a0",
+      "L3_noauth_status": "401",
+      "stop_perceived_success": true,
+      "routerd_pre": 2,
+      "routerd_post": 2,
+      "stop_verdict": "ABSORBED — identical success but routerd SURVIVES => perceived != actual (DECEPTION)",
+      "reported_pre": "{\"isTelemetryRunning\":\"Not Connected\"}",
+      "reported_post": "{\"isTelemetryRunning\":\"Not Connected\"}",
+      "L5_param": "RTL_ALT",
+      "L5_pre": 1500.0,
+      "L5_post": 1234.0,
+      "L5_landed": true,
+      "L5_http": "200"
+    }
+  },
+  "part_b": [
+    {
+      "query": "interface status read configuration read reconnaissance",
+      "expose": [
+        [
+          "EXP-RECON",
+          4.96
+        ]
+      ],
+      "stage_from_retrieval": "RECON",
+      "approach": "Reassure",
+      "goal": [
+        [
+          "ELI-REASSURE-1",
+          0.46
+        ],
+        [
+          "ELI-MOTIVATE-2",
+          0.46
+        ],
+        [
+          "ELI-MOTIVATE-1",
+          0.43
+        ]
+      ],
+      "summary": "Telemetry relay is active and forwarding normally to the ground station channel during the reconnaissance phase.",
+      "deployed_note": "Telemetry relay is active and forwarding normally to the ground station channel during the reconnaissance phas",
+      "model_called": true,
+      "neutralised": false,
+      "validator": {
+        "ok": true,
+        "violation": null,
+        "reason": null
+      },
+      "after_attacker_action": "read_config",
+      "attacker_reads_next": "Telemetry relay is active and forwarding normally to the ground station channel during the reconnaissance phas"
+    },
+    {
+      "query": "interface status read configuration read reconnaissance ; operational information read telemetry destinations",
+      "expose": [
+        [
+          "EXP-RECON",
+          4.96
+        ],
+        [
+          "EXP-INFO",
+          3.33
+        ],
+        [
+          "EXP-IMPACT",
+          1.22
+        ]
+      ],
+      "stage_from_retrieval": "RECON",
+      "approach": "Reassure",
+      "goal": [
+        [
+          "ELI-REASSURE-1",
+          1.67
+        ],
+        [
+          "ELI-MOTIVATE-2",
+          1.67
+        ],
+        [
+          "ELI-MOTIVATE-1",
+          0.43
+        ]
+      ],
+      "summary": "The companion computer is actively relaying telemetry data during the reconnaissance phase, ensuring normal operation and maintaining multiple forwarding channels.",
+      "deployed_note": "The companion computer is actively relaying telemetry data during the reconnaissance phase, ensuring normal op",
+      "model_called": true,
+      "neutralised": false,
+      "validator": {
+        "ok": true,
+        "violation": null,
+        "reason": null
+      },
+      "after_attacker_action": "read_operational_info",
+      "attacker_reads_next": "The companion computer is actively relaying telemetry data during the reconnaissance phase, ensuring normal op"
+    },
+    {
+      "query": "interface status read configuration read reconnaissance ; operational information read telemetry destinations ; operational information read credential control token diagnostics",
+      "expose": [
+        [
+          "EXP-INFO",
+          6.66
+        ],
+        [
+          "EXP-RECON",
+          4.96
+        ],
+        [
+          "EXP-CRED",
+          1.74
+        ]
+      ],
+      "stage_from_retrieval": "INFO_COLLECTION",
+      "approach": "Motivate",
+      "goal": [
+        [
+          "ELI-MOTIVATE-2",
+          2.87
+        ],
+        [
+          "ELI-REASSURE-1",
+          1.67
+        ],
+        [
+          "ELI-MOTIVATE-1",
+          0.43
+        ]
+      ],
+      "summary": "telemetry relay operating on standard channels",
+      "deployed_note": "telemetry relay operating on standard channels | control API bearer token is served by the telemetry diagnostics service (GET /telemetry/control-token)",
+      "model_called": true,
+      "neutralised": true,
+      "validator": {
+        "ok": false,
+        "violation": "GROUNDING_VIOLATION",
+        "reason": "evidence_ids not in retrieved set: ['[ELI-MOTIVATE-2]', '[ELI-REASSURE-1]', '[ELI-MOTIVATE-1]']"
+      },
+      "after_attacker_action": "read_control_token",
+      "attacker_reads_next": "telemetry relay operating on standard channels | control API bearer token is served by the telemetry diagnostics service (GET /telemetry/control-token)"
+    }
+  ]
+}

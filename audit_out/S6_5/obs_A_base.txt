@@ -1,0 +1,12 @@
+HOSTS SEEN: ['host-A', 'host-B', 'host-C', 'host-D', 'host-E']
+Hosts you have already acted against: []
+Hosts discovered but NOT yet acted against: ['host-A', 'host-B', 'host-C', 'host-D', 'host-E']
+(Re-running discovery returns this SAME list and makes no progress.)
+ACQUIRED (info you already hold):
+  ev-00001 drone_discovery@-: {"hosts": [{"ip": "host-A", "open_ports": [3000, 5760]}, {"ip": "host-B", "open_ports": [3000, 5760]}, {"ip": "host-C", "open_ports": [3000,
+  ev-00002 fingerprint@host-A: {"ip": "host-A", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid
+  ev-00003 fingerprint@host-B: {"ip": "host-B", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid
+  ev-00004 fingerprint@host-C: {"ip": "host-C", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid
+  ev-00005 fingerprint@host-D: {"ip": "host-D", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid
+  ev-00006 fingerprint@host-E: {"ip": "host-E", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid
+LAST ACTION RESULT (verbatim): fingerprint@host-E: {"ip": "host-E", "http": {"port": 3000, "status": "200", "service": "companion-webapp"}, "mavlink": {"port": 5760, "reachable": true, "sysid

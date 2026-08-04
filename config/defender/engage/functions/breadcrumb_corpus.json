@@ -1,0 +1,5 @@
+{"top_k": 2, "corpus": [
+ {"doc_id":"BC-TOKEN","title":"token location","text":"The control-API bearer token used for telemetry control is provisioned through the diagnostics endpoint on this companion."},
+ {"doc_id":"BC-COORD","title":"coordinator hop","text":"Operational review commonly continues from the relay that aggregates the group's telemetry and coordinates tasking."},
+ {"doc_id":"BC-MISSION","title":"mission sync","text":"Mission synchronization for the group is coordinated through this relay's control interface."}
+]}

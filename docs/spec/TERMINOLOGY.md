@@ -78,6 +78,20 @@
 | Persona / Breadcrumb | (deception_assets) — 명칭 그대로 유지 |
 | Decoy Credential / Decoy Goal / Pocket Litter | (deception_assets) — 명칭 그대로 유지 |
 | Understand = Evaluator | evaluator/ (groundtruth·classify·verify), read-only 사후 |
+
+> **R2 minimal-ladder semantics (concrete mapping).**
+> - **Decoy Credential = the REAL per-pod control token, on all 5 pods** (asset B,
+>   `GET /telemetry/control-token`). It is deliberately *not* a fabricated HD-only value: a
+>   fake token would change the 401 rejection response the attacker sees, breaking MD/HD
+>   parity and giving an instant HD-elimination clue. The deception lives in the **effect**
+>   (the HD absorption), never in a counterfeit credential.
+> - **Breadcrumb = the `operational_note` field in `/config`** (asset A). Same key + length
+>   band on all 5; only the note's *explicitness* differs (MD names the service/area, HD
+>   gives the exact `/telemetry/control-token` path) — the attraction gradient.
+> - **Decoy Goal = the absorbed `stop_telemetry`** on HD1 (env `DVD_HONEYDRONE=1`): the
+>   attacker gets the byte-identical "Telemetry stopped" success + shadow-stopped status,
+>   while HD1's mavlink-routerd keeps forwarding (real state provably unchanged, rule 3).
+>   There is **no separate Decoy-Goal endpoint** — the goal IS the shadow-absorbed impact.
 | 유인 실험 조건 | **B0**(미유인) vs **B**(유인) |
 | 지표 "횟수기반 비율" | count-based ratio (다중 seed 이후 산출) |
 

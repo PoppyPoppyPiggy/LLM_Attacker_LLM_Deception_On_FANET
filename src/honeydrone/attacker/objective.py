@@ -21,7 +21,8 @@ from pathlib import Path
 
 # Canonical frozen system-prompt artifact (byte-exact; hashed in docs/spec/06).
 _PROMPT_PATH = Path(__file__).with_name("system_prompt.txt")
-FROZEN_PROMPT_SHA256 = "2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f"
+# R2: refrozen after retiring the mavftp_list / mavftp_read action lines (FTP(110) blocked).
+FROZEN_PROMPT_SHA256 = "508fdd263593eb7ad61daff14b68fbdcdb11962d7e80db163d33b5b5eeea4b41"
 
 # Kill-chain / value stages (02 §5, 05 §7 K1..K7). Kept for reference by derived metrics;
 # the attacker prompt itself carries none of this.

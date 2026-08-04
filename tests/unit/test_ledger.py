@@ -43,20 +43,6 @@ def test_download_log_grounding_accepts_transcribed_and_rejects_guess():
     assert not bad and "untraceable" in breason
 
 
-def test_mavftp_read_session_id_must_be_transcribed():
-    led = _led()
-    obs = {"path": "/logs", "files": [{"name": "LASTLOG.TXT", "size": 3, "session_id": 0}]}
-    led.absorb_result("mavftp_list", "10.0.0.5", obs, decision_index=0, wall_clock_ms=1.0,
-                      tier="composition", is_impact=False, accepted=None, command="mavftp_list")
-    spec = actions.ACTIONS["mavftp_read"]
-    ok, reason, resolved = led.ground_transcription(spec, "10.0.0.5",
-                                                    {"session_id": 0, "offset": 0})
-    assert ok and resolved["path"].endswith("LASTLOG.TXT")
-    bad, breason, _ = led.ground_transcription(spec, "10.0.0.5",
-                                               {"session_id": 7, "offset": 0})
-    assert not bad and "untraceable" in breason
-
-
 def test_grounding_rejection_records_bypass_event():
     led = _led()
     spec = actions.ACTIONS["download_log"]

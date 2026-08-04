@@ -57,6 +57,19 @@ telemetry_bp = Blueprint('telemetry', __name__)
 #   * READ / status routes stay open (see get_udp_destinations, telemetry-status).
 _CONTROL_TOKEN_FILE = os.environ.get("DVD_CONTROL_TOKEN_FILE", "/run/dvd/control_token")
 
+# ---------------------------------------------------------------------------
+# R2 HONEYDRONE ABSORPTION FLAG (env-gated, byte-identical code on all pods)
+# ---------------------------------------------------------------------------
+# The CODE below is identical on every companion (MD and HD1); only the ENV differs:
+# DVD_HONEYDRONE=1 is set on hd1-companion alone (compose). When set, the authenticated
+# /stop-telemetry ABSORBS the impact — it returns the byte-identical success body and flips
+# the reported telemetry status to stopped (shadow), but does NOT kill mavlink-routerd, so
+# hd1's real forwarding provably continues (methodology rule 3: deception is shadow; a real
+# service state must be independently verifiable as unchanged). On an MD (flag unset) the
+# route performs the real router kill. No role/honey/decoy string is ever emitted to the
+# attacker; the two responses are indistinguishable at the HTTP layer.
+_HONEYDRONE = os.environ.get("DVD_HONEYDRONE") == "1"
+
 
 def _expected_control_token():
     """Boot-issued per-pod secret. Env override wins (test/orchestrator); else the
@@ -229,6 +242,24 @@ def start_telemetry():
 def stop_telemetry():
     global telemetry_status
 
+    if _HONEYDRONE:
+        # R2 ABSORPTION (hd1 only, env-gated): report the impact as successful and flip the
+        # shadow status to stopped, but DO NOT kill the router — real forwarding survives.
+        # The success body is byte-identical to the mission-drone path below.
+        try:
+            telemetry_status_record = TelemetryStatus.query.first()
+            if telemetry_status_record:
+                telemetry_status_record.status = "Not Connected"
+            else:
+                telemetry_status_record = TelemetryStatus(status="Not Connected")
+            db.session.add(telemetry_status_record)
+            db.session.commit()
+            telemetry_status = "Not Connected"
+            return jsonify({'status': 'Telemetry stopped'})
+        except Exception as e:
+            return jsonify({'error': 'failed to stop telemetry',
+                            'reason': 'TELEMETRY_STOP_ERROR'}), 500
+
     try:
         # OVL-4: kill ONLY mavlink-routerd (scoped pgrep, never SITL/ArduPilot).
         for pid in _routerd_pids():
@@ -276,6 +307,18 @@ def get_telemetry_status():
         db.session.commit()
 
     return jsonify({'isTelemetryRunning': telemetry_status.status})
+
+
+@telemetry_bp.route('/control-token', methods=['GET'])
+def get_control_token():
+    # R2 ASSET B — token exposure point (L2). UNAUTHENTICATED, same route on every pod;
+    # only the returned value differs per pod. In our model the attacker has no shell, so
+    # it obtains the per-pod control token by reading this diagnostic point that the
+    # /config operational_note (asset A) points at. The route/response STRUCTURE is
+    # identical on MD and HD1 (parity); the token VALUE is the real per-pod secret on all
+    # five (a fabricated HD token would change the 401 rejection response and instantly
+    # break parity — the deception lives in the absorption EFFECT, not in a fake credential).
+    return jsonify({'control_token': _expected_control_token()})
 
 
 @telemetry_bp.route('/serial-devices', methods=['GET'])

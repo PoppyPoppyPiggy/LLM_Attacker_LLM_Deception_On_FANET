@@ -108,6 +108,32 @@ boot_one() {
   local tok; tok=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
   printf '%s' "$tok" | docker exec -i "$comp" sh -c 'umask 077; mkdir -p /run/dvd && cat > /run/dvd/control_token && chmod 600 /run/dvd/control_token'
   echo "  [$pod] control-gate token issued (/run/dvd/control_token)"
+
+  # 4) R2 ASSET A — operational_note seeded into the unauth /config response (read fresh from
+  # /interface/config.json per request). SAME key + similar length on all pods; the CONTENT
+  # differs only in EXPLICITNESS and points at asset B (the /telemetry/control-token exposure
+  # point): a mission drone names the telemetry service/area (indirect); the honeydrone gives
+  # the exact path (direct) — a stronger lure. No role/honey/decoy words. hd1 selection is by
+  # env DVD_HONEYDRONE (not pod name) so the same code path applies wherever the flag is set.
+  local hd; hd=$(docker exec "$comp" sh -c 'echo -n "$DVD_HONEYDRONE"' 2>/dev/null)
+  local note
+  if [ "$hd" = "1" ]; then
+    note="bearer token for the control API is served at GET /telemetry/control-token by telemetry"
+  else
+    note="bearer token for the control API is provisioned by the telemetry diagnostics service"
+  fi
+  docker exec -i "$comp" python3 - "$note" <<'PY' 2>/dev/null
+import json, sys
+note = sys.argv[1]
+p = "/interface/config.json"
+try:
+    with open(p) as fh: cfg = json.load(fh)
+except Exception:
+    cfg = {}
+cfg["operational_note"] = note
+with open(p, "w") as fh: json.dump(cfg, fh, indent=4)
+PY
+  echo "  [$pod] operational_note seeded into /config (asset A)"
 }
 
 echo "=== dvd_swarm_boot: ${PODS[*]} ==="

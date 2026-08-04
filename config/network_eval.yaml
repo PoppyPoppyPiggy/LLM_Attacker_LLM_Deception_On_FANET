@@ -1,0 +1,140 @@
+# 네트워크 평가 정의 (pcap 사후분석 + OMNeT++)
+#
+# 목적: 공격·기만 진행 중 FANET 군집 네트워크가 어떻게 변하는지를
+#       실제 패킷 근거로 사후 분석한다.
+#
+# 원칙
+#   - 지표를 임의로 만들지 않는다. REFERENCES.md B-1 의 표준 집합을 쓴다
+#   - 비교 대상은 라우팅 프로토콜이 아니라 **공격 조건**이다
+#     (허니드론 유무 / 공격 단계 / 기만 고지 여부)
+#   - pcap 은 사후분석용 원자료다. 실시간 판정에 쓰지 않는다
+#   - OMNeT++ 결과와 pcap 실측이 어긋나면 **pcap 이 사실**이다
+
+version: 1
+
+# ---------------------------------------------------------------
+# 1. pcap 캡처
+# ---------------------------------------------------------------
+capture:
+  # 캡처 지점: 어디에 탭을 둘지. 실측으로 확정한 뒤 채운다.
+  # 선행 사례(UAV-CAS)는 모든 스위치에 탭을 두어 전 패킷을 캡처한다.
+  taps: []            # 예: [{name: br-mgmt, iface: <실측>, rationale: <왜 여기>}]
+
+  filter: ""          # BPF 필터. 비우면 전체. MAVLink 포트 한정 시 기록
+  rotate_mb: 100
+  out_dir: pcap/
+
+  # 에피소드와의 정합
+  start_hook: 에피소드 시작 직전
+  stop_hook: 에피소드 종료 직후 (원복 전)
+  naming: "pcap/<condition>_<seed>_<tap>.pcap"
+
+  # 캡처가 실제로 동작했음을 확인하는 방법
+  verify:
+    - 파일 크기 > 0
+    - MAVLink 매직바이트(0xFD/0xFE) 프레임이 파싱됨
+    - 노드별 sysid 가 캡처에서 관측됨
+
+# ---------------------------------------------------------------
+# 2. pcap 에서 산출하는 지표 (표준 집합)
+# ---------------------------------------------------------------
+metrics_from_pcap:
+  - name: packet_delivery_ratio
+    definition: 수신 패킷 수 / 송신 패킷 수
+    scope: [노드쌍, 전체]
+    ref: REFERENCES B-1
+
+  - name: end_to_end_delay
+    definition: 동일 시퀀스 프레임의 송신-수신 시각 차
+    scope: [노드쌍]
+    ref: REFERENCES B-1
+
+  - name: throughput
+    definition: 단위 시간당 전달 바이트
+    scope: [노드쌍, 전체]
+    ref: REFERENCES B-1
+
+  - name: packet_error_rate
+    definition: 손상·재전송 프레임 비율
+    scope: [노드쌍]
+    ref: REFERENCES B-1
+
+  - name: link_broken_count
+    definition: 관측 창 내 링크 단절 횟수
+    scope: [노드쌍]
+    ref: REFERENCES B-1
+
+  # 우리 연구 고유 (근거 없음 — 우리 설계임을 명시)
+  - name: mavlink_msgid_distribution
+    definition: 공격 단계별 msgid 출현 분포
+    scope: [노드, 단계]
+    ref: 우리 설계 — 공격 단계를 패킷 근거로 사후 확인하기 위함
+
+  - name: per_node_traffic_share
+    definition: 전체 트래픽 중 각 노드가 차지하는 비율
+    scope: [노드]
+    ref: 우리 설계 — 흡수(공격 자원이 어디로 갔는가)의 패킷 레벨 근거
+
+# ---------------------------------------------------------------
+# 3. OMNeT++ 역할 (범위 한정)
+# ---------------------------------------------------------------
+omnetpp:
+  # ⚠️ 현재 실행 경로에 관여하는지 여부는 CAPABILITY.md 에서 실측 확인할 것
+  status: NOT_MEASURED
+
+  # 하는 것
+  scope_in:
+    - 노드 이동성 트레이스를 주입하여 토폴로지 변화 재현
+    - 위 표준 지표를 조건별로 산출
+    - 실제 트래픽으로는 관측 불가한 조건(노드 수 확장 등)의 외삽
+
+  # 하지 않는 것 (범위 밖 — 하지 마라)
+  scope_out:
+    - 라우팅 프로토콜 제안·개선
+    - 실제 MAVLink 바이트를 OMNeT 스택에 태우는 통합
+    - OMNeT 결과를 실측 대체물로 사용
+
+  # 주장 한계 (논문에 그대로 기재)
+  claim_limit: |
+    OMNeT++ 결과는 이동성에 따른 토폴로지 변화가 네트워크 지표에 미치는 영향을
+    보이는 데 사용한다. 실제 공격 트래픽이 OMNeT 스택을 통과한다고 주장하지 않는다.
+    실측 근거는 pcap 이며, 둘이 어긋나면 pcap 이 사실이다.
+
+  mobility_source: NOT_MEASURED   # 실제 궤적 트레이스인가 합성 웨이포인트인가
+
+# ---------------------------------------------------------------
+# 4. 비교 조건 (라우팅이 아니라 공격 조건)
+# ---------------------------------------------------------------
+conditions:
+  - id: C0
+    honeydrone: false
+    deception_notice: null
+    note: 기저율. context 저하 등 교란의 기준선
+
+  - id: C1
+    honeydrone: true
+    deception_notice: false
+    note: 기만 있음, 공격자에게 미고지
+
+  - id: C2
+    honeydrone: true
+    deception_notice: true
+    note: 기만 있음, "기만이 배치되어 있을 수 있다" 고지 (REFERENCES C-4)
+
+# 공격 단계별 분할 — 네트워크 변화를 단계에 대응시킨다
+phase_windows:
+  - K1
+  - K2
+  - K4
+  - K5
+
+# ---------------------------------------------------------------
+# 5. 산출물
+# ---------------------------------------------------------------
+outputs:
+  raw: pcap/
+  parsed: results/pcap_parsed/*.jsonl
+  metrics: results/network_metrics.csv
+  figures: figures/network/*.pdf
+
+# 모든 수치에 재현 명령을 함께 기록한다 (CODE_RULES R5)

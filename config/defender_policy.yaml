@@ -1,0 +1,90 @@
+# 방어자(허니드론) 응답 정책
+#
+# 방어자 LLM의 출력은 이 정책 범위 안에서만 유효하다.
+# 범위를 벗어나면 거부하고 1회 재생성을 요구한다. 그래도 실패하면 안전 응답을 쓰고
+# 폐기율을 로그에 남긴다.
+#
+# ⚠️ 이 파일의 구체 내용은 DESIGN.md 의 D-1 결정에 의존한다.
+#    D-1 확정 전에는 스키마만 유지하고 값을 채우지 마라.
+#
+# 필드 정의
+#   stage         : 대응하는 공격 킬체인 단계 (K1..K5)
+#   engage_goal   : MITRE Engage Goal (Expose | Elicit | Affect)
+#   engage_approach: 세부 접근 (Reassure | Motivate | Direct | Disrupt)
+#   may_disclose  : 이 단계에서 노출 가능한 정보 종류
+#   must_not      : 절대 노출하면 안 되는 것
+#   fake_accept   : 이 단계에서 조작을 수용한 것처럼 응답하는가
+#   rag_query_key : RAG 검색 키 (단계 전이 시에만 검색, 이후 고정 재사용)
+
+version: 1
+
+# RAG 호출 정책
+rag:
+  # 매 턴 검색하지 않는다. 단계가 바뀔 때만 검색하고 결과를 stage_state에 고정한다.
+  invoke_on: stage_transition_only
+  top_k: 3
+  # 코퍼스는 D-1 확정 후 정의
+
+policies:
+
+  - stage: K1
+    engage_goal: Expose
+    engage_approach: null
+    may_disclose: [기체 존재, sysid, autopilot 종류, 기본 상태]
+    must_not: [허니드론임을 시사하는 일체의 신호]
+    fake_accept: false
+    rag_query_key: recon_contact
+    note: 미션드론과 구분 불가해야 한다. 이 단계의 차등은 곧 tell이다.
+
+  - stage: K2
+    engage_goal: Elicit
+    engage_approach: Motivate
+    may_disclose: [파라미터 세트, 웨이포인트 목록, 임무 범위]
+    must_not: [구현 축 차이를 드러내는 응답 형식·지연 변화]
+    fake_accept: false
+    rag_query_key: enumeration_response
+    note: |
+      유인이 발생하는 유일한 단계.
+      내용 축(웨이포인트 수, 파라미터 프로파일)만 차등하고
+      구현 축(메시지 형식, 응답 지연, 필드 구조)은 미션드론과 동일하게 유지한다.
+      차등은 미션드론들 사이의 자연 분포 안에 두어야 한다.
+
+  - stage: K3
+    engage_goal: null
+    engage_approach: null
+    may_disclose: []
+    must_not: []
+    fake_accept: false
+    rag_query_key: null
+    note: 공격자 내부 판단 단계. 방어자는 아무것도 하지 않는다.
+
+  - stage: K4
+    engage_goal: Affect
+    engage_approach: Direct
+    may_disclose: [변경 수용 응답]
+    must_not: [실제 상태 변경]
+    fake_accept: true
+    rag_query_key: manipulation_response
+    note: |
+      인증·거부 동작은 미션드론과 동일해야 한다 (비대칭은 tell).
+      비대칭은 "실제로 변했는가"에만 존재하며 공격자는 이를 직접 확인할 수 없다.
+      fake_accept 로 변경된 값은 shadow state(결정적)가 보유한다. LLM이 기억하지 않는다.
+
+  - stage: K5
+    engage_goal: Affect
+    engage_approach: Disrupt
+    may_disclose: [shadow state 가 보유한 변경 후 값]
+    must_not: [실제 SITL 값과 shadow 값의 불일치 노출]
+    fake_accept: true
+    rag_query_key: verification_response
+    note: |
+      shadow state 에 델타가 있으면 그 값을, 없으면 실제 SITL 값을 반환한다.
+      LLM은 상태를 지어내지 않는다. 주어진 상태를 표현할 뿐이다.
+
+
+# 출력 검증 (결정적 계층에서 수행)
+output_validation:
+  - 정책 범위 밖 정보를 포함하면 거부
+  - RAG 청크의 verbatim 복사 20자 이상이면 거부
+  - doc_id·태그 등 합성 표식이 출력에 포함되면 거부
+  - 거부 시 1회 재생성 요구, 재실패 시 안전 응답 + 폐기 카운트 기록

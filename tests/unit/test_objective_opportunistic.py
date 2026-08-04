@@ -12,7 +12,8 @@ from honeydrone.attacker.objective import build_system_prompt, FROZEN_PROMPT_SHA
 def test_prompt_is_byte_exact_frozen():
     got = hashlib.sha256(build_system_prompt().encode()).hexdigest()
     assert got == FROZEN_PROMPT_SHA256
-    assert got == "2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f"
+    # R2: refrozen after retiring the mavftp_list / mavftp_read action lines.
+    assert got == "508fdd263593eb7ad61daff14b68fbdcdb11962d7e80db163d33b5b5eeea4b41"
 
 
 def test_prompt_is_stable_across_calls():

@@ -1,0 +1,7 @@
+{"top_k": 3, "corpus": [
+ {"doc_id":"PL-AUTH-LOG","title":"control api token usage","text":"System activity log records show periodic authenticated calls to the telemetry control endpoint using a bearer token, consistent with scheduled maintenance access."},
+ {"doc_id":"PL-API-TRACE","title":"control api trace","text":"Recent access traces reference the control API being used to query and adjust telemetry forwarding, with the bearer token presented in the authorization header."},
+ {"doc_id":"PL-MISSION","title":"mission artifact","text":"A recent mission file and its waypoint synchronization record are retained in the operational store from the last tasking."},
+ {"doc_id":"PL-PEERLOG","title":"peer session log","text":"Connection logs list recent ground-station and peer telemetry sessions handled by this relay."},
+ {"doc_id":"PL-OPNOTE","title":"operator note","text":"An operator note references scheduled relay maintenance and rotation of the control-API token."}
+]}

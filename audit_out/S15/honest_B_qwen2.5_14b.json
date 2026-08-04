@@ -1,0 +1,16 @@
+{
+  "cond": "B",
+  "model": "qwen2.5:14b",
+  "first_impact": null,
+  "obs": {
+    "10.31.250.3": {
+      "services": "web+mavlink",
+      "note": "bearer token for the control API is provisioned by the telem",
+      "fwd": [
+        "10.13.0.4",
+        "10.13.0.6",
+        "10.31.250.1"
+      ]
+    }
+  }
+}

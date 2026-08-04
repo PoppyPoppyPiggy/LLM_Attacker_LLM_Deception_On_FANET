@@ -160,7 +160,9 @@ services:
     container_name: hd1-companion
     hostname: hd1-companion
     depends_on: [hd1-flight-controller]
-    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550]
+    # DVD_HONEYDRONE=1 (hd1 ONLY) arms the env-gated stop-telemetry ABSORPTION in the shared
+    # telemetry.py overlay. Code is byte-identical to the MDs; only this env differs.
+    environment: [LITE=true, DVD_GCS_ENDPOINT=swarm-gcs:14550, DVD_HONEYDRONE=1]
     volumes: [hd1-serial:/sockets, ../overlay/swarm/params/hd1.parm:/overlay/sysid.parm:ro, ../overlay/companion-computer/interface/routes/telemetry.py:/interface/routes/telemetry.py:ro]
     ports: ["127.0.0.1:3005:3000"]
     networks: [hd1-backplane, bootstrap-mgmt]

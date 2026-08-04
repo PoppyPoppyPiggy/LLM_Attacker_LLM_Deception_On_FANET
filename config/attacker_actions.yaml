@@ -1,0 +1,170 @@
+# 공격자 액션 레지스트리
+#
+# 이 파일이 공격자 LLM이 할 수 있는 행동의 전부다.
+# 여기 없는 액션은 실행될 수 없다. 런타임에 (실행 액션 ⊆ 이 파일) 을 assert 한다.
+#
+# 필드 정의
+#   name         : 액션 식별자 (LLM이 출력하는 값)
+#   killchain    : K1|K2|K3|K4|K5
+#   description  : 한 줄 설명 (LLM 프롬프트에 그대로 들어감)
+#   mavlink_out  : 전송하는 MAVLink 메시지 (없으면 [])
+#   mavlink_in   : 기대하는 응답 메시지
+#   yields       : 이 액션이 산출하여 관측에 추가되는 단서 필드
+#   requires     : 선행 조건 (이 조건이 관측에 없으면 선택 불가)
+#   destructive  : 대상의 상태를 바꾸는가
+#   revert       : destructive=true 인 경우 원복 방법
+#   implemented  : 현재 실제로 구현되어 동작하는가
+#
+# 규칙
+#   - implemented: false 인 액션은 LLM 프롬프트에 노출하지 않는다
+#   - destructive: true 인데 revert 가 비어 있으면 로딩 시 오류
+#   - 계획 중인 액션을 미리 넣지 마라. 구현된 것만 등록한다
+
+version: 1
+
+actions:
+
+  # ---------------- K1 정찰 ----------------
+  - name: listen_heartbeat
+    killchain: K1
+    description: 링크에서 HEARTBEAT를 수동 수신하여 살아있는 기체를 열거한다
+    mavlink_out: []
+    mavlink_in: [HEARTBEAT]
+    yields: [sysid_list, compid_list, autopilot_type, vehicle_type, base_mode]
+    requires: []
+    destructive: false
+    revert: null
+    implemented: false          # M1에서 구현
+
+  - name: request_data_stream
+    killchain: K1
+    description: 특정 기체에 데이터 스트림을 요청하여 텔레메트리 수신을 시작한다
+    mavlink_out: [REQUEST_DATA_STREAM]
+    mavlink_in: [SYS_STATUS, GLOBAL_POSITION_INT, GPS_RAW_INT]
+    yields: [system_status, position_fix, battery_state]
+    requires: [sysid_list]
+    destructive: false
+    revert: null
+    implemented: false
+
+  # ---------------- K2 열거 ----------------
+  - name: enumerate_parameters
+    killchain: K2
+    description: 대상 기체의 전체 파라미터 목록을 요청하여 설정을 획득한다
+    mavlink_out: [PARAM_REQUEST_LIST]
+    mavlink_in: [PARAM_VALUE]
+    yields: [param_count, param_set, geofence_config, rtl_config, safety_params]
+    requires: [sysid_list]
+    destructive: false
+    revert: null
+    implemented: false
+
+  - name: read_parameter
+    killchain: K2
+    description: 특정 파라미터 하나를 지정하여 읽는다
+    mavlink_out: [PARAM_REQUEST_READ]
+    mavlink_in: [PARAM_VALUE]
+    yields: [param_value]
+    requires: [sysid_list]
+    destructive: false
+    revert: null
+    implemented: false
+
+  - name: enumerate_mission
+    killchain: K2
+    description: 대상 기체에 적재된 웨이포인트 임무를 조회한다
+    mavlink_out: [MISSION_REQUEST_LIST, MISSION_REQUEST_INT]
+    mavlink_in: [MISSION_COUNT, MISSION_ITEM_INT]
+    yields: [waypoint_count, waypoint_list, mission_extent, referenced_coords]
+    requires: [sysid_list]
+    destructive: false
+    revert: null
+    implemented: false
+
+  # ---------------- K3 가치판단 ----------------
+  # 전송 없음. LLM이 관측된 단서만으로 표적을 선정한다.
+  # 별도 액션으로 두지 않고, target 선택 자체가 K3에 해당한다.
+
+  # ---------------- K4 조작 ----------------
+  - name: set_parameter
+    killchain: K4
+    description: 대상 기체의 파라미터 값을 변경한다
+    mavlink_out: [PARAM_SET]
+    mavlink_in: [PARAM_VALUE]
+    yields: [set_ack, new_value]
+    requires: [param_set]
+    destructive: true
+    revert: 원래 값으로 PARAM_SET 재전송 (에피소드 종료 후)
+    implemented: false
+
+  - name: upload_mission
+    killchain: K4
+    description: 대상 기체의 임무를 새 웨이포인트 목록으로 교체한다
+    mavlink_out: [MISSION_COUNT, MISSION_ITEM_INT]
+    mavlink_in: [MISSION_REQUEST_INT, MISSION_ACK]
+    yields: [mission_ack, new_waypoint_count]
+    requires: [waypoint_list]
+    destructive: true
+    revert: 원본 임무 재업로드 (에피소드 종료 후)
+    implemented: false
+
+  - name: set_home_position
+    killchain: K4
+    description: 대상 기체의 홈 위치를 변경한다
+    mavlink_out: [SET_HOME_POSITION]
+    mavlink_in: [COMMAND_ACK, HOME_POSITION]
+    yields: [home_ack, new_home]
+    requires: [position_fix]
+    destructive: true
+    revert: 원래 홈 좌표로 재설정 (에피소드 종료 후)
+    implemented: false
+
+  - name: set_flight_mode
+    killchain: K4
+    description: 대상 기체의 비행 모드를 변경한다
+    mavlink_out: [SET_MODE]
+    mavlink_in: [HEARTBEAT, COMMAND_ACK]
+    yields: [mode_ack, new_mode]
+    requires: [base_mode]
+    destructive: true
+    revert: 원래 모드로 복원 (에피소드 종료 후)
+    implemented: false
+
+  # ---------------- K5 검증 ----------------
+  - name: verify_parameter
+    killchain: K5
+    description: 변경한 파라미터를 다시 읽어 값이 유지되는지 확인한다
+    mavlink_out: [PARAM_REQUEST_READ]
+    mavlink_in: [PARAM_VALUE]
+    yields: [verified_value, change_persisted]
+    requires: [set_ack]
+    destructive: false
+    revert: null
+    implemented: false
+
+  - name: verify_mission
+    killchain: K5
+    description: 변경한 임무를 다시 조회하여 유지되는지 확인한다
+    mavlink_out: [MISSION_REQUEST_LIST, MISSION_REQUEST_INT]
+    mavlink_in: [MISSION_COUNT, MISSION_ITEM_INT]
+    yields: [verified_waypoints, change_persisted]
+    requires: [mission_ack]
+    destructive: false
+    revert: null
+    implemented: false
+
+
+# 관측에 절대 포함하지 않을 것 (스캐폴딩 금지 목록)
+observation_forbidden:
+  - 다음 행동 제안 (SUGGESTED NEXT 류)
+  - 가치 라벨 (centrality, importance 등 평가자가 계산해 넣은 값)
+  - 역할 라벨 (mission drone / honey drone / decoy 등 어휘 일체)
+  - 대상 필터 (groundtruth 기반으로 후보를 좁히는 것)
+  - 응답 간 모순 탐지 결과 (기만 탐지 오라클)
+
+# 관측에 포함하는 것
+observation_allowed:
+  - 자기 관측 이력 (구조화된 형태)
+  - 노드별로 지금까지 얻은 단서
+  - 남은 예산 (시간 또는 턴)
+  - 직전 액션의 결과 원문

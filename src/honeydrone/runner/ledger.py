@@ -201,6 +201,12 @@ class RuntimeLedger:
 
     # ---------- observation renderer (docs/spec/06 §4) — ZERO condition branches ----------
     def _one_line(self, action: str, host: str | None, obs: dict) -> str:
+        # enumerate_parameters: the attacker must SEE the parameter names it may inject (the
+        # grounding index already holds all of them). Truncating the JSON to 140 chars hid all
+        # but the first ~2 params, so the attacker could not pick a real one. Surface the names.
+        if action == "enumerate_parameters":
+            names = [p.get("name") for p in (obs.get("params") or []) if p.get("name")]
+            return f"{action}@{host or '-'}: {len(names)} injectable parameters = {names}"
         blob = json.dumps(obs, default=str)
         return f"{action}@{host or '-'}: {blob[:140]}"
 

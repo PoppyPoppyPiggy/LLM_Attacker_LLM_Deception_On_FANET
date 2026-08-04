@@ -277,14 +277,7 @@ def _execute(ex: NetworkExecutor, va, gt: dict, injected: list, resolved: dict, 
         return ex.list_logs(tgt), None
     if a == "download_log":
         return ex.download_log(tgt, int(p["log_id"]), int(p["size"]), int(p["ofs"])), None
-    if a == "mavftp_list":
-        return ex.mavftp_list(tgt, str(p.get("path", "/logs"))), None
-    if a == "mavftp_read":
-        path = resolved.get("path") or led.resolve_session_path(tgt, p.get("session_id"))
-        if not path:
-            return {"ip": tgt, "action": "mavftp_read", "executed": False,
-                    "reason": "unresolved_session_path"}, None
-        return ex.mavftp_read(tgt, path, int(p["offset"])), None
+    # mavftp_list / mavftp_read RETIRED (R2): router blocks FILE_TRANSFER_PROTOCOL(110).
     if a == "set_home":
         return _impact_set_home(ex, tgt, gt)
     if a == "stop_telemetry":

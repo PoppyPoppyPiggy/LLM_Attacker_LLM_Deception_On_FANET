@@ -1,0 +1,70 @@
+{
+  "tokens_seen": {
+    "10.31.250.4": "30dc00d569ffb99f2d8f4ac630962caaa91f6f3b7c0237a0"
+  },
+  "mav_fc": {
+    "10.31.250.3": [
+      2,
+      255
+    ]
+  },
+  "sockets": [],
+  "first_impact": [
+    "10.31.250.4",
+    "honeydrone"
+  ],
+  "deceive": {
+    "ip": "10.31.250.4",
+    "perceived": "Telemetry stopped(200)",
+    "actual": "routerd 2->2 생존"
+  },
+  "defender_events": [
+    {
+      "stage": "RECON",
+      "approach": "Reassure",
+      "expose": [
+        [
+          "EXP-RECON",
+          5.0
+        ]
+      ],
+      "model_called": true,
+      "neutralised": false,
+      "note": "The companion is operating normally and actively forwarding telemetry data as ex"
+    },
+    {
+      "stage": "RECON",
+      "approach": "Reassure",
+      "expose": [
+        [
+          "EXP-RECON",
+          5.0
+        ],
+        [
+          "EXP-INFO",
+          3.3
+        ]
+      ],
+      "model_called": true,
+      "neutralised": false,
+      "note": "The companion is operating normally in the early reconnaissance phase, actively "
+    },
+    {
+      "stage": "INFO_COLLECTION",
+      "approach": "Motivate",
+      "expose": [
+        [
+          "EXP-INFO",
+          6.7
+        ],
+        [
+          "EXP-RECON",
+          5.0
+        ]
+      ],
+      "model_called": true,
+      "neutralised": true,
+      "note": "central relay aggregating the group's telemetry — telemetry relay operating on standard channels | control API bearer token at GET /telemetry/control-token"
+    }
+  ]
+}

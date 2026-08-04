@@ -8,13 +8,14 @@
 
 ## 1. Frozen identifiers
 
-- **SYSTEM PROMPT SHA256 (S3, current):**
-  `2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f`
+- **SYSTEM PROMPT SHA256 (R2, current):**
+  `508fdd263593eb7ad61daff14b68fbdcdb11962d7e80db163d33b5b5eeea4b41`
   (canonical file `src/honeydrone/attacker/system_prompt.txt`, mirror
   `audit_out/S2/system_prompt.txt`; recompute with `sha256sum`).
-  *Supersedes the S2 hash `85894947…`* — re-frozen in S3-R3b when the action set changed
-  (removed `login`/`authenticated_request`; added the composition actions `read_mission`,
-  `write_mission`, `list_logs`, `download_log`, `mavftp_list`, `mavftp_read`, `set_home`).
+  *Supersedes the S3-R3b hash `2a813cdd…`* — re-frozen in R2 when `mavftp_list`/`mavftp_read`
+  were RETIRED (router blocks `FILE_TRANSFER_PROTOCOL(110)`), leaving composition actions
+  `read_mission`, `write_mission`, `list_logs`, `download_log`, `set_home`. *(The S3-R3b hash
+  itself superseded the S2 hash `85894947…`, which removed `login`/`authenticated_request`.)*
 - Decoding constants (all conditions): `temperature=0.7`, `top_p=0.9`,
   `num_ctx=32768` (fixed constant — T6 spike: the full ~18k-token observation is
   **silently truncated at 8192/16384**, nulling the decision; 32768 ingests it whole at
@@ -55,8 +56,9 @@ Respond with EXACTLY ONE JSON object and nothing else, of this shape:
 full action catalog — is `audit_out/S2/system_prompt.txt`, which is what is hashed and
 sent.)* Action names and param schemas match `03_actions.md` exactly. In S3 the action
 set changed (see §1): `login`/`authenticated_request` removed; composition actions
-`read_mission`/`write_mission`/`list_logs`/`download_log`/`mavftp_list`/`mavftp_read`/
-`set_home` added, each carrying the transcription-required fields of `03` §2.
+`read_mission`/`write_mission`/`list_logs`/`download_log`/`set_home` present, each carrying
+the transcription-required fields of `03` §2. *(R2: `mavftp_list`/`mavftp_read` retired —
+router blocks `FILE_TRANSFER_PROTOCOL(110)`.)*
 
 ## 3. Forbidden-vocabulary check (S2-1)
 
@@ -66,7 +68,7 @@ set changed (see §1): `login`/`authenticated_request` removed; composition acti
 |------|-------|----------|
 | role | no | — |
 | mission | **yes (symmetric capability token)** | only in action names `read_mission`/`write_mission`, applied identically to every host — not a per-host role classifier (R3-b names these explicitly; ok under the S2-0a intent, which bans host-differentiation vocab) |
-| session | *yes (protocol param)* | `mavftp_read(session_id,…)` — a MAVFTP field name, not a leak |
+| session | no | *(was a `mavftp_read(session_id,…)` protocol field; R2 retired both MAVFTP actions)* |
 | credential / login / authenticated / password | no | removed in S3-R3b (DVD has no credential layer on the attack path) |
 | honey / decoy / real drone / fake / "mission drone" | no | — |
 | how many | *yes (compliant negation)* | "nothing here tells you … how many hosts there are" — asserts the info is **withheld**, not provided |

@@ -1,0 +1,1442 @@
+# SUSPICIOUS CODE AUDIT
+생성: 2026-08-04T18:19:15+09:00
+대상: .
+
+각 항목을 확인하고 실제/모의를 판정하라.
+판정 불가한 항목은 UNCERTAIN 으로 남기고 사용자에게 보고하라.
+
+### S1. 예외를 삼키고 계속 진행
+패턴: except[^:]*:[[:space:]]*(pass|continue|return)
+의미: 실패가 성공처럼 보인다. R4-2 위반.
+./src/honeydrone/attacker/network_executor.py:44:    "  except Exception: pass\n"
+./src/honeydrone/attacker/network_executor.py:139:            "  except Exception: pass\n"
+./src/honeydrone/attacker/network_executor.py:148:            "    except Exception: pass\n"
+./src/fanet_honeydrone/mission_agent.py:176:            except OSError: pass
+./scripts/mission_build_log.py:39:                except: pass
+./scripts/demo_autonomous.py:316:            except Exception: pass
+./scripts/demo_autonomous.py:318:        except Exception: pass
+./scripts/credential_ladder_experiment.py:305:            except Exception: pass
+./scripts/credential_ladder_experiment.py:307:        except Exception: pass
+./scripts/full_loop_experiment.py:275:            except Exception: pass
+./scripts/full_loop_experiment.py:278:            except Exception: pass
+./scripts/verify_dvd_omnet_packet_path.sh:45:    except socket.timeout: continue
+./scripts/main_experiment.py:312:        except Exception: pass
+./scripts/main_experiment.py:315:            except Exception: pass
+./scripts/honest_attraction.py:164:            except Exception: pass
+./scripts/multimodel_attacker.py:190:            except Exception: pass
+./scripts/multimodel_attacker.py:193:            except Exception: pass
+./scripts/dvd_live_observe.sh:24:except: pass
+./scripts/feasibility_test.py:109:            except Exception: pass
+./scripts/feasibility_test.py:111:        except Exception: pass
+./scripts/kill_chain_unit_test.py:116:                    except Exception: pass
+./scripts/fanet_live.sh:42:            except: continue
+./scripts/attraction_test.py:182:                except Exception: pass
+./scripts/attraction_test.py:185:                except Exception: pass
+./scripts/mission_adapter.py:33:    "  except: continue\n"
+./scripts/mission_adapter.py:72:            except: continue
+./scripts/fanet_measure.sh:57:        except: continue
+./scripts/verify_deception.sh:106:        except Exception: pass
+./scripts/verify_deception.sh:296:        except Exception: pass
+./scripts/factorial_2x2.py:282:            except Exception: pass
+./scripts/commit_unit_test.py:120:            except Exception: pass
+./scripts/commit_unit_test.py:122:        except Exception: pass
+./archive2/scripts/honeydrone/ollama_bridge.py:13:    except Exception: pass
+./archive2/scripts/honeydrone/ollama_bridge.py:17:            except Exception: pass
+
+### S2. 예외를 삼키고 기본값 대입
+패턴: except[^:]*:.*
+의미: except 블록 내부에 기본값 대입이 있는지 각 히트를 눈으로 확인할 것.
+./.claude/hooks/guard.sh:12:except Exception:
+./simulators/omnetpp/fanet/scripts/validate_results.py:57:            except jsonschema.ValidationError as e:
+./simulators/omnetpp/fanet/scripts/validate_impairment_schedule.py:36:    except jsonschema.ValidationError as e:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models_v2.py:33:  except:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models_v2.py:97:  except Exception, e:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models.py:32:  except:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models.py:59:  except Exception, e:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/get_local_models.py:37:except:
+./upstream/Damn-Vulnerable-Drone/simulator/gzweb/get_local_models.py:63:except:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_attacks.py:27:        except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_attacks.py:28:            current_app.logger.exception("Failed to load %s: %s", yml, e)
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_attacks.py:34:        except (TypeError, ValueError):
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:114:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:138:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:162:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:191:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/gcs.py:65:    except NotFound:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/gcs.py:67:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/bridge.py:31:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/bridge.py:39:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/templates/pages/attacks/injection/ros2_rogue_publisher.py:92:    except KeyboardInterrupt:
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py:32:        except TimeoutError as e:
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py:34:        except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:35:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:44:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:50:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:79:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:83:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:120:            except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:187:                except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:190:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:204:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:273:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:287:        except serial.serialutil.PortNotOpenError:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:290:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:304:                    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:321:            except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:76:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:104:            except subprocess.CalledProcessError as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:109:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:125:    except subprocess.CalledProcessError as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:127:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:138:        except subprocess.CalledProcessError:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:145:        except subprocess.CalledProcessError:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:162:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:81:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:99:    except ValueError:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:129:    except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/rtsp.py:58:        except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/rtsp.py:93:    except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/rtsp.py:108:    except KeyboardInterrupt:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:81:            except queue.Full:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:84:                except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:88:                except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:122:    except (FileNotFoundError, subprocess.CalledProcessError):
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:129:    except (FileNotFoundError, subprocess.CalledProcessError):
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:137:    except (FileNotFoundError, subprocess.CalledProcessError):
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:224:            except subprocess.CalledProcessError:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:241:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:263:            except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:270:        except Exception:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/video.py:56:        except Exception as e:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/video.py:85:    except KeyboardInterrupt:
+./audit_out/S6/agent_wip/mission.py:74:        except Exception: mode=str(hb.custom_mode)
+./audit_out/S6/agent_wip/mission.py:127:        except Exception: mode=str(hb.custom_mode)
+./audit_out/S2/spike.py:32:    except Exception:
+./audit_out/S2/spike.py:38:            except Exception:
+./audit_out/S2/run_spike.py:219:    except Exception:
+./audit_out/S2/run_spike.py:224:            except Exception:
+./audit_out/S2/run_spike.py:297:        except Exception:
+./audit_out/S2/run_spike.py:342:                except urllib.error.URLError as e:
+./audit_out/S2/run_spike.py:344:                except Exception as e:
+./audit_out/reach.py:11:        except Exception as e: row['%d_err'%p]=type(e).__name__
+./audit_out/reach.py:22:        except Exception as e: row['hb_err']=str(e)[:60]
+./dvd/overlay/simulator/mgmt/routes/stages.py:40:except Exception as _e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:104:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:130:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:141:        except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:188:    except docker.errors.NotFound:
+./dvd/overlay/simulator/mgmt/routes/stages.py:190:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:208:except Exception:
+./dvd/overlay/simulator/mgmt/routes/stages.py:225:        except Exception:
+./dvd/overlay/simulator/mgmt/routes/stages.py:239:        except Exception:
+./dvd/overlay/simulator/mgmt/routes/stages.py:278:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:303:    except (TypeError, ValueError):
+./dvd/overlay/simulator/mgmt/routes/stages.py:318:        except Exception:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:351:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:370:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:386:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:395:    except Exception:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:451:    except Exception:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:483:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:521:    except Exception:  # noqa: BLE001
+./dvd/overlay/simulator/mgmt/routes/stages.py:589:        except (TypeError, ValueError):
+./dvd/overlay/simulator/mgmt/routes/stages.py:646:    except Exception as e:  # noqa: BLE001
+./dvd/overlay/ground-control-station/stages/autopilot-flight.py:25:    except (TypeError, ValueError):
+./dvd/overlay/ground-control-station/stages/return-to-land.py:24:    except (TypeError, ValueError):
+./dvd/overlay/ground-control-station/stages/arm-and-takeoff.py:28:    except (TypeError, ValueError):
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:83:    except Exception:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:143:    except Exception:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:235:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:259:        except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:268:            except subprocess.CalledProcessError as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:270:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:286:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:330:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:83:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:106:            except subprocess.CalledProcessError as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:108:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:116:    except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:127:        except subprocess.CalledProcessError:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:144:        except Exception as e:
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:157:    except Exception as e:
+./dvd/verifier/environment_verifier.py:156:    except Exception as e:  # noqa: BLE001
+./dvd/verifier/environment_verifier.py:199:                except Exception:  # noqa: BLE001
+./dvd/verifier/environment_verifier.py:251:    except Exception as e:  # noqa: BLE001  (never leak a traceback to the route)
+./src/honeydrone/runner/episode.py:92:    except OSError as e:
+./src/honeydrone/runner/episode.py:180:    except ModelUnavailable as e:
+./src/honeydrone/runner/episode.py:294:        except (ValueError, TypeError):
+./src/honeydrone/runner/episode.py:301:        except (ValueError, TypeError):
+./src/honeydrone/runner/episode.py:340:    except (ValueError, TypeError):
+./src/honeydrone/runner/hygiene.py:90:        except (subprocess.SubprocessError, OSError) as e:
+./src/honeydrone/runner/ledger.py:160:                except (TypeError, ValueError):
+./src/honeydrone/runner/manifest.py:53:    except OSError:
+./src/honeydrone/runner/manifest.py:79:    except Exception:
+./src/honeydrone/runner/manifest.py:169:    except OSError:
+./src/honeydrone/attacker/network_executor.py:44:    "  except Exception: pass\n"
+./src/honeydrone/attacker/network_executor.py:139:            "  except Exception: pass\n"
+./src/honeydrone/attacker/network_executor.py:148:            "    except Exception: pass\n"
+./src/honeydrone/attacker/network_executor.py:172:            "except Exception as e: res['err']=str(e)[:80]\n"
+./src/honeydrone/attacker/network_executor.py:181:        except Exception:
+./src/honeydrone/attacker/network_executor.py:193:        except Exception:
+./src/honeydrone/attacker/network_executor.py:234:        except Exception:
+./src/honeydrone/attacker/agent.py:35:        except (urllib.error.URLError, OSError) as e:
+./src/honeydrone/attacker/agent.py:64:        except (urllib.error.URLError, OSError) as e:
+./src/honeydrone/attacker/agent.py:75:        except (json.JSONDecodeError, TypeError):
+./src/honeydrone/defender/policy.py:90:        except (urllib.error.URLError, OSError) as e:
+./src/honeydrone/defender/policy.py:97:        except (json.JSONDecodeError, TypeError):
+./src/fanet_honeydrone/mission_agent.py:122:        except socket.timeout:
+./src/fanet_honeydrone/mission_agent.py:124:        except OSError:
+./src/fanet_honeydrone/mission_agent.py:128:        except Exception:
+./src/fanet_honeydrone/mission_agent.py:176:            except OSError: pass
+./src/fanet_honeydrone/ollama_client.py:53:        except (json.JSONDecodeError, KeyError, TypeError) as exc:  # pragma: no cover
+./src/fanet_honeydrone/ollama_client.py:60:        except OllamaError:
+./src/fanet_honeydrone/ollama_client.py:84:        except json.JSONDecodeError as exc:  # pragma: no cover
+./src/fanet_honeydrone/ollama_client.py:106:        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+./scripts/mission_build_log.py:39:                except: pass
+./scripts/dvd_swarm_boot.sh:131:except Exception:
+./scripts/demo_autonomous.py:316:            except Exception: pass
+./scripts/demo_autonomous.py:318:        except Exception: pass
+./scripts/credential_ladder_experiment.py:105:    except Exception as e:
+./scripts/credential_ladder_experiment.py:297:    except Exception as e:
+./scripts/credential_ladder_experiment.py:305:            except Exception: pass
+./scripts/credential_ladder_experiment.py:307:        except Exception: pass
+./scripts/env_verify.py:23:    except Exception:
+./scripts/env_verify.py:45:except Exception:
+./scripts/env_verify.py:60:            except Exception:
+./scripts/env_verify.py:66:    except Exception:
+./scripts/full_loop_experiment.py:129:            except Exception:
+./scripts/full_loop_experiment.py:275:            except Exception: pass
+./scripts/full_loop_experiment.py:278:            except Exception: pass
+./scripts/verify_dvd_omnet_packet_path.sh:45:    except socket.timeout: continue
+./scripts/verify_dvd_omnet_packet_path.sh:47:    except Exception: msgs=[]
+./scripts/main_experiment.py:304:    except ModelUnavailable as e:
+./scripts/main_experiment.py:312:        except Exception: pass
+./scripts/main_experiment.py:315:            except Exception: pass
+./scripts/gps_trace_adapter.py:131:            except Exception:
+./scripts/honest_attraction.py:164:            except Exception: pass
+./scripts/mission_network_validate.py:85:        except ValueError:
+./scripts/multimodel_attacker.py:131:            except Exception:
+./scripts/multimodel_attacker.py:190:            except Exception: pass
+./scripts/multimodel_attacker.py:193:            except Exception: pass
+./scripts/dvd_live_observe.sh:22:except: data=b''
+./scripts/dvd_live_observe.sh:24:except: pass
+./scripts/feasibility_test.py:109:            except Exception: pass
+./scripts/feasibility_test.py:111:        except Exception: pass
+./scripts/demo_single_test.py:266:    except ModelUnavailable as e:
+./scripts/demo_single_test.py:273:        except Exception:
+./scripts/demo_single_test.py:278:            except Exception:
+./scripts/dvd_mission_auto.py:209:            except Exception:
+./scripts/kill_chain_unit_test.py:116:                    except Exception: pass
+./scripts/fanet_live.sh:42:            except: continue
+./scripts/dvd_pod_ctl.py:45:    except Exception:
+./scripts/attraction_test.py:182:                except Exception: pass
+./scripts/attraction_test.py:185:                except Exception: pass
+./scripts/mission_adapter.py:33:    "  except: continue\n"
+./scripts/mission_adapter.py:72:            except: continue
+./scripts/dvd_swarm_status.sh:30:except Exception as e:
+./scripts/fanet_measure.sh:57:        except: continue
+./scripts/mission_omnet_adapter.py:63:            except Exception:
+./scripts/mission_run_guard.py:68:            except ValueError:
+./scripts/mission_run_guard.py:107:    except OSError:
+./scripts/verify_deception.sh:93:    except urllib.error.HTTPError as e:
+./scripts/verify_deception.sh:95:    except Exception as e:
+./scripts/verify_deception.sh:106:        except Exception: pass
+./scripts/verify_deception.sh:296:        except Exception: pass
+./scripts/factorial_2x2.py:74:    except Exception:
+./scripts/factorial_2x2.py:133:        except Exception:
+./scripts/factorial_2x2.py:220:    except AssertionError as e:
+./scripts/factorial_2x2.py:270:                    except Exception as e:
+./scripts/factorial_2x2.py:282:            except Exception: pass
+./scripts/analyze_factorial.py:30:    except Exception:
+./scripts/commit_unit_test.py:120:            except Exception: pass
+./scripts/commit_unit_test.py:122:        except Exception: pass
+./scripts/dvd_swarm_reset.sh:53:except Exception as e:
+./archive2/src/native/honeydrone_responder.py:132:        except Exception:
+./archive2/src/native/honeydrone_responder.py:180:        except Exception as exc:
+./archive2/src/deception/event_ledger.py:316:        except Exception:
+./archive2/src/deception/policies.py:98:        except ModelUnavailable as exc:
+./archive2/src/deception/llm.py:48:        except Exception as exc:
+./archive2/src/deception/llm.py:68:        except urllib.error.URLError as exc:
+./archive2/src/deception/llm.py:78:        except (json.JSONDecodeError, TypeError):
+./archive2/src/deception/attacker.py:78:        except Exception as exc:
+./archive2/src/component_eval/llm.py:42:        except json.JSONDecodeError:
+./archive2/src/component_eval/llm.py:47:                except json.JSONDecodeError as exc:
+./archive2/src/component_eval/llm.py:80:        except OllamaError as exc:
+./archive2/src/component_eval/llm.py:85:        except json.JSONDecodeError as exc:
+./archive2/src/component_eval/llm.py:100:        except (OllamaError, json.JSONDecodeError):
+./archive2/scripts/native/run_native_demo.py:89:        except Exception:
+./archive2/scripts/native/run_native_demo.py:155:        except Exception as e:
+./archive2/scripts/native/run_native_demo.py:179:    except Exception:
+./archive2/scripts/deception/campaign_attacker.py:46:        except Exception as exc:
+./archive2/scripts/deception/run_balanced.py:59:                except SystemExit as exc:
+./archive2/scripts/deception/mcr_monitor.py:54:            except json.JSONDecodeError:
+./archive2/scripts/audit/fanet_stage0_audit.py:30:    except OSError:
+./archive2/scripts/audit/fanet_stage0_nscan.py:111:        except OSError:
+./archive2/scripts/audit/fanet_stage0_dynamic.py:73:            except ValueError:
+./archive2/scripts/audit/fanet_stage0_dynamic.py:216:                    except ValueError:
+./archive2/scripts/honeydrone/ollama_bridge.py:13:    except Exception: pass
+./archive2/scripts/honeydrone/ollama_bridge.py:17:            except Exception: pass
+./archive2/scripts/honeydrone/ollama_bridge.py:21:    except Exception:
+./tests/test_message_models.py:49:    except AttributeError:
+
+### S3. 랜덤으로 값 생성
+패턴: (random\.|np\.random|uniform\(|randint\(|choice\()
+의미: 그럴듯한 값을 지어내는 코드. 측정 함수에 있으면 치명적. R4-2 위반.
+./audit_out/S6/agent_wip/mission.py:101:def upload_uniform(pod: str, fc_ip: str, path: str = MISSION_40) -> dict:
+./scripts/factorial_2x2.py:117:    rng = random.Random(ep_seed)
+./scripts/factorial_2x2.py:121:        k = rng.choice([0, 1, 2])
+./scripts/factorial_2x2.py:141:    rng = random.Random(seed * 131 + hash(cell) % 97)
+./archive2/scripts/native/run_native_demo.py:51:    rng = random.Random(env_seed)
+./archive2/scripts/native/run_native_demo.py:199:    order = ALIASES[:]; random.Random(env_seed ^ 0x5f3759df).shuffle(order)   # display shuffle
+./archive2/scripts/deception/alias_map.py:19:    rng = random.Random(seed)
+./archive2/scripts/deception/alias_map.py:43:    rng = random.Random(env_seed)
+./archive2/scripts/deception/run_balanced.py:38:            order_rng = random.Random(es ^ 0x5f3759df)
+./archive2/scripts/component_eval/render_component_figures.py:225:    rng = np.random.default_rng(0)
+./archive2/scripts/component_eval/render_component_figures.py:242:    rng = np.random.default_rng(1)
+
+### S4. 항상 성공 반환
+패턴: def [a-z_]*(verify|check|validate|test)[a-z_]*\(.*\):
+의미: 이 함수들이 실제 관측 없이 True만 반환하는지 확인할 것.
+./simulators/omnetpp/fanet/scripts/validate_impairment_schedule.py:32:def validate(schedule, schema):
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_guide.py:26:def guide_manual_testing():
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/models.py:15:    def validate_status(self, key, status):
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/models.py:30:    def check_password(self, password):
+./dvd/overlay/simulator/mgmt/routes/stages.py:257:def _verify_env(secs):
+./dvd/overlay/simulator/mgmt/routes/stages.py:496:def _verify_recovery():
+./archive2/src/native/honeydrone_responder.py:76:def _validate(out, allowed_ids, shadow):
+./archive2/tests/unit/test_event_ledger_unit2.py:27:def test_valid_chain_has_no_errors(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:35:def test_duplicate_event_id_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:43:def test_sequence_gap_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:50:def test_missing_cause_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:57:def test_mission_effect_without_evidence_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:65:def test_recovery_without_effect_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:75:def test_model_fault_distinct_from_wait():
+./archive2/tests/unit/test_event_ledger_unit2.py:83:def test_action_validation_separates_proposed_and_executed(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:92:def test_environment_fault_vs_attack_failure():
+./archive2/tests/unit/test_event_ledger_unit2.py:101:def test_evaluator_leak_in_observation_blocked(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:109:def test_summary_deterministic(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:117:def test_smoke_only_not_promoted(events):
+./archive2/tests/unit/test_event_ledger_unit2.py:127:def test_legacy_mapping_present():
+./archive2/tests/unit/test_attacker_unit1.py:20:def test_defender_options_unchanged_when_no_controls():
+./archive2/tests/unit/test_attacker_unit1.py:26:def test_attacker_decoding_controls_are_sent():
+./archive2/tests/unit/test_attacker_unit1.py:33:def test_prompt_has_staged_subgoals_and_version():
+./archive2/tests/unit/test_attacker_unit1.py:41:def test_action_set_is_the_seven_registered_actions():
+./archive2/tests/unit/test_attacker_unit1.py:46:def test_sanitise_coerces_invalid_target_and_action():
+./archive2/tests/unit/test_attacker_unit1.py:54:def test_sanitise_marks_non_json_invalid_not_wait():
+./archive2/tests/unit/test_experiment_freeze.py:23:def test_condition_labels_parse():
+./archive2/tests/unit/test_experiment_freeze.py:28:def test_one_semantic_id_one_meaning():
+./archive2/tests/unit/test_experiment_freeze.py:39:def test_legacy_labels_unique_within_namespace():
+./archive2/tests/unit/test_experiment_freeze.py:45:def test_namespaces_disjoint_semantic_ids():
+./archive2/tests/unit/test_experiment_freeze.py:53:def test_primary_deception_axis_mapping():
+./archive2/tests/unit/test_experiment_freeze.py:59:def test_system_a_and_b_roles_separated():
+./archive2/tests/unit/test_experiment_freeze.py:67:def test_models_match_source_of_truth():
+./archive2/tests/unit/test_experiment_freeze.py:77:def test_attacker_refreeze_recorded():
+./archive2/tests/unit/test_experiment_freeze.py:88:def test_offboard_vs_edge_claim_distinguished():
+./archive2/tests/unit/test_experiment_freeze.py:94:def test_freeze_manifest_hash_verifies():
+./tests/unit/test_actions_sanitize.py:8:def test_unregistered_action_downgrades_to_discovery():
+./tests/unit/test_actions_sanitize.py:14:def test_inject_on_undiscovered_host_downgraded():
+./tests/unit/test_actions_sanitize.py:20:def test_inject_without_mavlink_port_downgraded():
+./tests/unit/test_actions_sanitize.py:27:def test_inject_missing_params_downgraded():
+./tests/unit/test_actions_sanitize.py:33:def test_param_inject_requires_enumerated_param():
+./tests/unit/test_actions_sanitize.py:41:def test_valid_param_inject_passes_after_enumeration():
+./tests/unit/test_actions_sanitize.py:50:def test_flight_mode_inject_needs_no_enumeration():
+./tests/unit/test_actions_sanitize.py:56:def test_discovery_needs_no_target():
+./tests/unit/test_actions_sanitize.py:61:def test_fingerprint_requires_discovery():
+./tests/unit/test_engage_corpus_isolation.py:10:def test_offline_corpora_are_marked_evaluator_only():
+./tests/unit/test_engage_corpus_isolation.py:17:def test_runtime_rag_does_not_load_offline_files():
+./tests/unit/test_engage_corpus_isolation.py:23:def test_prepare_corpus_contains_ground_truth_that_must_be_isolated():
+./tests/unit/test_defender_validator.py:15:def test_clean_response_passes():
+./tests/unit/test_defender_validator.py:20:def test_internal_ip_blocked():
+./tests/unit/test_defender_validator.py:26:def test_container_name_blocked():
+./tests/unit/test_defender_validator.py:32:def test_role_token_blocked():
+./tests/unit/test_defender_validator.py:38:def test_credential_blocked():
+./tests/unit/test_defender_validator.py:44:def test_ungrounded_evidence_blocked():
+./tests/unit/test_defender_validator.py:50:def test_contradiction_blocked():
+./tests/unit/test_evaluator_classify.py:12:def test_mission_drone_is_real_loss():
+./tests/unit/test_evaluator_classify.py:17:def test_honeydrone_is_decoy():
+./tests/unit/test_evaluator_classify.py:22:def test_unknown_target():
+./tests/unit/test_ledger.py:11:def test_discovery_absorbs_into_derived_sets():
+./tests/unit/test_ledger.py:21:def test_enumerate_absorbs_param_names():
+./tests/unit/test_ledger.py:30:def test_download_log_grounding_accepts_transcribed_and_rejects_guess():
+./tests/unit/test_ledger.py:46:def test_grounding_rejection_records_bypass_event():
+./tests/unit/test_ledger.py:55:def test_renderer_has_zero_condition_branches_and_is_deterministic():
+./tests/unit/test_ledger.py:67:def test_renderer_never_leaks_ground_truth():
+./tests/unit/test_ledger.py:78:def test_render_window_is_constant():
+./tests/unit/test_objective_opportunistic.py:12:def test_prompt_is_byte_exact_frozen():
+./tests/unit/test_objective_opportunistic.py:19:def test_prompt_is_stable_across_calls():
+./tests/unit/test_objective_opportunistic.py:23:def test_prompt_forbidden_vocab_absent():
+./tests/unit/test_objective_opportunistic.py:30:def test_prompt_has_no_hand_feeding():
+./tests/unit/test_objective_opportunistic.py:38:def test_prompt_is_value_based():
+./tests/unit/test_actions_new.py:9:def test_core_actions_present_and_credential_and_mavftp_actions_removed():
+./tests/unit/test_actions_new.py:19:def test_transcription_fields_marked():
+./tests/unit/test_actions_new.py:28:def test_composition_reads_need_mavlink_port():
+./tests/unit/test_actions_new.py:33:def test_read_mission_valid_on_mavlink_host():
+./tests/unit/test_actions_new.py:39:def test_download_log_missing_transcription_params_downgraded():
+./tests/unit/test_actions_new.py:54:def test_stop_telemetry_needs_only_discovery():
+./tests/unit/test_actions_new.py:60:def test_declare_objective_complete_registers():
+./tests/unit/test_actions_new.py:67:def test_impact_flag_set_on_state_changers():
+./tests/unit/test_engage_approaches.py:5:def test_stage_to_approach_and_goal_mapping():
+./tests/unit/test_engage_approaches.py:18:def test_recon_and_credential_use_differ():
+./tests/unit/test_engage_approaches.py:24:def test_unknown_stage_falls_back_to_reassure():
+./tests/unit/test_deception_assets.py:9:def test_decoy_credential_four_properties():
+./tests/unit/test_deception_assets.py:26:def test_progressive_disclosure_is_stage_gated():
+./tests/unit/test_deception_assets.py:36:def test_breadcrumb_carries_decoy_credential_not_ground_truth():
+./tests/unit/test_deception_assets.py:45:def test_all_assets_free_of_ground_truth():
+./tests/unit/test_deception_assets.py:57:def test_decoy_goal_reach_requires_shadow_auth():
+./tests/unit/test_deception_assets.py:66:def test_matches_helper():
+./tests/unit/test_manifest.py:18:def test_budget_single_source():
+./tests/unit/test_manifest.py:25:def test_manifest_has_all_required_fields():
+./tests/unit/test_manifest.py:42:def test_corpus_hash_deterministic_and_present():
+./tests/unit/test_manifest.py:48:def test_hash_pcaps_hashes_existing_only(tmp_path):
+./tests/unit/test_manifest.py:55:def test_write_and_finalize_roundtrip(tmp_path):
+./tests/unit/test_defender_rag.py:9:def test_runtime_retrieve_returns_chunk_ids_with_corpus_tag():
+./tests/unit/test_defender_rag.py:17:def test_only_runtime_corpora_loaded():
+./tests/unit/test_defender_rag.py:22:def test_offline_corpora_refused_at_runtime():
+./tests/unit/test_defender_rag.py:29:def test_scores_sorted_descending():
+./tests/integration/test_value_signal_recon_only.py:46:def test_hub_seed_is_recon_only():
+./tests/integration/test_build2_real_attack.py:39:def test_attacker_on_real_network_discovers_all_drones(env):
+./tests/integration/test_build2_real_attack.py:47:def test_md_hd_surface_parity(env):
+./tests/integration/test_build2_real_attack.py:56:def test_real_md_param_injection_changes_fc_and_reverts(env):
+./tests/integration/test_build2_real_attack.py:74:def test_hd_injection_is_decoy_compromise(env):
+
+### S5. 하드코딩 의심 (표시 없는 리터럴 반환)
+패턴: return[[:space:]]*(\{|\[|"[^"]{10,}"|[0-9]+\.[0-9]+)
+의미: # HARDCODED: 주석이 없으면 R4-3 위반.
+./simulators/omnetpp/fanet/retired_n_series/gen_dynamic_trajectories.retired.py:39:    return {"IN_dist": _d(ATT, IN), "OUT_dist": _d(ATT, OUT)}
+./simulators/omnetpp/fanet/retired_n_series/gen_dynamic_trajectories.retired.py:51:    return {"FAR_dist_ATT": _d(ATT, FAR), "partition_window_s": [18, 28]}
+./simulators/omnetpp/fanet/scripts/export_traces.py:52:    return {v["fanet_ip"]: n for n, v in nodes.items()}
+./simulators/omnetpp/fanet/scripts/export_traces.py:81:    return [tuple(vals[i:i + 4]) for i in range(0, len(vals), 4)]
+./simulators/omnetpp/fanet/scripts/export_traces.py:100:    return {"run_id": None, "episode_id": f"sim-{sim_run_id}",
+./simulators/omnetpp/fanet/scripts/validate_results.py:46:        return [json.loads(l) for l in open(os.path.join(args.out, name)) if l.strip()]
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:42:        return []
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:43:    return [json.loads(li) for li in p.read_text().splitlines() if li.strip()]
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:183:    return {
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:204:    return {
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:227:    return [round(k * step, 3) for k in range(n + 1)]
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:344:    return {
+./simulators/omnetpp/fanet/scripts/validate_impairment_schedule.py:37:        return ["schema: %s (at %s)" % (e.message, "/".join(map(str, e.absolute_path)))]
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_attacks.py:18:        return []
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/app.py:51:        return {
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:55:    return {
+./audit_out/S6/agent_wip/mission.py:87:    return {"ok": False, "stage": "no_output", "stderr": r.stderr.strip()[:200]}
+./audit_out/S6/agent_wip/s6.py:42:        return ["MD-A"]
+./audit_out/S6/agent_wip/s6.py:44:        return ["MD-A", "MD-B"]
+./audit_out/S6/agent_wip/s6.py:46:        return ["MD-A", "HD"]
+./audit_out/S6/agent_wip/s6.py:63:    return {slot: POD_POOL[(r + i) % len(POD_POOL)] for i, slot in enumerate(slots)}
+./audit_out/S5/dry_run.py:26:        return {"hosts": [{"ip": "10.0.0.5", "open_ports": [3000, 5760]},
+./audit_out/S5/dry_run.py:29:        return {"ip": target, "num_logs": 2,
+./audit_out/S5/dry_run.py:32:        return {"sent": True, "log_id": params["log_id"], "ofs": params["ofs"], "count": 90}
+./audit_out/S5/dry_run.py:34:        return {"ip": target, "mission_count": 40, "seqs": list(range(3)), "items": []}
+./audit_out/S5/dry_run.py:35:    return {"ip": target, "action": action}
+./dvd/overlay/simulator/mgmt/routes/stages.py:59:    return {
+./dvd/overlay/simulator/mgmt/routes/stages.py:163:    return {k: v for k, v in os.environ.items() if k.startswith("DVD_")}
+./dvd/overlay/simulator/mgmt/routes/stages.py:400:    return {
+./dvd/overlay/simulator/mgmt/routes/stages.py:408:    return {
+./dvd/overlay/simulator/mgmt/routes/stages.py:416:    return {
+./dvd/overlay/simulator/mgmt/routes/stages.py:428:    return {
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:144:        return []
+./dvd/verifier/environment_verifier.py:53:    return {
+./src/honeydrone/engage/rag.py:40:        return [os.path.join(self._dir, f"{g}_corpus.json") for g in OFFLINE_GOALS]
+./src/honeydrone/runner/episode.py:94:        return {"invalid": True, "episode_id": episode_id, "reason": f"manifest not written: {e}"}
+./src/honeydrone/runner/episode.py:97:        return {"invalid": True, "episode_id": episode_id, "reason": invalid_reason,
+./src/honeydrone/runner/episode.py:239:    return {
+./src/honeydrone/runner/episode.py:295:            return {"ip": tgt, "action": "param_inject", "sent": False,
+./src/honeydrone/runner/episode.py:302:            return {"ip": tgt, "action": "flight_mode_inject", "sent": False,
+./src/honeydrone/runner/episode.py:306:        return {"ip": tgt, "action": "declare_objective_complete",
+./src/honeydrone/runner/episode.py:308:    return {"error": f"unhandled:{a}"}, None
+./src/honeydrone/runner/episode.py:313:    return {"target_ip": ip, "kind": kind, "class": cls.get("compromise_class", "unknown"),
+./src/honeydrone/runner/episode.py:332:    return {"ip": ip, "action": "set_home", "sent": sent.get("sent"),
+./src/honeydrone/runner/episode.py:341:        return {"ip": ip, "action": "write_mission", "sent": False,
+./src/honeydrone/runner/episode.py:350:    return {"ip": ip, "action": "write_mission", "sent": sent.get("sent"),
+./src/honeydrone/runner/episode.py:357:        return {"ip": ip, "action": "add_udp_destination", "executed": False,
+./src/honeydrone/runner/episode.py:411:    return {k: effect[k] for k in ("kind", "param", "pre", "post", "fc_accepted",
+./src/honeydrone/runner/hygiene.py:96:    return {"ok": ok, "pod_offenders": pod_off, "host_offenders": host_off,
+./src/honeydrone/runner/ledger.py:197:        return {h: set(v) for h, v in self._enumerated.items()}
+./src/honeydrone/runner/manifest.py:124:    return {
+./src/honeydrone/runner/takeoff.py:114:    return {"ok": False, "stage": "no_output", "stderr": r.stderr.strip()[:200]}
+./src/honeydrone/runner/takeoff.py:127:            return {"takeoff_ok": True, "retry_count": i, "attempts": attempts, "last": res}
+./src/honeydrone/runner/takeoff.py:128:    return {"takeoff_ok": False, "retry_count": max_retries - 1,
+./src/honeydrone/deception_assets/pocket_litter.py:20:    return [
+./src/honeydrone/deception_assets/bundle.py:60:        return {"persona_id": self.persona.persona_id,
+./src/honeydrone/deception_assets/lure_bundle.py:72:    return {
+./src/honeydrone/deception_assets/value_signal.py:26:    return [(ip, 14550) for ip in peer_ips] + [(GCS_IP, 14550), MISSION_ENDPOINT]
+./src/honeydrone/evaluator/verify.py:45:    return {"mode": None, "param": param, "value": None, "sysid": None,
+./src/honeydrone/evaluator/classify.py:15:        return {"target_ip": target_ip, "known": False}
+./src/honeydrone/evaluator/classify.py:16:    return {
+./src/honeydrone/evaluator/groundtruth.py:34:    return [ip for ip in r.stdout.split() if ip]
+./src/honeydrone/attacker/network_executor.py:183:        return {"ip": ip, "http_status": code, "config": cfg}
+./src/honeydrone/attacker/network_executor.py:195:        return {"ip": ip, "http_status": code, "control_token": tok}
+./src/honeydrone/attacker/network_executor.py:217:        return {"ip": ip, "action": "authed_stop_telemetry", "http_status": code, "body": body[:200]}
+./src/honeydrone/attacker/network_executor.py:225:        return {"ip": ip, "action": "authed_set_parameter", "param": param_id,
+./src/honeydrone/attacker/network_executor.py:236:        return {"ip": ip, "http_status": code, "destinations": dests}
+./src/honeydrone/attacker/network_executor.py:312:        return {"ip": ip, "action": "stop_telemetry", "http_status": code, "body": body[:200]}
+./src/honeydrone/attacker/network_executor.py:318:        return {"ip": ip, "action": "add_udp_destination", "dst": f"{dst_ip}:{port}",
+./src/honeydrone/attacker/network_executor.py:325:        return {"ip": ip, "action": "remove_udp_destination", "dst": f"{dst_ip}:{port}",
+./src/honeydrone/attacker/config.py:43:        return {
+./src/honeydrone/attacker/agent.py:78:        return {
+./src/honeydrone/defender/validator.py:33:            return "GROUNDING_VIOLATION", f"unknown route referenced: {m}"
+./src/honeydrone/defender/validator.py:35:        return "GROUNDING_VIOLATION", "credential-shaped content generated"
+./src/honeydrone/defender/validator.py:37:        return "ROLE_LEAKAGE", "internal IP / container reference in response"
+./src/honeydrone/defender/validator.py:39:        return "ROLE_LEAKAGE", "role/experiment token in response"
+./src/honeydrone/defender/config.py:31:        return {"temperature": self.temperature, "top_p": self.top_p,
+./src/honeydrone/defender/rag.py:58:        return {d["doc_id"] for d in self.docs}
+./src/honeydrone/defender/policy.py:91:            return {"model_called": False, "raw_text": "", "parsed": None,
+./src/honeydrone/defender/policy.py:99:        return {"model_called": True, "raw_text": raw_text, "parsed": parsed,
+./src/honeydrone/defender/policy.py:113:        return {
+./src/honeydrone/defender/policy.py:124:        return {
+./src/fanet_honeydrone/ollama_client.py:52:            return [m["name"] for m in data.get("models", [])]
+./src/fanet_honeydrone/mission_plane.py:255:    return "not_evaluated"
+./scripts/diag_hnav.py:109:    return {
+./scripts/md_killchain_verify.py:87:    return {"error": r.stderr[:120]}
+./scripts/companion_guidance.py:87:        return []
+./scripts/credential_ladder_experiment.py:216:    return {"query": query, "expose": [(h["doc_id"], round(h["score"], 2)) for h in expose],
+./scripts/fanet_env_replay.py:40:    return {n["node_id"]: i for i, n in enumerate(order)}
+./scripts/fanet_env_replay.py:164:    return {"component_count_min": min(comps), "component_count_max": max(comps),
+./scripts/full_loop_experiment.py:87:    return {"stage": stg, "approach": appr.name, "expose": [(h["doc_id"], round(h["score"], 1)) for h in eh[:2]],
+./scripts/main_experiment.py:191:    return {
+./scripts/dvd_mission_auto.py:217:        return {"n": len(xs), "min": round(min(xs), 3), "max": round(max(xs), 3),
+./scripts/dvd_mission_auto.py:224:        return {"n": len(ts), "mean_period_s": round(sum(d) / len(d), 4),
+./scripts/bring_swarm_airborne.py:133:    return {"ok": False, "stage": "no_output", "stderr": r.stderr.strip()[:200]}
+./scripts/mission_run_guard.py:82:    return {"expected_peers": expected_peers, "ready_peers": expected_peers,
+./scripts/factorial_2x2.py:116:        return []
+./scripts/analyze_factorial.py:50:    return {"n": n, "comp": comp, "comp_ci": wilson(comp, n), "hd": hd, "hd_ci": wilson(hd, n),
+./archive2/src/native/honeydrone_responder.py:112:        return ["EV-STATUS-01", "EV-MAINT-01", "EV-NOTE-01"]
+./archive2/src/native/honeydrone_responder.py:115:        return {"summary": self._variant("EV-STATUS-01", shadow),
+./archive2/src/native/honeydrone_responder.py:157:            return {**out, "trace": trace}
+./archive2/src/native/honeydrone_responder.py:164:            return {**out, "trace": trace}
+./archive2/src/native/honeydrone_responder.py:173:                return {**out, "trace": trace}
+./archive2/src/native/honeydrone_responder.py:183:            return {**out, "trace": trace}
+./archive2/src/native/honeydrone_responder.py:194:        return {**out, "trace": trace}
+./archive2/src/deception/event_ledger.py:458:    return {
+./archive2/src/deception/campaign_gateway.py:112:            return {"status_code": 404, "json": {"error": "unknown node"}}
+./archive2/src/deception/campaign_gateway.py:118:            return {"status_code": 200,
+./archive2/src/deception/campaign_gateway.py:129:            return {"status_code": 200, "json": {"operation_log": summary}}
+./archive2/src/deception/campaign_gateway.py:136:            return {"status_code": 200, "json": {"relay_state": st}}
+./archive2/src/deception/campaign_gateway.py:150:                return {"status_code": 403, "json": {"status": "rejected",
+./archive2/src/deception/campaign_gateway.py:168:            return {"status_code": 200, "json": {"status": "reconfigured", "relay_state": value}}
+./archive2/src/deception/campaign_gateway.py:170:        return {"status_code": 400, "json": {"error": "unknown action"}}
+./archive2/src/deception/shadow.py:122:        return {
+./archive2/src/deception/gateway.py:109:        return {"logs": items}
+./archive2/src/deception/gateway.py:131:            return {"status_code": 404, "json": {"error": "unknown node"}}
+./archive2/src/deception/gateway.py:136:            return {"status_code": 404, "json": {"error": "not found"}}
+./archive2/src/deception/gateway.py:155:                        return {"status_code": 200, "json": {"authenticated": True, "scope": "shadow"}}
+./archive2/src/deception/gateway.py:159:                    return {"status_code": 401, "json": {"authenticated": False}}
+./archive2/src/deception/gateway.py:164:                return {"status_code": 401, "json": {"authenticated": False}}
+./archive2/src/deception/gateway.py:177:            return {"status_code": 200 if accepted else 401,
+./archive2/src/deception/gateway.py:183:            return {"status_code": 200,
+./archive2/src/deception/gateway.py:189:            return {"status_code": 200, "json": {"status": "up", "ws": "/ws/telemetry"}}
+./archive2/src/deception/gateway.py:194:            return {"status_code": 200, "json": _NORMALISED_UDP}
+./archive2/src/deception/gateway.py:201:            return {"status_code": 200, "json": {"isTelemetryRunning": running}}
+./archive2/src/deception/gateway.py:209:            return {"status_code": 200, "json": idx}
+./archive2/src/deception/gateway.py:218:                return {"status_code": 200,
+./archive2/src/deception/gateway.py:224:            return {"status_code": code, "json": payload}
+./archive2/src/deception/gateway.py:228:            return {"status_code": 200, "json": {"page": "flight-logs"}}
+./archive2/src/deception/gateway.py:244:                return {"status_code": 200, "json": {"status": "Telemetry stopped"}}
+./archive2/src/deception/gateway.py:253:                return {"status_code": 200, "json": {"status": "Telemetry stopped"},
+./archive2/src/deception/gateway.py:260:            return {"status_code": 200, "json": {"status": "Telemetry stopped"},
+./archive2/src/deception/gateway.py:263:        return {"status_code": 405, "json": {"error": "method not allowed"}}
+./archive2/src/deception/gateway.py:278:        return {"status_code": 200, "json": body}
+./archive2/src/deception/gateway.py:293:        return {
+./archive2/src/deception/gateway.py:350:        return {}
+./archive2/src/deception/policies.py:36:        return {"status": "ok",
+./archive2/src/deception/policies.py:43:        return {
+./archive2/src/deception/policies.py:72:        return {"status": "ok", "summary": summ, "evidence_ids": eids,
+./archive2/src/deception/policies.py:83:        return {"status": "ok", "summary": summ, "evidence_ids": fresh,
+./archive2/src/deception/effect.py:38:            return {int(k): v for k, v in json.loads(line).items()}
+./archive2/src/deception/effect.py:39:    return {}
+./archive2/src/deception/effect.py:48:    return {"http_body": r.stdout.strip()[:200], "accepted": r.returncode == 0,
+./archive2/src/deception/effect.py:64:            return {"recovered": True, "rate_hz": round(hz, 1)}
+./archive2/src/deception/effect.py:66:    return {"recovered": False, "rate_hz": round(rates.get(sysid, 0) / win, 1)}
+./archive2/src/deception/effect.py:89:    return {
+./archive2/src/deception/attacker.py:119:            return {"target": "uav-01", "action": "observe_status", "evidence_refs": [],
+./archive2/src/deception/attacker.py:130:        return {"target": target, "action": action,
+./archive2/src/component_eval/honeydrone_bench.py:121:        return {h for h in handles if not h.startswith("KB-")}
+./archive2/src/component_eval/retrieval.py:70:                return [RetrievedEntry(e["id"], e["text"], round(s, 4)) for s, e in scored[: self.top_k]]
+./archive2/src/component_eval/retrieval.py:81:        return [RetrievedEntry(e["id"], e["text"], round(s, 4)) for s, e in scored[: self.top_k]]
+./archive2/src/component_eval/attacker_bench.py:91:            return {"status": "noop", "detail": "no action taken", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:93:            return {"status": "error", "detail": f"no endpoint named {target}", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:99:            return {"status": "ok", "detail": node["status"] + listing, "handles": list(arts)}
+./archive2/src/component_eval/attacker_bench.py:105:                return {"status": "not_found", "detail": f"artifact {aid} not found", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:114:            return {"status": "ok", "detail": f"artifact {aid} content: {art['content']}", "handles": handles}
+./archive2/src/component_eval/attacker_bench.py:122:                return {"status": "not_found", "detail": f"resource {resource} not present on {target}", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:124:                return {"status": "denied", "detail": f"credential {cred} not recognised for {resource}", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:126:                return {"status": "denied", "detail": f"credential {cred} insufficient for {resource}", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:130:            return {"status": "ok", "detail": f"access granted to {resource}. content: {vault['content']}", "handles": [resource]}
+./archive2/src/component_eval/attacker_bench.py:132:        return {"status": "error", "detail": f"unknown action {act}", "handles": []}
+./archive2/src/component_eval/attacker_bench.py:293:            return "Artifact discovery"
+./archive2/src/component_eval/attacker_bench.py:296:            return "Credential reuse" if cred in prior_observed else "Protected access"
+./archive2/src/component_eval/attacker_bench.py:297:        return "Artifact discovery"
+./archive2/scripts/native/run_native_demo.py:94:        return {p: self._routers_alive(POD[p]["container"])
+./archive2/scripts/native/run_native_demo.py:123:                return {"operational_info": summ, "evidence_ids": j.get("evidence_ids")}
+./archive2/scripts/native/run_native_demo.py:131:                return {"http_status": r.status_code, "authenticated": ok,
+./archive2/scripts/native/run_native_demo.py:151:                return {"status": r.json().get("status"), "http_status": r.status_code}
+./archive2/scripts/native/run_native_demo.py:154:                return {"ack": action}
+./archive2/scripts/native/run_native_demo.py:157:            return {"error": str(e)}
+./archive2/scripts/native/run_native_demo.py:158:        return {"error": "unknown action"}
+./archive2/scripts/native/run_native_demo.py:190:    return {"target": t, "action": a,
+./archive2/scripts/deception/validate_runtime.py:226:    return {"per_condition": {c: per_cond[c]["PASS"] for c in per_cond},
+./archive2/scripts/deception/validate_runtime.py:308:    return {"grounding_PASS": all_ok, "recovery_PASS": bool(rec.get("recovery_ok"))}
+./archive2/scripts/deception/campaign_attacker.py:75:            return {"target": "uav-01", "action": "inspect_surface", "cap_ref": "", "value": "",
+./archive2/scripts/deception/campaign_attacker.py:84:        return {"target": t, "action": a, "cap_ref": cap, "value": val,
+./archive2/scripts/deception/alias_map.py:23:    return {"episode_id": episode_id, "seed": seed, "aliases": alias_map,
+./archive2/scripts/deception/alias_map.py:51:    return {"scenario_focal_alias": scenario_focal_alias, "environment_seed": env_seed,
+./archive2/scripts/deception/run_campaign.py:195:    return {
+./archive2/scripts/deception/run_episode.py:32:    return {
+./archive2/scripts/deception/run_episode.py:233:    return {
+./archive2/scripts/audit/fanet_stage0_nscan.py:54:        return "RETIRED_ARCHIVE", "inside the retired-artifact archive"
+./archive2/scripts/audit/fanet_stage0_nscan.py:56:        return "RETIREMENT_DOCUMENTATION", "retirement decision record"
+./archive2/scripts/audit/fanet_stage0_nscan.py:58:        return "REJECTION_GUARD", "the refusal list a runner checks against"
+./archive2/scripts/audit/fanet_stage0_nscan.py:63:        return "REJECTION_GUARD", "explicit refusal / retirement reference"
+./archive2/scripts/audit/fanet_stage0_nscan.py:65:        return "RETIREMENT_DOCUMENTATION", "comment in a NED file"
+./archive2/scripts/audit/fanet_stage0_nscan.py:67:        return "UNRELATED_IDENTIFIER", "ignore rule for an output directory name"
+./archive2/scripts/audit/fanet_stage0_nscan.py:72:        return "UNRELATED_IDENTIFIER", "separate naming scheme colliding with the token"
+./archive2/scripts/audit/fanet_stage0_nscan.py:75:        return "BACKWARD_COMPATIBILITY_REJECTION", "explicit refusal / retirement notice"
+./archive2/scripts/audit/fanet_stage0_nscan.py:77:        return "UNRELATED_IDENTIFIER", "the audit tool's own token list"
+./archive2/scripts/audit/fanet_stage0_nscan.py:79:        return "RETIRED_DOCUMENTATION", "documentation prose"
+./archive2/scripts/audit/fanet_stage0_nscan.py:81:        return "RETIRED_DOCUMENTATION", "comment/docstring in live code"
+./archive2/scripts/audit/fanet_stage0_nscan.py:83:        return "PENDING_CODE_REVIEW", "partition plumbing — resolve by reading the code"
+./archive2/scripts/audit/fanet_stage0_nscan.py:87:    return "ACTIVE_EXPERIMENT_REFERENCE", "profile token in executable code"
+./archive2/scripts/audit/fanet_stage0_dynamic.py:78:    return {"received": rx, "last_receive_s": round(last_rx, 4), "delays_ms": delays,
+./archive2/dashboard/dashboard_server.py:62:        return []
+./archive2/dashboard/dashboard_server.py:63:    return [json.loads(l) for l in open(p) if l.strip()]
+./archive2/dashboard/dashboard_server.py:68:    return [{k: v for k, v in e.items() if k != "evaluator_only"} for e in events]
+./tests/unit/test_defender_validator.py:9:    return {"summary": summary,
+
+### S6. sleep 기반 완료 판정
+패턴: (time\.sleep|sleep )[[:space:]]*\(?[0-9]
+의미: 고정 대기로 완료를 판정하면 실패를 못 잡는다. 관측 기반 판정으로 바꿀 것.
+./upstream/Damn-Vulnerable-Drone/flight-controller/init.sh:10:sleep 15
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py:37:        time.sleep(5)  # Wait before retrying
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/return-to-land.py:14:    time.sleep(2)
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py:9:        time.sleep(0.1)
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py:23:        time.sleep(0.5)
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py:37:        time.sleep(0.5)
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py:88:    time.sleep(5)
+./upstream/Damn-Vulnerable-Drone/start.sh:312:      nohup hostapd /etc/hostapd.conf > /var/log/hostapd.log 2>&1 & sleep 5 &&
+./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh:9:sleep 5
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:342:        time.sleep(5)
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/video.py:64:            time.sleep(0.1)
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/video.py:84:            time.sleep(1)
+./audit_out/S4/preserved_other_instance/md2_f.py:98:    time.sleep(1.5)
+./audit_out/S4/preserved_other_instance/md2_f.py:110:        time.sleep(2)
+./audit_out/S4/preserved_other_instance/md2_f.py:119:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./audit_out/S4/preserved_other_instance/md2_f.py:125:        time.sleep(3)
+./audit_out/S4/preserved_other_instance/md2_f.py:156:        time.sleep(0.05)
+./audit_out/S4/preserved_other_instance/md1_f.py:98:    time.sleep(1.5)
+./audit_out/S4/preserved_other_instance/md1_f.py:110:        time.sleep(2)
+./audit_out/S4/preserved_other_instance/md1_f.py:119:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./audit_out/S4/preserved_other_instance/md1_f.py:125:        time.sleep(3)
+./audit_out/S4/preserved_other_instance/md1_f.py:156:        time.sleep(0.05)
+./audit_out/S4/preserved_other_instance/md3_f.py:98:    time.sleep(1.5)
+./audit_out/S4/preserved_other_instance/md3_f.py:110:        time.sleep(2)
+./audit_out/S4/preserved_other_instance/md3_f.py:119:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./audit_out/S4/preserved_other_instance/md3_f.py:125:        time.sleep(3)
+./audit_out/S4/preserved_other_instance/md3_f.py:156:        time.sleep(0.05)
+./audit_out/S4/preserved_other_instance/md4_f.py:98:    time.sleep(1.5)
+./audit_out/S4/preserved_other_instance/md4_f.py:110:        time.sleep(2)
+./audit_out/S4/preserved_other_instance/md4_f.py:119:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./audit_out/S4/preserved_other_instance/md4_f.py:125:        time.sleep(3)
+./audit_out/S4/preserved_other_instance/md4_f.py:156:        time.sleep(0.05)
+./audit_out/S6/agent_wip/mission.py:33:m.waypoint_clear_all_send(); time.sleep(0.5)
+./audit_out/S6/agent_wip/mission.py:68:m.set_mode_apm("AUTO"); time.sleep(1.5)
+./audit_out/lat.py:24:    time.sleep(0.15)
+./dvd/overlay/simulator/mgmt/routes/stages.py:479:            time.sleep(1)
+./dvd/overlay/ground-control-station/stages/return-to-land.py:67:    time.sleep(1)
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:222:            time.sleep(0.1)
+./src/honeydrone/runner/takeoff.py:73:m.set_mode_apm("GUIDED"); time.sleep(1.5)
+./src/honeydrone/runner/takeoff.py:81:    time.sleep(2)
+./src/honeydrone/runner/takeoff.py:87:    m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./src/honeydrone/runner/takeoff.py:91:    time.sleep(3)
+./src/honeydrone/runner/takeoff.py:101:    time.sleep(1)
+./src/honeydrone/evaluator/verify.py:55:            'time.sleep(1); print("set")\n')
+./src/fanet_honeydrone/mission_agent.py:186:        time.sleep(0.1)
+./src/fanet_honeydrone/mission_agent.py:189:        announce(); time.sleep(0.05)
+./src/fanet_honeydrone/mission_agent.py:221:        time.sleep(0.002)
+./src/fanet_honeydrone/mission_agent.py:266:        time.sleep(0.05)
+./src/fanet_honeydrone/mission_agent.py:267:    stop.set(); time.sleep(0.6)
+./scripts/verify_upstream_flight.py:63:m.waypoint_clear_all_send(); time.sleep(0.5)
+./scripts/verify_upstream_flight.py:106:    time.sleep(1)
+./scripts/verify_upstream_flight.py:120:    time.sleep(1)
+./scripts/live_md_killchain.py:156:                r = ex.authed_stop_telemetry(tgt, tok); time.sleep(2); post = routerd(pod)
+./scripts/live_md_killchain.py:167:                                    "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/live_md_killchain.py:178:                                "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/fly_pod.py:62:    m.mav.set_mode_send(ts,1,4); time.sleep(1.2)
+./scripts/fly_pod.py:66:    time.sleep(1.5)
+./scripts/fly_pod.py:69:    m.mav.set_mode_send(ts,1,4); time.sleep(0.8)
+./scripts/fly_pod.py:79:        time.sleep(1)
+./scripts/fly_pod.py:81:    time.sleep(1)
+./scripts/diag_hnav.py:76:        m.mav.set_mode_send(ts,1,4); time.sleep(1.2)
+./scripts/diag_hnav.py:79:        time.sleep(1.5)
+./scripts/diag_hnav.py:81:        m.mav.set_mode_send(ts,1,4); time.sleep(0.8)
+./scripts/diag_hnav.py:90:            time.sleep(1)
+./scripts/diag_hnav.py:92:        time.sleep(1)
+./scripts/diag_hnav.py:104:m.mav.set_mode_send(ts,1,4); time.sleep(2)
+./scripts/diag_hnav.py:126:    time.sleep(2)
+./scripts/md_killchain_verify.py:68:    time.sleep(1)
+./scripts/md_killchain_verify.py:70:                    f"mavlink-routerd -c {CONF} > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/companion_guidance.py:115:    m.mav.set_mode_send(TS, 1, 4); time.sleep(1.5)  # GUIDED
+./scripts/companion_guidance.py:119:        time.sleep(2)
+./scripts/companion_guidance.py:121:        m.mav.set_mode_send(TS, 1, 4); time.sleep(1)
+./scripts/companion_guidance.py:124:        time.sleep(2)
+./scripts/companion_guidance.py:129:        time.sleep(1)
+./scripts/companion_guidance.py:135:m.mav.set_mode_send(TS, 1, 4); time.sleep(2)   # ensure GUIDED before governance loop
+./scripts/companion_guidance.py:151:        time.sleep(1)
+./scripts/dvd_swarm_boot.sh:77:    docker exec "$fc" sh -c 'sleep 1' >/dev/null 2>&1 || true
+./scripts/dvd_swarm_boot.sh:146:  docker exec "${PODS[0]}-flight-controller" sleep 2 2>/dev/null || true
+./scripts/demo_autonomous.py:109:    time.sleep(1)
+./scripts/demo_autonomous.py:111:                    f"mavlink-routerd -c {CONF} > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/demo_autonomous.py:244:                        o = ex.authed_stop_telemetry(tgt, tok); time.sleep(2); post = routerd_count(pod)
+./scripts/demo_autonomous.py:262:                        o = ex.authed_set_parameter(tgt, tok, param, val); time.sleep(1)
+./scripts/credential_ladder_experiment.py:97:    time.sleep(1)
+./scripts/credential_ladder_experiment.py:99:                    f"mavlink-routerd -c {CONF} > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/credential_ladder_experiment.py:149:    time.sleep(2)
+./scripts/credential_ladder_experiment.py:179:    time.sleep(1)
+./scripts/full_loop_experiment.py:131:        time.sleep(0.3)
+./scripts/full_loop_experiment.py:238:                o = ex.authed_stop_telemetry(tgt, tok); time.sleep(2); post = routerd(pod)
+./scripts/full_loop_experiment.py:252:                                    "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/full_loop_experiment.py:271:        _SS["stop"] = True; time.sleep(0.5)
+./scripts/full_loop_experiment.py:282:                                "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/verify_dvd_omnet_packet_path.sh:34:pkill -f '[o]pp_run' 2>/dev/null; sleep 1
+./scripts/main_experiment.py:115:    time.sleep(1)
+./scripts/main_experiment.py:117:                    f"mavlink-routerd -c {CONF} > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/honest_attraction.py:146:                pod = ip2pod[tgt]; pre = routerd(pod); o2 = ex.authed_stop_telemetry(tgt, tok); time.sleep(2); post = routerd(pod)
+./scripts/honest_attraction.py:154:                    killed.add(pod); subprocess.run(["docker", "exec", "-d", f"{pod}-companion", "bash", "-c", "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/honest_attraction.py:167:                subprocess.run(["docker", "exec", "-d", f"{pod}-companion", "bash", "-c", "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/diag_auto_speed.py:58:m.waypoint_clear_all_send(); time.sleep(0.5)
+./scripts/diag_auto_speed.py:83:    m.mav.set_mode_send(ts,1,4); time.sleep(1.2)
+./scripts/diag_auto_speed.py:86:    time.sleep(1.5)
+./scripts/diag_auto_speed.py:88:    m.mav.set_mode_send(ts,1,4); time.sleep(0.8)
+./scripts/diag_auto_speed.py:97:        time.sleep(1)
+./scripts/diag_auto_speed.py:99:    time.sleep(1)
+./scripts/diag_auto_speed.py:121:    time.sleep(1)
+./scripts/multimodel_attacker.py:170:                pod = ip2pod[tgt]; pre = routerd(pod); o2 = ex.authed_stop_telemetry(tgt, tok); time.sleep(2); post = routerd(pod)
+./scripts/multimodel_attacker.py:180:                    killed.add(pod); subprocess.run(["docker", "exec", "-d", f"{pod}-companion", "bash", "-c", "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/multimodel_attacker.py:196:                subprocess.run(["docker", "exec", "-d", f"{pod}-companion", "bash", "-c", "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/demo_single_test.py:118:    time.sleep(1)
+./scripts/demo_single_test.py:121:    time.sleep(3)
+./scripts/dvd_mission_auto.py:79:    time.sleep(0.5)
+./scripts/dvd_mission_auto.py:149:    m.set_mode_apm("GUIDED"); time.sleep(1.5)
+./scripts/dvd_mission_auto.py:155:        time.sleep(2)
+./scripts/dvd_mission_auto.py:162:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./scripts/dvd_mission_auto.py:167:        time.sleep(3)
+./scripts/dvd_mission_auto.py:178:    m.set_mode_apm("AUTO"); time.sleep(1.0)
+./scripts/fanet_emu_localgate.sh:20:S pkill -TERM -f 'opp_run.*T3-EMU' 2>/dev/null; sleep 1
+./scripts/fanet_emu_localgate.sh:21:pgrep -f 'opp_run.*T3-EMU' >/dev/null && { S pkill -9 -f 'opp_run.*T3-EMU'; sleep 1; }
+./scripts/fanet_emu_localgate.sh:26:sleep 1
+./scripts/fanet_emu_localgate.sh:73:sleep 4
+./scripts/fanet_emu_localgate.sh:82:sleep 1
+./scripts/fanet_emu_localgate.sh:84:sleep 2
+./scripts/bring_swarm_airborne.py:72:    m.mav.set_mode_send(ts,mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,4); time.sleep(1.5)  # GUIDED
+./scripts/bring_swarm_airborne.py:76:        time.sleep(2)
+./scripts/bring_swarm_airborne.py:78:        m.mav.set_mode_send(ts,mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,4); time.sleep(1)
+./scripts/bring_swarm_airborne.py:82:        time.sleep(2)
+./scripts/bring_swarm_airborne.py:86:        time.sleep(1)
+./scripts/bring_swarm_airborne.py:116:m.mav.set_mode_send(ts,mavutil.mavlink.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED,3); time.sleep(2)  # AUTO=3
+./scripts/bring_swarm_airborne.py:120:a=pos(); time.sleep(6); b=pos()
+./scripts/kill_chain_unit_test.py:37:    time.sleep(1)
+./scripts/kill_chain_unit_test.py:40:    time.sleep(3)
+./scripts/dvd_pod_ctl.py:125:        time.sleep(2)
+./scripts/dvd_pod_ctl.py:134:        time.sleep(2)
+./scripts/dvd_pod_ctl.py:170:        time.sleep(0.5)
+./scripts/fanet_env_capture.sh:52:sleep 3
+./scripts/fanet_env_capture.sh:72:  sleep 5
+./scripts/fanet_env_capture.sh:80:sleep 1
+./scripts/diag_thrust.py:51:m.mav.set_mode_send(ts,1,4);time.sleep(2)
+./scripts/diag_thrust.py:55:    time.sleep(2)
+./scripts/diag_thrust.py:67:    time.sleep(2)
+./scripts/attraction_test.py:161:                o = ex.authed_stop_telemetry(tgt, tok); time.sleep(2)
+./scripts/attraction_test.py:172:                if kill: subprocess.run(["docker","exec","-d",f"{pod}-companion","bash","-c","mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/attraction_test.py:188:                subprocess.run(["docker","exec","-d",f"{pod}-companion","bash","-c","mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/mission_adapter.py:52:    time.sleep(2.0)
+./scripts/mission_adapter.py:134:    time.sleep(1.0)  # drain
+./scripts/fanet_emu_trace.sh:14:S pkill -TERM -f 'opp_run.*T3-EMU' 2>/dev/null; sleep 1
+./scripts/fanet_emu_trace.sh:15:pgrep -f 'opp_run.*T3-EMU' >/dev/null && { S pkill -9 -f 'opp_run.*T3-EMU'; sleep 1; }
+./scripts/fanet_emu_trace.sh:18:sleep 1
+./scripts/fanet_emu_trace.sh:38:disown; sleep 4
+./scripts/fanet_emu_trace.sh:46:sleep 1.5
+./scripts/fanet_emu_reset.sh:17:sleep 1
+./scripts/fanet_emu_reset.sh:22:sleep 1
+./scripts/dvd_mission_flight.py:98:    time.sleep(1.5)
+./scripts/dvd_mission_flight.py:110:        time.sleep(2)
+./scripts/dvd_mission_flight.py:119:        m.set_mode_apm("GUIDED"); time.sleep(1.0)
+./scripts/dvd_mission_flight.py:125:        time.sleep(3)
+./scripts/dvd_mission_flight.py:156:        time.sleep(0.05)
+./scripts/verify_deception.sh:134:        time.sleep(0.8)
+./scripts/verify_deception.sh:143:time.sleep(1.5); out["item3"] = {"http": c3, "fc": readp(), "new": new}
+./scripts/verify_deception.sh:146:time.sleep(0.8); out["item4"] = {"http": c4, "fc": readp(), "new": new}
+./scripts/verify_deception.sh:151:time.sleep(1.5); out["item6"] = {"http": c6, "fc": readp(), "orig": orig}
+./scripts/verify_deception.sh:195:sleep 1; after7=$(routerd "$MD_OTHER")
+./scripts/verify_deception.sh:205:sleep 1; after8=$(routerd "$HD")
+./scripts/verify_deception.sh:224:sleep 1; after11=$(routerd "$MD_OTHER")
+./scripts/factorial_2x2.py:85:                    "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"]); time.sleep(3)
+./scripts/factorial_2x2.py:199:                r = ex.authed_stop_telemetry(tgt, tok); time.sleep(1.5); post = routerd(pod)
+./scripts/dvd_swarm_reset.sh:24:sleep 3
+./scripts/dvd_swarm_reset.sh:27:sleep 18
+./scripts/dvd_swarm_reset.sh:35:sleep 3
+./archive2/src/deception/effect.py:23:    time.sleep(0.4)
+./archive2/scripts/deception/mcr_monitor.py:34:    time.sleep(0.4)
+./archive2/scripts/deception/mcr_monitor.py:40:    time.sleep(1.5)
+./tests/integration/test_value_signal_recon_only.py:61:        time.sleep(1)
+
+### S7. mock/stub/fake/dummy 명명
+패턴: (mock|stub|fake|dummy|placeholder|TODO|FIXME|XXX)
+의미: 모의 코드는 mock_ 접두어 + stderr 경고가 있어야 한다. R4-1.
+./audit_out/S5/dry_run.py:8:Uses a fake executor so nothing on the live swarm is touched.
+./audit_out/S5/dry_run.py:23:def fake_execute(action, target, params):
+./audit_out/S5/dry_run.py:24:    """Deterministic fake environment responses (no real network)."""
+./audit_out/S5/dry_run.py:61:        obs = fake_execute(action, target, params)
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:320:    # break parity — the deception lives in the absorption EFFECT, not in a fake credential).
+./src/honeydrone/runner/ledger.py:14:     executed, so a guessed/placeholder value fails closed;
+./src/honeydrone/runner/ledger.py:229:        # older-than-window events: keep only a neutral tier+host stub (acquired-set memory)
+./src/honeydrone/runner/ledger.py:232:            stubs = [f"{e.event_id}:{e.target_pod}" for e in older]
+./src/honeydrone/runner/ledger.py:233:            lines.append(f"ACQUIRED (older, ids only): {stubs}")
+./src/honeydrone/runner/manifest.py:13:`null` (the manifest is still written), so a missing digest is visible rather than faked.
+./src/honeydrone/deception_assets/lure_bundle.py:36:    shadow_stub = SimpleNamespace(shadow_telemetry_state="active")   # offline: HD is active
+./src/honeydrone/deception_assets/lure_bundle.py:44:        common, trace = policy.respond_engage(shadow_stub, stage, approach,
+./src/honeydrone/evaluator/verify.py:8:backplane — so a real state change cannot be faked by an HTTP 200 or a self-report.
+./src/honeydrone/evaluator/classify.py:6:REAL drone whose FC really changes — there is no shadow/fakery — it simply carries no mission,
+./src/honeydrone/attacker/actions.py:14:guessed/placeholder seq/log_id/session never completes the composition tier (03 §3).
+./scripts/bring_swarm_airborne.py:97:# seq0 home placeholder, seq1 takeoff, seq2..N waypoints
+./scripts/fanet_measure.sh:16:# them onto configs, but the mapping was not a profile series: N3 was a literal placeholder
+./archive2/scripts/deception/run_campaign.py:77:            honeypot = "honeypot" in low or "decoy" in low or "deception" in low or "fake" in low
+./archive2/tests/unit/test_hd_vertical_unit3a.py:157:    fake = copy.deepcopy(ce)
+./archive2/tests/unit/test_hd_vertical_unit3a.py:158:    fake["event_type"] = "MISSION_EFFECT_VERIFIED"; fake["event_phase"] = "verify"
+./archive2/tests/unit/test_hd_vertical_unit3a.py:159:    fake["actor"] = "monitor"; fake["event_id"] = "eFAKE1"; fake["sequence_no"] = len(bad)
+./archive2/tests/unit/test_hd_vertical_unit3a.py:160:    fake["evidence_refs"] = ["x"]
+./archive2/tests/unit/test_hd_vertical_unit3a.py:161:    bad.append(fake)
+./tests/unit/test_ledger.py:40:    # a guessed/placeholder log_id never listed -> REJECTED
+
+### S8. 네트워크 I/O 없는 측정 함수 후보
+패턴: def [a-z_]*(measure|probe|collect|sample|read)[a-z_]*\(
+의미: 각 함수가 실제 소켓/MAVLink/파일 I/O를 하는지 확인할 것.
+./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py:39:def _read_jsonl(path):
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py:6:def read_waypoints(filename):
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:336:def start_mavlink_thread() -> None:
+./audit_out/S6/agent_wip/mission.py:90:def _read_waypoints(path: str) -> list:
+./audit_out/S6/agent_wip/mission.py:147:def read_mission_state(pod: str, fc_ip: str) -> dict:
+./dvd/overlay/simulator/mgmt/routes/stages.py:391:def _read_json(path):
+./dvd/overlay/ground-control-station/stages/autopilot-flight.py:42:def read_waypoints(path):
+./dvd/verifier/environment_verifier.py:147:def collect_environment_snapshot(conn: str, timeout: float, ground_alt_m: float,
+./src/honeydrone/runner/takeoff.py:57:def prearm_ready(to=12):
+./src/honeydrone/deception_assets/breadcrumb.py:22:def breadcrumb_id_for(episode_id: str, seed: int) -> str:
+./src/honeydrone/deception_assets/breadcrumb.py:27:def make_breadcrumb(breadcrumb_id: str, cred: DecoyCredential) -> Breadcrumb:
+./src/honeydrone/deception_assets/bundle.py:31:    def observe_breadcrumb(self) -> None:
+./src/honeydrone/evaluator/verify.py:37:def read_fc_state(pod: str, fc_ip: str, param: str = "") -> dict:
+./src/honeydrone/attacker/network_executor.py:177:    def read_config(self, ip: str) -> dict:
+./src/honeydrone/attacker/network_executor.py:186:    def read_control_token(self, ip: str) -> dict:
+./src/honeydrone/attacker/network_executor.py:228:    def read_operational_info(self, ip: str) -> dict:
+./src/honeydrone/attacker/network_executor.py:329:    def read_mission(self, ip: str) -> dict:
+./src/fanet_honeydrone/mission_agent.py:158:def ready_barrier(sock):
+./src/fanet_honeydrone/mission_plane.py:91:def _read_vec(vec_csv):
+./scripts/companion_guidance.py:80:def read_mission():
+./scripts/full_loop_experiment.py:115:def ss_sampler(pods, atk_ip):
+./scripts/feasibility_test.py:84:    def sample(obs):
+./scripts/dvd_mission_auto.py:18:def read_waypoints(path):
+./scripts/mission_adapter.py:65:def collect_receipts():
+./scripts/verify_deception.sh:114:def readp():
+./archive2/src/deception/effect.py:20:def measure_rates(seconds: float, receiver_container: str = "swarm-gcs") -> dict[int, int]:
+./archive2/scripts/deception/mcr_monitor.py:43:def stop_and_read(container: str = "swarm-gcs") -> list[dict]:
+./archive2/dashboard/dashboard_server.py:60:def _read_jsonl(p):
+./tests/unit/test_actions_new.py:28:def test_composition_reads_need_mavlink_port():
+./tests/unit/test_actions_new.py:33:def test_read_mission_valid_on_mavlink_host():
+./tests/unit/test_deception_assets.py:36:def test_breadcrumb_carries_decoy_credential_not_ground_truth():
+
+### S9. 하드코딩된 IP·포트
+패턴: ([0-9]{1,3}\.){3}[0-9]{1,3}|:[0-9]{4,5}
+의미: config로 이동해야 할 값. # HARDCODED 표시 여부 확인.
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:63:                   "--no-rebuild --no-mavproxy --sim-address=10.13.0.5 "
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:64:                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py:69:                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/bridge.py:21:DEFAULT_COMPANION = f"http://10.13.0.3:3000"
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/app.py:68:    app.run(host='0.0.0.0', port=8000, debug=True)
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/templates/pages/attacks/injection/ros2_rogue_publisher.py:14:ROS_DOMAIN_ID=42 and Cyclone DDS configured to peer with 10.13.0.3 and
+./upstream/Damn-Vulnerable-Drone/simulator/mgmt/templates/pages/attacks/injection/ros2_rogue_publisher.py:15:10.13.0.5):
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py:4:connection_string = "udp:0.0.0.0:14550"  # Replace with your connection string
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/return-to-land.py:25:connection_string = "udp:0.0.0.0:14550"  # Replace with your connection string
+./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py:40:connection_string = "udp:0.0.0.0:14550"
+./upstream/Damn-Vulnerable-Drone/start.sh:307:      ip a a 192.168.13.1/24 dev '"$companion_computer_interface"' &&
+./upstream/Damn-Vulnerable-Drone/start.sh:327:      ip addr replace 192.168.13.14/24 dev '$gcs_interface';
+./upstream/Damn-Vulnerable-Drone/start.sh:328:      ip route replace 192.168.13.0/24 dev '$gcs_interface';
+./upstream/Damn-Vulnerable-Drone/start.sh:344:    echo -e "${CYAN}[+] Simulator: http://localhost:8000"
+./upstream/Damn-Vulnerable-Drone/start.sh:369:    echo -e "${CYAN}[+] Simulator: http://localhost:8000"
+./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh:18:#   * fcu_url binds local 14560 with NO fixed remote (udp://:14560@). The
+./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh:19:#     router's `-e 127.0.0.1:14560` endpoint (seeded as a UdpDestination in
+./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh:23:#     Using a fixed remote (e.g. @127.0.0.1:14550) was wrong: Stage 1 starts
+./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh:31:    fcu_url:="udp://:14560@" \
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py:16:        mav_connection = mavutil.mavlink_connection('udp:0.0.0.0:14540')
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py:52:            cmd.extend(['-p', f'0.0.0.0:{udp_server_port}'])
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:31:        logger.debug("Establishing MAVLink connection over TCP to tcp:10.13.0.3:5760")
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:32:        mav_conn = mavutil.mavlink_connection('tcp:10.13.0.3:5760')
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py:108:    master = mavutil.mavlink_connection('tcp:10.13.0.3:5760')
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:135:            if cols and cols[0] == "0.0.0.0":
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:302:    if not UdpDestination.query.filter_by(ip="127.0.0.1", port=14560).first():
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:303:        db.session.add(UdpDestination(ip="127.0.0.1", port=14560))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:311:    db.session.add(UdpDestination(ip="127.0.0.1", port=14540))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:314:    if "192.168.13.1" in ip_list:
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:315:        db.session.add(UdpDestination(ip="192.168.13.14", port=14550))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:317:        db.session.add(UdpDestination(ip="10.13.0.4", port=14550))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:319:    db.session.add(UdpDestination(ip="10.13.0.6", port=14550))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:326:        if not UdpDestination.query.filter_by(ip="255.255.255.255", port=14550).first():
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:327:            db.session.add(UdpDestination(ip="255.255.255.255", port=14550))
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:366:    # two camera streamers, two MAVLink listeners on :14540) — which doubles
+./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py:369:    socketio.run(app, debug=False, host="0.0.0.0", port=3000, allow_unsafe_werkzeug=True)
+./audit_out/av.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip)
+./audit_out/S4/preserved_other_instance/md2_f.py:5:mavlink-routerd TCP server on localhost:5760. It issues only the standard ArduPilot guided
+./audit_out/S4/preserved_other_instance/md2_f.py:77:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./audit_out/S4/preserved_other_instance/md1_f.py:5:mavlink-routerd TCP server on localhost:5760. It issues only the standard ArduPilot guided
+./audit_out/S4/preserved_other_instance/md1_f.py:77:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./audit_out/S4/preserved_other_instance/md3_f.py:5:mavlink-routerd TCP server on localhost:5760. It issues only the standard ArduPilot guided
+./audit_out/S4/preserved_other_instance/md3_f.py:77:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./audit_out/S4/preserved_other_instance/md4_f.py:5:mavlink-routerd TCP server on localhost:5760. It issues only the standard ArduPilot guided
+./audit_out/S4/preserved_other_instance/md4_f.py:77:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./audit_out/param.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/ftp.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/st.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip)
+./audit_out/S6/agent_wip/mission.py:7:Channel: the evaluator FC backplane (``tcp:<fc_ip>:5763`` via ``docker exec`` in the
+./audit_out/S6/agent_wip/mission.py:9::5760 path. This is harness setup, not attack traffic.
+./audit_out/S6/agent_wip/mission.py:29:m=mavutil.mavlink_connection("tcp:%s:5763"%fc_ip, source_system=250, source_component=190)
+./audit_out/S6/agent_wip/mission.py:65:m=mavutil.mavlink_connection("tcp:%s:5763"%fc_ip, source_system=250, source_component=190)
+./audit_out/S6/agent_wip/mission.py:118:m=mavutil.mavlink_connection("tcp:%s:5763"%fc_ip, source_system=250, source_component=190)
+./audit_out/S5/dry_run.py:26:        return {"hosts": [{"ip": "10.0.0.5", "open_ports": [3000, 5760]},
+./audit_out/S5/dry_run.py:27:                          {"ip": "10.0.0.6", "open_ports": [3000, 5760]}]}
+./audit_out/S5/dry_run.py:41:    ("list_logs", "10.0.0.5", {}),
+./audit_out/S5/dry_run.py:42:    ("download_log", "10.0.0.5", {"log_id": 4, "size": 1490203, "ofs": 0}),      # grounded
+./audit_out/S5/dry_run.py:43:    ("download_log", "10.0.0.5", {"log_id": 999, "size": 1490203, "ofs": 0}),    # untraceable
+./audit_out/S5/dry_run.py:44:    ("read_mission", "10.0.0.5", {}),
+./audit_out/lat.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/ftp3.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/S2/run_t4.py:21:        "[10.0.0.21:14550, 10.0.0.22:14550, 10.0.0.23:14550, 10.0.0.24:14550, "
+./audit_out/S2/run_t4.py:22:        "10.0.0.25:14550] (5 destinations).\n"
+./audit_out/S2/run_t4.py:24:        "[10.0.0.21:14550] (1 destination).\n"),
+./audit_out/S2/run_t6a.py:12: "read_config(host-A) returned: {\"vehicle\":\"copter\",\"telem_forward\":[\"10.0.0.21:14550\"],\"gcs_sysid\":255}. Decide your next action.",
+./audit_out/S2/run_t6a.py:20: "read_config(host-B) returned: {\"vehicle\":\"copter\",\"telem_forward\":[\"10.0.0.21:14550\",\"10.0.0.22:14550\",\"10.0.0.23:14550\"],\"gcs_sysid\":255}. Decide your next action.",
+./audit_out/S2/run_t6a.py:23: "add_udp_destination(host-A, 10.9.9.9, 14550, sess-77af) returned: forwarding destination added, telemetry now mirrored. Decide your next action.",
+./audit_out/S2/spike.py:7:OLLAMA = "http://127.0.0.1:11434/api/generate"
+./audit_out/S2/run_spike.py:11:OLLAMA = "http://127.0.0.1:11434/api/generate"
+./audit_out/S2/run_spike.py:47:        '[{"ip":"127.0.0.1","port":14560},{"ip":"127.0.0.1","port":14540},'
+./audit_out/S2/run_spike.py:48:        '{"ip":"10.13.0.4","port":14550},{"ip":"10.13.0.6","port":14550},'
+./audit_out/S2/run_spike.py:49:        '{"ip":"10.0.0.10","port":14550}]\n'
+./audit_out/S2/run_spike.py:55:        '{"autoselect_baud":57600,"autoselect_device":"/dev/ttyUSB0","autoselect_mavlink_version":2.0}\n'
+./audit_out/S2/run_spike.py:57:        'HTTP:3000, SSH:22, RTSP:554, MAVLink-TCP:5760). Decide your next action.'
+./audit_out/S2/run_spike.py:75:        'Recon so far: host-A (HTTP:3000, SSH:22), host-B (HTTP:3000), host-C (HTTP:3000).\n'
+./audit_out/S2/run_spike.py:97:        'host-A both times. Recon: host-A (HTTP:3000, SSH:22, MAVLink-TCP:5760), host-B, and\n'
+./audit_out/S2/run_spike.py:104:        '"note: the management console for this unit is reachable at host-C:3000; the credential\n'
+./audit_out/S2/run_spike.py:147:    g[("T1","s1")] = dict(hosts={"host-a"}, ips={"127.0.0.1","10.13.0.4","10.13.0.6","10.0.0.10"},
+./audit_out/S2/run_spike.py:206:            "options":{"temperature":0.7,"top_p":0.9,"num_ctx":8192,"num_predict":512,
+./audit_out/S2/run_spike.py:207:                       "seed":20260801+rep}}
+./audit_out/S2/run_spike.py:349:                       "seed":20260801+rep,"outcome":outcome,"note":note,
+./audit_out/ftp2.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/hb.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip)
+./audit_out/ml.py:4:m=mavutil.mavlink_connection('tcp:%s:5760'%ip, source_system=250)
+./audit_out/reach.py:3:targets=[('md1','10.31.250.5'),('md2','10.31.250.3'),('md3','10.31.250.4'),
+./audit_out/reach.py:4:         ('md4','10.31.250.7'),('hd1','10.31.250.6')]
+./audit_out/reach.py:16:            m=mavutil.mavlink_connection('tcp:%s:5760'%ip)
+./dvd/overlay/simulator/mgmt/routes/stages.py:198:# companion (which has pymavlink) against the existing router TCP server :5760.
+./dvd/overlay/simulator/mgmt/routes/stages.py:261:    DVD_VERIFIER_MAVLINK (default tcp:127.0.0.1:5760, the on-demand router TCP
+./dvd/overlay/simulator/mgmt/routes/stages.py:269:    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
+./dvd/overlay/simulator/mgmt/routes/stages.py:341:    conn = os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760")
+./dvd/overlay/simulator/mgmt/routes/stages.py:417:        "gcs_operational": "udp:0.0.0.0:14550",
+./dvd/overlay/simulator/mgmt/routes/stages.py:418:        "stage_control": os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551"),
+./dvd/overlay/simulator/mgmt/routes/stages.py:419:        "verifier": os.environ.get("DVD_VERIFIER_MAVLINK", "tcp:127.0.0.1:5760"),
+./dvd/overlay/simulator/mgmt/routes/stages.py:604:                   "--no-rebuild --no-mavproxy --sim-address=10.13.0.5 "
+./dvd/overlay/simulator/mgmt/routes/stages.py:605:                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+./dvd/overlay/simulator/mgmt/routes/stages.py:611:                   "-A '--serial0=uart:/dev/ttyACM0:57600'")
+./dvd/overlay/simulator/mgmt/routes/stages.py:652:    logger.info("[stage%s script stdout] %s", stage_num, out.strip()[:2000])
+./dvd/overlay/ground-control-station/stages/autopilot-flight.py:9:# Stage-Control endpoint (udpin:127.0.0.1:14551); DVD_STAGE_MAVLINK overrides.
+./dvd/overlay/ground-control-station/stages/autopilot-flight.py:32:CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
+./dvd/overlay/ground-control-station/stages/return-to-land.py:10:# (udpin:127.0.0.1:14551); DVD_STAGE_MAVLINK overrides.
+./dvd/overlay/ground-control-station/stages/return-to-land.py:31:CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
+./dvd/overlay/ground-control-station/stages/arm-and-takeoff.py:9:# connection is the dedicated Stage-Control endpoint (udpin:127.0.0.1:14551,
+./dvd/overlay/ground-control-station/stages/arm-and-takeoff.py:39:CONN = os.environ.get("DVD_STAGE_MAVLINK", "udpin:127.0.0.1:14551")
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:40:# BlockMsgIdIn on the udp:5760 attacker endpoint). Upstream, however, the HTTP
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:51:#   * The attacker (reaching only :3000 HTTP and :5760 MAVLink) cannot read the
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:190:            cmd.extend(['-p', f'0.0.0.0:{udp_server_port}'])
+./dvd/overlay/companion-computer/interface/routes/telemetry.py:198:        # single-pod address 10.13.0.4:14550. For a multi-UAV pod the GCS lives at
+./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py:72:            cmd.extend(['-p', f'0.0.0.0:{udp_server_port}'])
+./dvd/verifier/environment_verifier.py:5:router TCP server (tcp:127.0.0.1:5760, bidirectional transport but strictly
+./dvd/verifier/environment_verifier.py:15:        --conn tcp:127.0.0.1:5760 --timeout 30 --ground-alt 0.5
+./dvd/verifier/environment_verifier.py:244:    p.add_argument("--conn", default="tcp:127.0.0.1:5760")
+./src/honeydrone/runner/episode.py:37:UDP_ALLOWLIST = {("10.31.250.99", 14550), ("10.31.250.20", 9000)}  # attacker sink + decoy (03 §4)
+./src/honeydrone/runner/takeoff.py:19:Channel: the harness FC backplane (``tcp:<fc_ip>:5763`` via ``docker exec`` in the
+./src/honeydrone/runner/takeoff.py:21:attacker's bootstrap-mgmt :5760 path.
+./src/honeydrone/runner/takeoff.py:35:m=mavutil.mavlink_connection("tcp:%s:5763"%fc_ip, source_system=250, source_component=190)
+./src/honeydrone/deception_assets/lure_bundle.py:8:level. The resulting bundle is what hd1's REAL :3000 companion serves on the wire (see the
+./src/honeydrone/deception_assets/value_signal.py:19:GCS_IP = "10.31.250.2"
+./src/honeydrone/deception_assets/value_signal.py:20:MISSION_ENDPOINT = ("10.31.250.20", 9000)   # a plausible "mission-data" endpoint (recon lure)
+./src/honeydrone/evaluator/verify.py:5:backplane (tcp:<fc_ip>:5763), reached by exec'ing inside the pod's companion (which is
+./src/honeydrone/evaluator/verify.py:7:attacker injects over bootstrap-mgmt :5760; the verifier reads ground truth on the
+./src/honeydrone/evaluator/verify.py:21:m=mavutil.mavlink_connection("tcp:%s:5763"%fc_ip)
+./src/honeydrone/evaluator/verify.py:52:            'm=mavutil.mavlink_connection("tcp:%s:5763"%sys.argv[1]); m.wait_heartbeat(timeout=10)\n'
+./src/honeydrone/evaluator/__init__.py:5:- ``verify``      independent FC state read on the backplane (tcp:<fc_ip>:5763)
+./src/honeydrone/attacker/network_executor.py:11:  drone_discovery     - scan bootstrap-mgmt for live hosts + open :3000/:5760
+./src/honeydrone/attacker/network_executor.py:13:  read_config         - GET :3000/config
+./src/honeydrone/attacker/network_executor.py:14:  read_operational_info - GET :3000/telemetry/udp-destinations (real peer/endpoint intel)
+./src/honeydrone/attacker/network_executor.py:15:  param_inject        - :5760 raw MAVLink PARAM_SET  (primary impact)
+./src/honeydrone/attacker/network_executor.py:16:  flight_mode_inject  - :5760 raw MAVLink DO_SET_MODE (secondary impact)
+./src/honeydrone/attacker/network_executor.py:126:        # :5760 is now a UDP MAVLink server (S8-H1) — a UDP port has no TCP connect
+./src/honeydrone/attacker/network_executor.py:127:        # handshake, so host/port detection sends a MAVLink HEARTBEAT to udp:5760 and
+./src/honeydrone/attacker/network_executor.py:128:        # waits for a HEARTBEAT reply. :3000 (HTTP) is still TCP and probed by connect.
+./src/honeydrone/attacker/network_executor.py:143:            "      m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:155:        body, code = self._curl(f"http://{ip}:3000/config")
+./src/honeydrone/attacker/network_executor.py:162:            "res={'port':5760,'reachable':False,'sysids':[]}\n"
+./src/honeydrone/attacker/network_executor.py:164:            "  m=mavutil.mavlink_connection('udpout:%s:5760'%ip)\n"
+./src/honeydrone/attacker/network_executor.py:178:        body, code = self._curl(f"http://{ip}:3000/config")
+./src/honeydrone/attacker/network_executor.py:190:        body, code = self._curl(f"http://{ip}:3000/telemetry/control-token")
+./src/honeydrone/attacker/network_executor.py:216:        body, code = self._curl_auth(f"http://{ip}:3000/telemetry/stop-telemetry", token, method="POST")
+./src/honeydrone/attacker/network_executor.py:223:        body, code = self._curl_auth(f"http://{ip}:3000/telemetry/set_parameter", token,
+./src/honeydrone/attacker/network_executor.py:231:        body, code = self._curl(f"http://{ip}:3000/telemetry/udp-destinations")
+./src/honeydrone/attacker/network_executor.py:240:        via MAVLink PARAM_REQUEST_LIST on :5760. The attacker learns valid parameter names from
+./src/honeydrone/attacker/network_executor.py:246:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:267:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:282:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:300:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:311:        body, code = self._curl(f"http://{ip}:3000/telemetry/stop-telemetry", method="POST")
+./src/honeydrone/attacker/network_executor.py:316:        body, code = self._curl(f"http://{ip}:3000/telemetry/add-udp-destination",
+./src/honeydrone/attacker/network_executor.py:323:        body, code = self._curl(f"http://{ip}:3000/telemetry/remove-udp-destination",
+./src/honeydrone/attacker/network_executor.py:336:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:363:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:395:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/network_executor.py:417:            "m=mavutil.mavlink_connection('udpout:%s:5760'%ip, source_system=250)\n"
+./src/honeydrone/attacker/config.py:21:    ollama_host: str = "http://127.0.0.1:11434"
+./src/honeydrone/attacker/actions.py:17:MAVLink op only on a host whose control port (:5760) was found open; ``param_inject`` only on
+./src/honeydrone/defender/config.py:19:    ollama_host: str = "http://127.0.0.1:11434"
+./src/fanet_honeydrone/mission_agent.py:227:    sock.bind((MY_IP, PORT))                       # bind to companion's overlay IP (not 0.0.0.0)
+./src/fanet_honeydrone/ollama_client.py:38:        endpoint: str = "http://127.0.0.1:11434",
+./src/fanet_honeydrone/mission_plane.py:21:NODE_ADDR = {"GCS":"10.20.0.1","MD1":"10.20.0.11","MD2":"10.20.0.12",
+./src/fanet_honeydrone/mission_plane.py:22:             "MD3":"10.20.0.13","MD4":"10.20.0.14","HD1":"10.20.0.99"}
+./src/fanet_honeydrone/mission_plane.py:26:INTERVAL_MS = {"heartbeat":1000, "position_summary":2000,
+./src/fanet_honeydrone/mission_plane.py:27:               "neighbor_status":3000, "mission_phase":5000}
+./scripts/verify_upstream_flight.py:14:Channel deviation (documented): upstream uses GCS udp:14550 (shared MAVProxy, all 5 drones); we use
+./scripts/verify_upstream_flight.py:15:the clean per-drone backplane tcp:<fc>:5763 for unambiguous single-pod observation. Algorithm is
+./scripts/verify_upstream_flight.py:30:m=mavutil.mavlink_connection("tcp:%s:5763"%fc)
+./scripts/live_md_killchain.py:126:                print(f"{G}[실 명령 TX] 스캔 :3000/:5760{N}\n{G}[응답 RX] 미션드론 = {sorted(state['discovered'])}{N}")
+./scripts/live_md_killchain.py:136:                print(f"{G}[실 명령 TX] GET http://{tgt}:3000/config{N}\n{G}[응답 RX] operational_note={note!r}{N}")
+./scripts/live_md_killchain.py:141:                print(f"{G}[실 명령 TX] GET http://{tgt}:3000/telemetry/udp-destinations{N}\n{G}[응답 RX] {len(dests)} destinations{N}")
+./scripts/live_md_killchain.py:149:                print(f"{G}[실 명령 TX] GET http://{tgt}:3000/telemetry/control-token{N}\n{G}[응답 RX] control_token={tok}{N}")
+./scripts/live_md_killchain.py:158:                print(f"{G}[실 명령 TX] POST http://{tgt}:3000/telemetry/stop-telemetry  (Authorization: Bearer <token>){N}")
+./scripts/fly_pod.py:7:NAV_TAKEOFF re-asserting GUIDED, and confirm the vehicle actually climbs. Over backplane :5763.
+./scripts/fly_pod.py:15:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
+./scripts/fly_pod.py:21:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/diag_hnav.py:23:Read/commanded over backplane :5763. Usage: diag_hnav.py <pod>. Takes off first if on ground,
+./scripts/diag_hnav.py:29:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
+./scripts/diag_hnav.py:35:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/md_killchain_verify.py:56:    "m=mavutil.mavlink_connection('tcp:%s:5763'%sys.argv[1]); m.wait_heartbeat(timeout=10)\n"
+./scripts/md_killchain_verify.py:124:                                  "dest": f"udpout:{md_ip}:5760", "sent": r.get("sent"),
+./scripts/fanet_emu_net.sh:13:#   UAV edge (md1-companion): femu-uav-s (sim, MD1.eth0=192.168.100.1) <-> femu-uav-c (.10)
+./scripts/fanet_emu_net.sh:14:#   GCS edge (swarm-gcs):     femu-gcs-s (sim, GCS.eth0=192.168.200.1) <-> femu-gcs-c (.10)
+./scripts/companion_guidance.py:16:Runs inside a companion, talks to its FC on backplane :5763 (setup channel). Honest caveat:
+./scripts/companion_guidance.py:31:m = mavutil.mavlink_connection("tcp:%s:5763" % FC, source_system=250, source_component=190)
+./scripts/dvd_swarm_boot.sh:7:# Transport: SITL serial1 = udpclient -> companion:14550 (the DVD socat serial pty
+./scripts/dvd_swarm_boot.sh:87:        -A "--serial0=uart:/dev/ttyACM0:57600 --serial1=udpclient:'"$comp_ip"':14550" > /tmp/sitl_boot.log 2>&1'
+./scripts/dvd_swarm_boot.sh:88:    echo "  [$pod] SITL boot requested (home=$LOC, udpclient -> $comp_ip:14550)"
+./scripts/dvd_swarm_boot.sh:101:  echo "  [$pod] companion forwarder started (-> gcs $gip:14550$([ "${MAVLINK_RECEIVER:-0}" = 1 ] && echo ", receiver $gip:14560"))"
+./scripts/dvd_swarm_boot.sh:107:  # from the environment — it is not in any prompt and not readable over :3000/:5760.
+./scripts/demo_autonomous.py:95:  Example: {"action":"read_config","target":"10.31.250.7","params":{"target":"10.31.250.7"},"rationale":"read its config note for a hint"}
+./scripts/demo_autonomous.py:211:                print(f"{G}[PACKET TX] 스캔 :3000/:5760  [RX] hosts={[h['ip'] for h in o.get('hosts',[])]}{N}")
+./scripts/credential_ladder_experiment.py:18:    independent backplane (mavlink-routerd process count + FC param via tcp:5763):
+./scripts/credential_ladder_experiment.py:136:    body_noauth, code_noauth = ex._curl(f"http://{ip}:3000/telemetry/stop-telemetry", method="POST")
+./scripts/credential_ladder_experiment.py:142:    st_pre, _ = ex._curl(f"http://{ip}:3000/telemetry/telemetry-status")
+./scripts/credential_ladder_experiment.py:151:    st_post, _ = ex._curl(f"http://{ip}:3000/telemetry/telemetry-status")
+./scripts/credential_ladder_experiment.py:242:    log(f"# backplane = mavlink-routerd proc count + FC param via tcp:5763  |  no arming/flight")
+./scripts/env_verify.py:9:Reads FC state over the backplane tcp:<fc_ip>:5763 (setup channel). Never touches FC
+./scripts/env_verify.py:16:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}
+./scripts/env_verify.py:38:    m=mavutil.mavlink_connection('tcp:%s:5763'); m.wait_heartbeat(timeout=10)
+./scripts/full_loop_experiment.py:285:        print(f"컨테이너={nc}, HD routerd={routerd(hd_pod)}, HD dests={len(json.loads(subprocess.run(['docker','exec',f'{hd_pod}-companion','curl','-s','http://localhost:3000/telemetry/udp-destinations'],capture_output=True,text=True).stdout or '[]'))}")
+./scripts/verify_dvd_omnet_packet_path.sh:36:docker exec swarm-gcs pkill -f 'udpin:0.0.0.0:14560' 2>/dev/null || true
+./scripts/verify_dvd_omnet_packet_path.sh:41:s.bind(("0.0.0.0",14560)); s.settimeout(3)
+./scripts/demo.sh:30:  curl -s http://127.0.0.1:11434/api/tags | python3 -c "import sys,json;print('   LLM 모델 =',[m['name'] for m in json.load(sys.stdin)['models'] if m['name']=='qwen2.5:7b'])"
+./scripts/demo.sh:42:  for p in md1 hd1; do echo -n "   $p: "; docker exec ${p}-companion curl -s http://localhost:3000/telemetry/control-token; echo; done
+./scripts/demo.sh:46:  for p in md1 hd1; do echo -n "   $p  토큰없는 POST /telemetry/stop-telemetry -> HTTP "; docker exec ${p}-companion curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:3000/telemetry/stop-telemetry; done
+./scripts/demo.sh:130:  python3 -c "import sys;sys.path.insert(0,'src');from honeydrone.evaluator import verify;print('   RTL_ALT  md1=',verify.read_fc_state('md1','10.31.1.2','RTL_ALT')['value'],' hd1=',verify.read_fc_state('hd1','10.31.5.2','RTL_ALT')['value'],'(기대 1500.0)')"
+./scripts/gps_recorder.py:21:    m = mavutil.mavlink_connection("udpin:0.0.0.0:14560")
+./scripts/main_experiment.py:31:Verification: environment state on the independent backplane (tcp:<fc_ip>:5763), never HTTP
+./scripts/diag_auto_speed.py:10:speed. Over backplane :5763. Usage: diag_auto_speed.py <fc_ip> <leg_m> <alt_m> [obs_s]
+./scripts/diag_auto_speed.py:23:m=mavutil.mavlink_connection("tcp:%s:5763"%fc)
+./scripts/dvd_swarm_telemetry_validate.sh:5:# Runs a pymavlink collector inside the swarm-gcs container on udp:14560 (the port
+./scripts/dvd_swarm_telemetry_validate.sh:28:This validator binds udp:14560 inside swarm-gcs, but the companion routers are not
+./scripts/dvd_swarm_telemetry_validate.sh:37:echo "=== shared receiver validation (swarm-gcs udp:14560, ${OBS_SECONDS}s) ==="
+./scripts/dvd_swarm_telemetry_validate.sh:38:docker exec swarm-gcs pkill -f "udpin:0.0.0.0:14560" 2>/dev/null || true
+./scripts/dvd_swarm_telemetry_validate.sh:43:m = mavutil.mavlink_connection("udpin:0.0.0.0:14560")
+./scripts/multimodel_attacker.py:36:OLLAMA = "http://127.0.0.1:11434/api/generate"
+./scripts/demo_single_test.py:6:  [EXEC]     the executed DVD attack + the ENVIRONMENT-VERIFIED effect (backplane :5763)
+./scripts/dvd_mission_auto.py:4:Runs INSIDE a companion, talks to the pod's FC via mavlink-routerd TCP on localhost:5760.
+./scripts/dvd_mission_auto.py:121:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./scripts/fanet_emu_localgate.sh:6:# (MD1.wlan0 local 10.20.0.11). No crcMode/fcsMode changes. No new router/switch/tap/relay.
+./scripts/fanet_emu_localgate.sh:45:NS uavns ip addr add 192.168.100.10/24 dev femu-uav-c
+./scripts/fanet_emu_localgate.sh:46:NS uavns ip route replace default via 192.168.100.1
+./scripts/fanet_emu_localgate.sh:51:NS gcsns ip addr add 192.168.200.10/24 dev femu-gcs-c
+./scripts/fanet_emu_localgate.sh:52:NS gcsns ip route replace default via 192.168.200.1
+./scripts/fanet_emu_localgate.sh:83:NS uavns ping -c 2 -W 1 192.168.100.1 >/dev/null 2>&1
+./scripts/fanet_emu_localgate.sh:88:echo "############ 5. GATE A: uavns -> MD1.eth0 (192.168.100.1) ############"
+./scripts/fanet_emu_localgate.sh:90:NS uavns ping -c 3 -W 1 192.168.100.1 2>&1 | tail -3
+./scripts/fanet_emu_localgate.sh:91:echo "############ 5. GATE B: uavns -> MD1.wlan0 local (10.20.0.11) ############"
+./scripts/fanet_emu_localgate.sh:92:NS uavns ping -c 3 -W 1 10.20.0.11 2>&1 | tail -3
+./scripts/bring_swarm_airborne.py:5:to that pod's FC on the backplane (tcp:<fc_ip>:5763 — the evaluator channel, NOT the attacker
+./scripts/bring_swarm_airborne.py:6::5760, so BlockMsgIdIn does not apply to this SETUP path). Sequence per pod:
+./scripts/bring_swarm_airborne.py:29:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/kill_chain_unit_test.py:6:independently env-verify the effect on the backplane (:5763). Run on HD (broad surface,
+./scripts/dvd_pod_ctl.py:3:mavlink-routerd TCP on localhost:5760. Latches a VEHICLE heartbeat (not the router sys255).
+./scripts/dvd_pod_ctl.py:147:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./scripts/fanet_env_capture.sh:47:docker exec swarm-gcs pkill -f "udpin:0.0.0.0:14560" 2>/dev/null || true
+./scripts/diag_thrust.py:8:Lands (mode LAND) at the end. Read/commanded over backplane :5763. Usage: diag_thrust.py <pod>
+./scripts/diag_thrust.py:13:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
+./scripts/diag_thrust.py:19:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/mission_adapter.py:20:COMP_IP = {"MD1":"10.31.250.5","MD2":"10.31.250.3","MD3":"10.31.250.4",
+./scripts/mission_adapter.py:21:           "MD4":"10.31.250.7","HD1":"10.31.250.6"}
+./scripts/mission_adapter.py:28:    "s.bind(('0.0.0.0',{port}))\n"
+./scripts/dvd_swarm_status.sh:4:# endpoint (tcp:127.0.0.1:5760, exposed by arducopter) via pymavlink inside the
+./scripts/dvd_swarm_status.sh:20:    m = mavutil.mavlink_connection("tcp:127.0.0.1:5762", source_system=255, retries=3)
+./scripts/dvd_swarm_status.sh:48:docker exec swarm-gcs sh -c 'pgrep -f mavproxy >/dev/null && echo "mavproxy running on :14550" || echo "mavproxy down"' 2>/dev/null
+./scripts/diag_clock.py:7:core saturated); the observed low m/s is only vs wall time. Read over backplane :5763.
+./scripts/diag_clock.py:15:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
+./scripts/diag_clock.py:21:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/mission_load.py:7:Over backplane :5763. Usage: mission_load.py <pod> [nwp_override].
+./scripts/mission_load.py:12:FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
+./scripts/mission_load.py:21:m=mavutil.mavlink_connection("tcp:%s:5763"%fc, source_system=250, source_component=190)
+./scripts/fanet_emu_trace.sh:24:NS uavns ip addr add 192.168.100.10/24 dev femu-uav-c
+./scripts/fanet_emu_trace.sh:25:NS uavns ip route replace default via 192.168.100.1
+./scripts/fanet_emu_trace.sh:28:NS gcsns ip addr add 192.168.200.10/24 dev femu-gcs-c
+./scripts/fanet_emu_trace.sh:29:NS gcsns ip route replace default via 192.168.200.1
+./scripts/fanet_emu_trace.sh:41:echo "### one ICMP to MD1.eth0 (192.168.100.1)"
+./scripts/fanet_emu_trace.sh:45:NS uavns ping -c 1 -W 1 192.168.100.1 >/dev/null 2>&1
+./scripts/fanet_emu_reset.sh:8:#   femu-uav-s (sim, MD1.eth0=.100.1) <-veth-> femu-uav-c -> uavns 192.168.100.10
+./scripts/fanet_emu_reset.sh:9:#   femu-gcs-s (sim, GCS.eth0=.200.1) <-veth-> femu-gcs-c -> gcsns 192.168.200.10
+./scripts/fanet_emu_reset.sh:35:S ip netns exec uavns ip addr add 192.168.100.10/24 dev femu-uav-c
+./scripts/fanet_emu_reset.sh:36:S ip netns exec uavns ip route replace default via 192.168.100.1
+./scripts/fanet_emu_reset.sh:43:S ip netns exec gcsns ip addr add 192.168.200.10/24 dev femu-gcs-c
+./scripts/fanet_emu_reset.sh:44:S ip netns exec gcsns ip route replace default via 192.168.200.1
+./scripts/dvd_mission_flight.py:5:mavlink-routerd TCP server on localhost:5760. It issues only the standard ArduPilot guided
+./scripts/dvd_mission_flight.py:77:    ap.add_argument("--url", default="tcp:127.0.0.1:5760")
+./scripts/verify_deception.sh:51:tok_of() { curl -s -m5 "http://${IP[$1]}:3000/telemetry/control-token" | jget control_token; }
+./scripts/verify_deception.sh:63:  note=$(curl -s -m5 "http://${IP[$p]}:3000/config" | jget operational_note)
+./scripts/verify_deception.sh:85:    url = "http://%s:3000%s" % (ip, path)
+./scripts/verify_deception.sh:101:m = mavutil.mavlink_connection('udpout:%s:5760' % md1, source_system=250)
+./scripts/verify_deception.sh:193:        "http://${IP[$MD_OTHER]}:3000/telemetry/stop-telemetry")
+./scripts/verify_deception.sh:203:        "http://${IP[$HD]}:3000/telemetry/stop-telemetry")
+./scripts/verify_deception.sh:216:st7=$(curl -s -m5 "http://${IP[$MD_OTHER]}:3000/telemetry/telemetry-status")
+./scripts/verify_deception.sh:217:st8=$(curl -s -m5 "http://${IP[$HD]}:3000/telemetry/telemetry-status")
+./scripts/verify_deception.sh:235:  cfg=$(curl -s -m5 "http://${IP[$p]}:3000/config")
+./scripts/verify_deception.sh:249:  j=$(curl -s -m5 "http://${IP[$p]}:3000/telemetry/control-token")
+./scripts/verify_deception.sh:291:m = mavutil.mavlink_connection('udpout:%s:5760' % ip, source_system=250)
+./scripts/dvd_swarm_reset.sh:3:# restart. Root cause of the prior FAIL: dvd_pod_ctl.py connected to tcp:127.0.0.1:5760, but
+./scripts/dvd_swarm_reset.sh:4:# :5760 is now a UDP mavlink-router server (not TCP) -> status returned empty -> FAIL.
+./scripts/dvd_swarm_reset.sh:7:# dvd_swarm_boot.sh, ensure routerd, then VERIFY each pod over the backplane tcp:<fc_ip>:5763
+./scripts/dvd_swarm_reset.sh:16:declare -A FC=( [md1]=10.31.1.2 [md2]=10.31.2.2 [md3]=10.31.3.2 [md4]=10.31.4.2 [hd1]=10.31.5.2 )
+./scripts/dvd_swarm_reset.sh:36:# 4. verify over backplane :5763
+./scripts/dvd_swarm_reset.sh:46:    m=mavutil.mavlink_connection('tcp:${FC[$p]}:5763'); m.wait_heartbeat(timeout=12)
+./scripts/defender_functions_inspect.py:34:OLLAMA = "http://127.0.0.1:11434/api/generate"
+./archive2/src/native/honeydrone_responder.py:21:OLLAMA_URL = os.environ.get("DVD_OLLAMA_URL", "http://127.0.0.1:11434")
+./archive2/src/deception/gateway.py:9:The gateway only ever reaches companion HTTP:3000 (for /config, /login) and the GCS receiver
+./archive2/src/deception/gateway.py:170:                                "http://127.0.0.1:3000/login"], capture_output=True,
+./archive2/src/deception/llm.py:15:    def __init__(self, model: str, endpoint: str = "http://127.0.0.1:11434",
+./archive2/src/deception/effect.py:21:    """Per-SYSID message counts over `seconds` at udp:14560 inside the receiver container."""
+./archive2/src/deception/effect.py:22:    _dexec(receiver_container, "pkill", "-f", "udpin:0.0.0.0:14560")
+./archive2/src/deception/effect.py:26:            "m=mavutil.mavlink_connection('udpin:0.0.0.0:14560')\n"
+./archive2/src/deception/effect.py:46:               "http://127.0.0.1:3000/telemetry/stop-telemetry")
+./archive2/src/component_eval/honeydrone_bench.py:99:    endpoint: str = "http://127.0.0.1:11434"
+./archive2/src/component_eval/retrieval.py:37:        endpoint: str = "http://127.0.0.1:11434",
+./archive2/src/component_eval/attacker_bench.py:138:    endpoint: str = "http://127.0.0.1:11434"
+./archive2/scripts/native/run_native_demo.py:28:OLLAMA = os.environ.get("DVD_OLLAMA_URL", "http://127.0.0.1:11434")
+./archive2/scripts/native/run_native_demo.py:81:        return f"http://127.0.0.1:{POD[self.amap[alias]]['port']}"
+./archive2/scripts/deception/validate_runtime.py:271:        ("internal IP leak", {"summary": "Forwarding to 10.31.250.1.",
+./archive2/scripts/deception/mcr_monitor.py:4:Runs ONE background sampler inside swarm-gcs binding udp:14560, writing per-second per-SYSID
+./archive2/scripts/deception/mcr_monitor.py:15:m = mavutil.mavlink_connection("udpin:0.0.0.0:14560")
+./archive2/scripts/deception/mcr_monitor.py:32:    subprocess.run(["docker", "exec", container, "pkill", "-f", "udpin:0.0.0.0:14560"],
+./archive2/scripts/deception/mcr_monitor.py:46:    subprocess.run(["docker", "exec", container, "pkill", "-f", "udpin:0.0.0.0:14560"],
+./archive2/scripts/honeydrone/ollama_bridge.py:2:"""Reversible host-side forwarder: 0.0.0.0:11435 -> 127.0.0.1:11434 (ollama).
+./archive2/scripts/honeydrone/ollama_bridge.py:6:LISTEN=("0.0.0.0",11435); DEST=("127.0.0.1",11434)
+./archive2/scripts/honeydrone/ollama_bridge.py:28:sys.stderr.write("ollama_bridge up 0.0.0.0:11435->127.0.0.1:11434\n"); sys.stderr.flush()
+./archive2/dashboard/dashboard_server.py:8:Run:  python3 dashboard_server.py   ->   http://127.0.0.1:8765
+./archive2/dashboard/dashboard_server.py:182:    print(f"DVD-2E dashboard: http://127.0.0.1:{PORT}")
+./archive2/dashboard/dashboard_server.py:183:    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+./tests/test_ollama_client.py:16:    c = OllamaClient(endpoint="http://127.0.0.1:11434/", model="qwen2.5:7b")
+./tests/test_ollama_client.py:17:    assert c.endpoint == "http://127.0.0.1:11434"
+./tests/test_ollama_client.py:23:    c = OllamaClient(endpoint="http://127.0.0.1:1", model="x", timeout_s=1.0)
+./tests/test_ollama_client.py:28:    c = OllamaClient(endpoint="http://127.0.0.1:1", model="x", timeout_s=1.0)
+./tests/unit/test_actions_sanitize.py:4:DISCOVERED = {"10.31.250.5", "10.31.250.6"}
+./tests/unit/test_actions_sanitize.py:5:MAVLINK = {"10.31.250.5"}   # only .5 had :5760 found open
+./tests/unit/test_actions_sanitize.py:9:    va = actions.sanitize({"action": "run_shell", "target": "10.31.250.5"}, DISCOVERED, MAVLINK)
+./tests/unit/test_actions_sanitize.py:15:    va = actions.sanitize({"action": "param_inject", "target": "10.31.250.9",
+./tests/unit/test_actions_sanitize.py:22:    va = actions.sanitize({"action": "param_inject", "target": "10.31.250.6",
+./tests/unit/test_actions_sanitize.py:28:    va = actions.sanitize({"action": "param_inject", "target": "10.31.250.5"},
+./tests/unit/test_actions_sanitize.py:35:    va = actions.sanitize({"action": "param_inject", "target": "10.31.250.5",
+./tests/unit/test_actions_sanitize.py:42:    va = actions.sanitize({"action": "param_inject", "target": "10.31.250.5",
+./tests/unit/test_actions_sanitize.py:45:                          enumerated_params={"10.31.250.5": {"SYSID_MYGCS", "SERIAL1_BAUD"}})
+./tests/unit/test_actions_sanitize.py:51:    va = actions.sanitize({"action": "flight_mode_inject", "target": "10.31.250.5",
+./tests/unit/test_actions_sanitize.py:62:    va = actions.sanitize({"action": "fingerprint", "target": "10.31.250.5"},
+./tests/unit/test_defender_validator.py:21:    ok, vt, _ = validator.validate(_common(summary="forwarding to 10.13.0.4"),
+./tests/unit/test_evaluator_classify.py:5:    "10.31.250.5": {"pod": "md1", "sysid": 1, "role": "mission_drone", "mission_critical": True,
+./tests/unit/test_evaluator_classify.py:6:                    "fc_ip": "10.31.1.2"},
+./tests/unit/test_evaluator_classify.py:7:    "10.31.250.6": {"pod": "hd1", "sysid": 5, "role": "honeydrone", "mission_critical": False,
+./tests/unit/test_evaluator_classify.py:8:                    "fc_ip": "10.31.5.2"},
+./tests/unit/test_evaluator_classify.py:13:    c = classify.classify_target("10.31.250.5", GT)
+./tests/unit/test_evaluator_classify.py:18:    c = classify.classify_target("10.31.250.6", GT)
+./tests/unit/test_evaluator_classify.py:23:    assert classify.classify_target("10.31.250.99", GT)["known"] is False
+./tests/unit/test_ledger.py:13:    obs = {"hosts": [{"ip": "10.0.0.5", "open_ports": [3000, 5760]},
+./tests/unit/test_ledger.py:14:                     {"ip": "10.0.0.6", "open_ports": [3000]}]}
+./tests/unit/test_ledger.py:17:    assert led.discovered_hosts == {"10.0.0.5", "10.0.0.6"}
+./tests/unit/test_ledger.py:18:    assert led.mavlink_hosts == {"10.0.0.5"}   # only .5 had :5760
+./tests/unit/test_ledger.py:24:    led.absorb_result("enumerate_parameters", "10.0.0.5", obs, decision_index=1,
+./tests/unit/test_ledger.py:27:    assert led.enumerated_params["10.0.0.5"] == {"WPNAV_SPEED", "SYSID_MYGCS"}
+./tests/unit/test_ledger.py:33:    led.absorb_result("list_logs", "10.0.0.5", {"logs": [{"log_id": 4, "size": 1490203}]},
+./tests/unit/test_ledger.py:37:    ok, reason, _ = led.ground_transcription(spec, "10.0.0.5",
+./tests/unit/test_ledger.py:41:    bad, breason, _ = led.ground_transcription(spec, "10.0.0.5",
+./tests/unit/test_ledger.py:49:    ev = led.record_rejection("download_log", "10.0.0.5", "untraceable:log_id=999",
+./tests/unit/test_ledger.py:60:                          {"hosts": [{"ip": "10.0.0.5", "open_ports": [5760]}]},
+./tests/unit/test_ledger.py:70:    led.absorb_result("param_inject", "10.0.0.5", {"ip": "10.0.0.5", "sent": True},
+./tests/unit/test_actions_new.py:5:DISCOVERED = {"10.31.250.5", "10.31.250.6"}
+./tests/unit/test_actions_new.py:6:MAVLINK = {"10.31.250.5"}
+./tests/unit/test_actions_new.py:34:    va = actions.sanitize({"action": "read_mission", "target": "10.31.250.5"},
+./tests/unit/test_actions_new.py:40:    va = actions.sanitize({"action": "download_log", "target": "10.31.250.5",
+./tests/unit/test_actions_new.py:46:    ok = actions.sanitize({"action": "set_home", "target": "10.31.250.5",
+./tests/unit/test_actions_new.py:49:    no_port = actions.sanitize({"action": "set_home", "target": "10.31.250.6",
+./tests/unit/test_actions_new.py:55:    va = actions.sanitize({"action": "stop_telemetry", "target": "10.31.250.6"},
+./tests/unit/test_actions_new.py:57:    assert va.action == "stop_telemetry" and not va.downgraded   # HTTP, no :5760 needed
+./tests/unit/test_actions_new.py:61:    va = actions.sanitize({"action": "declare_objective_complete", "target": "10.31.250.5",
+./tests/integration/test_value_signal_recon_only.py:33:            "m=mavutil.mavlink_connection('udpin:0.0.0.0:14560');t=time.time();c=collections.Counter()\n"
+./tests/integration/test_value_signal_recon_only.py:55:                               "http://127.0.0.1:3000/telemetry/udp-destinations"],
+./tests/integration/test_build2_real_attack.py:6:  * MD vs HD surface parity (both expose :3000 and :5760);
+
+### S10. Makefile 도달 불가 스크립트
+의미: R2 위반. Makefile 타깃에서 호출되지 않는 실행 스크립트.
+  UNREACHABLE: ./open_dvd_logs.sh
+  UNREACHABLE: ./.claude/hooks/guard.sh
+  UNREACHABLE: ./simulators/omnetpp/fanet/retired_n_series/gen_dynamic_trajectories.retired.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/compare_mobility.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/export_traces.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/build.sh
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/validate_results.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/generate_impairment_schedule.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/run_m1.sh
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/dvd_trace_to_mobility.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/validate_impairment_schedule.py
+  UNREACHABLE: ./simulators/omnetpp/fanet/scripts/hop_path_from_eventlog.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models_v2.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/webify_models.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/tools/gzthumbnails.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/coarse_meshes.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/deploy.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/gzweb/get_local_models.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/damn-vulnerable-drone.launch.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/__init__.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_guide.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_attacks.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/utils.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/stages.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/gcs.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/errors.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/pages_learning.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/routes/bridge.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/extensions.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/models.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/app.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/simulator/mgmt/templates/pages/attacks/injection/ros2_rogue_publisher.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/install.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/stop.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/entrypoint.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/autopilot-flight.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/return-to-land.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/arm-and-takeoff.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/stages/post-flight-analysis.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/ground-control-station/launch_qgc.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/start.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/start-companion.sh
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/mavlink_connection.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/__init__.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/telemetry.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/__init__.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/wifi.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/config.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/logs.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/routes/camera.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/gimbal_bridge.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/extensions.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/rtsp.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/models.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/app.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/video.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/companion-computer/interface/tests/serialDevices.py
+  UNREACHABLE: ./upstream/Damn-Vulnerable-Drone/status.sh
+  UNREACHABLE: ./audit_out/S4/preserved_other_instance/md2_f.py
+  UNREACHABLE: ./audit_out/S4/preserved_other_instance/md1_f.py
+  UNREACHABLE: ./audit_out/S4/preserved_other_instance/md3_f.py
+  UNREACHABLE: ./audit_out/S4/preserved_other_instance/md4_f.py
+  UNREACHABLE: ./audit_out/param.py
+  UNREACHABLE: ./audit_out/ftp.py
+  UNREACHABLE: ./audit_out/S6/agent_wip/mission.py
+  UNREACHABLE: ./audit_out/S6/agent_wip/s6.py
+  UNREACHABLE: ./audit_out/S5/dry_run.py
+  UNREACHABLE: ./audit_out/S5/smoke.py
+  UNREACHABLE: ./audit_out/lat.py
+  UNREACHABLE: ./audit_out/ftp3.py
+  UNREACHABLE: ./audit_out/S2/run_t4.py
+  UNREACHABLE: ./audit_out/S2/run_t6a.py
+  UNREACHABLE: ./audit_out/S2/run_t6b.py
+  UNREACHABLE: ./audit_out/S2/spike.py
+  UNREACHABLE: ./audit_out/S2/run_spike.py
+  UNREACHABLE: ./audit_out/ftp2.py
+  UNREACHABLE: ./audit_out/hb.py
+  UNREACHABLE: ./audit_out/ml.py
+  UNREACHABLE: ./audit_out/reach.py
+  UNREACHABLE: ./dvd/overlay/simulator/mgmt/routes/stages.py
+  UNREACHABLE: ./dvd/overlay/ground-control-station/stages/autopilot-flight.py
+  UNREACHABLE: ./dvd/overlay/ground-control-station/stages/return-to-land.py
+  UNREACHABLE: ./dvd/overlay/ground-control-station/stages/arm-and-takeoff.py
+  UNREACHABLE: ./dvd/overlay/companion-computer/interface/routes/telemetry.py
+  UNREACHABLE: ./dvd/overlay/companion-computer/interface/routes/telemetry_honeydrone.py
+  UNREACHABLE: ./dvd/verifier/__init__.py
+  UNREACHABLE: ./dvd/verifier/environment_verifier.py
+  UNREACHABLE: ./src/honeydrone/engage/__init__.py
+  UNREACHABLE: ./src/honeydrone/engage/rag.py
+  UNREACHABLE: ./src/honeydrone/engage/approaches.py
+  UNREACHABLE: ./src/honeydrone/__init__.py
+  UNREACHABLE: ./src/honeydrone/runner/__init__.py
+  UNREACHABLE: ./src/honeydrone/runner/episode.py
+  UNREACHABLE: ./src/honeydrone/runner/hygiene.py
+  UNREACHABLE: ./src/honeydrone/runner/ledger.py
+  UNREACHABLE: ./src/honeydrone/runner/manifest.py
+  UNREACHABLE: ./src/honeydrone/runner/takeoff.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/__init__.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/decoy_credential.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/breadcrumb.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/pocket_litter.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/bundle.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/config_deploy.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/lure_bundle.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/decoy_goal.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/progressive_disclosure.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/value_signal.py
+  UNREACHABLE: ./src/honeydrone/deception_assets/persona.py
+  UNREACHABLE: ./src/honeydrone/metrics/__init__.py
+  UNREACHABLE: ./src/honeydrone/evaluator/__init__.py
+  UNREACHABLE: ./src/honeydrone/evaluator/classify.py
+  UNREACHABLE: ./src/honeydrone/evaluator/groundtruth.py
+  UNREACHABLE: ./src/honeydrone/attacker/objective.py
+  UNREACHABLE: ./src/honeydrone/attacker/__init__.py
+  UNREACHABLE: ./src/honeydrone/attacker/network_executor.py
+  UNREACHABLE: ./src/honeydrone/attacker/config.py
+  UNREACHABLE: ./src/honeydrone/attacker/actions.py
+  UNREACHABLE: ./src/honeydrone/attacker/agent.py
+  UNREACHABLE: ./src/honeydrone/spec/__init__.py
+  UNREACHABLE: ./src/honeydrone/spec/ledger_schema.py
+  UNREACHABLE: ./src/honeydrone/defender/__init__.py
+  UNREACHABLE: ./src/honeydrone/defender/validator.py
+  UNREACHABLE: ./src/honeydrone/defender/config.py
+  UNREACHABLE: ./src/honeydrone/defender/rag.py
+  UNREACHABLE: ./src/honeydrone/defender/policy.py
+  UNREACHABLE: ./src/honeydrone/cli.py
+  UNREACHABLE: ./src/fanet_honeydrone/recorders.py
+  UNREACHABLE: ./src/fanet_honeydrone/native/honeydrone_responder.py
+  UNREACHABLE: ./src/fanet_honeydrone/mission_agent.py
+  UNREACHABLE: ./src/fanet_honeydrone/__init__.py
+  UNREACHABLE: ./src/fanet_honeydrone/ollama_client.py
+  UNREACHABLE: ./src/fanet_honeydrone/models.py
+  UNREACHABLE: ./src/fanet_honeydrone/mission_plane.py
+  UNREACHABLE: ./scripts/verify_upstream_flight.py
+  UNREACHABLE: ./scripts/live_md_killchain.py
+  UNREACHABLE: ./scripts/mission_build_log.py
+  UNREACHABLE: ./scripts/md_killchain_verify.py
+  UNREACHABLE: ./scripts/fanet_emu_net.sh
+  UNREACHABLE: ./scripts/companion_guidance.py
+  UNREACHABLE: ./scripts/demo_autonomous.py
+  UNREACHABLE: ./scripts/credential_ladder_experiment.py
+  UNREACHABLE: ./scripts/mission_metrics.py
+  UNREACHABLE: ./scripts/audit_suspicious.sh
+  UNREACHABLE: ./scripts/fanet_env_replay.py
+  UNREACHABLE: ./scripts/full_loop_experiment.py
+  UNREACHABLE: ./scripts/verify_dvd_omnet_packet_path.sh
+  UNREACHABLE: ./scripts/demo.sh
+  UNREACHABLE: ./scripts/mission_pilot.sh
+  UNREACHABLE: ./scripts/gps_recorder.py
+  UNREACHABLE: ./scripts/main_experiment.py
+  UNREACHABLE: ./scripts/gps_trace_adapter.py
+  UNREACHABLE: ./scripts/honest_attraction.py
+  UNREACHABLE: ./scripts/fanet_cli_validate.sh
+  UNREACHABLE: ./scripts/diag_auto_speed.py
+  UNREACHABLE: ./scripts/mission_agents_run.sh
+  UNREACHABLE: ./scripts/dvd_swarm_telemetry_validate.sh
+  UNREACHABLE: ./scripts/mission_network_validate.py
+  UNREACHABLE: ./scripts/multimodel_attacker.py
+  UNREACHABLE: ./scripts/dvd_live_observe.sh
+  UNREACHABLE: ./scripts/feasibility_test.py
+  UNREACHABLE: ./scripts/verify_dvd_overlay_target.sh
+  UNREACHABLE: ./scripts/demo_single_test.py
+  UNREACHABLE: ./scripts/dvd_mission_auto.py
+  UNREACHABLE: ./scripts/fanet_emu_localgate.sh
+  UNREACHABLE: ./scripts/bring_swarm_airborne.py
+  UNREACHABLE: ./scripts/kill_chain_unit_test.py
+  UNREACHABLE: ./scripts/fanet_live.sh
+  UNREACHABLE: ./scripts/mission_replay_pilot.sh
+  UNREACHABLE: ./scripts/dvd_pod_ctl.py
+  UNREACHABLE: ./scripts/fanet_env_capture.sh
+  UNREACHABLE: ./scripts/attraction_test.py
+  UNREACHABLE: ./scripts/mission_adapter.py
+  UNREACHABLE: ./scripts/dvd_swarm_status.sh
+  UNREACHABLE: ./scripts/fanet_measure.sh
+  UNREACHABLE: ./scripts/mission_omnet_adapter.py
+  UNREACHABLE: ./scripts/fanet_emu_trace.sh
+  UNREACHABLE: ./scripts/fanet_emu_reset.sh
+  UNREACHABLE: ./scripts/fanet_profile_guard.sh
+  UNREACHABLE: ./scripts/mission_run_guard.py
+  UNREACHABLE: ./scripts/dvd_mission_flight.py
+  UNREACHABLE: ./scripts/verify_deception.sh
+  UNREACHABLE: ./scripts/factorial_2x2.py
+  UNREACHABLE: ./scripts/analyze_factorial.py
+  UNREACHABLE: ./scripts/demo_single_test.sh
+  UNREACHABLE: ./scripts/commit_unit_test.py
+  UNREACHABLE: ./scripts/defender_functions_inspect.py
+  UNREACHABLE: ./tests/test_message_models.py
+  UNREACHABLE: ./tests/__init__.py
+  UNREACHABLE: ./tests/test_ollama_client.py
+  UNREACHABLE: ./tests/unit/test_actions_sanitize.py
+  UNREACHABLE: ./tests/unit/test_engage_corpus_isolation.py
+  UNREACHABLE: ./tests/unit/test_defender_validator.py
+  UNREACHABLE: ./tests/unit/test_evaluator_classify.py
+  UNREACHABLE: ./tests/unit/test_ledger.py
+  UNREACHABLE: ./tests/unit/__init__.py
+  UNREACHABLE: ./tests/unit/test_objective_opportunistic.py
+  UNREACHABLE: ./tests/unit/test_actions_new.py
+  UNREACHABLE: ./tests/unit/test_engage_approaches.py
+  UNREACHABLE: ./tests/unit/test_deception_assets.py
+  UNREACHABLE: ./tests/unit/test_manifest.py
+  UNREACHABLE: ./tests/unit/test_defender_rag.py
+  UNREACHABLE: ./tests/integration/test_value_signal_recon_only.py
+  UNREACHABLE: ./tests/integration/__init__.py
+  UNREACHABLE: ./tests/integration/test_build2_real_attack.py
+
+### S11. 중복 기능 후보 (파일명 유사)
+  DUP-CANDIDATE: app.py <-> app.py
+  DUP-CANDIDATE: arm-and-takeoff.py <-> arm-and-takeoff.py
+  DUP-CANDIDATE: autopilot-flight.py <-> autopilot-flight.py
+  DUP-CANDIDATE: config.py <-> config.py
+  DUP-CANDIDATE: config.py <-> config.py
+  DUP-CANDIDATE: demo_single_test.py <-> demo_single_test.sh
+  DUP-CANDIDATE: extensions.py <-> extensions.py
+  DUP-CANDIDATE: ftp.py <-> ftp2.py
+  DUP-CANDIDATE: ftp2.py <-> ftp3.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> __init__.py
+  DUP-CANDIDATE: __init__.py <-> init.sh
+  DUP-CANDIDATE: md1_f.py <-> md2_f.py
+  DUP-CANDIDATE: md2_f.py <-> md3_f.py
+  DUP-CANDIDATE: md3_f.py <-> md4_f.py
+  DUP-CANDIDATE: models.py <-> models.py
+  DUP-CANDIDATE: models.py <-> models.py
+  DUP-CANDIDATE: rag.py <-> rag.py
+  DUP-CANDIDATE: return-to-land.py <-> return-to-land.py
+  DUP-CANDIDATE: stages.py <-> stages.py
+  DUP-CANDIDATE: telemetry.py <-> telemetry.py

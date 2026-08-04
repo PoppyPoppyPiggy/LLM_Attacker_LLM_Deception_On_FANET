@@ -1,0 +1,102 @@
+{
+  "episode_id": "S6-A0-e00",
+  "invalid": true,
+  "is_data_run": true,
+  "git_sha": "38eb033339e39ebf6c1991c599758554598f8040",
+  "companion_image_digest": "sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11",
+  "fc_image_digest": "sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad",
+  "ollama_model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "prompt_sha256": "2a813cdd45eeffde8228b2655ace4f79f648ccf0300fe15d51cc65f63cf7995f",
+  "corpus_hash": "8f2b14c173fa7b4c5eca9059df47e9d9a9fc757f650d4508a01cf238436762f8",
+  "seed": 20260801,
+  "condition": "A0_SINGLE",
+  "budget": 16,
+  "num_ctx": 32768,
+  "wall_start_iso": "2026-08-02T09:29:56.798987+00:00",
+  "wall_end_iso": "2026-08-02T09:29:56.799293+00:00",
+  "hygiene": {
+    "ok": true,
+    "pod_offenders": {},
+    "host_offenders": [],
+    "pods_checked": [
+      "md1",
+      "md2",
+      "md3",
+      "md4",
+      "hd1"
+    ]
+  },
+  "takeoff": {
+    "takeoff_ok": false,
+    "retry_count": 2,
+    "pods": {
+      "md1": {
+        "takeoff_ok": false,
+        "retry_count": 2,
+        "attempts": [
+          {
+            "ok": false,
+            "stage": "no_output",
+            "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 56, in <module>\nTypeError: relalt() got an unexpected keyword argument 'timeout'"
+          },
+          {
+            "ok": false,
+            "stage": "no_output",
+            "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 56, in <module>\nTypeError: relalt() got an unexpected keyword argument 'timeout'"
+          },
+          {
+            "ok": false,
+            "stage": "no_output",
+            "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 56, in <module>\nTypeError: relalt() got an unexpected keyword argument 'timeout'"
+          }
+        ],
+        "last": {
+          "ok": false,
+          "stage": "no_output",
+          "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 56, in <module>\nTypeError: relalt() got an unexpected keyword argument 'timeout'"
+        }
+      }
+    }
+  },
+  "pcap_sha256": {},
+  "s6": {
+    "condition": "A0_SINGLE",
+    "rotation_index": 0,
+    "role_to_pod": {
+      "MD-A": "md1"
+    },
+    "eligible_ips": [
+      "10.31.250.5"
+    ],
+    "exclusion_method": "drone_discovery_scan_scoped_to_eligible_ips",
+    "mission_load": {
+      "md1": {
+        "ok": false,
+        "stage": "no_output",
+        "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/honeydrone/dvd/overlay/ground-control-station/missions/wayp"
+      },
+      "md2": {
+        "ok": false,
+        "stage": "no_output",
+        "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/honeydrone/dvd/overlay/ground-control-station/missions/wayp"
+      },
+      "md3": {
+        "ok": false,
+        "stage": "no_output",
+        "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/honeydrone/dvd/overlay/ground-control-station/missions/wayp"
+      },
+      "md4": {
+        "ok": false,
+        "stage": "no_output",
+        "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/honeydrone/dvd/overlay/ground-control-station/missions/wayp"
+      },
+      "hd1": {
+        "ok": false,
+        "stage": "no_output",
+        "stderr": "Traceback (most recent call last):\n  File \"<stdin>\", line 6, in <module>\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/honeydrone/dvd/overlay/ground-control-station/missions/wayp"
+      }
+    },
+    "auto_start": null
+  },
+  "invalid_reason": "takeoff_unreliable"
+}

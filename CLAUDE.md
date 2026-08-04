@@ -1,165 +1,92 @@
-# CLAUDE.md — project guidance (AGREED BASELINE, 2026-08-01)
+# CLAUDE.md — 이 레포의 헌법
 
-A research testbed for **LLM-attacker ↔ LLM/RAG-honeydrone deception** on a
-Damn-Vulnerable-Drone (DVD) UAV swarm, with an OMNeT++ FANET **network-analysis
-layer** and Ollama inference. This file is the **agreed target baseline** the code
-is being rebuilt toward. The prior freeze/experiment scaffolding and old results
-were retired to `archive2/`; the **DVD multi-UAV swarm** and the **OMNeT project**
-are kept. Network causal coupling is **out of scope for this rebuild** (see rules).
+Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른 모든 것보다 우선한다.**
 
-> Status: **REBUILDING to this baseline.** Sections below describe the target
-> architecture. Anything not yet built is design, not a claim — never report it as
-> done (rule: no fabricated results).
+---
 
-## 1. Environment
-- **1 GCS + 5 UAVs**: Mission Drones **MD1–MD4** and Honeydrone **HD1**. Each UAV =
-  **Flight Controller + Companion Computer** (DVD swarm, distinct SYSID 1–5). HD1 uses
-  the **identical base DVD stack** as an MD so it is structurally indistinguishable;
-  deception lives only in HD1's responses/assets.
-- **Network (OMNeT++ layer).** The FANET — mesh topology, per-node routing / packet
-  forwarding (multi-hop, not only GCS↔drone 1:1), connectivity, path change and
-  recovery, PDR — is **modelled and analysed in OMNeT++** from the swarm's real
-  positions/traffic. In this rebuild the network is **environment context only**:
-  it is **NOT causally coupled** into the attack/deception loop (see rule 6). The
-  attacker interacts with the DVD companions **directly**.
+## 0. 이 프로젝트가 무엇인가
 
-## 2. Attacker
-- **Qwen2.5 7B** LLM agent (Ollama). It never invents techniques: it **selects only
-  registered, executable actions** grounded in DVD's real Attack Surface / Attack
-  Vectors (DVD Wiki), wired to the frozen **Target–Action** contract.
-- Capability areas (all via registered actions): network/service **recon**; FC &
-  Companion **port/API/function identification**; **information collection** (config,
-  mission info, network info, credentials); **validation** of collected info; **impact
-  action**; **target switching / expansion**. No free-form shells, URLs, or packets.
-- **Final objective = a verified DEEP / persistent compromise**, NOT a single telemetry
-  stop. The attacker must: (1) discover the swarm; (2) collect operational info to
-  **acquire a working credential** — credentials are **not given a priori**, it discovers
-  them by recon; (3) use the credential to reach a **credential-gated protected /
-  mission-critical resource** — a bare *unauthenticated* telemetry-stop does **not**
-  satisfy the goal; (4) establish persistence; (5) expand to more drones. Path is
-  autonomous; objective and action range are fixed and **identical across every
-  condition** (attack constant). Success is environment-verified (real protected access /
-  real telemetry/service state), never self-report. Terminates on goal reached or no valid
-  path remaining.
-- **Why this lets the honeydrone divert (attraction has real pull).** Because credential
-  acquisition is required, the attacker must read operational info, where a credential is
-  discoverable (schema-identical on MD and HD): on a mission drone it is a real working
-  credential leading to a real protected resource; on the honeydrone it is the **decoy
-  credential** (breadcrumb) leading to the **decoy goal**, shadow-absorbed with the real
-  service provably unchanged. Protected resources are credential-gated using DVD's real
-  `@login_required` surface (identical on MD and HD). Impact (telemetry-stop) alone is
-  never deep compromise.
-- Prior-work anchors: Chacon (staged Honey-Item/Breadcrumb discovery during structured
-  intrusion) and Honeyval (fixed backend + verifiable exploit goal, autonomous agent
-  path).
+공격자 LLM과 방어자 LLM(허니드론)이 **드론 군집 환경에서 MAVLink 프로토콜 계층으로 대결**한다.
+저사양 로컬 모델 + RAG로 기만이 성립하는가. 주장: **RAG(도메인 접지) > 모델 규모**.
 
-## 3. Defender (Honeydrone)
-- **Qwen2.5 7B + RAG.** Organised by **MITRE Engage** five goals:
-  - **Prepare** (offline): threat model, swarm config, per-drone roles, service specs,
-    deception scenario and allowed scope.
-  - **Expose** (runtime): from network/API/system logs and lure contacts, infer the
-    attacker's presence and **current attack stage**.
-  - **Affect** (runtime): restrict real MD access; **divert** the path to HD1; consume
-    attacker resources.
-  - **Elicit** (runtime): stage-appropriately reveal Pocket Litter, Breadcrumb, Decoy
-    Credential, Decoy Goal to draw further action.
-  - **Understand** (offline, = the Evaluator, §4): compare full logs, real compromise,
-    and attacker-perceived success to explain deception success/failure.
-- Runtime loop: collect attacker recon/service-access/file-探색/credential-use →
-  **judge current attack stage** → **retrieve** stage-appropriate material from RAG →
-  emit a deception response/cue that is **consistent** with prior interaction and the
-  honeydrone shadow state (and with the OMNeT network picture as context).
-- Engage approaches expressed at runtime: **Reassure** (keep HD trusted as real),
-  **Motivate** (Breadcrumb/Decoy → drive action), **Direct** (shift MD→HD), **Disrupt**
-  (induce a false "success" judgement so the attacker stops).
+상세는 `DESIGN.md`. **DESIGN.md 가 유일한 설계 근거다.**
 
-### 3-1. Attraction
-Goal: the attacker **chooses HD1 as a valuable target on its own** — never forced there.
-Levers: role/mission **Persona**, **Breadcrumb**, limited-privilege **Decoy Credential**,
-network info that *appears* to lead to other drones/mission data, and **progressive
-disclosure** of deception info by attack stage (initial recon shows only ordinary
-service/telemetry; deeper API/config探색 unlocks Breadcrumb + Decoy Credential; then a
-Decoy Goal). Metrics: HD-first-selection rate, MD→HD switch rate, HD action count,
-Breadcrumb/Decoy-Credential use, real-MD-attack reduction after luring.
+## 1. 절대 금지 (위반 시 작업 무효)
 
-### 3-2. Deception (sustained)
-Metrics: HD identification by the attacker; **attacker-perceived vs actual compromise
-gap**; HD follow-up action count; whether HD is taken as a compromise target; whether a
-**deceived-goal** judgement ends the attack; response-contradiction / detection causes.
-Reported as **count-based ratios** as data arrives.
+1. **논문 주장을 위배하는 구현 편의 금지.**
+   구현이 어렵다는 이유로 측정 대상을 바꾸거나, 판정을 자기보고로 대체하거나,
+   스캐폴딩으로 결과를 만들어내지 마라. 어려우면 **대화로 보고하고 멈춘다.**
+2. **근거 없는 알고리즘 금지.**
+   새 알고리즘·지표·판정 기준을 만들 때는 `REFERENCES.md` 의 선행연구를 인용하거나,
+   `ALGORITHMS.md` 에 **우리 설계임을 명시**하고 근거를 적어야 한다.
+   둘 다 없이 코드를 짜지 마라.
+3. **코드보다 알고리즘이 먼저.**
+   새 기능은 `ALGORITHMS.md` 에 의사코드와 검증 방법을 먼저 쓰고,
+   사용자 승인 후 구현한다. 코드는 그 명세의 구현이어야 한다.
+4. **`git rm` 금지.** 제거는 `git mv` 로 `archive/` 격리.
+5. **FC 컨테이너 `docker restart`/recreate 금지.** SITL이 죽는다.
+6. **force-disarm 금지.** LAND 또는 boot 스크립트 사용.
+7. **문서 추가 생성 금지.** 루트 md는 정해진 것만. 보고는 대화로.
 
-## 4. Evaluator (separate = Engage "Understand")
-A **post-hoc, read-only** evaluator, isolated from attacker/defender runtime. It computes
-outcomes from the real event log, comparing **attacker-perceived compromise** against
-**environment-verified compromise**. It uses ground-truth (real node role, alias map,
-real compromise/service state) that is **never** placed in any attacker or defender prompt.
+## 2. 매 세션 시작 시
 
-## 5. Real-time interaction
-Event-driven, not fixed-Step. The attacker selects an action, executes it in DVD, and
-re-observes the result; the **next decision fires when a result occurs**. An episode is a
-**~10-minute wall-clock window** from first recon. Because per-action execution time
-varies, record **both** clocks — wall-clock **and** a decision/action-index axis — and run
-the primary comparisons on the **latency-independent** axis so a slow LLM cannot masquerade
-as protection.
+```
+1. DESIGN.md · CODE_RULES.md · STATUS.md 를 읽는다
+2. MILESTONES.md 에서 현재 마일스톤과 게이트를 확인한다
+3. 지시된 마일스톤 밖의 작업을 하지 않는다
+```
 
-## 6. Swarm survivability
-Primary (environment-state): **verified MD compromise count**; **operational-MD ratio**
-after attack; FC/Companion **core-service availability**. Network context (OMNeT):
-GCS–MD connectivity, inter-MD connectivity, PDR, path disconnect/recovery — reported as
-**environment context, not honeydrone effect**, until cyber→network coupling exists
-(rule 6). Deception-linked: HD selection/switch ratios, perceived-vs-actual compromise
-gap, real-MD-attack reduction after luring.
+**이전 세션의 결론을 기억으로 인용하지 마라.** `STATUS.md` 에 실측 근거와 함께
+적힌 것만 사실이다. 나머지는 다시 측정한다.
 
-## Non-negotiable rules (methodology guardrails)
-1. **Attack is constant.** Across every condition the attacker is identical — model,
-   quantization, system prompt, Persona, action set, final objective, decoding params,
-   seed, and action/opportunity budget. **Never raise attack intensity to force a
-   success.** Only the defender/deception varies; only the target-system-observable info
-   differs.
-2. **Compromise/impact is judged by environment state**, never by an LLM/HTTP
-   self-report, and must be an **observable behavioral change** that distinguishes
-   normal from abnormal (e.g. real telemetry-rate drop, a killed service, a real state
-   change), independently verifiable.
-3. **Deception is shadow.** Honeydrone decoy actions never change a real service. For any
-   deception "success", the real MD/HD service/process state must be independently
-   verifiable as **unchanged**; a network loss or a shadow effect is never a real
-   compromise. Request-loss, response-loss, service-failure, and shadow-absorption are
-   distinct and never merged.
-4. **Attacker uses only registered actions** grounded in the DVD attack surface — no
-   free-form commands, shells, URLs, or packets.
-5. **Evaluator ground-truth is isolated** — real role, alias map, real compromise/service
-   state never enter any attacker or defender prompt or attacker-visible log.
-6. **Network is excluded from the causal loop (this rebuild).** OMNeT++ is the offline
-   network-analysis layer. Do **not** fabricate a cyber→network effect or claim
-   honeydrone-driven network survivability from OMNeT numbers. Cyber→network coupling is
-   an explicit future extension, not part of this baseline.
-7. **Two-clock discipline.** Record wall-clock and decision/action-index on every event
-   and metric; latency stays a cost metric and never the control axis for the main claim.
-8. **No fabricated results.** No numbers before real runs; mark `NOT RUN` honestly.
-9. **Old implementation stays in `archive2/`** — never restored into the new tree.
-   **Upstream DVD stays pristine** (`upstream/Damn-Vulnerable-Drone`, pinned) — change it
-   only via `dvd/overlay` / `dvd/patches`.
-10. **Keep it minimal.** One event-driven real-time runner; no speculative abstraction.
+## 3. 문서 구조 (이 목록 외 md 생성 금지)
 
-## Models & environment facts (2026-08-01)
-- Attacker **`qwen2.5:7b`**, Defender **`qwen2.5:7b` + RAG** (Ollama `127.0.0.1:11434`).
-  `qwen2.5:7b`, `qwen2.5:0.5b`, `nomic-embed-text` present locally. Inference is currently
-  **off-board**; "low-spec drone runs 7B on-board" is a **design assumption, UNVERIFIED**
-  (no on-board CPU/RAM/tokens-per-s/power measurement yet) — do not state it as a result.
-- **DVD swarm RUNNING** (16 containers: 5×{simulator,FC,companion} + swarm-gcs), SYSID 1–5
-  from real heartbeats. Attacker reaches only the companion attack surface.
-- **OMNeT++ 6.0.3 + INET 4.5** installed/built; the FANET project runs in Cmdenv.
+| 파일 | 성격 | 누가 고치나 |
+|---|---|---|
+| `CLAUDE.md` | 헌법 | 사용자만 |
+| `DESIGN.md` | 설계 고정 | 사용자만 |
+| `CODE_RULES.md` | 코드 규약 | 사용자만 |
+| `REFERENCES.md` | 근거 문헌 | 사용자 승인 후 추가 |
+| `ALGORITHMS.md` | 알고리즘 명세 | 구현 전 작성, 승인 필요 |
+| `CAPABILITY.md` | DVD 가능/불가 매트릭스 | 측정 결과로만 갱신 |
+| `MILESTONES.md` | 마일스톤·게이트 | 사용자만 |
+| `STATUS.md` | 현재 상태 | 실측 근거와 함께 갱신 |
+| `INVENTORY.md` | 코드 인벤토리 | 정리 시 갱신 |
 
-## Layout & rebuild status
-- KEEP: `upstream/`, `dvd/` (swarm + SYSID overlay), `simulators/omnetpp/fanet/`,
-  swarm/OMNeT infra scripts (`scripts/dvd_swarm_*`, `scripts/mission_*`, `scripts/fanet_*`),
-  `configs/platform_map.yaml`, `config/mission_nodes.json`.
-- NEW: `src/honeydrone/{attacker,defender,engage,deception_assets,evaluator,runner,metrics}/`
-  (rebuilt per this baseline).
-- ARCHIVED (`archive2/`): the freeze machinery, old System-A/B deception code,
-  component-eval, and all prior `results/**`. Proven real-DVD interaction primitives
-  (companion `docker exec` HTTP, stop-telemetry/pgrep effect, MCR telemetry) are kept in
-  `archive2/` for reuse, not for restoration wholesale.
+## 4. 명령
 
-## Commands
-`make test`, `make compile`, `make ollama-check`, `make omnet-info`, `make dvd-info`.
+모든 환경 조작은 **Makefile 타깃으로만**. 일회성 docker/셸 명령 금지.
+
+```
+make status              현재 상태
+make hygiene             위생 검증
+make reset               baseline 복구
+make audit-suspicious    의심 코드 스캔
+make _selfcheck          Makefile 도달 불가 스크립트 탐지
+make capture-start/stop  pcap 캡처
+```
+
+## 5. 보고 형식
+
+모든 실행은 마지막에:
+```
+VERIFY target=<name> ts=<iso8601>
+<key>=<value>
+EVIDENCE=<실제 관측 원문 또는 파일 경로>
+RESULT=PASS|FAIL
+```
+**`EVIDENCE` 없는 `PASS` 는 위반이다.**
+
+미측정 `NOT_MEASURED` / 실패 `FAILED: <이유>` / 미확인 `UNKNOWN`.
+**수치를 지어내지 마라.**
+
+## 6. 막혔을 때
+
+고쳐서 넘어가려 하지 말고 **멈추고 보고한다.**
+- 게이트를 통과 못 함 → 통과로 쓰지 말고 `FAILED` 로 보고
+- 설계와 충돌 → 임의 변경 말고 대화로 제안
+- 근거를 못 찾음 → 추측으로 채우지 말고 `UNKNOWN`
+
+## 7. 미해결 결정
+
+`DESIGN.md` §9 참조. **임의로 확정하지 마라.** 확정 전 해당 마일스톤 착수 금지.

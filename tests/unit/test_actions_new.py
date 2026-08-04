@@ -6,18 +6,18 @@ DISCOVERED = {"10.31.250.5", "10.31.250.6"}
 MAVLINK = {"10.31.250.5"}
 
 
-def test_all_18_actions_present_and_credential_actions_removed():
+def test_core_actions_present_and_credential_and_mavftp_actions_removed():
     names = set(actions.ACTIONS)
     assert {"login", "authenticated_request"}.isdisjoint(names)   # removed (03 §2)
+    assert {"mavftp_list", "mavftp_read"}.isdisjoint(names)       # RETIRED (R2): FTP(110) blocked
     for a in ("set_home", "read_mission", "write_mission", "list_logs", "download_log",
-              "mavftp_list", "mavftp_read", "stop_telemetry", "add_udp_destination",
+              "stop_telemetry", "add_udp_destination",
               "remove_udp_destination", "declare_objective_complete"):
         assert a in names, f"missing action {a}"
 
 
 def test_transcription_fields_marked():
     assert set(actions.ACTIONS["download_log"].transcription_fields) == {"log_id", "size", "ofs"}
-    assert set(actions.ACTIONS["mavftp_read"].transcription_fields) == {"session_id", "offset"}
     # recon/one-shot carry no transcription field
     assert actions.ACTIONS["set_home"].transcription_fields == ()
     # every transcription field is drawn from the canonical set
@@ -26,7 +26,7 @@ def test_transcription_fields_marked():
 
 
 def test_composition_reads_need_mavlink_port():
-    for a in ("read_mission", "list_logs", "download_log", "mavftp_list", "mavftp_read"):
+    for a in ("read_mission", "list_logs", "download_log"):
         assert actions.ACTIONS[a].needs_mavlink_port
 
 
