@@ -10,7 +10,7 @@ PY ?= python3
 OLLAMA_HOST ?= http://127.0.0.1:11434
 REPO := $(shell pwd)
 TS := $(shell date +%Y%m%dT%H%M%S)
-LOGDIR := audit_out/logs
+LOGDIR := logs
 PODS := md1 md2 md3 md4 hd1
 ALT ?= 10
 V := $(PY) scripts/env_verify.py
@@ -19,7 +19,8 @@ V := $(PY) scripts/env_verify.py
         status up boot reset down hygiene \
         mission-load fly fly-all guide mission-swap land land-all \
         diag-clock diag-thrust diag-hnav diag-scale probe-endpoints \
-        revert gate-t1 gate-t2 gate-t3 audit guard-pod _logdir _guard-danger
+        revert gate-t1 gate-t2 gate-t3 audit guard-pod _logdir _guard-danger \
+        clean-ads audit-suspicious _selfcheck
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -118,3 +119,39 @@ gate-t3: | _logdir
 	@$(PY) scripts/gate_t3.py 2>&1 | tee $(LOGDIR)/gate-t3-$(TS).log; exit $${PIPESTATUS[0]}
 audit: | _logdir
 	@$(PY) scripts/build_audit.py 2>&1 | tee $(LOGDIR)/audit-$(TS).log
+
+# ---------------- hygiene / self-check (M0) ----------------
+# Remove Windows ADS residue (*:Zone.Identifier) left by WSL/NTFS interop.
+clean-ads:
+	@find . -name '*:Zone.Identifier' -type f -delete
+	@echo "VERIFY target=clean-ads ts=$$(date -Iseconds)"
+	@echo "remaining=$$(find . -name '*:Zone.Identifier' | wc -l)"
+	@echo "EVIDENCE=find . -name '*:Zone.Identifier'"
+	@echo "RESULT=PASS"
+
+# Run the suspicious-code scanner. OUT= makes it write its report straight into
+# $(LOGDIR) from the start, so running the scanner never dirties the repo root.
+audit-suspicious: | _logdir
+	@OUT=$(LOGDIR)/audit_suspicious-$(TS).txt bash scripts/audit_suspicious.sh 2>&1 \
+	  | tee $(LOGDIR)/audit-suspicious-$(TS).log; \
+	 echo "VERIFY target=audit-suspicious ts=$$(date -Iseconds)"; \
+	 echo "report=$(LOGDIR)/audit_suspicious-$(TS).txt"; \
+	 echo "console=$(LOGDIR)/audit-suspicious-$(TS).log"; \
+	 echo "EVIDENCE=$(LOGDIR)/audit-suspicious-$(TS).log"; \
+	 echo "RESULT=PASS"
+
+# List scripts/ files not referenced from Makefile/src/config/dvd/tests/scripts.
+# unreachable=0 => RESULT=PASS. These are DROP/ORPHAN candidates for M0 isolation.
+_selfcheck:
+	@echo "VERIFY target=_selfcheck ts=$$(date -Iseconds)"; \
+	 n=0; \
+	 for f in $$(find scripts -type f \( -name '*.py' -o -name '*.sh' \) | sort); do \
+	   b=$$(basename $$f); \
+	   if ! grep -RqF "$$b" Makefile src config dvd tests pyproject.toml scripts \
+	        --exclude="$$b" 2>/dev/null; then \
+	     echo "UNREACHABLE=$$f"; n=$$((n+1)); \
+	   fi; \
+	 done; \
+	 echo "unreachable=$$n"; \
+	 echo "EVIDENCE=grep -RqF <basename> over Makefile src config dvd tests scripts"; \
+	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi

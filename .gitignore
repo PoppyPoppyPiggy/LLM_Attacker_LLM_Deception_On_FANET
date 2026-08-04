@@ -49,6 +49,9 @@ artifacts/defender/
 *.log
 .cmdenv-log
 
+# Suspicious-code scanner reports (regenerated every run; go to logs/ via OUT=)
+audit_suspicious*.txt
+
 # N1 OMNeT++ local run outputs (never commit)
 simulators/omnetpp/fanet/results/
 simulators/**/*.sca
