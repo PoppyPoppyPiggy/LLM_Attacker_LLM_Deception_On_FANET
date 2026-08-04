@@ -66,8 +66,10 @@ Legacy (unchanged): `make test compile ollama-check omnet-info dvd-info`.
 
 ## Status of non-lifecycle backends
 
-Implemented: env_verify.py, dvd_swarm_reset.sh (fixed). To be implemented in their STEP:
-mission_load.py, fly_pod.py, fly_all.py, guide_run.sh, mission_swap.py, land_pod.sh,
-diag_clock.py (STEP 1-1, next), diag_thrust.py, diag_scale.py, probe_endpoints.py,
-revert_state.py, gate_t1/2/3.py, build_audit.py. Until implemented, their target FAILs
-(script missing) rather than silently passing.
+Implemented: env_verify.py, dvd_swarm_reset.sh (fixed), diag_clock.py (STEP 1-1),
+diag_thrust.py (STEP 1-2), fly_pod.py (`make fly` — robust takeoff, verified reproducible).
+BLOCKED by SITL-lite horizontal-nav ceiling (see STEP1_RESULT.md), so deferred pending the
+command-layer redefinition decision: guide_run.sh, mission_swap.py, diag_scale.py (multi-pod
+scale is moot until the L3 substrate is fixed). Still to implement in their STEP: mission_load.py,
+fly_all.py, land_pod.sh, probe_endpoints.py, revert_state.py, gate_t1/2/3.py, build_audit.py.
+Until implemented, their target FAILs (script missing) rather than silently passing.
