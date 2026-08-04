@@ -18,7 +18,7 @@ V := $(PY) scripts/env_verify.py
 .PHONY: help test compile ollama-check omnet-info dvd-info \
         status up boot reset down hygiene \
         mission-load fly fly-all guide mission-swap land land-all \
-        diag-clock diag-thrust diag-scale probe-endpoints \
+        diag-clock diag-thrust diag-hnav diag-scale probe-endpoints \
         revert gate-t1 gate-t2 gate-t3 audit guard-pod _logdir _guard-danger
 
 help:
@@ -100,6 +100,8 @@ diag-clock: guard-pod | _logdir
 	@$(PY) scripts/diag_clock.py $(POD) $${DUR:-60} 2>&1 | tee $(LOGDIR)/diag-clock-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
 diag-thrust: guard-pod | _logdir
 	@$(PY) scripts/diag_thrust.py $(POD) 2>&1 | tee $(LOGDIR)/diag-thrust-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
+diag-hnav: guard-pod | _logdir
+	@$(PY) scripts/diag_hnav.py $(POD) 2>&1 | tee $(LOGDIR)/diag-hnav-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
 diag-scale: | _logdir
 	@$(PY) scripts/diag_scale.py 2>&1 | tee $(LOGDIR)/diag-scale-$(TS).log; exit $${PIPESTATUS[0]}
 probe-endpoints: | _logdir

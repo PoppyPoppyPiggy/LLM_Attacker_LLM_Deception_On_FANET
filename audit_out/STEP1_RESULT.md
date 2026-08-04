@@ -34,7 +34,14 @@ loop that **re-asserts GUIDED and re-arms if disarmed**, then confirms climb. Re
 
 **Takeoff / vertical control: FIXED and reproducible.**
 
-## STEP 1 GATE — horizontal movement: FAILED (specified cause = SITL-lite has no horizontal nav)
+## RETRACTED CONCLUSION (see GATE0_HORIZONTAL_NAV.md)
+
+The "SITL-lite has no horizontal nav (structural)" conclusion below is WRONG and retracted.
+GATE 0 showed horizontal nav IS achievable (real 37 m translation, pitch -30deg; GPS fix=6, `-f
+quad` full physics) but non-deterministic. The section below is kept for the record; read it with
+this retraction. Verdict is C (achievable, flaky), not B (impossible).
+
+## STEP 1 GATE — horizontal movement: FAILED (original cause claim RETRACTED — see above)
 
 Gate 1 requires "md1 이륙 후 수평 이동 3회 연속 재현". This FAILS. Root cause is an
 environment ceiling, established by three independent navigation primitives on an airborne,
