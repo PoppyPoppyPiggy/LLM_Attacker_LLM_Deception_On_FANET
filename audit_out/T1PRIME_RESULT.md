@@ -62,13 +62,45 @@ LESSONS (for handoff):
 - The reset script scripts/dvd_swarm_reset.sh FAILED in this session (could not read pod state);
   needs its own fix before use.
 
-## REMAINING_GAPS / next steps
+## UPDATE — single-pod test refutes the contention hypothesis
 
-1. RELIABLE FLIGHT is the blocker. Hypothesis: SITL-lite resource contention. Investigate:
-   (a) CPU headroom during 1-pod vs 5-pod flight; (b) SITL --speedup (currently 1); (c) climb-rate
-   root cause (why NAV_TAKEOFF climbs at ~0.05-0.5 m/s not 2.5). Consider flying FEWER pods
-   concurrently, or raising speedup, or a dedicated flight host.
-2. Only after reliable single-pod flight: T1'-3 (mission-change -> path-change) — THE decider for
-   L3/RQ4. Then T1'-4 (concurrency) and T1'-5 (2x).
-3. T2/T3 remain gated behind T1'.
-4. Fix scripts/dvd_swarm_reset.sh (currently FAILs).
+Ran md1 ALONE (others idle STANDBY) at a lowered 10m takeoff: NAV_TAKEOFF ack=0 but alt stayed
+0.0 for 25s (no climb). So CONCURRENCY IS NOT THE MAIN CAUSE — even one pod fails to climb
+reliably. The climb blocker is deeper than resource contention (candidates: EKF post-boot
+convergence timing gating the climb even though arm succeeded; SITL model thrust; DVD-lite
+takeoff behavior). Note: with a prearm EKF-ready wait an EARLIER attempt did reach 20m (slowly),
+so it is intermittent/timing-sensitive, not a hard block. Reboot to clean STANDDBY done.
+
+## REVISED PLAN (from guidance) — do in THIS order next session
+
+0. FIX scripts/dvd_swarm_reset.sh FIRST (it FAILed this session). Without a working reset, every
+   experiment risks the manual-recovery breakage seen here.
+1. ROOT-CAUSE the climb: single pod, wait explicitly for EKF/GPS ready (prearm_ready pattern in
+   runner/takeoff.py) BEFORE arm+takeoff; measure climb time to a LOW alt (10m). Determine if the
+   climb reliably engages once EKF is converged. (Single-pod already shown to remove contention as
+   a variable — the issue is timing/thrust, not CPU.)
+2. ONLY THEN, single-pod T1'-3: mission-change -> path-change (THE decider for L3 and RQ4). One
+   drone suffices — 5-pod concurrency is NOT required for L3 or S2 (extraction). If this fails,
+   scaling is pointless; if it passes, only the scale question remains.
+3. Scale measurement 1 -> 2 -> 3 -> 5: record climb rate + horizontal speed at each. If stable only
+   to N, re-scope topology to (N-1) mission + 1 honey. This is DESIGN RATIONALE for the paper's
+   node count ("stable to N concurrent SITL -> chose N-1:1"), not a limitation. 4:1 is not sacred;
+   3:1 preserves "a few honey among several mission".
+4. DO NOT use SITL --speedup in the main experiment (breaks realtime MAVLink timeouts, the 10-min
+   episode definition, and the MD-vs-HD latency-tell measurement). If climb time is costly, LOWER
+   takeoff altitude (20m -> 10m) instead — no side effects.
+5. Then T1'-4 style concurrency (bounded by step 3) and T1'-5 (2x). T2/T3 remain gated behind T1'.
+
+## Paper limitations / design-rationale (both belong in the write-up)
+
+- AUTO waypoint navigation does not function in this SITL-lite -> adopted companion-mediated
+  guidance (FC = low-level control, Companion = mission guidance).
+- Concurrent-SITL flight reliability degrades -> node count is sized from the measured stable-N
+  (step 3), stated as a design choice, not a defect.
+
+## Prohibited / to-fix (carry forward)
+
+- Never `docker restart`/recreate an FC container (kills SITL; init.sh only runs socat).
+  Use scripts/dvd_swarm_boot.sh <pod> (pkill arducopter first for a clean relaunch).
+- Never force-disarm (magic 21196); use mode LAND or a boot reset.
+- scripts/dvd_swarm_reset.sh FAILs -> fix first (step 0).
