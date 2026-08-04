@@ -64,9 +64,10 @@ simulators/omnetpp/fanet/generated/
 artifacts/lab/
 artifacts/live_observer/
 
-# S3 freeze: exclude investigation scratch that must not enter the baseline
-audit_out/dvd_wiki/
-audit_out/**/*.pcap
-audit_out/*.pcap
-audit_out/**/*.tar
+# DVD official wiki reference (vendored, has embedded .git) — preserved on disk, not tracked
+refs/dvd_wiki/
+# VALID pcap preserved on disk (also covered by *.pcap above)
+data/valid/pcap/
+# residual scratch guards
 audit_out/**/__pycache__/
+data/valid/**/__pycache__/
