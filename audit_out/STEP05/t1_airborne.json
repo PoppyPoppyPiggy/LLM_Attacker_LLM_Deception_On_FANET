@@ -1,0 +1,57 @@
+{
+  "md1": {
+    "ok": true,
+    "target_system": 1,
+    "mode": "AUTO",
+    "armed": true,
+    "rel_alt": 15.0,
+    "mission_items": 4,
+    "mission_uploaded": 4,
+    "mission_ack": 0,
+    "moving": false
+  },
+  "md2": {
+    "ok": true,
+    "target_system": 2,
+    "mode": "AUTO",
+    "armed": true,
+    "rel_alt": 8.2,
+    "mission_items": 6,
+    "mission_uploaded": 6,
+    "mission_ack": 0,
+    "moving": false
+  },
+  "md3": {
+    "ok": true,
+    "target_system": 3,
+    "mode": "AUTO",
+    "armed": true,
+    "rel_alt": 8.9,
+    "mission_items": 5,
+    "mission_uploaded": 5,
+    "mission_ack": 0,
+    "moving": false
+  },
+  "md4": {
+    "ok": true,
+    "target_system": 4,
+    "mode": "AUTO",
+    "armed": true,
+    "rel_alt": 10.0,
+    "mission_items": 7,
+    "mission_uploaded": 7,
+    "mission_ack": 0,
+    "moving": false
+  },
+  "hd1": {
+    "ok": true,
+    "target_system": 5,
+    "mode": "AUTO",
+    "armed": true,
+    "rel_alt": 8.2,
+    "mission_items": 8,
+    "mission_uploaded": 8,
+    "mission_ack": 0,
+    "moving": false
+  }
+}
