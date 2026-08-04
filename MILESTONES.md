@@ -12,13 +12,16 @@
 
 | 게이트 | 조건 |
 |---|---|
-| G0-1 | `INVENTORY.md` 작성 완료 (양식 준수, 근거 포함) |
-| G0-2 | DROP/ORPHAN 승인분 `archive/<날짜>/code/` 격리, 참조 잔존 0건 |
-| G0-3 | 루트 md 6개 (`DESIGN` `CODE_RULES` `ACTION_SPACE` `STATUS` `MILESTONES` `INVENTORY`) |
-| G0-4 | Makefile 도달 불가 스크립트 0건 |
-| G0-5 | `config/attacker_actions.yaml` `config/defender_policy.yaml` 존재, 스키마 유효 |
-| G0-6 | `make status` `make hygiene` `make reset`(2회) PASS |
-| G0-7 | MOCK 판정 코드 목록이 `INVENTORY.md` §4에 전부 기록됨 |
+| G0-1 | `INVENTORY.md` 양식 준수 + 근거 포함 |
+| G0-2 | 격리 완료, 참조 잔존 0건 (grep 증거) |
+| G0-3 | 루트 md 정확히 10개 + `README.md` (CLAUDE DESIGN CODE_RULES REFERENCES ALGORITHMS CAPABILITY MILESTONES INVENTORY INVENTORY_TEMPLATE STATUS) |
+| G0-4 | `make _selfcheck` 도달 불가 스크립트 0건 |
+| G0-5 | `src/` 패키지 1벌, `config` 1벌 |
+| G0-6 | `audit_out/` 비워짐 · 로그 `logs/` · pcap `data/valid/pcap/` |
+| G0-7 | 회귀 검증 전부 PASS (`make status` `hygiene` `reset`×2 `_selfcheck` `audit-suspicious`) |
+| G0-8 | MOCK 판정 코드가 `INVENTORY.md` §4에 전부 기록 |
+| G0-9 | `config/attacker_actions.yaml` `implemented` 플래그 실측 반영 |
+| G0-10 | Zone.Identifier 0건, `.gitignore` 에 패턴 등록 |
 
 ## M1 — 네트워크
 
