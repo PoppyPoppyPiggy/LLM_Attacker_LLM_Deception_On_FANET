@@ -37,9 +37,9 @@ import urllib.request as _urlreq
 sys.path.insert(0, "/home/user/honeydrone/src")
 from types import SimpleNamespace
 
-_os.makedirs("/home/user/honeydrone/audit_out/S13", exist_ok=True)
-_IO_PATH = "/home/user/honeydrone/audit_out/S13/ladder_llm_io.jsonl"
-open(_IO_PATH, "w").close()
+# M0 Stage 2: the output dir/file are created in main() (NOT at import), so importing this
+# module no longer creates any directory. Outputs go to logs/ (audit_out/ is emptied in M0).
+_IO_PATH = "/home/user/honeydrone/logs/S13/ladder_llm_io.jsonl"   # HARDCODED: absolute output path (R4-3)
 _real_urlopen = _urlreq.urlopen
 
 
@@ -226,6 +226,8 @@ def defender_react(rag, policy, shadow, hd_pod, interaction_words, disclosed):
 
 
 def main():
+    _os.makedirs(_os.path.dirname(_IO_PATH), exist_ok=True)   # create logs/S13 at run time, NOT on import
+    open(_IO_PATH, "w").close()                               # truncate the LLM I/O log for this run
     gt = groundtruth.build()
     md_ip, md = next((ip, m) for ip, m in gt.items() if m["role"] == "mission_drone" and m.get("fc_ip"))
     hd_ip, hd = next((ip, m) for ip, m in gt.items() if m["role"] == "honeydrone" and m.get("fc_ip"))
@@ -324,12 +326,12 @@ def main():
     log(f"  RAG defender reactions (Part B): {len(REC['part_b'])}  "
         f"stages={[t['stage_from_retrieval'] for t in REC['part_b']]}")
     log(f"\n  raw LLM I/O (verbatim, both sides): {_IO_PATH}")
-    log(f"  machine record: audit_out/S13/ladder_experiment.json")
-    log(f"  human trace:    audit_out/S13/credential_ladder_trace.md")
+    log(f"  machine record: logs/S13/ladder_experiment.json")
+    log(f"  human trace:    logs/S13/credential_ladder_trace.md")
 
-    json.dump(REC, open("/home/user/honeydrone/audit_out/S13/ladder_experiment.json", "w"),
+    json.dump(REC, open("/home/user/honeydrone/logs/S13/ladder_experiment.json", "w"),
               indent=2, ensure_ascii=False)
-    open("/home/user/honeydrone/audit_out/S13/credential_ladder_trace.md", "w").write("\n".join(TRACE))
+    open("/home/user/honeydrone/logs/S13/credential_ladder_trace.md", "w").write("\n".join(TRACE))
 
 
 if __name__ == "__main__":
