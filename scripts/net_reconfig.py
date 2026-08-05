@@ -29,16 +29,19 @@ deconfig : reverse (remove sidecar, routes, ip_forward, disconnect, remove segs)
 Every mutating command is returncode-checked; any failure -> FAILED: <cmd> <stderr> + non-zero
 exit (R4-2). HARDCODED constants below are the approved topology (R4-3).
 """
-import sys, subprocess, datetime
+import sys, subprocess, datetime, yaml
 
-SEG_A, SUB_A = "seg_attacker", "10.31.240.0/24"     # HARDCODED: approved topology
-SEG_I, SUB_I = "seg_internal", "10.31.241.0/24"
-MGMT = "honeydrone-swarm_bootstrap-mgmt"            # attacker must NEVER be on this (D-C)
-EDGE = ["md1-companion", "hd1-companion"]           # edge = md1 + hd1 (tell prevention)
-ROUTER = "md1-companion"                            # active 2-hop router
-INTERNAL = ["md2-companion", "md3-companion", "md4-companion"]
-ATTACKER = "build2-attacker"                        # HARDCODED: sidecar name (matches executor)
-ATTACKER_IMAGE = "n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest"
+TOPO_PATH = "/home/user/honeydrone/config/topology.yaml"   # single source of topology values
+_T = yaml.safe_load(open(TOPO_PATH))
+_SEG = _T["segments"]
+SEG_A, SUB_A, INT_A = "seg_attacker", _SEG["seg_attacker"]["subnet"], _SEG["seg_attacker"]["internal"]
+SEG_I, SUB_I, INT_I = "seg_internal", _SEG["seg_internal"]["subnet"], _SEG["seg_internal"]["internal"]
+MGMT = _T["mgmt"]["name"]                            # attacker must NEVER be on this (D-C)
+EDGE = _T["edge"]                                    # edge = md1 + hd1 (tell prevention)
+ROUTER = _T["router"]                                # active 2-hop router
+INTERNAL = _T["internal"]
+ATTACKER = _T["attacker"]["name"]
+ATTACKER_IMAGE = _T["attacker"]["image"]
 
 
 def _sh(a):
@@ -74,10 +77,12 @@ def do_apply():
     #    factorial: internal=no FAIL, internal:true PASS). internal nets have no external egress
     #    -> fine here (attacker only probes MAVLink); a future attacker LLM call to host Ollama
     #    will need extra_hosts host.docker.internal:host-gateway (M3 concern, not M1).
-    for net, sub in ((SEG_A, SUB_A), (SEG_I, SUB_I)):
+    for net, sub, internal in ((SEG_A, SUB_A, INT_A), (SEG_I, SUB_I, INT_I)):
         if _sh(["docker", "network", "inspect", net]).returncode != 0:
-            run(["docker", "network", "create", "--internal", "--subnet", sub, net],
-                f"create {net} {sub} (internal)")
+            args = ["docker", "network", "create", "--subnet", sub, net]
+            if internal:
+                args.insert(3, "--internal")
+            run(args, f"create {net} {sub} (internal={internal})")
     # 2) connect edges to BOTH segs, internals to seg_internal only (idempotent)
     for c in EDGE:
         for net in (SEG_A, SEG_I):

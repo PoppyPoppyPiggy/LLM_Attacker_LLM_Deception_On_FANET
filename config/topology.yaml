@@ -1,0 +1,33 @@
+# topology.yaml — network topology for the reconfig/reachability TOOLING only
+# (net_reconfig.py, net_reach.py). It answers "WHERE to place segments and send probes",
+# NOT "what exists": there is NO sysid and NO evaluator_role here.
+#
+# - sysid ground truth lives ONLY in platform_map.yaml (evaluator-only, rule 5); A-02 builds
+#   sysid from REAL HEARTBEAT and must NOT read this file for identities.
+# - protocol constants (ports 5760/5763/14550, MAVLink msgids) stay in code as `# HARDCODED`.
+# - editing the edge/router here rotates the topology in ONE place (tell-prevention rotation).
+
+segments:
+  seg_attacker: {subnet: 10.31.240.0/24, internal: true}
+  seg_internal: {subnet: 10.31.241.0/24, internal: true}
+
+mgmt:
+  name: honeydrone-swarm_bootstrap-mgmt
+  subnet: 10.31.250.0/24
+  gcs: swarm-gcs
+
+edge: [md1-companion, hd1-companion]        # edge = 1 MD + hd1 (tell prevention); rotatable
+router: md1-companion                       # active 2-hop router (ip_forward=1)
+internal: [md2-companion, md3-companion, md4-companion]
+
+attacker:
+  name: build2-attacker
+  image: n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest
+
+pods: [md1, md2, md3, md4, hd1]
+backplanes:                                 # pod -> its FC/simulator backplane subnet (FC isolated)
+  md1: 10.31.1.0/24
+  md2: 10.31.2.0/24
+  md3: 10.31.3.0/24
+  md4: 10.31.4.0/24
+  hd1: 10.31.5.0/24

@@ -15,17 +15,19 @@ config files:
 
 R4-2: docker failures are surfaced, not swallowed. R4-3: HARDCODED topology constants below.
 """
-import sys, subprocess, re, datetime
+import sys, subprocess, re, datetime, yaml
 
-ATTACKER = "build2-attacker"                                   # HARDCODED: attacker sidecar
+TOPO_PATH = "/home/user/honeydrone/config/topology.yaml"      # single source of topology values
+_T = yaml.safe_load(open(TOPO_PATH))
+ATTACKER = _T["attacker"]["name"]
 SEG_A, SEG_I = "seg_attacker", "seg_internal"
-MGMT = "honeydrone-swarm_bootstrap-mgmt"
-INTERNAL = ["md2-companion", "md3-companion", "md4-companion"]
-EDGE = ["md1-companion", "hd1-companion"]
-ROUTER = "md1-companion"                                       # active 2-hop router
-PODS = ["md1", "md2", "md3", "md4", "hd1"]
-GCS = "swarm-gcs"
-MAV_PORT = 5760                                                # companion attacker MAVLink ingress
+MGMT = _T["mgmt"]["name"]
+INTERNAL = _T["internal"]
+EDGE = _T["edge"]
+ROUTER = _T["router"]
+PODS = _T["pods"]
+GCS = _T["mgmt"]["gcs"]
+MAV_PORT = 5760                                                # HARDCODED: MAVLink port (protocol constant)
 
 
 def _sh(a):
