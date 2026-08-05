@@ -132,6 +132,31 @@ config/attacker_actions.yaml에서 gcs_discovery 제거.
 구조적 시그니처가 된다. 유인은 위치가 아니라 추출값 차등(§6 내용 축)으로 건다. 이 구성은
 CAPABILITY.md에 기록해 이후 tell 검사의 근거로 삼는다.
 
+### 세그먼트 배치 (확정)
+
+| 네트워크 | 서브넷 | 소속 | 용도 |
+|---|---|---|---|
+| seg_attacker | 10.31.240.0/24 | 공격자 사이드카 + 엣지(md1, hd1) | 공격자 진입 |
+| seg_internal | 10.31.241.0/24 | 엣지(md1, hd1) + 내부(md2, md3, md4) | 릴레이 대상 |
+| bootstrap-mgmt | 10.31.250.0/24 | GCS + 전 companion (현행 유지) | setup·검증 전용, 공격자 절대 미부착 |
+| mdN-backplane | 10.31.N.0/24 | FC + sim + 해당 companion (불변) | FC 격리 |
+
+2홉 경로: 공격자(seg_attacker) → 엣지 companion(md1/hd1, 두 세그 모두 소속) → 내부
+(seg_internal). 엣지가 seg_attacker↔seg_internal 사이를 라우팅한다.
+
+**격리 방식 (중요)**: 내부 companion을 bootstrap-mgmt에서 disconnect하지 않는다 —
+setup·검증 채널(mission-load / env_verify / 측정)이 끊긴다. 격리는 **공격자를 관리망에
+붙이지 않는 것**으로 만든다. G1-9에서 공격자 vantage → 10.31.250.0/24 도달 불가를 증명한다.
+
+엣지 MD = **md1** (임의 선정, 역할과 무관, 로테이션 가능). CAPABILITY.md에 기록.
+
+**재구성 구현 노트 (§3 필수 확인 — "2홉 만들었는데 안 통함" 방지)**:
+- 엣지 companion 내부 `net.ipv4.ip_forward=1`. 도커 컨테이너 기본값은 0이라 두 세그에
+  부착만 해서는 패킷을 넘기지 않는다.
+- 내부 companion에 seg_attacker 대역(10.31.240.0/24)으로 가는 **역방향 경로**.
+- 컨테이너 재시작 시 유지되는가 — 안 되면 부팅 경로(dvd_swarm_boot) 또는 롤백/재적용
+  절차에 포함. A-01이 2홉 도달을 **실측**으로 확인한다(주장 아님, 반례=엣지 정지 시 내부 불가).
+
 ## 7. 명시적 폐기 목록
 
 아래는 이 연구의 범위가 아니다. 관련 코드는 격리한다.
