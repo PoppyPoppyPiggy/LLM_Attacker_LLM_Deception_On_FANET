@@ -20,7 +20,7 @@ V := $(PY) scripts/env_verify.py
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
-        net-snapshot net-restore net-verify
+        net-snapshot net-restore net-verify net-reconfig net-deconfig
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -156,3 +156,9 @@ net-restore: | _logdir
 	@$(PY) scripts/net_snapshot.py restore 2>&1 | tee $(LOGDIR)/net-restore-$(TS).log; exit $${PIPESTATUS[0]}
 net-verify: | _logdir
 	@$(PY) scripts/net_snapshot.py verify 2>&1 | tee $(LOGDIR)/net-verify-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A2-lite 2-hop reconfig (DESIGN §6-2 D-A/D-C). net-restore is the membership safety-net.
+net-reconfig: | _logdir
+	@$(PY) scripts/net_reconfig.py apply 2>&1 | tee $(LOGDIR)/net-reconfig-$(TS).log; exit $${PIPESTATUS[0]}
+net-deconfig: | _logdir
+	@$(PY) scripts/net_reconfig.py deconfig 2>&1 | tee $(LOGDIR)/net-deconfig-$(TS).log; exit $${PIPESTATUS[0]}

@@ -87,6 +87,19 @@ M1 토폴로지 계획 (구축 전 — DESIGN §6-2 확정, 실측은 §3-3 재�
 - 롤백: `make net-snapshot`/`net-restore`/`net-verify` (config/net_baseline.json). G1-11 검증 완료
   (임시망 부착→net-restore→net-verify PASS, FC 무접촉, compose down 없음).
 
+A2-lite 시도 1차 결과 (2026-08-05, `make net-reconfig`): **불가 — 도커 브리지 격리 차단.**
+- 재현: net-reconfig apply(actions=16 PASS) 후 `docker exec build2-attacker ping <md2 seg_internal IP>`.
+- 관측: 각 1홉 링크는 성립(attacker↔md1 seg_attacker 0%loss, md1↔md2 seg_internal 0%loss),
+  md1 ip_forward=1, 라우트 양방향 존재(attacker→241.0/24 via 240.2, md2→240.0/24 via 241.2).
+  그러나 attacker→(md1)→md2 2홉은 100% loss, TTL=1 에도 ICMP time-exceeded 無 →
+  포워딩 패킷이 seg_attacker→seg_internal 브리지 경계를 넘지 못함.
+- 원인: (a) 호스트 docker iptables `DOCKER-ISOLATION-STAGE` 가 서로 다른 user-defined 브리지
+  간 트래픽을 DROP. 컨테이너 라우터 내부 포워딩은 되나 반대편 브리지로 못 나감(사용자 경고 #1과 일치).
+  (b) 역방향 경로 누락/권한 실패는 아님 — 양방향 라우트 실재, route add 성공.
+- 조치: 호스트 iptables 미접촉(범위 밖). `make net-deconfig`(actions=15 PASS)+`net-verify` PASS 로
+  baseline 복원. 대안 2안(A2-veth / A1 후퇴)은 대화로 제안만 — 미구현.
+- 결론: 도커 user-defined 브리지 + 컨테이너 라우터 방식의 실 IP 2홉 = **불가**(이 환경).
+
 ---
 
 ## 4. 서비스·컴패니언
