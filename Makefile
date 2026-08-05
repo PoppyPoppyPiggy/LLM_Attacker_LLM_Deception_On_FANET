@@ -19,7 +19,8 @@ V := $(PY) scripts/env_verify.py
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
-        clean-ads audit-suspicious _selfcheck
+        clean-ads audit-suspicious _selfcheck \
+        net-snapshot net-restore net-verify
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -145,3 +146,13 @@ _selfcheck:
 	 echo "EXEMPT=scripts/audit_probes/** fly_pod.py diag_thrust.py credential_ladder_experiment.py"; \
 	 echo "EVIDENCE=grep -RqF <basename> over Makefile src config dvd tests scripts"; \
 	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi
+
+# ---------------- network rollback (M1, G1-11) ----------------
+# Additive/reversible topology snapshot+restore (no compose down, no FC restart). See
+# scripts/net_snapshot.py. net-snapshot writes config/net_baseline.json (the rollback target).
+net-snapshot: | _logdir
+	@$(PY) scripts/net_snapshot.py snapshot 2>&1 | tee $(LOGDIR)/net-snapshot-$(TS).log; exit $${PIPESTATUS[0]}
+net-restore: | _logdir
+	@$(PY) scripts/net_snapshot.py restore 2>&1 | tee $(LOGDIR)/net-restore-$(TS).log; exit $${PIPESTATUS[0]}
+net-verify: | _logdir
+	@$(PY) scripts/net_snapshot.py verify 2>&1 | tee $(LOGDIR)/net-verify-$(TS).log; exit $${PIPESTATUS[0]}

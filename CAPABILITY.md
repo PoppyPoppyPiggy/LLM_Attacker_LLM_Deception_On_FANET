@@ -80,6 +80,13 @@
 | OMNeT++ 트레이스 주입 | NOT_MEASURED | | |
 | OMNeT++ 지표 산출 | NOT_MEASURED | | |
 
+M1 토폴로지 계획 (구축 전 — DESIGN §6-2 확정, 실측은 §3-3 재구성 후):
+- seg_attacker 10.31.240.0/24, seg_internal 10.31.241.0/24, bootstrap-mgmt 현행 유지(공격자 미부착).
+- **엣지 MD = md1** (임의 선정, 역할과 무관, **로테이션 가능**). 엣지 = md1 + hd1 (tell 방지 —
+  hd1만 엣지면 구조 시그니처). 유인은 위치 아닌 추출값 차등(DESIGN §6). 이 사실이 이후 tell 검사 근거.
+- 롤백: `make net-snapshot`/`net-restore`/`net-verify` (config/net_baseline.json). G1-11 검증 완료
+  (임시망 부착→net-restore→net-verify PASS, FC 무접촉, compose down 없음).
+
 ---
 
 ## 4. 서비스·컴패니언

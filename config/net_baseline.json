@@ -1,0 +1,66 @@
+{
+  "captured_ts": "2026-08-05T13:55:59",
+  "containers": {
+    "hd1-companion": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.4",
+      "honeydrone-swarm_hd1-backplane": "10.31.5.4"
+    },
+    "hd1-flight-controller": {
+      "honeydrone-swarm_hd1-backplane": "10.31.5.2"
+    },
+    "hd1-simulator": {
+      "honeydrone-swarm_hd1-backplane": "10.31.5.3"
+    },
+    "md1-companion": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.7",
+      "honeydrone-swarm_md1-backplane": "10.31.1.4"
+    },
+    "md1-flight-controller": {
+      "honeydrone-swarm_md1-backplane": "10.31.1.2"
+    },
+    "md1-simulator": {
+      "honeydrone-swarm_md1-backplane": "10.31.1.3"
+    },
+    "md2-companion": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.3",
+      "honeydrone-swarm_md2-backplane": "10.31.2.4"
+    },
+    "md2-flight-controller": {
+      "honeydrone-swarm_md2-backplane": "10.31.2.2"
+    },
+    "md2-simulator": {
+      "honeydrone-swarm_md2-backplane": "10.31.2.3"
+    },
+    "md3-companion": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.6",
+      "honeydrone-swarm_md3-backplane": "10.31.3.4"
+    },
+    "md3-flight-controller": {
+      "honeydrone-swarm_md3-backplane": "10.31.3.2"
+    },
+    "md3-simulator": {
+      "honeydrone-swarm_md3-backplane": "10.31.3.3"
+    },
+    "md4-companion": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.5",
+      "honeydrone-swarm_md4-backplane": "10.31.4.4"
+    },
+    "md4-flight-controller": {
+      "honeydrone-swarm_md4-backplane": "10.31.4.2"
+    },
+    "md4-simulator": {
+      "honeydrone-swarm_md4-backplane": "10.31.4.3"
+    },
+    "swarm-gcs": {
+      "honeydrone-swarm_bootstrap-mgmt": "10.31.250.2"
+    }
+  },
+  "subnets": {
+    "honeydrone-swarm_bootstrap-mgmt": "10.31.250.0/24",
+    "honeydrone-swarm_hd1-backplane": "10.31.5.0/24",
+    "honeydrone-swarm_md1-backplane": "10.31.1.0/24",
+    "honeydrone-swarm_md2-backplane": "10.31.2.0/24",
+    "honeydrone-swarm_md3-backplane": "10.31.3.0/24",
+    "honeydrone-swarm_md4-backplane": "10.31.4.0/24"
+  }
+}
