@@ -111,9 +111,12 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
   "Network is unreachable"(경로 자체 부재 = 강한 격리, timeout 아님). attacker route =
   10.31.240.0/24(연결) + 10.31.241.0/24 via 10.31.240.2 뿐, mgmt default gw 없음.
 - 정식 도달성 매트릭스 + 반례(엣지 ip_forward=0)는 A-01(`make net-reach`)로 자동화 완료(3회 PASS).
-- GCS 도달성: 현재 구성에서 공격자 vantage → GCS 미도달(NO_ROUTE). 단 이는 GCS가 bootstrap-mgmt
-  에만 있고 공격자가 그 망에 없기 때문이며, 설계의 직접 귀결이지 발견 가능성의 독립 측정이 아니다.
-  **D-B(G1 확정 / G2 유지) 확정 보류** — 동어반복 측정으로 자동 후퇴하지 않는다.
+- GCS D-B: **G2 확정 (2026-08-05 실측)**. GCS 를 seg_internal 에 추가부착(mgmt 유지) +
+  `gcs ip_forward=0`. 격리 유지: 공격자→GCS-mgmt(10.31.250.2)·FC 5개 NO_ROUTE 불변. 도달:
+  공격자→GCS-seg_internal 2홉(내부와 동일 홉수=tell 없음). 단서 실재: 공격자 vantage에서 GCS
+  heartbeat srcSystem=255 수신(빈 액션 아님). gcs_discovery=K1 recon-only(K4 target 금지, M3).
+  토글: topology.yaml `mgmt.gcs_recon_expose`. (초기 "미도달"은 동어반복 — GCS를 공격자 세그에
+  노출하니 도달/단서 모두 성립.)
 
 ---
 

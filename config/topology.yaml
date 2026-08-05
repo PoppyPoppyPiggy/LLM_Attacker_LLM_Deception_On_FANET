@@ -15,6 +15,9 @@ mgmt:
   name: honeydrone-swarm_bootstrap-mgmt
   subnet: 10.31.250.0/24
   gcs: swarm-gcs
+  gcs_recon_expose: true      # D-B G2: attach GCS to seg_internal as a RECON target (discoverable,
+                              # NOT compromise). GCS ip_forward forced 0 -> never bridges attacker
+                              # to mgmt; isolation (attacker->mgmt NO_ROUTE) must still hold (G1-9).
 
 edge: [md1-companion, hd1-companion]        # edge = 1 MD + hd1 (tell prevention); rotatable
 router: md1-companion                       # active 2-hop router (ip_forward=1)

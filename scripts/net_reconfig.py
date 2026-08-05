@@ -42,6 +42,8 @@ ROUTER = _T["router"]                                # active 2-hop router
 INTERNAL = _T["internal"]
 ATTACKER = _T["attacker"]["name"]
 ATTACKER_IMAGE = _T["attacker"]["image"]
+GCS = _T["mgmt"]["gcs"]
+GCS_EXPOSE = bool(_T["mgmt"].get("gcs_recon_expose"))       # D-B G2: GCS reachable as recon target
 
 
 def _sh(a):
@@ -120,6 +122,18 @@ def do_apply():
         run(["docker", "exec", ATTACKER, "ip", "route", "add", SUB_I, "via", r_a],
             f"route {ATTACKER}: {SUB_I} via {r_a}")
 
+        # 6) G2 (D-B): expose GCS on seg_internal as a RECON target — discoverable at 2 hops like an
+        #    internal node (no positional tell). GCS ip_forward=0 so it NEVER bridges attacker->mgmt;
+        #    isolation (attacker->mgmt NO_ROUTE) must still hold, verified by net-reach.
+        if GCS_EXPOSE:
+            if not _on_net(GCS, SEG_I):
+                run(["docker", "network", "connect", SEG_I, GCS], f"connect {GCS}->{SEG_I} (G2 recon)")
+            run(["docker", "exec", GCS, "sysctl", "-w", "net.ipv4.ip_forward=0"],
+                f"ip_forward=0 {GCS} (no bypass)")
+            _sh(["docker", "exec", GCS, "ip", "route", "del", SUB_A])   # idempotent pre-clean
+            run(["docker", "exec", GCS, "ip", "route", "add", SUB_A, "via", r_i],
+                f"route {GCS}: {SUB_A} via {r_i}")
+
     ok = not fails
     ts = datetime.datetime.now().isoformat(timespec="seconds")
     print(f"VERIFY target=net-reconfig-apply ts={ts}")
@@ -158,6 +172,11 @@ def deconfig():
     for c in INTERNAL:
         if _on_net(c, SEG_I):
             run(["docker", "network", "disconnect", SEG_I, c], f"disconnect {c}<-{SEG_I}")
+    # G2 GCS cleanup: drop its return route + detach from seg_internal (mgmt membership kept)
+    if GCS_EXPOSE:
+        run(["docker", "exec", GCS, "ip", "route", "del", SUB_A], f"route del {GCS} {SUB_A}", hard=False)
+        if _on_net(GCS, SEG_I):
+            run(["docker", "network", "disconnect", SEG_I, GCS], f"disconnect {GCS}<-{SEG_I}")
     for c in EDGE:
         for net in (SEG_A, SEG_I):
             if _on_net(c, net):

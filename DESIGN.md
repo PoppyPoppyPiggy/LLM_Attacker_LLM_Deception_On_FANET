@@ -113,13 +113,18 @@ seg_attacker(공격자) → 엣지 companion(진입) → 내부 companion(나머
 만드는 얇은 릴레이. **동적 링크 flap(netem-from-OMNeT)은 M1 범위 밖 = M8.** M1은 정적
 2홉까지. FC backplane 격리는 유지(G1-4 자동 충족).
 
-### D-B. GCS = G2 (정찰 대상, 침해 대상 아님) — 실측 선행
+### D-B. GCS = G2 (정찰 대상, 침해 대상 아님) — 확정 (2026-08-05 실측)
 
-GCS는 토폴로지에서 발견되되 침해 대상이 아니며 군집 구조 단서를 제공. defunct MAVProxy
-자식은 살리지 않는다(G2엔 "발견 가능한 MAVLink 엔드포인트 존재"만 필요). 선행 측정:
-공격자 vantage에서 GCS가 heartbeat/엔드포인트로 실제 보이는가(A-01에 포함). 안 보이면
-gcs_discovery가 빈 액션이 되므로 G2 확정 불가 → G1(하네스 전용)로 후퇴하고
-config/attacker_actions.yaml에서 gcs_discovery 제거.
+GCS는 토폴로지에서 발견되되 침해 대상이 아니며 군집 구조 단서를 제공. **실측으로 G2 확정**:
+- GCS 를 seg_internal 에 추가 부착(mgmt 유지), `gcs ip_forward=0` 강제 → 우회 불가.
+- 격리 유지: 공격자→GCS-mgmt(10.31.250.2)·FC backplane 5개 전부 NO_ROUTE (D-C 불변).
+- 도달: 공격자→GCS-seg_internal 2홉(내부 노드와 동일 홉수=위치 tell 없음).
+- 실질 단서: 공격자 vantage에서 GCS MAVLink heartbeat srcSystem=255 수신(빈 액션 아님).
+
+제약(침해 대상 아님): `gcs_discovery` 는 K1(정찰) 전용이며 K4 조작의 target 이 될 수 없다 —
+액션 레지스트리 수준에서 강제(M3 구현). GCS 에 MAVLink 제어 엔드포인트를 노출하지 않는다.
+`config/attacker_actions.yaml` 에 `gcs_discovery`(K1, recon-only) 를 추가한다(현재 미정의;
+스펙 추가는 M3 킬체인 구현 때). 토폴로지 토글: `config/topology.yaml` `mgmt.gcs_recon_expose`.
 
 ### D-C. 공격자 진입점 = 전용 세그 + 엣지 진입
 

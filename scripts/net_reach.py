@@ -27,6 +27,7 @@ EDGE = _T["edge"]
 ROUTER = _T["router"]
 PODS = _T["pods"]
 GCS = _T["mgmt"]["gcs"]
+GCS_EXPOSE = bool(_T["mgmt"].get("gcs_recon_expose"))         # D-B G2: GCS reachable at 2 hops
 MAV_PORT = 5760                                                # HARDCODED: MAVLink port (protocol constant)
 
 
@@ -80,17 +81,22 @@ def main():
         result, hops = record(c, _ip(c, SEG_A), "1hop-reachable", probe(_ip(c, SEG_A)))
         if result != "REACHABLE" or hops != 1:
             onehop_ok = False
-    # mgmt/GCS (expect NOT reachable -> isolation)
+    # GCS on mgmt (expect NOT reachable -> isolation / no-bypass; MUST hold even under G2)
     gcs_ip = _ip(GCS, MGMT)
     gcs_res, _ = record(f"{GCS}(mgmt)", gcs_ip, "isolated", probe(gcs_ip))
+    # G2 (D-B): GCS on seg_internal -> expect 2-hop REACHABLE (recon target, no positional tell).
+    gcs_recon_ok = None
+    if GCS_EXPOSE:
+        gseg = _ip(GCS, SEG_I)
+        gr_res, gr_hops = record(f"{GCS}(seg_internal)", gseg, "2hop-reachable", probe(gseg))
+        gcs_recon_ok = (gr_res == "REACHABLE" and gr_hops == 2)
     # FC backplanes (expect NOT reachable -> FC isolation, G1-4)
     fc_iso_ok = True
     for pod in PODS:
         result, _ = record(f"{pod}-FC", _fc_ip(pod), "isolated", probe(_fc_ip(pod)))
         if result == "REACHABLE":
             fc_iso_ok = False
-    mgmt_iso_ok = gcs_res != "REACHABLE"
-    gcs_reachable = gcs_res == "REACHABLE"
+    mgmt_iso_ok = gcs_res != "REACHABLE"   # attacker->GCS-mgmt must NOT be reachable (no bypass)
 
     # counterexample: md1 ip_forward=0 -> internal must become unreachable -> restore in finally
     ce_target = _ip(INTERNAL[0], SEG_I)
@@ -109,16 +115,18 @@ def main():
             fails.append(f"FAILED: ip_forward restore on {ROUTER} rc={on.returncode} now={restored}")
     ce_ok = ce_result in ("TIMEOUT", "NO_ROUTE")   # edge off => internal NOT reachable
 
-    ok = twohop_ok and onehop_ok and mgmt_iso_ok and fc_iso_ok and ce_ok and not fails
+    gcs_recon_pass = (gcs_recon_ok is True) if GCS_EXPOSE else True
+    ok = (twohop_ok and onehop_ok and mgmt_iso_ok and fc_iso_ok and ce_ok
+          and gcs_recon_pass and not fails)
     ts = datetime.datetime.now().isoformat(timespec="seconds")
     print(f"VERIFY target=net-reach ts={ts}")
     for name, ip, expect, result, hops, ev in rows:
         print(f"REACH to={name} ip={ip} port={MAV_PORT} result={result} hops={hops} expect={expect} [{ev}]")
     for f in fails:
         print(f)
-    print(f"gcs_reachable_from_attacker={str(gcs_reachable).lower()} "
-          f"note=current-config GCS is mgmt-only + attacker off mgmt => NO_ROUTE is a DESIGN "
-          f"CONSEQUENCE, not a discoverability test; D-B (G1 vs G2) is HELD, not auto-decided")
+    print(f"gcs_mgmt_isolated={mgmt_iso_ok} (attacker->GCS-mgmt={gcs_res}; MUST be non-REACHABLE=no bypass)")
+    print(f"gcs_recon_G2={'exposed' if GCS_EXPOSE else 'off'} 2hop_reachable={gcs_recon_ok} "
+          f"(GCS discoverable at seg_internal like an internal node; mgmt side stays isolated)")
     print(f"counterexample=md1_ip_forward=0 -> {INTERNAL[0]} result={ce_result} "
           f"ok={ce_ok} ip_forward_restored={restored}")
     print(f"twohop_ok={twohop_ok} onehop_ok={onehop_ok} mgmt_isolated={mgmt_iso_ok} "
