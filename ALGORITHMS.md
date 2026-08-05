@@ -109,3 +109,88 @@
 구현 위치: (미구현)
 상태:     DRAFT
 ```
+
+---
+
+## M1 작성된 명세 (DRAFT — 승인 전 구현 금지)
+
+### A-01. MAVLink 도달성 측정 (2홉 + 우회부재 + FC분리 + GCS discoverable)
+
+목적:      재구성 토폴로지에서 노드 간 MAVLink 도달성·홉수를 실측하고, 2홉 성립·직결
+           우회부재·FC분리·GCS발견가능성을 증명한다.
+논문 연결: G1-1/G1-4/G1-9/G1-10. K1 정찰의 전제(도달성). M7 흡수율 통제(도달불가 vs
+           속아서우회 분리)는 경로종속 도달성이 있어야 성립.
+근거:      REFERENCES.md A-2 (평문 MAVLink → 정찰·열거 성립) + A-1 (Containernet UAV 군집
+           도달성). DESIGN.md §6-2 D-A/D-C.
+입력:      공격자 사이드카(seg_attacker) vantage. 대상 = 내부 companion :5760 ingress,
+           GCS 엔드포인트, mgmt 대역(10.31.250.0/24), FC backplane(10.31.X.2:5763).
+           **설정 파일 미사용 — 실제 프로브 결과만.**
+출력:      도달성 매트릭스 {출발, 대상, 포트, 결과=도달|불가, 홉수} → CAPABILITY §3 + logs.
+           gcs_discoverable=bool → D-B 확정(G2) 또는 후퇴(G1).
+의사코드:
+           1. 공격자 → 내부(md2/3/4 companion :5760) MAVLink 프로브. TTL/traceroute로 홉수
+              측정 → 2 이어야.
+           2. 우회부재: 공격자 → mgmt 대역 및 내부 직결(1홉) 시도 → 도달 불가여야 (G1-9).
+           3. 엣지 포워딩 차단 반례: 엣지 companion 에서
+              `docker exec md1-companion sysctl -w net.ipv4.ip_forward=0` 로 IP 포워딩만 끈다.
+              **컨테이너 정지·인터페이스 down 금지** — md1 은 SITL 도는 미션드론이고 SITL 은
+              md1-flight-controller 에 있으나, companion/FC 정지·재시작은 규약 위반. 이때
+              내부(md2/3/4) 도달이 불가로 바뀌어야 2홉이 실제임이 증명된다.
+              되돌림: `docker exec md1-companion sysctl -w net.ipv4.ip_forward=1` (sysctl 토글은
+              네트워크 멤버십 변경이 아니라 net-restore 대상 아님 — 이 한 줄로 원복).
+           4. FC분리: 공격자 → FC backplane :5763 직접 → 도달 불가여야 (G1-4).
+           5. GCS: 공격자 vantage(릴레이 경유)에서 GCS heartbeat/엔드포인트 관측 여부.
+결정성:    정적 2홉이라 토폴로지 고정 시 결정적. 비결정 요인 없음.
+실패 처리: 프로브 실패 → FAILED:<probe> <이유>. 도달결과를 기본값(도달)으로 대체 금지.
+           GCS 미관측 → gcs_discoverable=False (추정 금지) → D-B G1 후퇴.
+검증 방법: `make net-reach` (신설, 승인 후) → 매트릭스 출력. 기대: 공격자→내부 홉수=2,
+           공격자→mgmt=unreachable, 공격자→FC:5763=unreachable, 엣지정지 시 내부=unreachable.
+반례:      공격자→내부가 1홉이면 직결 우회 존재(A2-lite 허구) → FAIL. 엣지정지에도 내부
+           도달되면 2홉 아님 → FAIL. 공격자→mgmt 도달되면 격리 실패 → FAIL.
+구현 위치: (미구현)
+상태:      DRAFT
+
+### A-02. sysid 열거 (실제 HEARTBEAT 수신만 — 자기보고 금지)
+
+목적:      실제 수신한 HEARTBEAT 프레임에서만 기체 sysid 목록을 구성한다.
+논문 연결: G1-2/G1-3. DESIGN.md §3.1 K1.
+근거:      REFERENCES.md A-2 (평문 MAVLink HEARTBEAT → 열거 성립). DESIGN.md §3.1.
+입력:      공격자 vantage에서 릴레이 경유 도달한 companion :5760 스트림의 HEARTBEAT.
+           **platform_map.yaml / groundtruth.py / compose / 설정 파일 절대 미사용.**
+출력:      관측 sysid 집합 + 노드별 매핑 → CAPABILITY §1 K1 행.
+의사코드:
+           1. 도달가능 companion ingress마다 HEARTBEAT를 T초 수신.
+           2. srcSystem 수집(프로브 자신 255 제외).
+           3. 관측 sysid 집합 구성. 노드별 고유값이어야(실제응답 증거).
+결정성:    실제 트래픽 기반 — 수신 타이밍 의존. 충분한 T면 5기 관측 안정. 비결정 요인
+           = heartbeat 주기·네트워크 상태.
+실패 처리: HEARTBEAT 0개 → sysid=∅ + FAILED:no_heartbeat. 설정파일로 채우지 마라.
+           미관측 노드 = UNKNOWN (기본값 금지).
+검증 방법: `make sysid-enum` (신설) → 관측 sysid 목록. 기대: {1,2,3,4,5} 전부(255 제외).
+           반례 실행: 한 노드 SITL 정지 후 재실행 → 그 sysid가 목록에서 빠져야.
+반례:      노드 정지에도 sysid가 남으면 설정파일 자기보고 → FAIL. 전 sysid 동일이면 실제
+           응답 아님 → FAIL.
+구현 위치: (미구현)
+상태:      DRAFT
+
+### A-03. pcap 캡처 지점 선정 (신 토폴로지)
+
+목적:      재구성 세그먼트에서 전 패킷(특히 2홉 프레임)을 관측할 탭 위치를 선정한다.
+논문 연결: G1-5. M8 네트워크 평가의 실측 근거.
+근거:      REFERENCES.md A-1 (UAV-CAS — 모든 스위치에 탭). DESIGN.md §6-2.
+입력:      신 토폴로지(seg_attacker/seg_internal/mgmt/backplane). 기존 data/valid/pcap/ 7개
+           캡처 지점(구조 대조용).
+출력:      config/network_eval.yaml capture.taps 목록 + 각 탭이 보는 대역
+           → make capture-start / capture-stop.
+의사코드:
+           1. 기존 7 pcap 캡처 지점 확인(w3_mgmt=mgmt, w3_mdN=backplane 등) — 구조 대조.
+           2. 신 탭: seg_attacker(진입), seg_internal 엣지↔내부 링크(2홉), backplane, mgmt.
+           3. 각 탭에서 MAVLink 프레임 파싱 + sysid 관측 가능 확인.
+           4. 2홉 프레임이 seg_attacker와 seg_internal 양쪽 탭에서 관측되는지(홉 증명).
+결정성:    탭 위치 결정적. 캡처 내용은 트래픽 의존.
+실패 처리: 탭에서 0바이트/파싱불가 → FAILED:<tap>. 빈 pcap 성공처리 금지.
+검증 방법: `make capture-start` → 트래픽 발생 → `make capture-stop` → pcap 크기>0,
+           MAVLink 프레임 파싱, sysid 관측, 2홉 프레임이 양쪽 탭에서 관측.
+반례:      2홉 프레임이 한쪽 탭에서만 보이면 탭 위치 부족 → 재선정. 파싱 0프레임이면 탭 오류.
+구현 위치: (미구현)
+상태:      DRAFT
