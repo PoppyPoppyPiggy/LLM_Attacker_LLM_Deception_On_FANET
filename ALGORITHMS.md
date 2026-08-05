@@ -147,8 +147,8 @@
            공격자→mgmt=unreachable, 공격자→FC:5763=unreachable, 엣지정지 시 내부=unreachable.
 반례:      공격자→내부가 1홉이면 직결 우회 존재(A2-lite 허구) → FAIL. 엣지정지에도 내부
            도달되면 2홉 아님 → FAIL. 공격자→mgmt 도달되면 격리 실패 → FAIL.
-구현 위치: (미구현)
-상태:      APPROVED
+구현 위치: scripts/net_reach.py:main (make net-reach)
+상태:      IMPLEMENTED (make net-reach 3회 PASS 2026-08-05; verifier 에이전트 검증 대기)
 
 ### A-02. sysid 열거 (실제 HEARTBEAT 수신만 — 자기보고 금지)
 

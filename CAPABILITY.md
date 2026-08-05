@@ -72,8 +72,8 @@
 
 | 항목 | 상태 | 재현 명령 | 증거 |
 |---|---|---|---|
-| 노드 간 MAVLink 도달 | 불가(미구현) | docker network inspect honeydrone-swarm_*-backplane; docker exec md1-companion cat /tmp/swarm-mavlink-router.conf | star는 존재: 각 companion→swarm-gcs(10.31.250.2:14550) forward. 그러나 companion↔companion peer 도달 없음. FC는 자기 pod backplane 전용(md1-FC 10.31.1.2 / hd1-FC 10.31.5.2). 공유 L2=bootstrap-mgmt(10.31.250.0/24) 1홉 스타뿐. upstream 대조: upstream/docker-compose.yaml=단일 드론(FC/companion/GCS/sim 각1)→노드 간 forwarding 개념 자체 부재 ⇒ 우리 수정본 결함 아님 = 미구현(never built), M1 신규 설계 대상 |
-| 다중 홉 전달 | 불가(미구현) | docker exec md1-companion cat /tmp/swarm-mavlink-router.conf | md1 엔드포인트 = fromfc(:14550) / attacker(:5760, 0.0.0.0) / companion_local(127.0.0.1:14540 루프백) / gcs(10.31.250.2:14550). peer-forward 엔드포인트 없음 → 단일 홉 companion→GCS만, A→B→C 릴레이 없음. upstream=단일 드론이라 multi-hop 개념 자체 부재 ⇒ 미구현(never built), 복구 아님 |
+| 노드 간 MAVLink 도달 | 가능 | make net-reconfig(--internal) + net-reach (3회 PASS 2026-08-05) | 공격자(seg_attacker)→내부 md2/3/4 companion 2홉 도달(ttl=63), 엣지 md1/hd1 1홉(ttl=64). 격리: →mgmt/GCS·FC backplane 5개 전부 NO_ROUTE. M0=미구현→M1 A-01(net_reach.py) 신규 구축. §5 철회 참조 |
+| 다중 홉 전달 | 가능 | make net-reach (A-01) | A2-lite-internal 2홉(md1-companion 라우터, ip_forward=1). 반례로 md1 경유 증명: md1 ip_forward=0→내부 TIMEOUT(도달 불가), finally 로 ip_forward=1 복구. 우회 부재(직결 경로 없음)= NO_ROUTE 격리로 증명 |
 | pcap 캡처 (인터페이스별) | NOT_MEASURED | | |
 | 캡처된 MAVLink 파싱 | NOT_MEASURED | | |
 | 토폴로지 변화 관측 | NOT_MEASURED | | |

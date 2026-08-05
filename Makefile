@@ -20,7 +20,7 @@ V := $(PY) scripts/env_verify.py
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
-        net-snapshot net-restore net-verify net-reconfig net-deconfig
+        net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -162,3 +162,7 @@ net-reconfig: | _logdir
 	@$(PY) scripts/net_reconfig.py apply 2>&1 | tee $(LOGDIR)/net-reconfig-$(TS).log; exit $${PIPESTATUS[0]}
 net-deconfig: | _logdir
 	@$(PY) scripts/net_reconfig.py deconfig 2>&1 | tee $(LOGDIR)/net-deconfig-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A-01 reachability measurement (matrix + hopcount + isolation + GCS + no-bypass counterexample).
+net-reach: | _logdir
+	@$(PY) scripts/net_reach.py 2>&1 | tee $(LOGDIR)/net-reach-$(TS).log; exit $${PIPESTATUS[0]}
