@@ -104,6 +104,14 @@ A2-lite 시도 1차 결과 (2026-08-05, `make net-reconfig`): **불가 — 도�
   eth1=1인데도 FAIL). ⇒ 도커망 + 컨테이너 라우터 실 IP 2홉은 **가능**(단 두 세그를 `--internal`
   로 생성). A2-veth 불필요. §5 판정 철회 참조.
 
+A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal): **가능(2홉 성립).**
+- 2홉: `docker exec build2-attacker ping <md2 seg_internal 10.31.241.4>` = 0% loss.
+  TTL 실측 = md1 직결 64 vs md2 63 (1 감소 = 라우터 md1 1홉 경유 = 2홉).
+- 격리(G1-9): attacker → 10.31.250.2(mgmt/GCS) / 10.31.1.2(md1-FC) / 10.31.2.2(md2-FC) 전부
+  "Network is unreachable"(경로 자체 부재 = 강한 격리, timeout 아님). attacker route =
+  10.31.240.0/24(연결) + 10.31.241.0/24 via 10.31.240.2 뿐, mgmt default gw 없음.
+- 정식 도달성 매트릭스 + 반례(엣지 ip_forward=0)는 A-01(`make net-reach`)로 자동화 예정.
+
 ---
 
 ## 4. 서비스·컴패니언

@@ -69,10 +69,15 @@ def do_apply():
             fails.append(f"FAILED: {' '.join(a)} :: {r.stderr.strip()}"); return False
         acted.append(label); return True
 
-    # 1) create segments (idempotent)
+    # 1) create segments (idempotent). --internal is REQUIRED: non-internal user bridges hit
+    #    docker's DOCKER-ISOLATION drop for inter-bridge forwarding (proven by the 2026-08-05
+    #    factorial: internal=no FAIL, internal:true PASS). internal nets have no external egress
+    #    -> fine here (attacker only probes MAVLink); a future attacker LLM call to host Ollama
+    #    will need extra_hosts host.docker.internal:host-gateway (M3 concern, not M1).
     for net, sub in ((SEG_A, SUB_A), (SEG_I, SUB_I)):
         if _sh(["docker", "network", "inspect", net]).returncode != 0:
-            run(["docker", "network", "create", "--subnet", sub, net], f"create {net} {sub}")
+            run(["docker", "network", "create", "--internal", "--subnet", sub, net],
+                f"create {net} {sub} (internal)")
     # 2) connect edges to BOTH segs, internals to seg_internal only (idempotent)
     for c in EDGE:
         for net in (SEG_A, SEG_I):
