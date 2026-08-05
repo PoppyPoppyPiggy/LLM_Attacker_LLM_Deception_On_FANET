@@ -98,7 +98,11 @@ A2-lite 시도 1차 결과 (2026-08-05, `make net-reconfig`): **불가 — 도�
   (b) 역방향 경로 누락/권한 실패는 아님 — 양방향 라우트 실재, route add 성공.
 - 조치: 호스트 iptables 미접촉(범위 밖). `make net-deconfig`(actions=15 PASS)+`net-verify` PASS 로
   baseline 복원. 대안 2안(A2-veth / A1 후퇴)은 대화로 제안만 — 미구현.
-- 결론: 도커 user-defined 브리지 + 컨테이너 라우터 방식의 실 IP 2홉 = **불가**(이 환경).
+- 정정 (2026-08-05 격자 실험, 버리는 컨테이너 4조합): 1차 "불가" 결론은 **오진**이었다.
+  결정 요인은 `internal:true` 플래그 하나 — internal 없음(combo1/2)=FAIL, internal:true
+  (combo3/4)=PASS. sysctl 시점(사후 vs --sysctl)은 무관(combo1 relay forwarding all=1 eth0=1
+  eth1=1인데도 FAIL). ⇒ 도커망 + 컨테이너 라우터 실 IP 2홉은 **가능**(단 두 세그를 `--internal`
+  로 생성). A2-veth 불필요. §5 판정 철회 참조.
 
 ---
 
@@ -121,7 +125,8 @@ A2-lite 시도 1차 결과 (2026-08-05, `make net-reconfig`): **불가 — 도�
 
 | 날짜 | 항목 | 이전 판정 | 실제 | 오진 원인 |
 |---|---|---|---|---|
-| | | | | |
+| 2026-08-04 | 노드 간 MAVLink / GCS | swarm-gcs idle·MAVProxy 없음·loopback만·노드 간 전달 0 (pod별 고립) | star forward(companion→GCS:14550) 존재; MAVProxy 실행중(자식 defunct); peer-forward만 부재 | md1 라우터 conf 일부 출력만 보고 성급히 결론(부분 관측) |
+| 2026-08-05 | A2-lite 실 IP 2홉 | 불가 — 플랫폼 제약(도커 브리지 격리) | internal:true 도커망이면 2홉 성립(버리는 컨테이너 격자 combo3/4 PASS, combo1/2 FAIL; sysctl 시점 무관) | 세그를 `--internal` 로 안 만든 것을 플랫폼 한계로 오판. 확인 없이 "불가"로 단정 |
 
 ---
 
