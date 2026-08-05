@@ -7,7 +7,9 @@ config files:
   - hopcount from reply TTL (Linux init TTL 64; hops = 65 - ttl -> 1-hop=64, 2-hop=63)
   - isolation classified as NO_ROUTE ("Network is unreachable", strong) vs TIMEOUT (route but no
     reply) vs REACHABLE
-  - GCS discoverability -> D-B (G2 confirm if reachable, else retreat to G1)
+  - GCS reachability from the attacker seg. In the CURRENT config GCS is mgmt-only and the
+    attacker is off mgmt, so NO_ROUTE is a DESIGN CONSEQUENCE, not a discoverability test.
+    This does NOT decide D-B (G1 vs G2) — that is a held design choice, reported as a fact only.
   - counterexample (no-bypass proof): md1-companion ip_forward=0 -> internal must become
     unreachable -> ip_forward restored to 1 in a finally (container/iface NEVER stopped).
 
@@ -86,7 +88,7 @@ def main():
         if result == "REACHABLE":
             fc_iso_ok = False
     mgmt_iso_ok = gcs_res != "REACHABLE"
-    gcs_discoverable = gcs_res == "REACHABLE"
+    gcs_reachable = gcs_res == "REACHABLE"
 
     # counterexample: md1 ip_forward=0 -> internal must become unreachable -> restore in finally
     ce_target = _ip(INTERNAL[0], SEG_I)
@@ -112,8 +114,9 @@ def main():
         print(f"REACH to={name} ip={ip} port={MAV_PORT} result={result} hops={hops} expect={expect} [{ev}]")
     for f in fails:
         print(f)
-    print(f"gcs_discoverable={str(gcs_discoverable).lower()} "
-          f"decision={'D-B:G2-confirm' if gcs_discoverable else 'D-B:retreat-to-G1 (drop gcs_discovery)'}")
+    print(f"gcs_reachable_from_attacker={str(gcs_reachable).lower()} "
+          f"note=current-config GCS is mgmt-only + attacker off mgmt => NO_ROUTE is a DESIGN "
+          f"CONSEQUENCE, not a discoverability test; D-B (G1 vs G2) is HELD, not auto-decided")
     print(f"counterexample=md1_ip_forward=0 -> {INTERNAL[0]} result={ce_result} "
           f"ok={ce_ok} ip_forward_restored={restored}")
     print(f"twohop_ok={twohop_ok} onehop_ok={onehop_ok} mgmt_isolated={mgmt_iso_ok} "

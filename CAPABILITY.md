@@ -110,7 +110,10 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
 - 격리(G1-9): attacker → 10.31.250.2(mgmt/GCS) / 10.31.1.2(md1-FC) / 10.31.2.2(md2-FC) 전부
   "Network is unreachable"(경로 자체 부재 = 강한 격리, timeout 아님). attacker route =
   10.31.240.0/24(연결) + 10.31.241.0/24 via 10.31.240.2 뿐, mgmt default gw 없음.
-- 정식 도달성 매트릭스 + 반례(엣지 ip_forward=0)는 A-01(`make net-reach`)로 자동화 예정.
+- 정식 도달성 매트릭스 + 반례(엣지 ip_forward=0)는 A-01(`make net-reach`)로 자동화 완료(3회 PASS).
+- GCS 도달성: 현재 구성에서 공격자 vantage → GCS 미도달(NO_ROUTE). 단 이는 GCS가 bootstrap-mgmt
+  에만 있고 공격자가 그 망에 없기 때문이며, 설계의 직접 귀결이지 발견 가능성의 독립 측정이 아니다.
+  **D-B(G1 확정 / G2 유지) 확정 보류** — 동어반복 측정으로 자동 후퇴하지 않는다.
 
 ---
 
