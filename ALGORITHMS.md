@@ -170,8 +170,9 @@
            반례 실행: 한 노드 SITL 정지 후 재실행 → 그 sysid가 목록에서 빠져야.
 반례:      노드 정지에도 sysid가 남으면 설정파일 자기보고 → FAIL. 전 sysid 동일이면 실제
            응답 아님 → FAIL.
-구현 위치: (미구현)
-상태:      APPROVED
+구현 위치: scripts/net_sysid.py:main (make sysid-enum)
+상태:      IMPLEMENTED (3회 PASS 2026-08-05: sysid{1..5} unique/node + GCS 255; 반례 md3 routerd
+           kill→sysid drop→restore routerd=2; verifier 검증 대기)
 
 ### A-03. pcap 캡처 지점 선정 (신 토폴로지)
 

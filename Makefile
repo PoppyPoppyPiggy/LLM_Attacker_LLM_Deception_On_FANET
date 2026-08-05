@@ -20,7 +20,7 @@ V := $(PY) scripts/env_verify.py
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
-        net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach
+        net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -166,3 +166,7 @@ net-deconfig: | _logdir
 # A-01 reachability measurement (matrix + hopcount + isolation + GCS + no-bypass counterexample).
 net-reach: | _logdir
 	@$(PY) scripts/net_reach.py 2>&1 | tee $(LOGDIR)/net-reach-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A-02 sysid enumeration (HEARTBEAT-only from attacker vantage; counterexample kills+restores routerd).
+sysid-enum: | _logdir
+	@$(PY) scripts/net_sysid.py 2>&1 | tee $(LOGDIR)/sysid-enum-$(TS).log; exit $${PIPESTATUS[0]}
