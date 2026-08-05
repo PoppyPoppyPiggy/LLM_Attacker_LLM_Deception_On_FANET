@@ -98,6 +98,40 @@
 - **실제 MAVLink 바이트가 OMNeT 스택을 통과한다고 주장하지 않는다.**
   OMNeT 결과와 pcap 실측이 어긋나면 pcap 이 사실이다
 
+## 6-2. 네트워크 구조 (M1 신규 구축 — FANET은 never-built)
+
+M0 실측: bootstrap-mgmt(10.31.250.0/24)가 전 companion+gcs를 단일 L2 1홉으로 묶고
+companion↔companion peer-forward가 없다. upstream DVD는 단일 드론이라 노드 간 forwarding
+개념 자체가 부재 → FANET은 결함이 아니라 **미구현(never built)**. M1에서 신규 구축한다.
+(근거: CAPABILITY §3, INVENTORY §7/§9c)
+
+### D-A. 다중홉 = A2-lite (정적 2홉)
+
+seg_attacker(공격자) → 엣지 companion(진입) → 내부 companion(나머지). 서브넷을 나눠
+**실제 IP 홉**을 만든다. 단일 L2 위 논리 포워딩(A1)은 채택 안 함 — 물리적으로 직결
+가능하면 그 홉은 허구라 논문 방어 불가. 전 드론을 쪼개는 풀 A2가 아니라 최소 2홉만
+만드는 얇은 릴레이. **동적 링크 flap(netem-from-OMNeT)은 M1 범위 밖 = M8.** M1은 정적
+2홉까지. FC backplane 격리는 유지(G1-4 자동 충족).
+
+### D-B. GCS = G2 (정찰 대상, 침해 대상 아님) — 실측 선행
+
+GCS는 토폴로지에서 발견되되 침해 대상이 아니며 군집 구조 단서를 제공. defunct MAVProxy
+자식은 살리지 않는다(G2엔 "발견 가능한 MAVLink 엔드포인트 존재"만 필요). 선행 측정:
+공격자 vantage에서 GCS가 heartbeat/엔드포인트로 실제 보이는가(A-01에 포함). 안 보이면
+gcs_discovery가 빈 액션이 되므로 G2 확정 불가 → G1(하네스 전용)로 후퇴하고
+config/attacker_actions.yaml에서 gcs_discovery 제거.
+
+### D-C. 공격자 진입점 = 전용 세그 + 엣지 진입
+
+공격자 사이드카를 seg_attacker에 두고 엣지 노드를 통해서만 군집 진입. companion :5760
+(0.0.0.0)을 primary vantage로 쓰지 않는다(관리망 1홉이라 D-A 무력화) — :5760은 릴레이
+경로로만 도달되는 per-node ingress로 남긴다. 이 구조라야 내부 도달이 경로에 종속되어
+**"도달 불가라 우회" vs "속아서 우회"** 를 분리한다(M7 흡수율 측정의 전제 통제).
+
+**엣지 노드 = 미션드론 1대 + hd1 (tell 방지, 필수).** hd1만 진입 인접이면 "HD만 엣지"가
+구조적 시그니처가 된다. 유인은 위치가 아니라 추출값 차등(§6 내용 축)으로 건다. 이 구성은
+CAPABILITY.md에 기록해 이후 tell 검사의 근거로 삼는다.
+
 ## 7. 명시적 폐기 목록
 
 아래는 이 연구의 범위가 아니다. 관련 코드는 격리한다.
