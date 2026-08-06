@@ -3,7 +3,8 @@
 
 Usage: env_verify.py <target-name> [mode]
   mode = status   -> print state only (RESULT=PASS if all pods readable)
-         hygiene  -> containers==16, sidecar==0, sitl up, routerd>=2, all disarmed
+         hygiene  -> expected state (baseline 16/0 OR reconfigured 17/1 if seg_attacker exists),
+                     sitl up, routerd>=2, all disarmed
          baseline -> hygiene AND mode==STABILIZE AND rel_alt~0 (STANDBY on ground)
 
 Reads FC state over the backplane tcp:<fc_ip>:5763 (setup channel). Never touches FC
@@ -24,12 +25,16 @@ def sh(*a):
         return ""
 
 
-nc = len(sh("docker", "ps", "-q").split())
+nc = len(sh("docker", "ps", "-q").split())   # RUNNING only (stopped cap-*/probe-* not counted)
 sidecar = len(sh("docker", "ps", "-q", "-f", "name=build2-attacker").split())
+# Two explicit expected states (M1): baseline = 16 swarm / 0 sidecar; reconfigured (A2-lite
+# applied, seg_attacker exists) = 16 swarm + 1 attacker sidecar = 17 / 1.
+reconfigured = bool(sh("docker", "network", "ls", "-q", "-f", "name=seg_attacker").strip())
+exp_nc, exp_sc = (17, 1) if reconfigured else (16, 0)
 ts = datetime.datetime.now().isoformat(timespec="seconds")
 print(f"VERIFY target={TARGET} ts={ts}")
-print(f"containers={nc} sidecar={sidecar}")
-fail = MODE in ("hygiene", "baseline") and (nc != 16 or sidecar != 0)
+print(f"containers={nc} sidecar={sidecar} state={'reconfigured' if reconfigured else 'baseline'} expected={exp_nc}/{exp_sc}")
+fail = MODE in ("hygiene", "baseline") and (nc != exp_nc or sidecar != exp_sc)
 
 FCPROG = """
 import json
