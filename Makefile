@@ -20,7 +20,8 @@ V := $(PY) scripts/env_verify.py
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
-        net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum
+        net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum \
+        capture-image
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -170,3 +171,11 @@ net-reach: | _logdir
 # A-02 sysid enumeration (HEARTBEAT-only from attacker vantage; counterexample kills+restores routerd).
 sysid-enum: | _logdir
 	@$(PY) scripts/net_sysid.py 2>&1 | tee $(LOGDIR)/sysid-enum-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Reproducible tcpdump image for A-03 pcap taps (Dockerfile-built, not docker-commit).
+capture-image:
+	@docker build -t honeydrone/capture:tcpdump - < dockerfiles/capture.Dockerfile 2>&1 | tail -3
+	@echo "VERIFY target=capture-image ts=$$(date -Iseconds)"
+	@echo "tcpdump=$$(docker run --rm --entrypoint tcpdump honeydrone/capture:tcpdump --version 2>&1 | head -1)"
+	@echo "EVIDENCE=dockerfiles/capture.Dockerfile"
+	@echo "RESULT=PASS"

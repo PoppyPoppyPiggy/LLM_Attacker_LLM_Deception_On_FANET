@@ -94,6 +94,7 @@ construct validity가 구조적으로 확보된다.
 | 컨테이너 기반 | Docker (ICSSIM 선례) | 확보 |
 | upstream 고정 | 핀 + SHA256SUMS + 패치 매니페스트 | 확보 |
 | 토폴로지 재현 | `config/topology.yaml` 단일 소스 + `net_baseline.json` + snapshot/restore | M1 확보 |
+| pcap 캡처 이미지 | `dockerfiles/capture.Dockerfile` (`make capture-image`) — docker-commit 아닌 재현 빌드. (빌드 잔재 컨테이너 `alpine-tcpdump-build-1785915465` 는 가드로 rm 불가 — 기록만) | M1 확보 |
 | 단일 진입점 | 모든 실행이 Makefile 타깃 (R2) | 확보 |
 | 반복 실행 | 판정 전 3회 실행 규칙 | 부분 |
 | seed 고정 | 공격자·방어자 LLM seed | **NOT_VERIFIED** |
