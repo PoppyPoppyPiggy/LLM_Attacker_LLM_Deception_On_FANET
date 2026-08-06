@@ -21,7 +21,7 @@ V := $(PY) scripts/env_verify.py
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
         net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum \
-        capture-image capture-start capture-stop
+        capture-image capture-start capture-stop cap-mavlink
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -186,3 +186,7 @@ capture-start: | _logdir
 	@$(PY) scripts/net_capture.py start 2>&1 | tee $(LOGDIR)/capture-start-$(TS).log; exit $${PIPESTATUS[0]}
 capture-stop: | _logdir
 	@$(PY) scripts/net_capture.py stop 2>&1 | tee $(LOGDIR)/capture-stop-$(TS).log; exit $${PIPESTATUS[0]}
+
+# M1 §4: MAVLink message-layer measurement (K1/K2 read x3 + K4 block-check) from attacker vantage.
+cap-mavlink: | _logdir
+	@$(PY) scripts/mavlink_cap.py 2>&1 | tee $(LOGDIR)/cap-mavlink-$(TS).log; exit $${PIPESTATUS[0]}

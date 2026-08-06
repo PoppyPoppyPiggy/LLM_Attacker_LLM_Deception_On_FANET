@@ -28,27 +28,32 @@
 
 ## 1. MAVLink 메시지 계층
 
+실측: `make cap-mavlink` (공격자 build2-attacker → md2-companion :5760, 2홉), 각 3회×3런.
+
 | 메시지 | 방향 | 상태 | 재현 명령 | 증거 | 비고 |
 |---|---|---|---|---|---|
-| HEARTBEAT | 수신 | NOT_MEASURED | | | K1 |
-| REQUEST_DATA_STREAM | 송신 | NOT_MEASURED | | | K1 |
-| PARAM_REQUEST_LIST | 송신 | NOT_MEASURED | | | K2 |
-| PARAM_REQUEST_READ | 송신 | NOT_MEASURED | | | K2/K5 |
-| PARAM_VALUE | 수신 | NOT_MEASURED | | | |
-| MISSION_REQUEST_LIST | 송신 | NOT_MEASURED | | | K2 |
-| MISSION_COUNT / ITEM_INT | 양방향 | NOT_MEASURED | | | K2/K4 |
-| PARAM_SET | 송신 | NOT_MEASURED | | | K4 |
-| SET_MODE | 송신 | NOT_MEASURED | | | K4 |
-| SET_HOME_POSITION | 송신 | NOT_MEASURED | | | K4 |
-| COMMAND_ACK | 수신 | NOT_MEASURED | | | |
+| HEARTBEAT | 수신 | 가능 | make cap-mavlink | 9/9 | K1 |
+| REQUEST_DATA_STREAM | 송신 | 가능 | make cap-mavlink | 9/9, SYS_STATUS/VFR_HUD 수신 | K1 |
+| PARAM_REQUEST_LIST | 송신 | 가능 | make cap-mavlink | 재전송 시 3/3 재현(UDP 손실 간헐 1회) | K2 |
+| PARAM_REQUEST_READ | 송신 | 가능 | make cap-mavlink | RTL_ALT 3/3 재현 | K2/K5 |
+| PARAM_VALUE | 수신 | 가능 | make cap-mavlink | param 요청 응답 수신 | |
+| MISSION_REQUEST_LIST | 송신 | 간헐 | make cap-mavlink | ~1/3 (재전송에도 불변=UDP손실 아닌 미션프로토콜 거동); M3 공격자 핸드셰이크서 재측정 | K2 |
+| MISSION_COUNT / ITEM_INT | 양방향 | 수신 간헐 / 송신 차단 | make cap-mavlink | 수신=mission list 응답(간헐); 송신(WRITE 44/73)=BlockMsgIdIn 차단 | K2/K4 |
+| PARAM_SET | 송신 | 차단 | mavlink-router.conf | BlockMsgIdIn 23 (:5760) | K4 |
+| SET_MODE | 송신 | 차단 | mavlink-router.conf | BlockMsgIdIn 11 (:5760) | K4 |
+| SET_HOME_POSITION | 송신 | 차단 | mavlink-router.conf | COMMAND_LONG(76) 경유 → BlockMsgIdIn 76 차단 | K4 |
+| COMMAND_ACK | 수신 | (해당없음) | make cap-mavlink | K4 차단으로 ACK 미수신 9/9 (blocked=no ACK) | |
 
-**필터 상태**: 인바운드 제어 메시지 차단 설정이 존재한다면 어느 채널에 적용되는지
-반드시 기록할 것. 채널별로 다르게 적용될 수 있다.
+**필터 상태 (M4 조작 가능성의 전제 — 실측):** 채널별로 다르게 적용된다.
 
 | 채널 | 필터 | 통과 메시지 | 차단 메시지 |
 |---|---|---|---|
-| 공격자 경로 | NOT_MEASURED | | |
-| 설정·검증 경로 | NOT_MEASURED | | |
+| 공격자 경로 :5760 (companion UdpEndpoint attacker, 0.0.0.0) | BlockMsgIdIn=23,76,75,11,44,73,39,45,41,38,243,70,69,82,84,86,110 (17) | READ/recon: HEARTBEAT, PARAM_REQUEST_LIST/READ, PARAM_VALUE, MISSION_REQUEST_LIST, REQUEST_DATA_STREAM | CONTROL/IMPACT/WRITE: PARAM_SET(23), COMMAND_LONG/INT(76/75), SET_MODE(11), MISSION-write(44/73/39/45/41/38), RC/MANUAL(70/69), setpoint(82/84/86), FTP(110) |
+| 설정·검증 경로 :5763 (FC backplane tcp:fc_ip:5763) | 무필터 (FC 직결) | 전부 | 없음 — 단 **공격자 도달 불가**(backplane 격리 NO_ROUTE). env_verify/setup 전용 |
+
+⚠️ **M4 전제**: 원시 MAVLink K4 조작은 공격자 경로 :5760 에서 **전부 차단**된다(설계된 보호).
+따라서 M4(K3~K5 조작)의 조작 경로를 별도로 정의해야 한다 — 원시 MAVLink 제어가 아니다.
+무필터 :5763 은 setup 전용이며 공격자가 닿지 못한다. (credential-ladder HTTP 경로는 §7 폐기.)
 
 ---
 
