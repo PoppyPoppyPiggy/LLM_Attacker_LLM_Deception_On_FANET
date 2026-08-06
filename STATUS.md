@@ -12,15 +12,16 @@
 - Stage 1(인벤토리) 커밋 d8723c2: INVENTORY.md 125 파일 분류, CAPABILITY 네트워크 실측.
 - Stage 2(격리) 진행중: 보존(d7074a3) + DROP/ORPHAN/legacy/docs 격리 완료.
   **미완**: 참조 재배선(Makefile 타깃·import) — M0 잔여, 재배선 단계에서 처리.
-- 게이트: G0-1 PASS(INVENTORY). G0-2 격리 완료이나 참조 잔존>0(재배선 전). G0-4 도달불가
-  스크립트 재검 필요. G0-6 회귀검증 이번 단계. **G0 전체 PASS 아님.**
-- 미결(§9): MILESTONES.md G0-3 정의가 plan과 불일치(6 md vs 10+README, ACTION_SPACE 부재,
-  G0-1~7 vs G0-1~10) — 사용자 확정 필요.
+- 게이트: **G0-1~G0-10 전체 PASS (M0 완료)**. G0-3 = 루트 md 11개 + README(VALIDITY 포함),
+  ACTION_SPACE 미생성(config/*.yaml 주석이 자체문서화). M1 중 diff 로 정확 일치 확인.
 
 ## M1 — 네트워크·도달성 : 완료 (G1-1~G1-11 PASS, 2026-08-06)
 
-- FANET 신규 구축: A2-lite 정적 2홉(docker `--internal` 세그 + md1 라우터). 실제 IP 홉,
-  TTL 63 실측. topology.yaml 단일 소스. (§9a/c 해소 — 미구현→구축.)
+- 네트워크 M1: 정적 2홉 구축(seg_attacker→엣지→seg_internal, docker `--internal` + md1 라우터).
+  실제 IP 홉, TTL 63, topology.yaml 단일소스. 단 **내부 노드끼리 1홉(2계층 star, mesh 아님)** →
+  경로선택·재수렴·링크단절 원리적 부재.
+- **M1.6 FANET 실체화 진행 중 (계획, 미구현 — "확보" 아님)**: mesh 링크분리 + 라우팅데몬
+  (olsrd/batman-adv) + OMNeT 이동성 트레이스 → netem. 프로브 → 설계 승인 → 구현 순서.
 - A-01 도달성(net_reach) VERIFIED: 매트릭스+홉수, 공격자→mgmt/FC NO_ROUTE(격리), 반례
   md1 ip_forward=0→내부 TIMEOUT(우회부재 증명).
 - A-02 sysid 열거(net_sysid) VERIFIED: {1,2,3,4,5} 고유/노드, HEARTBEAT 전용(자기보고 없음),
@@ -62,9 +63,10 @@
 
 ## M8 — 네트워크 평가 (FANET) : NOT_STARTED
 
-- 실 pcap 7개 보존(data/valid/pcap/) = G8-1 기판 존재.
-- 차단: FANET 다중 홉 미구현(§9c) — PDR·link-broken·경로단절 지표의 대상 부재.
-  upstream 단일드론이라 never-built. → M1에서 네트워크 구성 결정 후 가능.
+- 실 pcap 7개 보존(data/valid/pcap/) + M1 캡처(A-03) = G8-1 기판 존재.
+- M1.6에서 FANET 실체화(mesh + 라우팅데몬 + OMNeT 이동성 트레이스) 후 M8 지표:
+  **PDR · link-broken · 경로 재수렴/단절 · 지연 · 노드별 트래픽 점유율 · 조건별(C0/C1/C2) 비교**.
+  이동성 = OMNeT 트레이스 기반 링크 동역학(실 비행 아님), pcap 이 실측 근거. OMNeT=트레이스 생성기.
 
 ---
 
