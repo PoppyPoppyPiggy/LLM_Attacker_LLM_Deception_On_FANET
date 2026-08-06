@@ -31,9 +31,13 @@ sidecar = len(sh("docker", "ps", "-q", "-f", "name=build2-attacker").split())
 # applied, seg_attacker exists) = 16 swarm + 1 attacker sidecar = 17 / 1.
 reconfigured = bool(sh("docker", "network", "ls", "-q", "-f", "name=seg_attacker").strip())
 exp_nc, exp_sc = (17, 1) if reconfigured else (16, 0)
+# INFO only: stopped containers pile up because the guard blocks `docker rm` (cap-*/probe-*/
+# veth-probe-target/alpine-tcpdump-build). Visible, NOT a FAIL condition. (guard narrowing = post-M1.)
+stopped = len(sh("docker", "ps", "-aq", "-f", "status=exited").split())
 ts = datetime.datetime.now().isoformat(timespec="seconds")
 print(f"VERIFY target={TARGET} ts={ts}")
 print(f"containers={nc} sidecar={sidecar} state={'reconfigured' if reconfigured else 'baseline'} expected={exp_nc}/{exp_sc}")
+print(f"stopped_containers={stopped}  # INFO (guard blocks docker rm; not a FAIL)")
 fail = MODE in ("hygiene", "baseline") and (nc != exp_nc or sidecar != exp_sc)
 
 FCPROG = """
