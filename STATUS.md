@@ -17,12 +17,19 @@
 - 미결(§9): MILESTONES.md G0-3 정의가 plan과 불일치(6 md vs 10+README, ACTION_SPACE 부재,
   G0-1~7 vs G0-1~10) — 사용자 확정 필요.
 
-## M1 — 네트워크·도달성 : NOT_STARTED (부분 실측 있음)
+## M1 — 네트워크·도달성 : 완료 (G1-1~G1-11 PASS, 2026-08-06)
 
-- 실측(2026-08-04): companion→FC HEARTBEAT 수신, md1 sysid=1 열거(G1-2 부분).
-  FC는 backplane 전용(G1-4 근거). bootstrap-mgmt 1홉 스타.
-- **NOT_VERIFIED**: 5기 전체 sysid 열거(G1-2), 노드별 고유값(G1-3), 도달성 매트릭스(G1-1).
-- 차단/미결: FANET 다중 홉 미구현(§9a/c), 공격자 진입점·GCS 역할 미결(§9a/b). → M1 A-01 결정.
+- FANET 신규 구축: A2-lite 정적 2홉(docker `--internal` 세그 + md1 라우터). 실제 IP 홉,
+  TTL 63 실측. topology.yaml 단일 소스. (§9a/c 해소 — 미구현→구축.)
+- A-01 도달성(net_reach) VERIFIED: 매트릭스+홉수, 공격자→mgmt/FC NO_ROUTE(격리), 반례
+  md1 ip_forward=0→내부 TIMEOUT(우회부재 증명).
+- A-02 sysid 열거(net_sysid) VERIFIED: {1,2,3,4,5} 고유/노드, HEARTBEAT 전용(자기보고 없음),
+  반례 routerd kill→sysid drop.
+- A-03 pcap 탭(net_capture) VERIFIED: V-2 양끝 탭 A·B, 같은 프레임 TTL 64↔63.
+- D-A/D-B/D-C DESIGN 반영. D-B=G2 확정(GCS 정찰대상, heartbeat 255, 격리 유지). D-1=(나) 확정.
+- CAPABILITY §1 K1/K2 실측(NOT_MEASURED 0), 채널 필터표(:5760 K4 차단→M4 전제). §3 도달=가능.
+- 롤백 G1-11 검증(net-snapshot/restore/verify). mission-load 재확인 PASS.
+- verifier 에이전트 A-01/A-02/A-03 일괄 VERIFIED.
 
 ## M2 — 미션 적재 : NOT_VERIFIED
 
