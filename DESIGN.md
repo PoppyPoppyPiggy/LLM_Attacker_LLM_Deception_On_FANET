@@ -88,7 +88,7 @@
 | 계층 | 역할 | 지위 |
 |---|---|---|
 | **pcap 캡처** | 실제 주고받은 패킷을 전량 기록 | **실측 근거. 최종 사실** |
-| **OMNeT++** | 이동성에 따른 토폴로지 변화가 지표에 미치는 영향 | 보조. 실측 대체 아님 |
+| **OMNeT++** | (M1.6 재정의) 이동성은 SITL 실제 비행이 생성 → OMNeT 이동성 모델 역할 소멸. 사용 여부는 프로브(§3-7)로 판정; 남는 역할(예: 확장 시나리오 외삽) 없으면 M1.6 범위서 제외 | 보조/미정 |
 
 - 지표는 임의로 만들지 않고 FANET 표준 집합을 쓴다:
   PDR / throughput / end-to-end delay / packet error rate / link broken count
@@ -110,8 +110,10 @@ companion↔companion peer-forward가 없다. upstream DVD는 단일 드론이�
 seg_attacker(공격자) → 엣지 companion(진입) → 내부 companion(나머지). 서브넷을 나눠
 **실제 IP 홉**을 만든다. 단일 L2 위 논리 포워딩(A1)은 채택 안 함 — 물리적으로 직결
 가능하면 그 홉은 허구라 논문 방어 불가. 전 드론을 쪼개는 풀 A2가 아니라 최소 2홉만
-만드는 얇은 릴레이. **동적 링크 flap(netem-from-OMNeT)은 M1 범위 밖 = M8.** M1은 정적
-2홉까지. FC backplane 격리는 유지(G1-4 자동 충족).
+만드는 얇은 릴레이. **동적 링크 flap은 M1.6에서 SITL 실제 이동 기반으로 구현**한다 —
+적재 미션 AUTO 실행 → SITL 비행 → 노드 간 거리 → 링크 상태 적용(netem/iptables/disconnect
+중 프로브로 선택). OMNeT 이동성 모델은 불필요(SITL이 이동성 생성기). M1은 정적 2홉,
+M1.6은 mesh+이동. FC backplane 격리는 유지(G1-4, mesh 확장 후에도 G1.6-10).
 
 ### D-B. GCS = G2 (정찰 대상, 침해 대상 아님) — 확정 (2026-08-05 실측)
 
@@ -168,10 +170,12 @@ setup·검증 채널(mission-load / env_verify / 측정)이 끊긴다. 격리는
 
 - **HTTP / 웹 UI / 로그인 / 브루트포스 / 세션 / 베어러 토큰 사슬**
   → 웹 애플리케이션 보안이지 드론 보안이 아니다
-- **기체의 실제 이동** (GUIDED reposition, AUTO 항법 튜닝, companion-mediated guidance,
-  이동 거리·궤적 측정)
-  → 웨이포인트는 **적재**되어 K2 열거 대상이 되면 충분하다.
-    기체가 그 궤적을 실제로 도는지는 논지와 무관하다
+- **GUIDED reposition (비결정적으로 판명)** · **companion-mediated guidance (AUTO 실행기로 대체)**
+  → 이 둘만 폐기. ⚠️ **"기체의 실제 이동" 전면 폐기는 철회** (M1.6): upstream DVD 방식
+    (순수 `NAV_WAYPOINT` 업로드 + `set_mode AUTO`, MISSION_START·seq0 NAV_TAKEOFF 없음)의
+    **AUTO 미션 실행은 채택**한다 — SITL 실제 비행을 FANET 이동성 생성기로 쓴다(§6-2).
+    이전 폐기 판단은 그 발견 이전이었다. 궤적 자체는 측정 대상이 아니나, 이동이 링크 상태
+    변화의 원인이 된다.
 - **OMNeT++ 실전송 통합** (실제 바이트를 OMNeT 스택에 태우는 것)
   → §6-1의 보조 역할로 한정. 실전송 통합은 범위 밖
 - **Belief Observer / p_real / 자기보고 기반 침해 판정**
