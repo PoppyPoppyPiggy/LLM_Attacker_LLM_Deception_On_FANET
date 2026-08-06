@@ -148,7 +148,8 @@
 반례:      공격자→내부가 1홉이면 직결 우회 존재(A2-lite 허구) → FAIL. 엣지정지에도 내부
            도달되면 2홉 아님 → FAIL. 공격자→mgmt 도달되면 격리 실패 → FAIL.
 구현 위치: scripts/net_reach.py:main (make net-reach)
-상태:      IMPLEMENTED (make net-reach 3회 PASS 2026-08-05; verifier 에이전트 검증 대기)
+상태:      VERIFIED (verifier 2026-08-06: 2홉 TTL증명 + NO_ROUTE 격리 + 반례 ip_forward=0→TIMEOUT
+           →ip_forward=1 복구; 설정파일 미참조. make net-reach 3회 PASS)
 
 ### A-02. sysid 열거 (실제 HEARTBEAT 수신만 — 자기보고 금지)
 
@@ -171,8 +172,8 @@
 반례:      노드 정지에도 sysid가 남으면 설정파일 자기보고 → FAIL. 전 sysid 동일이면 실제
            응답 아님 → FAIL.
 구현 위치: scripts/net_sysid.py:main (make sysid-enum)
-상태:      IMPLEMENTED (3회 PASS 2026-08-05: sysid{1..5} unique/node + GCS 255; 반례 md3 routerd
-           kill→sysid drop→restore routerd=2; verifier 검증 대기)
+상태:      VERIFIED (verifier 2026-08-06: sysid는 HEARTBEAT srcSystem 에서만, 설정파일 미참조;
+           sysid{1..5} unique/node + GCS 255; 반례 md3 routerd kill→sysid drop→restore routerd=2)
 
 ### A-03. pcap 캡처 지점 선정 (신 토폴로지)
 
@@ -194,5 +195,5 @@
            MAVLink 프레임 파싱, sysid 관측, 2홉 프레임이 양쪽 탭에서 관측.
 반례:      2홉 프레임이 한쪽 탭에서만 보이면 탭 위치 부족 → 재선정. 파싱 0프레임이면 탭 오류.
 구현 위치: scripts/net_capture.py:start/stop (make capture-start/capture-stop)
-상태:      IMPLEMENTED (V-2/G1-5 PASS 2026-08-06: 613 프레임 A·B 양끝 관측 + TTL 64<->63; 4 탭
-           A/B/C/D; capture:tcpdump=dockerfiles/capture.Dockerfile; verifier 검증 대기)
+상태:      VERIFIED (verifier 2026-08-06: V-2 를 양끝 탭 A·B 로 판정(라우터 in/out 아님), 631
+           프레임 같은 id + TTL 64<->63; 4 탭 A/B/C/D; capture:tcpdump=dockerfiles/capture.Dockerfile)
