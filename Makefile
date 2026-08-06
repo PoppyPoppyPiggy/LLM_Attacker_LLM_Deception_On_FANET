@@ -21,7 +21,7 @@ V := $(PY) scripts/env_verify.py
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
         net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum \
-        capture-image
+        capture-image capture-start capture-stop
 
 help:
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
@@ -179,3 +179,10 @@ capture-image:
 	@echo "tcpdump=$$(docker run --rm --entrypoint tcpdump honeydrone/capture:tcpdump --version 2>&1 | head -1)"
 	@echo "EVIDENCE=dockerfiles/capture.Dockerfile"
 	@echo "RESULT=PASS"
+
+# A-03 pcap taps (4 taps A/B/C/D). capture-stop runs the V-2 endpoint check (G1-5).
+# Kept ON from M1 onward; analysis is M8. Capture containers are stopped (guard blocks rm).
+capture-start: | _logdir
+	@$(PY) scripts/net_capture.py start 2>&1 | tee $(LOGDIR)/capture-start-$(TS).log; exit $${PIPESTATUS[0]}
+capture-stop: | _logdir
+	@$(PY) scripts/net_capture.py stop 2>&1 | tee $(LOGDIR)/capture-stop-$(TS).log; exit $${PIPESTATUS[0]}

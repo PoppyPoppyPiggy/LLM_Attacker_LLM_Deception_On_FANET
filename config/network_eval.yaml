@@ -18,11 +18,19 @@ version: 1
 capture:
   # 캡처 지점: 어디에 탭을 둘지. 실측으로 확정한 뒤 채운다.
   # 선행 사례(UAV-CAS)는 모든 스위치에 탭을 두어 전 패킷을 캡처한다.
-  taps: []            # 예: [{name: br-mgmt, iface: <실측>, rationale: <왜 여기>}]
+  # M1 A-03 실측 (make capture-start/stop, scripts/net_capture.py). netns 캡처
+  # (docker run --net=container:<target> honeydrone/capture:tcpdump tcpdump -i <iface>).
+  taps:
+    - {name: A_src_attacker, target: build2-attacker, iface: eth0, seg: seg_attacker, role: source,   v2: true}
+    - {name: B_dst_md2,      target: md2-companion,   iface: eth2, seg: seg_internal, role: dest,     v2: true}
+    - {name: C_router_in,    target: md1-companion,   iface: eth2, seg: seg_attacker, role: router_in}
+    - {name: D_router_out,   target: md1-companion,   iface: eth3, seg: seg_internal, role: router_out}
+  # V-2(G1-5): 같은 IP id 프레임이 A·B 양 끝에서 관측 + TTL 64<->63 감소 (실측 613 프레임).
+  # C·D 는 라우터 in/out 경로 추적 보조 (2홉 성립의 증거로는 A·B 를 쓴다).
 
-  filter: ""          # BPF 필터. 비우면 전체. MAVLink 포트 한정 시 기록
+  filter: "udp"       # BPF 필터. MAVLink 는 udp (:5760 companion, :14550 gcs)
   rotate_mb: 100
-  out_dir: pcap/
+  out_dir: data/valid/pcap/    # VALID pcap 홈 (M1부터 상시 캡처, 분석은 M8)
 
   # 에피소드와의 정합
   start_hook: 에피소드 시작 직전

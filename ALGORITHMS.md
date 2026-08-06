@@ -193,5 +193,6 @@
 검증 방법: `make capture-start` → 트래픽 발생 → `make capture-stop` → pcap 크기>0,
            MAVLink 프레임 파싱, sysid 관측, 2홉 프레임이 양쪽 탭에서 관측.
 반례:      2홉 프레임이 한쪽 탭에서만 보이면 탭 위치 부족 → 재선정. 파싱 0프레임이면 탭 오류.
-구현 위치: (미구현)
-상태:      APPROVED
+구현 위치: scripts/net_capture.py:start/stop (make capture-start/capture-stop)
+상태:      IMPLEMENTED (V-2/G1-5 PASS 2026-08-06: 613 프레임 A·B 양끝 관측 + TTL 64<->63; 4 탭
+           A/B/C/D; capture:tcpdump=dockerfiles/capture.Dockerfile; verifier 검증 대기)
