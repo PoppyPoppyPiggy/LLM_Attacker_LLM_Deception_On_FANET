@@ -178,3 +178,16 @@ Motivate = 공격자가 행동하고 TTP를 드러내도록 유도하는 안전�
 | 진척감이 없으면 이탈한다 | 가설. 실험으로 검증 |
 | 임무영향 L0~L4 등급 정의 | 우리 설계 |
 | 단계 전이 시에만 RAG 검색 | 우리 설계 (비용·일관성 근거) |
+
+## F. 테스트베드 타당성 (VALIDITY.md §6 근거)
+
+보안 테스트베드 문헌의 표준 속성으로 본 테스트베드의 타당성을 채점하는 근거.
+⚠️ 저자·연도·게재처는 bib 작성 전 원문 대조 필수 (아래는 링크 기준 미확정 표기).
+
+| 문헌 | 링크 | 역할 |
+|---|---|---|
+| Gotham Testbed | https://arxiv.org/pdf/2207.13981 | 5속성(fidelity/heterogeneity/scalability/reproducibility/measurability) 분류 기준 |
+| BYOT-CPS | https://arxiv.org/html/2605.23059 | node fidelity 정의(진짜 OS·펌웨어·서비스), 6요구 |
+| Credible Security Testbeds (ICS) | https://arxiv.org/pdf/1911.01471 | fidelity 정의, 신뢰성 논거, safe execution/isolation |
+| NetSecBed | https://arxiv.org/html/2604.04121v1 | 컨테이너 네이티브 + 통합 pcap 수집 선례 (우리와 가장 가까움) |
+| ICSSIM | Computers in Industry 2023 | Docker 기반 재현성 |

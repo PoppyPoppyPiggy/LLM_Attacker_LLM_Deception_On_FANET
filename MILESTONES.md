@@ -14,7 +14,7 @@
 |---|---|
 | G0-1 | `INVENTORY.md` 양식 준수 + 근거 포함 |
 | G0-2 | 격리 완료, 참조 잔존 0건 (grep 증거) |
-| G0-3 | 루트 md 정확히 10개 + `README.md` (CLAUDE DESIGN CODE_RULES REFERENCES ALGORITHMS CAPABILITY MILESTONES INVENTORY INVENTORY_TEMPLATE STATUS) |
+| G0-3 | 루트 md 정확히 11개 + `README.md` (CLAUDE DESIGN CODE_RULES REFERENCES ALGORITHMS CAPABILITY MILESTONES INVENTORY INVENTORY_TEMPLATE STATUS VALIDITY) |
 | G0-4 | `make _selfcheck` 도달 불가 스크립트 0건 |
 | G0-5 | `src/` 패키지 1벌, `config` 1벌 |
 | G0-6 | `audit_out/` 비워짐 · 로그 `logs/` · pcap `data/valid/pcap/` |
