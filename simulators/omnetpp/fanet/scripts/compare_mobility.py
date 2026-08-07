@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+ #!/usr/bin/env python3
 """N1-2 — compare an M0 static run vs an M1 DVD-trajectory replay run.
 
 Reads two run_manifest.json files (M0 baseline, M1 replay) and reports what the real

@@ -71,3 +71,4 @@ data/valid/pcap/
 # residual scratch guards
 audit_out/**/__pycache__/
 data/valid/**/__pycache__/
+logs/
