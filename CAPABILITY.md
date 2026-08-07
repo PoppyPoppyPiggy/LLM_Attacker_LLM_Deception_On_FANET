@@ -84,7 +84,35 @@
 
 ## 3. 네트워크
 
-| 항목 | 상태 | 재현 명령 | 증거 |
+> ⚠️ **2026-08-07 환경 이관 — 아래 표의 WSL2 측정은 이 호스트의 근거가 아니다.**
+> 호스트가 WSL2 → Kali(VMware 게스트, 6.19.14+kali-amd64)로 바뀌었다. `CLAUDE.md` §2 에 따라
+> 이전 VERIFIED 는 전부 무효다. **오진이 아니므로 §5 철회 대상이 아니다** — 측정은 그 환경에서
+> 맞았고, 환경이 사라졌을 뿐이다. 지우지 않고 `[WSL2]` 로 범위를 한정해 남긴다.
+>
+> **Kali 신규 실측 (2026-08-07)**
+>
+> | 항목 | 상태 | 재현 명령 | 증거 |
+> |---|---|---|---|
+> | 컨테이너 16개 기동 | 가능 | `make swarm-up` | kali-swarm 프로젝트, 5 pod × {fc,companion,sim} + swarm-gcs |
+> | SITL 5기 동시 기동 | 가능 | `make swarm-boot` | `pgrep -x arducopter` = 1/pod × 5 (ps 원문 교차확인) |
+> | sysid 열거 (실 HEARTBEAT) | 가능 | `make verify-build` | `[1,2,3,4,5]` 고유. 반례: md3 라우터 침묵 → sysid 3 열거서 이탈 |
+> | 노드별 home 차등 | 가능 | `make verify-build` | `GLOBAL_POSITION_INT` 5개 좌표 전부 상이 |
+> | FC 격리 (검증채널 분리) | 가능 | `make verify-build` | swarm-gcs(swarm-net 전용) → FC backplane :5762 5개 전부 도달 불가 |
+> | SITL 검증채널 포트 | 가능 | `make upstream-verify` | FC 가 `0.0.0.0:5762`, `5763` 리스닝. **5760 은 미개방**(serial0 이 socat uart 로 리다이렉트) |
+> | pcap 캡처 이미지 | 가능 | `make capture-image` | tcpdump 4.99.4, 재현 빌드 |
+> | **다중 홉 (A2-lite 2홉)** | **불가 — 미구축** | — | Kali 스웜은 전 companion 이 `swarm-net` 단일 L2. `ip route get 10.31.100.12` → `dev eth0` 직결 = **1홉**. seg_attacker/seg_internal 부재 |
+> | **공격자 vantage** | **부재** | — | 공격자 컨테이너 0개. A-01 이 프로브를 쏠 출발점 자체가 없다 |
+> | **A-01 도달성 매트릭스** | `NOT_MEASURED` | `make net-reach` → FAIL | `FileNotFoundError: /home/user/honeydrone/config/topology.yaml` (WSL2 절대경로) |
+> | **A-02 sysid (공격자 vantage)** | `NOT_MEASURED` | `make sysid-enum` → FAIL | 동일 FileNotFoundError. ※ `make verify-build` 의 sysid 열거와 다르다 — 그것은 호스트 vantage 이지 공격자 vantage 가 아니다 |
+> | pcap 탭 (A-03) | `NOT_MEASURED` | `make capture-start` | 탭 위치가 구 세그먼트 전제라 신 토폴로지에 미배선 |
+>
+> **`make hygiene` 은 Kali 에서 구조적으로 FAIL 한다** (권한 문제 아님):
+> `scripts/env_verify.py:77` 이 `routerd >= 2` 를 요구하는데, 이는 WSL2 스웜이 companion 당
+> mavlink-routerd 를 2개 띄우던 구성의 전제다. Kali 는 1개다(실측 `routerd=1` × 5, 그 외
+> containers=16 / sitl=up / armed=false / STABILIZE 전부 정상). 판정 기준이 구 토폴로지에
+>묶여 있는 것이지 환경이 나쁜 게 아니다.
+
+| 항목 | 상태 `[WSL2]` | 재현 명령 | 증거 |
 |---|---|---|---|
 | 노드 간 MAVLink 도달 | 가능 | make net-reconfig(--internal) + net-reach (3회 PASS 2026-08-05) | 공격자(seg_attacker)→내부 md2/3/4 companion 2홉 도달(ttl=63), 엣지 md1/hd1 1홉(ttl=64). 격리: →mgmt/GCS·FC backplane 5개 전부 NO_ROUTE. M0=미구현→M1 A-01(net_reach.py) 신규 구축. §5 철회 참조 |
 | 다중 홉 전달 | 가능 | make net-reach (A-01) | A2-lite-internal 2홉(md1-companion 라우터, ip_forward=1). 반례로 md1 경유 증명: md1 ip_forward=0→내부 TIMEOUT(도달 불가), finally 로 ip_forward=1 복구. 우회 부재(직결 경로 없음)= NO_ROUTE 격리로 증명 |

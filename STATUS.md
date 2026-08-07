@@ -15,7 +15,25 @@
 - 게이트: **G0-1~G0-10 전체 PASS (M0 완료)**. G0-3 = 루트 md 11개 + README(VALIDITY 포함),
   ACTION_SPACE 미생성(config/*.yaml 주석이 자체문서화). M1 중 diff 로 정확 일치 확인.
 
-## M1 — 네트워크·도달성 : 완료 (G1-1~G1-11 PASS, 2026-08-06)
+## ⚠️ 2026-08-07 — 호스트 이관 (WSL2 → Kali). M1 이하 전 게이트 무효
+
+`CLAUDE.md` §2: 이전 세션의 결론을 기억으로 인용하지 마라. **환경이 바뀌었으므로 아래
+M1 의 PASS 는 이 호스트의 근거가 아니다.** 오진이 아니라 범위 소멸이다.
+
+- 새 호스트: Kali GNU/Linux Rolling, 6.19.14+kali-amd64, VMware 게스트, 8 core / 31Gi.
+- 옮겨온 것 = git 레포뿐. Docker·컨테이너·이미지·`data/valid/pcap/`(7개)·`refs/dvd_wiki/`(48 md)
+  는 **오지 않았다.** pcap 과 wiki 는 gitignore 라 git 으로 복구 불가 — 구 머신에만 존재.
+- LLM 은 off-board 정상: Windows 호스트 `192.168.91.1:11434`, GPU 100% 오프로드,
+  14b+7b 동시 상주(16.06GB VRAM). 단 **모델 적재 직후 첫 추론은 이후와 다른 출력**
+  (seed 고정에도) → warm-up 1회 폐기 필요. V-1 에 반영할 것.
+
+**Kali 신규 실측으로 확보한 것** (`make swarm-all`, 상세는 CAPABILITY §3):
+컨테이너 16/16 · SITL 5/5 · sysid `[1..5]` 고유(반례 통과) · home 5개 상이 ·
+FC 격리(swarm-gcs → backplane :5762 전부 도달 불가) · 검증채널 5762/5763 · capture-image.
+
+**확보하지 못한 것 (M1 재달성 아님)**: 다중 홉 · 공격자 vantage · A-01 · A-02 · A-03.
+
+## M1 — 네트워크·도달성 : `[WSL2]` 완료였음 / Kali 미달성 (아래 표는 구 환경 기록)
 
 - 네트워크 M1: 정적 2홉 구축(seg_attacker→엣지→seg_internal, docker `--internal` + md1 라우터).
   실제 IP 홉, TTL 63, topology.yaml 단일소스. 단 **내부 노드끼리 1홉(2계층 star, mesh 아님)** →
