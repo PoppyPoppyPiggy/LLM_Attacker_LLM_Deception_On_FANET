@@ -54,8 +54,8 @@
 | fanet_env_capture.sh | NONE | 0 | DROP | 5-UAV GPS 트레이스 미션 = §7 이동 |
 | fanet_env_replay.py | NONE | 0 | ORPHAN | OMNeT GPS 모빌리티 리플레이(§6-1), 미배선 |
 | fanet_live.sh | NONE | 0 | ORPHAN | OMNeT .vec 리플레이 시각화(§6-1), 미배선 |
-| fanet_measure.sh | NONE | 2(recorders.py) | KEEP | SYNTHETIC 관측전용, 실 MAVLink 바이트 無 = §6-1 (rule6 안전) |
-| fanet_profile_guard.sh | NONE | 3 | KEEP | 은퇴 FANET 프로파일 거부 가드, fanet_measure가 source |
+| ~~fanet_measure.sh~~ | NONE | 2(recorders.py) | **ARCHIVED 2026-08-07** | `archive/2026-08-07/code/scripts/`. Kali 이관 시 `make _selfcheck` 유일 UNREACHABLE(도달 불가, R2 위반). 추가로 `:34` 가 `/home/user/omnetpp-6.0.3/setenv` 를 source 하는데 Kali 에 OMNeT 미설치 → 실행 불가. 판정 변경 아님(§6-1 synthetic 관측 그대로), **도달성 격리**임 |
+| ~~fanet_profile_guard.sh~~ | NONE | 3 | **ARCHIVED 2026-08-07** | 위와 **동반 이동**. live 참조가 `fanet_measure.sh:26` 하나뿐이라, 단독으로 두면 다음 `_selfcheck` 에서 UNREACHABLE 로 바뀐다(연쇄 고아화). 나머지 참조는 전부 `archive/` 내부 |
 | feasibility_test.py | NONE | 0 | ORPHAN | 빠른 타당성 체크, 미배선 |
 | fly_pod.py | fly(분리대상) | 2 | KEEP-DORMANT | 단일-pod 수직이륙. 폐기 아님/사용처 없음/M1~M8 호출 금지 |
 | full_loop_experiment.py | NONE | 0 | ORPHAN | 폐루프 러너, credential_ladder에 대체됨 |
@@ -222,7 +222,7 @@ guard-pod/_logdir/_guard-danger/clean-ads/audit-suspicious/_selfcheck.
 |---|---|---|---|
 | 비행·이륙 | bring_swarm_airborne, dvd_mission_auto/flight, companion_guidance, verify_upstream_flight (모두 §7 이동) / fly_pod(수직이륙) | fly_pod.py (KEEP-DORMANT) | 수평·AUTO·궤적 변종은 §7 DROP. 이동 러너는 정본 없음. fly_pod만 수직이륙 → KEEP-DORMANT(사용처 없음) |
 | 미션 | mission_load / mission_adapter / mission_build_log / dvd_mission_* | mission_load.py | mission_load만 순수 §8 적재+Makefile 배선. 나머지=§7 FANET/이동 |
-| FANET·네트워크 | fanet_emu_*·env_capture·omnet_adapter·network_validate(§7 실전송) / fanet_measure(synthetic) | fanet_measure.sh | 실 바이트를 OMNeT에 올리는 것 전부 §7 DROP. fanet_measure만 synthetic 관측(§6-1, rule6 안전) |
+| FANET·네트워크 | fanet_emu_*·env_capture·omnet_adapter·network_validate(§7 실전송) / fanet_measure(synthetic) | ~~fanet_measure.sh~~ → 2026-08-07 archive (도달성 격리, §1-A 참조) | 실 바이트를 OMNeT에 올리는 것 전부 §7 DROP. fanet_measure만 synthetic 관측(§6-1, rule6 안전)이었으나 Kali 에서 실행 불가 |
 | 실험 러너 | main_experiment/full_loop/factorial_2x2/multimodel/live_md/honest_attraction/attraction_test / credential_ladder | credential_ladder_experiment.py — **러너 골격만** 정본 | 골격(에피소드 루프/ledger/LLM호출/two-clock)=KEEP 재사용. 단 credential-ladder 공격경로(bearer token/​/login/decoy_credential)=DESIGN §7 폐기 → M3~M4에서 MAVLink K1~K5로 교체, 파일명(episode_runner.py 등) 변경은 M3. factorial_2x2=§7 스캐폴딩, 나머지=ORPHAN 중복 |
 | 검증 | env_verify / verify_deception / verify_dvd_overlay_target / verify_dvd_omnet_packet_path / verify_upstream_flight / kill_chain_unit_test / md_killchain_verify | env_verify.py | 유일 Makefile 배선 판별기(전 env 타깃 $(V), 기계판독 VERIFY=§8). omnet_packet_path·upstream_flight=§7 DROP. 나머지 §8앵커이나 ORPHAN(배선하면 복구) |
 | MAVLink 실행 | network_executor.py (src) / dvd_pod_ctl.py (scripts) | network_executor.py | src 정본이 라이브. dvd_pod_ctl은 참조 0 ORPHAN |
@@ -420,7 +420,9 @@ Stage2 보존: pcap→data/valid/pcap/, dvd_wiki→refs/dvd_wiki/, 나머지 VAL
 정본 확정:
 - src 패키지 = **src/honeydrone** (fanet_honeydrone = legacy DROP/ORPHAN)
 - 설정 = 파일단위(configs/platform_map.yaml + config/defender/engage/*_corpus.json + config/mission_nodes.json)
-- 실험러너=credential_ladder · 검증=env_verify · FANET=fanet_measure · 미션=mission_load
+- 실험러너=credential_ladder · 검증=env_verify · ~~FANET=fanet_measure~~ (2026-08-07 archive) · 미션=mission_load
+  - Kali 이관 후 FANET 정본 **미정**. `fanet_measure` 는 OMNeT 의존이고 Kali 에 OMNeT 미설치.
+    DESIGN §6-1 이 OMNeT 역할을 "보조/미정"으로 낮췄으므로 후속 정본은 S3 링크 모델 확정 후 정한다.
 
 ---
 
