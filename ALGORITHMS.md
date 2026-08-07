@@ -393,9 +393,29 @@ P-07 (5 pod 부하)       ← P-06 이후
 반례:      **max_horizontal_m ≈ 0 이면 즉시 중단하고 보고한다.** 고도만 변하고 수평이 0 이면
            과거 실측이 옳았던 것이고, M1.6 의 "SITL 비행 = 이동성 생성원" 전제가 무너진다.
            그 경우 이동성 원천을 다시 정해야 하며 그것은 사용자 결정 사항이다.
-구현 위치: (미구현)
-상태:      DRAFT
-```
+구현 위치: scripts/diag_p06.py:main (make diag-p06 POD=md2)
+상태:      IMPLEMENTED → **실행 완료, RESULT=FAIL (2026-08-07)**
+
+실행 결과 (md2 단독, backplane tcp:10.31.2.2:5763, EVIDENCE=logs/p06-md2-*.json):
+  mission_ack=MAV_MISSION_ACCEPTED   gps fix=6 sats=10
+  max_horizontal_m=0.0   max_rel_alt_m=0.0   (184 샘플/90초)
+
+  ⚠️ 반례가 요구한 "0m 이면 즉시 중단"에 해당하나, **원인은 이동성 전제가 아니라
+  명세된 방법 자체가 ArduCopter 에서 실행 불가**라는 것이다. 두 순서가 상호 배타적으로
+  거부된다:
+    arm → set_mode AUTO : AUTO 거부(무장+지상), STABILIZE 유지
+    set_mode AUTO → arm : STATUSTEXT "Arm: AUTO mode not armable"
+  뿌리는 하나 — 미션에 seq0 NAV_TAKEOFF 가 없다. 그런데 그 부재는 §7 이 명시한 조건이다.
+
+  upstream 실물 대조(ground-control-station/stages/): Stage 3 arm-and-takeoff.py 가
+  GUIDED→arm→MAV_CMD_NAV_TAKEOFF 로 먼저 띄우고, Stage 4 autopilot-flight.py 가
+  이미 공중인 기체에 NAV_WAYPOINT 미션 + set_mode_auto() 를 건다.
+  DESIGN §7 은 Stage 4 만 떼어 기술했다. → **사용자 결정 필요. 임의 수정 금지.**
+
+  프로브 자체 결함으로 두 번 FAIL 했고 둘 다 수정했다(측정 완화 아님):
+    (1) mode 미확인 → "AUTO 걸고 안 움직임"과 "AUTO 거부"를 구분 못 함. confirm_mode 추가.
+    (2) SET_MODE 메시지는 ACK 가 없어 거부/지연 구분 불가 → COMMAND_LONG DO_SET_MODE 로
+        교체해 MAV_RESULT 를 받게 함.
 
 ### P-07. 5 pod 동시 부하
 

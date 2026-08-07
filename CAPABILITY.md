@@ -70,15 +70,36 @@
 **M1.6: 비행은 FANET 이동성의 원인이다** — SITL 실제 이동이 노드 간 거리를 바꿔 링크 상태를
 변화시킨다. 아래 항목을 **재측정으로 채운다**(과거 세션 기록 이관 금지, 실측만). 프로브 §3-1.
 
+**Kali 실측 (2026-08-07, P-06 프로브 · md2 단독 · backplane tcp:10.31.2.2:5763)**
+
 | 항목 | 상태 | 재현 명령 | 증거 |
 |---|---|---|---|
-| 무장(arm) | NOT_MEASURED | | |
-| 이륙 | NOT_MEASURED | | |
-| 미션 적재 | NOT_MEASURED | | ← M2에 필요 |
-| 미션 조회 | NOT_MEASURED | | ← M2에 필요 |
-| AUTO 미션 실행 (순수 NAV_WAYPOINT+set_mode AUTO) | NOT_MEASURED | | M1.6 이동성 원천, 재측정 |
-| 수평 이동 (거리 변화) | NOT_MEASURED | | M1.6 링크 변화 원인, 재측정 |
-| 5 pod 동시 비행 | NOT_MEASURED | | M1.6 §3-1 최우선(단일만 이전 확인) |
+| 미션 적재 (NAV_WAYPOINT) | **가능** | `make diag-p06 POD=md2` | `MISSION_ACK = MAV_MISSION_ACCEPTED`, `STATUSTEXT: Flight plan received` |
+| GPS/EKF 준비 | **가능** | 동일 | `GPS_RAW_INT fix_type=6, sats=10` |
+| 무장(arm) — STABILIZE | **가능** | 동일 | `MAV_RESULT_ACCEPTED`, HEARTBEAT armed=True |
+| 모드 전환 AUTO (무장해제 시) | **가능** | 동일 | `COMMAND_LONG DO_SET_MODE → MAV_RESULT_ACCEPTED`, HEARTBEAT mode=AUTO |
+| **무장(arm) — AUTO 모드** | **불가** | 동일 | **`STATUSTEXT: Arm: AUTO mode not armable`** + `MAV_RESULT_FAILED` |
+| **모드 전환 AUTO (무장 상태)** | **불가** | 동일 | 요청 후 mode 가 STABILIZE 유지 |
+| **AUTO 미션 실행 (순수 NAV_WAYPOINT, seq0 NAV_TAKEOFF 없음)** | **불가 — 원인 특정됨** | 동일 | 아래 ⚠️ |
+| **수평 이동 (거리 변화)** | **0.0 m** | 동일 | `max_horizontal_m=[0.0]`, 184 샘플/90초, haversine |
+| 이륙 (고도 변화) | **0.0 m** | 동일 | `max_rel_alt_m=[0.0]` |
+| 5 pod 동시 비행 | NOT_MEASURED | | P-07. **P-06 미해결로 착수 불가** |
+
+⚠️ **원인: 미션에 `NAV_TAKEOFF` 가 없으면 ArduCopter 는 어느 순서로도 이륙시킬 수 없다.**
+두 순서가 상호 배타적으로 거부된다 — 같은 뿌리다.
+
+| 순서 | 결과 |
+|---|---|
+| arm → `set_mode AUTO` | AUTO 거부(무장+지상). mode STABILIZE 유지 |
+| `set_mode AUTO` → arm | **`Arm: AUTO mode not armable`** |
+
+**upstream DVD 는 이 방법을 단독으로 쓰지 않는다** (`ground-control-station/stages/` 실물 대조):
+- `arm-and-takeoff.py` (Stage 3): **GUIDED 모드 → arm → `MAV_CMD_NAV_TAKEOFF`(alt 2.75)**
+- `autopilot-flight.py` (Stage 4): NAV_WAYPOINT 미션 업로드 → `set_mode_auto()`
+
+즉 Stage 4 의 "순수 NAV_WAYPOINT + AUTO" 는 **Stage 3 로 이미 공중에 뜬 기체**에 적용된다.
+`DESIGN.md` §7 의 서술은 Stage 4 만 떼어 기술해 Stage 3 이륙 단계가 빠져 있다.
+**DESIGN.md 는 사용자만 수정한다 — 임의로 고치지 않았다.** §9 미해결 결정으로 보고.
 
 ---
 

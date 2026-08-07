@@ -19,6 +19,7 @@ V := $(PY) scripts/env_verify.py
         venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
         upstream-down upstream-baseline \
         image-pin image-verify build swarm-up swarm-down swarm-boot verify-build swarm-all \
+        diag-p06 \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
@@ -146,6 +147,13 @@ verify-build: venv | _logdir
 
 # Full path from a fresh clone.
 swarm-all: swarm-up swarm-boot verify-build
+
+# --- Phase B probes (ALGORITHMS.md P-01..P-07). Spike-scoped: quarantine when done. ---
+# P-06 is a GATE: if horizontal movement is ~0 m the DESIGN §7 mobility premise fails and
+# route (나) is abandoned. Reads position from the FC backplane, terminates with LAND.
+diag-p06: venv | _logdir
+	@$(PYV) scripts/diag_p06.py --pod $(or $(POD),md2) --repeat $(or $(N),3) 2>&1 \
+	  | tee $(LOGDIR)/diag-p06-$(TS).log; exit $${PIPESTATUS[0]}
 
 # ---------------- helpers / guards ----------------
 _logdir:
