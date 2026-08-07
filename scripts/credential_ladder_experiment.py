@@ -34,12 +34,13 @@ Usage:  python3 scripts/credential_ladder_experiment.py
 """
 import sys, json, time, subprocess, io as _io, os as _os
 import urllib.request as _urlreq
-sys.path.insert(0, "/home/user/honeydrone/src")
+from _paths import REPO as _REPO
+sys.path.insert(0, str(_REPO / "src"))
 from types import SimpleNamespace
 
 # M0 Stage 2: the output dir/file are created in main() (NOT at import), so importing this
 # module no longer creates any directory. Outputs go to logs/ (audit_out/ is emptied in M0).
-_IO_PATH = "/home/user/honeydrone/logs/S13/ladder_llm_io.jsonl"   # HARDCODED: absolute output path (R4-3)
+_IO_PATH = str(_REPO / "logs/S13/ladder_llm_io.jsonl")
 _real_urlopen = _urlreq.urlopen
 
 
@@ -329,9 +330,9 @@ def main():
     log(f"  machine record: logs/S13/ladder_experiment.json")
     log(f"  human trace:    logs/S13/credential_ladder_trace.md")
 
-    json.dump(REC, open("/home/user/honeydrone/logs/S13/ladder_experiment.json", "w"),
+    json.dump(REC, open(str(_REPO / "logs/S13/ladder_experiment.json"), "w"),
               indent=2, ensure_ascii=False)
-    open("/home/user/honeydrone/logs/S13/credential_ladder_trace.md", "w").write("\n".join(TRACE))
+    open(str(_REPO / "logs/S13/credential_ladder_trace.md"), "w").write("\n".join(TRACE))
 
 
 if __name__ == "__main__":

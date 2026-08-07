@@ -102,6 +102,46 @@ hit "S15. docker 네트워크를 고정 키로 조회 (compose 프로젝트 접�
      이름 불일치가 환경 장애로 오독된다. 접미사 매칭으로 해결할 것."
 
 echo ""
+echo "### S16. 예외를 삼켜 0/빈값 반환 (실패가 '측정값 0' 으로 둔갑)"
+echo "의미: '검증기가 정직한가' 계열. except 블록이 \"\"/0/None/[]/{} 를 반환하면 도구 부재·"
+echo "      권한 거부가 '아무것도 없음' 이라는 정상 측정값과 구분되지 않는다."
+echo "      실측(2026-08-07): env_verify.py sh() 가 모든 예외를 \"\" 로 삼켜 docker 권한 거부를"
+echo "      containers=0 / 전 pod sitl=down 으로 보고. 환경은 완전히 정상이었다."
+echo "정밀도: 모든 except 를 세지 않는다(그러면 70건이 나와 판정 불가). except 직후 3줄 안에서"
+echo "      빈값/0 을 '반환' 하는 경우만 센다. 로그를 남기거나 재발생시키는 except 는 제외."
+python3 - "$ROOT" <<'PY'
+import pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+EMPTY = re.compile(r'^\s*return\s*(""|\'\'|0|None|\[\]|\{\}|0\.0)\s*(#.*)?$')
+ASSIGN = re.compile(r'^\s*\w+\s*=\s*(""|\'\'|0|None|\[\]|\{\})\s*(#.*)?$')
+# Match on path COMPONENTS, not substrings: ROOT is usually "." so paths come back relative
+# ("archive/...") and a "/archive/" substring test silently matches nothing.
+SKIP = {'.git', 'archive', '__pycache__', '.venv', 'upstream', 'data', 'logs', 'node_modules'}
+n = 0
+for f in sorted(root.rglob('*.py')):
+    s = str(f)
+    if SKIP & set(f.parts):
+        continue
+    try:
+        lines = f.read_text(errors='ignore').splitlines()
+    except OSError:
+        continue
+    for i, ln in enumerate(lines):
+        if not re.match(r'\s*except\b.*:\s*$', ln):
+            continue
+        for j in range(i + 1, min(i + 4, len(lines))):
+            body = lines[j]
+            if body.strip().startswith(('raise', 'log', 'print', 'sys.exit')):
+                break                      # surfaces the failure -> not a swallow
+            if EMPTY.match(body) or ASSIGN.match(body):
+                rel = s.replace(str(root) + '/', '')
+                print(f"  {rel}:{i+1}: {ln.strip()}  ->  {body.strip()}")
+                n += 1
+                break
+print(f"  (총 {n}건)" if n else "  (해당 없음)")
+PY
+
+echo ""
 echo "### S14. argv 재조립 시 공백·탭 소실 (shlex 미사용)"
 echo "의미: sg/sh -c 는 명령을 문자열 하나로 받으므로 argv 를 다시 직렬화해야 한다."
 echo "      '공백 있을 때만 인용' 같은 규칙은 --format '{{.Names}}\\t{{.Status}}' 의 백슬래시를"
@@ -155,6 +195,8 @@ sec_hits() { # $1=섹션라벨
 N_S12=$(sec_hits "S12. pgrep/pkill -f 가 sh -c 안에 있음 (자기 명령줄 자기매치)")
 N_S13=$(sec_hits "S13. 파이프 + grep -q (pipefail 하에서 SIGPIPE 오판)")
 N_S15=$(sec_hits "S15. docker 네트워크를 고정 키로 조회 (compose 프로젝트 접두사 미해석)")
+N_S16=$(awk '/^### S16\./{f=1;next} /^### /{f=0} f && /^  \(총 [0-9]+건\)/{gsub(/[^0-9]/,"");print;exit}' "$OUT")
+: "${N_S16:=0}"
 
 echo ""
 echo "VERIFY target=audit-suspicious ts=$TS"
@@ -166,6 +208,7 @@ echo "false_pass_S12_pgrep_f_in_sh_c=$N_S12"
 echo "false_pass_S13_pipe_grep_q=$N_S13"
 echo "false_pass_S14_no_shlex=$N_NOSHLEX"
 echo "false_pass_S15_fixed_network_key=$N_S15"
+echo "false_pass_S16_swallowed_to_empty=$N_S16"
 echo "NOTE=S12~S15 는 히트 수가 아니라 각 히트의 판정이 결과다. 이 스캐너는 후보를 제시할 뿐"
 echo "     자동 판정하지 않는다 (argv 형태 pgrep -f 는 안전, sh -c 안은 위험 — 구분 필요)."
 echo "EVIDENCE=$OUT"

@@ -17,7 +17,7 @@ R4-2: docker failures are surfaced, not swallowed. R4-3: HARDCODED topology cons
 """
 import sys, subprocess, re, datetime, yaml
 
-TOPO_PATH = "/home/user/honeydrone/config/topology.yaml"      # single source of topology values
+from _paths import TOPOLOGY_YAML as TOPO_PATH   # single source of topology values
 _T = yaml.safe_load(open(TOPO_PATH))
 ATTACKER = _T["attacker"]["name"]
 SEG_A, SEG_I = "seg_attacker", "seg_internal"

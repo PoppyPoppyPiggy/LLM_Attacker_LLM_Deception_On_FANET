@@ -32,7 +32,7 @@ from . import manifest as manifest_mod
 from . import takeoff as takeoff_mod
 from .ledger import RuntimeLedger
 
-REPO = "/home/user/honeydrone"
+from honeydrone.paths import REPO  # single resolver; never hardcode the root
 UDP_ALLOWLIST = {("10.31.250.99", 14550), ("10.31.250.20", 9000)}  # attacker sink + decoy (03 §4)
 
 

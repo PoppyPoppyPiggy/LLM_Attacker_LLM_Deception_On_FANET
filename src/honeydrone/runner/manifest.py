@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from ..attacker.config import ATTACKER
 from ..attacker.objective import build_system_prompt
 
-REPO = "/home/user/honeydrone"
+from honeydrone.paths import REPO  # single resolver; never hardcode the root
 # The lite DVD images the swarm actually runs (observed digests: companion 43bacf32…,
 # FC 758ce35e…); resolved at runtime so the manifest reflects the live images, not a
 # frozen string.

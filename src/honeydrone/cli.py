@@ -16,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 
-REPO = "/home/user/honeydrone"
+from honeydrone.paths import REPO  # single resolver; never hardcode the root
 
 
 def show_persona() -> int:

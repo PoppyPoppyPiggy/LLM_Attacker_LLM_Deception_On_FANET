@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
-REPO = "/home/user/honeydrone"
+from honeydrone.paths import REPO  # single resolver; never hardcode the root
 DEFENDER_SYSTEM_PROMPT_VERSION = "r3-defender-engage-sys-v1"
 
 

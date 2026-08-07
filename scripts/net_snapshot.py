@@ -19,7 +19,7 @@ HARDCODED: paths below are project constants (R4-3).
 """
 import sys, json, subprocess, datetime
 
-BASELINE = "/home/user/honeydrone/config/net_baseline.json"   # HARDCODED: tracked canonical baseline
+from _paths import NET_BASELINE_JSON as BASELINE   # tracked canonical baseline
 IGNORE_NETS = {"bridge", "host", "none"}                      # docker defaults, not part of topology
 
 
@@ -36,8 +36,14 @@ def _container_nets(name):
     r = _sh(["docker", "inspect", "-f", "{{json .NetworkSettings.Networks}}", name])
     try:
         nets = json.loads(r.stdout or "{}")
-    except Exception:
-        return {}
+    except (json.JSONDecodeError, TypeError) as e:
+        # This snapshot is what `net-restore` puts the environment back to. An empty dict here
+        # is a VALID state ("attached to nothing"), so returning {} on a parse failure would
+        # bake "detach everything" into the baseline and net-restore would act on it.
+        raise RuntimeError(
+            f"FAILED: cannot parse networks for {name}: {e}; raw={r.stdout!r} "
+            f"stderr={r.stderr.strip()!r}"
+        ) from e
     return {net: (info or {}).get("IPAddress", "") for net, info in nets.items()
             if net not in IGNORE_NETS}
 

@@ -31,7 +31,7 @@ exit (R4-2). HARDCODED constants below are the approved topology (R4-3).
 """
 import sys, subprocess, datetime, yaml
 
-TOPO_PATH = "/home/user/honeydrone/config/topology.yaml"   # single source of topology values
+from _paths import TOPOLOGY_YAML as TOPO_PATH   # single source of topology values
 _T = yaml.safe_load(open(TOPO_PATH))
 _SEG = _T["segments"]
 SEG_A, SUB_A, INT_A = "seg_attacker", _SEG["seg_attacker"]["subnet"], _SEG["seg_attacker"]["internal"]

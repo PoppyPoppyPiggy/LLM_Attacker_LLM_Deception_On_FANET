@@ -10,7 +10,8 @@ R4-2: failures surfaced. HARDCODED ports/msgids are protocol constants (R4-3).
 """
 import sys, subprocess, json, datetime, yaml
 
-TOPO = yaml.safe_load(open("/home/user/honeydrone/config/topology.yaml"))
+from _paths import TOPOLOGY_YAML
+TOPO = yaml.safe_load(open(TOPOLOGY_YAML))
 ATTACKER = TOPO["attacker"]["name"]
 TARGET = TOPO["internal"][0]                 # md2-companion (2-hop internal node)
 PORT = 5760                                   # HARDCODED: attacker MAVLink path

@@ -93,7 +93,12 @@ def real_proc_count(container: str, exact_name: str) -> int:
     try:
         return int(r.stdout.strip() or 0)
     except ValueError:
-        return 0
+        # -1, never 0. Returning 0 here would mean "the process is not running", which is a
+        # legitimate measurement, and the caller would report a clean FAIL for the wrong
+        # reason. -1 is out of band and forces the caller to treat it as a broken probe.
+        print(f"FAILED: {container} pgrep -x {exact_name} gave non-numeric: {r.stdout!r} "
+              f"stderr={r.stderr.strip()!r}")
+        return -1
 
 
 def real_heartbeat(host: str, port: int, seconds: int) -> tuple[dict[int, int], dict[int, dict]]:

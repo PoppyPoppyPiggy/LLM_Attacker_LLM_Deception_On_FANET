@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import subprocess
 
-REPO = "/home/user/honeydrone"
+from honeydrone.paths import REPO  # single resolver; never hardcode the root
 PLATFORM_MAP = f"{REPO}/config/platform_map.yaml"
 MGMT_PREFIX = "10.31.250."
 

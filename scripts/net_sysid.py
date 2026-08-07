@@ -14,7 +14,8 @@ R4-2: docker/probe failures surfaced. R4-3: ports are HARDCODED protocol constan
 """
 import sys, subprocess, json, datetime, yaml
 
-TOPO = yaml.safe_load(open("/home/user/honeydrone/config/topology.yaml"))
+from _paths import TOPOLOGY_YAML
+TOPO = yaml.safe_load(open(TOPOLOGY_YAML))
 ATTACKER = TOPO["attacker"]["name"]
 EDGE = TOPO["edge"]
 INTERNAL = TOPO["internal"]

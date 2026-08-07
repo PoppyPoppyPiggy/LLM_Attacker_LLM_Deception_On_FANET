@@ -18,11 +18,12 @@ removed); their names are recorded. HARDCODED constants (ports/subnets) per R4-3
 """
 import sys, subprocess, json, datetime, re, time, yaml
 
-TOPO = yaml.safe_load(open("/home/user/honeydrone/config/topology.yaml"))
+from _paths import TOPOLOGY_YAML, PCAP_DIR as _PCAP_DIR, CAPTURE_STATE as _CAPTURE_STATE
+TOPO = yaml.safe_load(open(TOPOLOGY_YAML))
 ATTACKER = TOPO["attacker"]["name"]
 IMG = "honeydrone/capture:tcpdump"
-PCAP_DIR = "/home/user/honeydrone/data/valid/pcap"     # VALID pcap home (gitignored *.pcap)
-STATE = "/home/user/honeydrone/logs/capture_state.json"
+PCAP_DIR = str(_PCAP_DIR)     # VALID pcap home — irreplaceable captures live here
+STATE = str(_CAPTURE_STATE)
 MAV_PORT = 5760                                          # HARDCODED: MAVLink port
 SEG_A_SUB, SEG_I_SUB = "10.31.240.", "10.31.241."       # HARDCODED: segment prefixes
 # tap -> (target container, segment-subnet-prefix to pick the iface, explicit iface or None)
