@@ -177,7 +177,7 @@ boot: guard-pod | _logdir
 	@{ docker exec $(POD)-flight-controller pkill -f arducopter 2>/dev/null || true; \
 	   docker exec $(POD)-flight-controller pkill -f sim_vehicle 2>/dev/null || true; sleep 2; \
 	   bash scripts/dvd_swarm_boot.sh $(POD); sleep 12; \
-	   docker exec $(POD)-companion sh -c 'pgrep -f mavlink-routerd >/dev/null || (mavlink-routerd -c /tmp/swarm-mavlink-router.conf >/tmp/mr.log 2>&1 &)'; sleep 2; \
+	   docker exec $(POD)-companion sh -c 'pgrep -x mavlink-routerd >/dev/null || (mavlink-routerd -c /tmp/swarm-mavlink-router.conf >/tmp/mr.log 2>&1 &)'; sleep 2; \
 	   $(V) boot status; } 2>&1 | tee $(LOGDIR)/boot-$(POD)-$(TS).log; exit $${PIPESTATUS[0]}
 
 reset: | _logdir

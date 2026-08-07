@@ -51,7 +51,15 @@ while read -r POD SYSID LAT LON ALT HDG; do
   echo "=== $POD  sysid=$SYSID  home=$LAT,$LON,$ALT,$HDG ==="
 
   # 1. Stop any previous SITL in place (NOT a container restart).
-  $DOCKER exec "$FC" sh -c 'pkill -f sim_vehicle.py; pkill -f arducopter; sleep 1' >/dev/null 2>&1
+  #
+  # argv form, one exec per signal — NEVER `sh -c 'pkill -f a; pkill -f b'`. pgrep/pkill skip
+  # their OWN pid but not their parent, so inside `sh -c` the wrapper's command line (which
+  # contains both patterns) is itself a match: the first pkill kills the wrapper and the rest
+  # of the string never runs. In argv form there is no wrapper to match.
+  # Verified 2026-08-07: `sh -c 'pgrep -af nonexistentprocess123'` returned its own sh pid.
+  $DOCKER exec "$FC" pkill -f sim_vehicle.py >/dev/null 2>&1
+  $DOCKER exec "$FC" pkill -x arducopter    >/dev/null 2>&1
+  sleep 1
 
   # 2. Per-pod sysid. ArduPilot honours the FIRST occurrence of a key, so the value must be
   #    REPLACED in place — appending a second SYSID_THISMAV line is silently ignored.

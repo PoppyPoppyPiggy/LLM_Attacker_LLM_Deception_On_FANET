@@ -89,10 +89,21 @@ def real_running() -> dict[str, str]:
 
 
 def real_ip(container: str) -> str:
+    """Resolve the container's address on network NET, tolerant of a compose project prefix.
+
+    Upstream's compose pins `name: simulator`, so the bare key matches today. But a fixed-key
+    lookup returns EMPTY the moment a project prefix appears (compose names networks
+    `<project>_<net>`), and that empty string flows onward as "unreachable / no heartbeat" —
+    a name mismatch that reads as a dead stack. Matching the suffix removes that failure mode.
+    """
     r = real_docker(["inspect", "-f",
-                     '{{with index .NetworkSettings.Networks "%s"}}{{.IPAddress}}{{end}}' % NET,
+                     "{{range $k,$v := .NetworkSettings.Networks}}{{$k}}={{$v.IPAddress}}\n{{end}}",
                      container])
-    return r.stdout.strip()
+    for line in r.stdout.splitlines():
+        key, _, ip = line.partition("=")
+        if key == NET or key.endswith(f"_{NET}"):
+            return ip.strip()
+    return ""
 
 
 def real_proc(container: str, pattern: str) -> list[str]:

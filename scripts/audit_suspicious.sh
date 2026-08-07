@@ -12,17 +12,22 @@ ROOT="${1:-.}"
 TS="$(date -Iseconds)"
 OUT="${OUT:-audit_suspicious.txt}"
 
-# 스캔 대상에서 제외
+# 스캔 대상에서 제외.
+#   .venv    — 서드파티 패키지 수백 개. S10 이 691 UNREACHABLE 을 뱉어 실제 신호를 덮었다.
+#   upstream — 벤더링된 DVD 원본. 우리가 고치지 않으며, 고치면 핀이 깨진다. 별도로 볼 것.
 EXCL='--exclude-dir=.git --exclude-dir=archive --exclude-dir=node_modules
-      --exclude-dir=__pycache__ --exclude-dir=logs --exclude-dir=results'
+      --exclude-dir=__pycache__ --exclude-dir=logs --exclude-dir=results
+      --exclude-dir=.venv --exclude-dir=upstream'
 
 hit() { # $1=라벨  $2=grep 패턴  $3=설명
   echo ""
   echo "### $1"
   echo "패턴: $2"
   echo "의미: $3"
+  # Makefile 도 포함한다. S12 의 실제 버그(Makefile:180 pgrep -f in sh -c)가 있었는데
+  # --include 가 *.py/*.sh 뿐이라 스캐너가 놓쳤다 (2026-08-07).
   # shellcheck disable=SC2086
-  grep -rnE $EXCL --include='*.py' --include='*.sh' -- "$2" "$ROOT" 2>/dev/null \
+  grep -rnE $EXCL --include='*.py' --include='*.sh' --include='Makefile' -- "$2" "$ROOT" 2>/dev/null \
     | grep -v 'audit_suspicious' || echo "  (해당 없음)"
 }
 
@@ -71,11 +76,52 @@ hit "S9. 하드코딩된 IP·포트" \
     "config로 이동해야 할 값. # HARDCODED 표시 여부 확인."
 
 echo ""
+echo "## ===== FALSE-PASS 계열 (S12~S15) ====="
+echo "S1~S11 은 '코드가 진짜인가'를 본다. 아래는 '검증기가 정직한가'를 본다."
+echo "검증기가 거짓 PASS 를 내면 이후 게이트가 전부 무의미해지므로 별도 계열로 다룬다."
+echo "근거 사례 (2026-08-07 실측): 라우터가 0개인데 router=up 5/5 RESULT=PASS 가 나왔다."
+
+hit "S12. pgrep/pkill -f 가 sh -c 안에 있음 (자기 명령줄 자기매치)" \
+    '-c[^|]*p(grep|kill)[[:space:]]+-[a-zA-Z]*f[[:space:]]' \
+    "pgrep/pkill 은 자기 PID 는 제외하지만 부모 sh 는 제외하지 않는다. sh -c 래퍼의 명령줄이
+     패턴을 포함하므로 항상 자기매치 -> 없는 프로세스를 '있음'으로 보고. 실증: sh -c
+     'pgrep -af nonexistentprocess123' 이 자기 sh pid 를 반환. 해결: argv 형태로 쓰거나
+     -x(프로세스명 정확매치) 사용. argv 형태(docker exec c pgrep -f X)는 안전."
+
+hit "S13. 파이프 + grep -q (pipefail 하에서 SIGPIPE 오판)" \
+    '\|[[:space:]]*grep[[:space:]]+-[a-zA-Z]*q' \
+    "set -o pipefail 인 파일에서 위험. grep -q 는 첫 매치에 종료하며 파이프를 닫고, 앞
+     명령이 SIGPIPE 로 죽어 pipefail 이 파이프라인 전체를 실패로 만든다 -> 매치했는데
+     '없음'. 출력 위치에 따라 항목마다 다르게 틀려서 더 위험하다. 해당 파일이 pipefail 을
+     설정하는지 함께 확인하고, 설정한다면 변수에 1회 캡처 후 <<< 로 조회하도록 고칠 것."
+
+hit "S15. docker 네트워크를 고정 키로 조회 (compose 프로젝트 접두사 미해석)" \
+    'index[[:space:]]+\.NetworkSettings\.Networks[[:space:]]+\\?"' \
+    "docker compose 는 네트워크 이름에 프로젝트명을 붙인다(swarm-net -> kali-swarm_swarm-net).
+     고정 키 조회는 빈 문자열을 반환하고, 그 빈 값이 '도달 불가/heartbeat 없음' 으로 흘러가
+     이름 불일치가 환경 장애로 오독된다. 접미사 매칭으로 해결할 것."
+
+echo ""
+echo "### S14. argv 재조립 시 공백·탭 소실 (shlex 미사용)"
+echo "의미: sg/sh -c 는 명령을 문자열 하나로 받으므로 argv 를 다시 직렬화해야 한다."
+echo "      '공백 있을 때만 인용' 같은 규칙은 --format '{{.Names}}\\t{{.Status}}' 의 백슬래시를"
+echo "      셸이 먹어 탭이 사라지고, 파서가 0건을 반환한다 -> 가동 중인 스택이 '컨테이너 0개'."
+echo "      해결: 모든 인자에 shlex.quote."
+for f in $(find "$ROOT/scripts" "$ROOT/src" -name '*.py' 2>/dev/null \
+           | grep -vE '(\.git|archive|__pycache__|\.venv|/upstream/)'); do
+  if grep -qE '" "\.join|sg[[:space:]]+[a-z]+[[:space:]]+-c' "$f" 2>/dev/null; then
+    if ! grep -q 'shlex' "$f" 2>/dev/null; then
+      echo "  NO-SHLEX: $f  (문자열 재조립 흔적이 있으나 shlex 미사용 — 눈으로 확인)"
+    fi
+  fi
+done
+
+echo ""
 echo "### S10. Makefile 도달 불가 스크립트"
 echo "의미: R2 위반. Makefile 타깃에서 호출되지 않는 실행 스크립트."
 if [ -f "$ROOT/Makefile" ]; then
   for f in $(find "$ROOT" -name '*.py' -o -name '*.sh' 2>/dev/null \
-             | grep -vE '(\.git|archive|__pycache__|node_modules)' ); do
+             | grep -vE '(\.git|archive|__pycache__|node_modules|\.venv|/upstream/)' ); do
     base="$(basename "$f")"
     if ! grep -q "$base" "$ROOT/Makefile" 2>/dev/null; then
       echo "  UNREACHABLE: $f"
@@ -99,7 +145,16 @@ find "$ROOT" -name '*.py' -o -name '*.sh' 2>/dev/null \
 N_UNR=$(grep -c 'UNREACHABLE:' "$OUT" 2>/dev/null | head -1)
 N_DUP=$(grep -c 'DUP-CANDIDATE:' "$OUT" 2>/dev/null | head -1)
 N_MOCK=$(grep -ciE '(mock|stub|fake|dummy)' "$OUT" 2>/dev/null | head -1)
-: "${N_UNR:=0}" "${N_DUP:=0}" "${N_MOCK:=0}"
+N_NOSHLEX=$(grep -c 'NO-SHLEX:' "$OUT" 2>/dev/null | head -1)
+: "${N_UNR:=0}" "${N_DUP:=0}" "${N_MOCK:=0}" "${N_NOSHLEX:=0}"
+
+# false-PASS 계열 히트 수 — 섹션 헤더 사이 구간만 센다.
+sec_hits() { # $1=섹션라벨
+  awk -v s="### $1" '$0==s{f=1;next} /^### /{f=0} f && /^[^ ]+:[0-9]+:/{n++} END{print n+0}' "$OUT"
+}
+N_S12=$(sec_hits "S12. pgrep/pkill -f 가 sh -c 안에 있음 (자기 명령줄 자기매치)")
+N_S13=$(sec_hits "S13. 파이프 + grep -q (pipefail 하에서 SIGPIPE 오판)")
+N_S15=$(sec_hits "S15. docker 네트워크를 고정 키로 조회 (compose 프로젝트 접두사 미해석)")
 
 echo ""
 echo "VERIFY target=audit-suspicious ts=$TS"
@@ -107,6 +162,12 @@ echo "report=$OUT"
 echo "unreachable_scripts=$N_UNR"
 echo "duplicate_candidates=$N_DUP"
 echo "mock_pattern_hits=$N_MOCK"
+echo "false_pass_S12_pgrep_f_in_sh_c=$N_S12"
+echo "false_pass_S13_pipe_grep_q=$N_S13"
+echo "false_pass_S14_no_shlex=$N_NOSHLEX"
+echo "false_pass_S15_fixed_network_key=$N_S15"
+echo "NOTE=S12~S15 는 히트 수가 아니라 각 히트의 판정이 결과다. 이 스캐너는 후보를 제시할 뿐"
+echo "     자동 판정하지 않는다 (argv 형태 pgrep -f 는 안전, sh -c 안은 위험 — 구분 필요)."
 echo "EVIDENCE=$OUT"
 # 스캐너 자체는 탐지가 목적이므로 항상 PASS. 판정은 사람이 한다.
 echo "RESULT=PASS"
