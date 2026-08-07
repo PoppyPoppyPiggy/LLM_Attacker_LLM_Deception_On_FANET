@@ -121,11 +121,28 @@ construct validity가 구조적으로 확보된다.
 | pcap 캡처 이미지 | `dockerfiles/capture.Dockerfile` (`make capture-image`) — docker-commit 아닌 재현 빌드. (빌드 잔재 컨테이너 `alpine-tcpdump-build-1785915465` 는 가드로 rm 불가 — 기록만) | M1 확보 |
 | 단일 진입점 | 모든 실행이 Makefile 타깃 (R2) | 확보 |
 | 반복 실행 | 판정 전 3회 실행 규칙 | 부분 |
-| seed 고정 | 공격자·방어자 LLM seed | **NOT_VERIFIED** |
+| seed 고정 | 공격자·방어자 LLM seed | **부분 — 조건부 재현** (아래) |
 | 환경 복원 | `make reset` 2회 연속 검증 | 확보 |
+
+**★ warm-up 요건 (2026-08-07 실측) — seed 고정만으로는 재현되지 않는다**
+
+동일 프롬프트를 `seed=42, temperature=0` 으로 반복했을 때:
+```
+warm 상태 8회 연속   → 전부 동일 (sha256 73d07911…, unique hash 1개)
+모델 evict 후 첫 호출 → 다른 출력 (sha256 9023848d…)
+  trial 1: COLD=9023848d  WARM=73d07911  WARM=73d07911
+  trial 2: COLD=9023848d  WARM=73d07911  WARM=73d07911   ← 2/2 재현
+```
+**혼돈이 아니다.** cold 출력과 warm 출력이 각각 그 자체로 재현 가능하다. 즉 "VRAM 적재 직후
+첫 추론"이 별개의 결정적 상태다. seed 는 정상 작동한다(seed 1 ≠ seed 999).
+
+**요건**: 에피소드마다 **warm-up 호출 1회를 폐기**하거나, 실험 전 구간에서 모델이 evict 되지
+않도록 `keep_alive` 를 고정한다. 하지 않으면 **에피소드 1번만 다른 궤적을 타고, 그 차이가
+조건 간 차이로 오독된다** — seed 를 8개 돌려도 첫 에피소드는 계통오차를 갖는다.
 
 **보강 항목**
 - LLM seed·temperature·모델 해시를 실행 메타데이터로 기록 (M3)
+- **warm-up 폐기 여부와 `keep_alive` 값을 실행 메타데이터에 함께 기록** (M3) — 위 실측 근거
 - 에피소드 단위 seed 고정 및 per_episode.jsonl에 기록
 - 단일 호스트(WSL2) 의존 — 타 환경 재현은 external validity 한계로 명시
 
