@@ -171,11 +171,50 @@ setup·검증 채널(mission-load / env_verify / 측정)이 끊긴다. 격리는
 - **HTTP / 웹 UI / 로그인 / 브루트포스 / 세션 / 베어러 토큰 사슬**
   → 웹 애플리케이션 보안이지 드론 보안이 아니다
 - **GUIDED reposition (비결정적으로 판명)** · **companion-mediated guidance (AUTO 실행기로 대체)**
-  → 이 둘만 폐기. ⚠️ **"기체의 실제 이동" 전면 폐기는 철회** (M1.6): upstream DVD 방식
-    (순수 `NAV_WAYPOINT` 업로드 + `set_mode AUTO`, MISSION_START·seq0 NAV_TAKEOFF 없음)의
-    **AUTO 미션 실행은 채택**한다 — SITL 실제 비행을 FANET 이동성 생성기로 쓴다(§6-2).
-    이전 폐기 판단은 그 발견 이전이었다. 궤적 자체는 측정 대상이 아니나, 이동이 링크 상태
-    변화의 원인이 된다.
+  → 이 둘만 폐기.
+
+  ⚠️ **"기체의 실제 이동" 전면 폐기는 철회** (M1.6). SITL 실제 비행을 FANET 이동성
+  생성기로 쓴다(§6-2). 궤적 자체는 측정 대상이 아니나, 이동이 링크 상태 변화의 원인이 된다.
+
+  ⚠️ **이륙 절차 정정 (2026-08-07, P-06 실측)**: 이전 서술 "순수 `NAV_WAYPOINT` 업로드
+  + `set_mode AUTO`, MISSION_START·seq0 `NAV_TAKEOFF` 없음"은 **ArduCopter 에서 실행
+  불가능**하다. upstream 의 Autopilot Flight 단계만 떼어 기술해 그 앞의 Arm & Takeoff
+  단계가 빠져 있었다.
+
+  실측 근거 (`logs/p06-md2-*.json`):
+  - `arm` → `set_mode AUTO` : 지상·무장 상태에서 AUTO 거부, STABILIZE 유지
+  - `set_mode AUTO` → `arm` : `STATUSTEXT: "Arm: AUTO mode not armable"`
+  - 두 순서가 상호 배타적으로 거부되며, 원인은 미션에 `NAV_TAKEOFF` 가 없다는 것이다
+  - 나머지는 정상: `MAV_MISSION_ACCEPTED`, GPS fix=6/10sats, STABILIZE 무장 성공
+
+  **채택: upstream 비행 상태 스크립트를 그대로 호출한다. 재구현하지 않는다.**
+
+  DVD 는 5개 비행 상태(Initial Boot / Arm & Takeoff / Autopilot Flight /
+  Emergency·RTL / Post-Flight)를 `stages/` 스크립트로 이미 구현하고 있다.
+  이륙·비행은 우리가 MAVLink 시퀀스를 짜는 것이 아니라 **해당 스크립트를 실행**해서 얻는다.
+
+  | 비행 상태 | upstream 스크립트 | 우리 용도 |
+  |---|---|---|
+  | Arm & Takeoff | `stages/arm-and-takeoff.py` | 지상 이탈 |
+  | Autopilot Flight | `stages/autopilot-flight.py` | 수평 이동 = 이동성 생성 |
+
+  근거: `VALIDITY.md` §2-1 node fidelity(진짜 OS·펌웨어·서비스) 와 upstream 핀 +
+  `UPSTREAM_SHA256SUMS` + `PATCH_MANIFEST.yaml` 체계. 이륙을 자체 구현하면 그 논거가
+  약해지고 `CODE_RULES.md` R1 에도 걸린다.
+
+  **트리거 주체 = 하니스(GCS 운영자 역할).** upstream 문서가 "flight states are triggered
+  by the ground control station operator, and not you, the drone hacker" 라고 규정한다.
+  비행 상태 전환은 **공격자 액션이 아니다** — `config/attacker_actions.yaml` 에 넣지 마라.
+  임무 수행은 배경이고, 공격자는 그 위에서 MAVLink 로 침해를 시도한다.
+
+  **다중 pod 적용**: upstream DVD 는 단일 드론이다. `stages/` 스크립트가 단일 FC 를
+  전제하므로 pod 별 타겟팅을 위한 최소 패치가 필요할 수 있다. 그 패치는
+  `PATCH_MANIFEST.yaml` 에 기록한다. **스크립트 로직을 바꾸지 말고 대상 지정만 바꾼다.**
+
+  **폐기된 GUIDED 와의 구분 (다시 뭉뚱그리지 마라)**: 폐기 대상은 **GUIDED reposition**
+  — GUIDED 모드에서 목표 위치를 반복 갱신해 기체를 움직이는 것이며, 비결정적이라 폐기했다.
+  upstream 의 Arm & Takeoff 가 내부적으로 GUIDED 를 쓰더라도 그것은 **이륙 전용**이며
+  수평 위치는 Autopilot Flight 의 미션이 결정한다. 두 용법은 다른 것이다.
 - **OMNeT++ 실전송 통합** (실제 바이트를 OMNeT 스택에 태우는 것)
   → §6-1의 보조 역할로 한정. 실전송 통합은 범위 밖
 - **Belief Observer / p_real / 자기보고 기반 침해 판정**

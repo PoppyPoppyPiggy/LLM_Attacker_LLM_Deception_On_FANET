@@ -85,6 +85,26 @@
 | 이륙 (고도 변화) | **0.0 m** | 동일 | `max_rel_alt_m=[0.0]` |
 | 5 pod 동시 비행 | NOT_MEASURED | | P-07. **P-06 미해결로 착수 불가** |
 
+**P-06 2차 실측 (2026-08-07, DESIGN §7 정정 후 — upstream stages/ 스크립트 호출)**
+
+| 항목 | 상태 | 증거 |
+|---|---|---|
+| `arm-and-takeoff.py` 실행 | **가능** | rc=0. `GPS fix acquired → GUIDED mode set → EKF status OK → Drone is armed → Takeoff command sent` |
+| **이륙 (고도 변화)** | **가능 — 2.8 m** | `max_rel_alt_m=2.8` (upstream NAV_TAKEOFF 지정 2.75 와 일치). t=6.4s 도달 후 호버 유지 |
+| `autopilot-flight.py` 실행 | **가능** | rc=0. `Connected → Mission uploaded successfully → AUTO mode set, mission started` |
+| 미션 적재 | **가능** | `MISSION_COUNT=4` (backplane 재조회로 확인) |
+| **미션 실행 (진행)** | **불가** | **`MISSION_CURRENT seq=0` 고정 — 웨이포인트 0에서 전진하지 않음** |
+| **수평 이동** | **0.1 m** | 556 샘플/120초. 전 구간 `horiz_m=0.0`, `rel_alt` 2.7~2.8 호버 |
+
+⚠️ **원인: `MAV_CMD_MISSION_START` 부재.** ArduCopter 는 GUIDED 이륙 후 AUTO 로 전환해도
+미션을 자동 시작하지 않는다. upstream `autopilot-flight.py` 는 `set_mode_auto()` 만 호출하고
+`MISSION_START` 를 보내지 않는다 — 그리고 그 부재는 `DESIGN.md` §7 이 명시한 조건이다
+("MISSION_START·seq0 NAV_TAKEOFF 없음").
+
+**이전 반대 실측("이륙은 되나 수평 이동 0m")은 반증되지 않았다.** 다만 원인이 정밀해졌다:
+"구조적으로 불가능"이 아니라 **미션 시작 명령 한 개가 빠진 것**이다.
+이륙·미션적재·AUTO전환은 전부 성립한다. → **사용자 결정 필요 (§7 재정정). 임의 추가 금지.**
+
 ⚠️ **원인: 미션에 `NAV_TAKEOFF` 가 없으면 ArduCopter 는 어느 순서로도 이륙시킬 수 없다.**
 두 순서가 상호 배타적으로 거부된다 — 같은 뿌리다.
 

@@ -266,6 +266,9 @@ services:
     environment:
     - LITE=true
     - HEADLESS=1
+    volumes:
+    - ../overlay/ground-control-station/stages:/opt/dvd-stages:ro
+    - ../../logs/missions:/opt/dvd-missions:ro
     networks:
       swarm-net:
         ipv4_address: 10.31.100.2

@@ -130,6 +130,14 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
             },
         }
 
+    # GCS also plays the HARNESS role: DESIGN §7 states flight-state transitions are triggered
+    # by the ground-control-station operator, never by the attacker. The OVL-3/OVL-4 overlay
+    # stage scripts are mounted read-only so takeoff/flight are OBTAINED BY RUNNING UPSTREAM'S
+    # OWN SCRIPTS rather than by re-implementing a MAVLink sequence (DESIGN §7, R1).
+    #
+    # Per-pod targeting needs NO new patch: the overlay already reads DVD_STAGE_MAVLINK and
+    # DVD_MISSION_FILE (PATCH_MANIFEST DVD-P0-006, endpoint isolation). Only the TARGET is
+    # selected at call time; script logic is untouched, as required.
     g = cfg["gcs"]
     services[g["id"]] = {
         "image": digests[ROLES["gcs"]],
@@ -138,6 +146,10 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
         "privileged": True,
         "restart": "no",
         "environment": ["LITE=true", "HEADLESS=1"],
+        "volumes": [
+            "../overlay/ground-control-station/stages:/opt/dvd-stages:ro",
+            "../../logs/missions:/opt/dvd-missions:ro",
+        ],
         "networks": {SWARM_NET: {"ipv4_address": "10.31.100.2"}},
     }
 

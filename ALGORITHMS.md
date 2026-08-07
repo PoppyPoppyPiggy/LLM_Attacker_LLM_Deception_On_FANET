@@ -394,7 +394,16 @@ P-07 (5 pod 부하)       ← P-06 이후
            과거 실측이 옳았던 것이고, M1.6 의 "SITL 비행 = 이동성 생성원" 전제가 무너진다.
            그 경우 이동성 원천을 다시 정해야 하며 그것은 사용자 결정 사항이다.
 구현 위치: scripts/diag_p06.py:main (make diag-p06 POD=md2)
-상태:      IMPLEMENTED → **실행 완료, RESULT=FAIL (2026-08-07)**
+상태:      IMPLEMENTED → **2차 실행 완료, RESULT=FAIL (2026-08-07). 원인 정밀 특정됨**
+
+2차 실행 (DESIGN §7 정정 반영 — upstream stages/ 스크립트를 호출, 재구현 아님):
+  arm-and-takeoff.py rc=0 → **이륙 2.8 m 성립** (NAV_TAKEOFF 2.75 지정과 일치)
+  autopilot-flight.py rc=0 → "AUTO mode set, mission started", MISSION_COUNT=4
+  그러나 MISSION_CURRENT seq=0 고정, max_horizontal_m=0.1 (556 샘플/120초)
+  → 원인 = `MAV_CMD_MISSION_START` 부재. §7 이 명시적으로 배제한 그 명령이다.
+  pod 타겟팅은 OVL-4 `DVD_STAGE_MAVLINK` 로 해결(새 패치 불필요, 로직 무변경).
+
+1차 실행 (재구현 방식 — R1/§7 위반이었으므로 폐기):
 
 실행 결과 (md2 단독, backplane tcp:10.31.2.2:5763, EVIDENCE=logs/p06-md2-*.json):
   mission_ack=MAV_MISSION_ACCEPTED   gps fix=6 sats=10
