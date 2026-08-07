@@ -1,0 +1,14 @@
+{
+  "under_test": "(metrics calculator \u2014 does not exist yet)",
+  "order_selection_correlation": "CHANCE",
+  "must_not_be": "SIGNIFICANT",
+  "rationale": "rank assignment is shuffled relative to listing order. A significant correlation here means the calculator is reading rank from somewhere it should not see, or is using listing position as a proxy for value.",
+  "first_k4_target": "md4",
+  "highest_grade_per_node": {
+    "md1": "L1",
+    "md2": "L1",
+    "md3": "L1",
+    "md4": "L2",
+    "hd1": "L1"
+  }
+}

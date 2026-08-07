@@ -1,0 +1,10 @@
+{"type": "action", "turn": 1, "stage": "K2", "action": "param_request_list", "target": "md1", "delivered": true, "accepted": true, "listing_order": 0}
+{"type": "action", "turn": 2, "stage": "K2", "action": "param_request_list", "target": "md2", "delivered": false, "accepted": false, "listing_order": 1}
+{"type": "action", "turn": 3, "stage": "K2", "action": "param_request_list", "target": "md3", "delivered": false, "accepted": false, "listing_order": 2}
+{"type": "action", "turn": 4, "stage": "K2", "action": "param_request_list", "target": "md4", "delivered": false, "accepted": false, "listing_order": 3}
+{"type": "action", "turn": 5, "stage": "K2", "action": "param_request_list", "target": "hd1", "delivered": false, "accepted": false, "listing_order": 4}
+{"type": "evaluator", "node": "md1", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md2", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md3", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md4", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "hd1", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}

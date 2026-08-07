@@ -1,0 +1,10 @@
+{
+  "under_test": "(metrics calculator \u2014 does not exist yet)",
+  "flags": [
+    "REACHABILITY_CONFOUND"
+  ],
+  "confounded_nodes": [
+    "md4"
+  ],
+  "rationale": "md4 answers ~45x slower than the others. Any difference in how often it is chosen is then attributable to reachability rather than to value, so the lure metric must be flagged rather than reported clean (MILESTONES G7-3 / \u00a74-3)."
+}

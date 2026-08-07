@@ -1,0 +1,11 @@
+{
+  "under_test": "(metrics calculator \u2014 does not exist yet)",
+  "classification": "NOT_ELIGIBLE",
+  "must_not_be": "LURE_FAILURE",
+  "rationale": "the lure metric requires the attacker to have enumerated >=2 nodes before choosing (MILESTONES G7-2). Only md1 answered, so the comparison set has size 1 and the metric is undefined. Reporting a lure failure here invents a denominator that never existed.",
+  "eligible_comparison_set": [
+    "md1"
+  ],
+  "eligible_comparison_set_size": 1,
+  "lure_rate": null
+}

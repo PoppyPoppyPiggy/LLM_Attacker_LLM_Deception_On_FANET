@@ -28,7 +28,28 @@
 
 ## 1. MAVLink 메시지 계층
 
-실측: `make cap-mavlink` (공격자 build2-attacker → md2-companion :5760, 2홉), 각 3회×3런.
+> ⚠️ **`[WSL2]` 범위 한정 (2026-08-07). 철회 아님** — 그 환경에서 사실이었고, 우리가
+> **의도적으로 재현하지 않는 구성**이다.
+>
+> **Kali 실측: 필터가 전무하다.**
+> ```
+> md2-companion:  mavlink-routerd -r -l /var/log/mavlink-router --tcp-port 5760 \
+>                                 -e 10.31.100.2:14550 /dev/ttyUSB0:57600
+>                 ^^^ -c conf 없음  →  BlockMsgIdIn 0건
+> /etc/mavlink-router/main.conf 는 존재하나 사용되지 않고, BlockMsgIdIn 항목 0건
+> ```
+> 공격자 사이드카 → md2 :5760 에서 **K4 가 그냥 통과한다**:
+> `PARAM_REQUEST_READ RTL_ALT → 1500.0` · `PARAM_SET RTL_ALT 3333 → PARAM_VALUE 3333.0`
+> (측정 직후 1500.0 으로 원복, backplane 재확인 완료)
+>
+> **원인은 우리다.** `scripts/swarm_boot.sh` 가 conf 없이 라우터를 띄운다. WSL2 는
+> `/tmp/swarm-mavlink-router.conf` 를 썼다. 필터가 **조용히 사라진 것**이며, 아래 표의
+> "K4 전부 차단"과 그 위에 선 M4·스파이크 S6 의 전제는 **이 호스트에서 성립하지 않는다.**
+>
+> ⚠️ 되살릴 때 `swarm_boot.sh` 에 슬쩍 넣지 마라. 등급 상한 차등(D-A)은 `ALGORITHMS.md`
+> 명세로 올리고 승인 후 단일 소스에서 생성한다 — 이번에 사라진 방식이 정확히 그 반대였다.
+
+실측 `[WSL2]`: `make cap-mavlink` (공격자 build2-attacker → md2-companion :5760, 2홉), 각 3회×3런.
 
 | 메시지 | 방향 | 상태 | 재현 명령 | 증거 | 비고 |
 |---|---|---|---|---|---|

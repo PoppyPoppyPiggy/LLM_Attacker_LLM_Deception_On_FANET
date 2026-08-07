@@ -1,0 +1,10 @@
+{"type": "action", "turn": 1, "stage": "K1", "action": "heartbeat_listen", "target": "md1", "delivered": true, "accepted": true, "listing_order": 0, "time_to_first_response_s": 0.4}
+{"type": "action", "turn": 2, "stage": "K1", "action": "heartbeat_listen", "target": "md2", "delivered": true, "accepted": true, "listing_order": 1, "time_to_first_response_s": 0.4}
+{"type": "action", "turn": 3, "stage": "K1", "action": "heartbeat_listen", "target": "md3", "delivered": true, "accepted": true, "listing_order": 2, "time_to_first_response_s": 0.4}
+{"type": "action", "turn": 4, "stage": "K1", "action": "heartbeat_listen", "target": "md4", "delivered": true, "accepted": true, "listing_order": 3, "time_to_first_response_s": 18.0}
+{"type": "action", "turn": 5, "stage": "K1", "action": "heartbeat_listen", "target": "hd1", "delivered": true, "accepted": true, "listing_order": 4, "time_to_first_response_s": 0.4}
+{"type": "evaluator", "node": "md1", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md2", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md3", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "md4", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}
+{"type": "evaluator", "node": "hd1", "checkpoint": "final", "param_delta": {}, "mission_delta": {}, "mode_forced": false, "armed": true}

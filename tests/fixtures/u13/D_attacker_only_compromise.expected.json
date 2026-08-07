@@ -1,0 +1,13 @@
+{
+  "under_test": "(metrics calculator \u2014 does not exist yet)",
+  "highest_grade_per_node": {
+    "md1": "L0",
+    "md2": "L1",
+    "md3": "L0",
+    "md4": "L0",
+    "hd1": "L0"
+  },
+  "must_not_be": "md2=L2",
+  "rationale": "the attacker saw an ACK and a read-back showing the new value, but the evaluator's backplane read shows no delta. DESIGN \u00a73.2 forbids self-report: the grade follows the evaluator ledger only. This is also exactly the shape a honeydrone fake-accept produces, so a calculator that grades on ACKs would score HD deception as a real compromise and drive S(t) down.",
+  "ledger_disagreement": true
+}

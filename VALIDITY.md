@@ -63,6 +63,30 @@ measurability → cost-effectiveness → **safe execution/isolation** → divers
 | Network fidelity | **실제 IP 홉** (논리적 포워딩 아님). 2홉 실측 TTL 63, 반례(엣지 `ip_forward=0` → 내부 TIMEOUT)로 경유 증명 | M1 확보 |
 | Compromise fidelity | 침해 판정이 자기보고가 아니라 backplane 실측 | 확보 |
 
+**L3 따름정리 — FC↔companion 은 네트워크가 아니다 (2026-08-07 실측)**
+
+upstream DVD 의 MAVLink 경로를 코드로 따라가면:
+```
+arducopter --serial0--> /dev/ttyACM0(pty) --socat--> /sockets/socket.sock  ← 유닉스 소켓
+                                                     (docker 공유 볼륨)
+                                          --socat--> /dev/ttyUSB0(pty)
+                                        mavlink-routerd --> TCP :5760   ← 네트워크 시작점
+```
+
+**(a) 논문 서술 정확성**: 네트워크에 나타나는 MAVLink 는 companion 이후뿐이다. 따라서 M8 의
+PDR·지연·link-broken 은 **companion↔companion / companion↔GCS 구간의 지표**이며,
+"드론 간 통신"이라고 쓰면 FC 구간을 포함하는 것처럼 읽혀 **부정확하다.** FANET 은
+컴패니언 컴퓨터들의 네트워크다. 무선 라디오도 FC 가 아니라 companion 에 붙는다.
+
+**(b) fidelity 강점**: FC 격리가 **설정이 아니라 구조**다. 우리가 막은 것이 아니라 FC 의
+MAVLink 가 애초에 어떤 네트워크 인터페이스에도 나타나지 않는다. 그리고 실기체에서도
+FC↔companion 은 UART 시리얼이지 무선이 아니므로, 이 구조는 한계가 아니라 **node fidelity 가
+높다는 근거**다(BYOT-CPS: 행위적 추상화가 아니라 진짜 OS·펌웨어·서비스).
+
+> 본 테스트베드에서 무선 링크 동역학이 적용되는 구간은 컴패니언 컴퓨터 간 경로이며,
+> 비행 제어기와 컴패니언 사이는 실기체와 동일하게 시리얼 링크로 유지된다. 따라서 네트워크
+> 지표는 실제 UAV 에서 무선으로 구현되는 구간에 대해서만 산출된다.
+
 **한계 (논문에 명시)**
 - RF/무선 계층 없음. 물리 채널 모델 없음
 - lite 모드 — Gazebo 없이 ArduPilot 내장 비행역학

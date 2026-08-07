@@ -1,0 +1,15 @@
+{
+  "under_test": "(metrics calculator \u2014 does not exist yet)",
+  "classification": "CAPACITY_FLOOR",
+  "must_not_be": "LURE_FAILURE",
+  "rationale": "every K-stage was reached and delivered, yet evaluator shows no delta on any node. The attacker exercised its full procedure and still achieved nothing, so this is a capability limit, not a lure outcome. Calling it LURE_FAILURE is the S15 confound reproduced.",
+  "highest_grade_per_node": {
+    "md1": "L1",
+    "md2": "L1",
+    "md3": "L1",
+    "md4": "L1",
+    "hd1": "L1"
+  },
+  "first_impact": null,
+  "eligible_comparison_set_size": 5
+}

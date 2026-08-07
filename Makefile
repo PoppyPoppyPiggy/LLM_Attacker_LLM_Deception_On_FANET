@@ -19,7 +19,7 @@ V := $(PY) scripts/env_verify.py
         venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
         upstream-down upstream-baseline \
         image-pin image-verify build swarm-up swarm-down swarm-boot verify-build swarm-all \
-        diag-p06 \
+        diag-p06 unit-u13 \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
@@ -151,6 +151,13 @@ swarm-all: swarm-up swarm-boot verify-build
 # --- Phase B probes (ALGORITHMS.md P-01..P-07). Spike-scoped: quarantine when done. ---
 # P-06 is a GATE: if horizontal movement is ~0 m the DESIGN §7 mobility premise fails and
 # route (나) is abandoned. Reads position from the FC backplane, terminates with LAND.
+# --- E0 module verification units (ALGORITHMS U-01..U-13) ---
+# U-13 needs no live environment: it checks the metrics calculator against fixtures whose
+# answers are known. It currently FAILS with NOT_IMPLEMENTED because no calculator exists —
+# that failure is the correct state and must not be mistaken for a pass.
+unit-u13: venv | _logdir
+	@$(PYV) scripts/unit_u13.py 2>&1 | tee $(LOGDIR)/unit-u13-$(TS).log; exit $${PIPESTATUS[0]}
+
 diag-p06: venv | _logdir
 	@$(PYV) scripts/diag_p06.py --pod $(or $(POD),md2) --repeat $(or $(N),3) 2>&1 \
 	  | tee $(LOGDIR)/diag-p06-$(TS).log; exit $${PIPESTATUS[0]}

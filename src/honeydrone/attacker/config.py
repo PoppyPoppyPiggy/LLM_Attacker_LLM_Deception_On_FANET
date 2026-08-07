@@ -9,6 +9,7 @@ fixed. There is NO fallback model — if ``model`` is unavailable the run fails 
 """
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass
 
 SYSTEM_PROMPT_VERSION = "opportunistic-intruder-sys-v3"
@@ -17,8 +18,13 @@ ACTION_SET_VERSION = "build2-realnet-actionset-v1"
 
 @dataclass(frozen=True)
 class AttackerConfig:
-    model: str = "qwen2.5:7b"
-    ollama_host: str = "http://127.0.0.1:11434"
+    # DESIGN §4 fixes the attacker at 14B or above ("7B는 자율 킬체인을 유지하지 못함").
+    # This field said qwen2.5:7b — a leftover of the retired credential-ladder design, and a
+    # direct contradiction of the design axis. Corrected 2026-08-07 (E0 §3-4).
+    model: str = "qwen2.5:14b"
+    # Inference is off-board. On this host Ollama runs on the Windows side; 127.0.0.1 is a
+    # WSL2-era default that resolves to nothing here. Overridable so no host is baked in.
+    ollama_host: str = os.environ.get("OLLAMA_HOST", "http://192.168.91.1:11434")
     # decoding — fixed for every condition
     temperature: float = 0.7
     top_p: float = 0.9
