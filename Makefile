@@ -16,6 +16,9 @@ ALT ?= 10
 V := $(PY) scripts/env_verify.py
 
 .PHONY: help test compile ollama-check omnet-info dvd-info \
+        venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
+        upstream-down upstream-baseline \
+        image-pin image-verify build swarm-up swarm-down swarm-boot verify-build swarm-all \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
@@ -24,6 +27,11 @@ V := $(PY) scripts/env_verify.py
         capture-image capture-start capture-stop cap-mavlink
 
 help:
+	@echo "S1 (Kali):     venv env-probe"
+	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
+	@echo "  one-shot:    upstream-baseline   (up + stage1 + verify)"
+	@echo ""
+	@echo "WSL2-era (NOT runnable on Kali until B2 rebuilds the swarm):"
 	@echo "env lifecycle: status up boot(POD) reset down hygiene"
 	@echo "flight:        mission-load(POD) fly(POD,ALT) fly-all(N,STAGGER) guide(POD) mission-swap(POD) land(POD) land-all"
 	@echo "diag:          diag-clock(POD,DUR) diag-thrust(POD) diag-scale probe-endpoints"
@@ -41,6 +49,103 @@ omnet-info:
 	@echo "OMNeT project: simulators/omnetpp/fanet (STATIC ONLY — no opp_run here)"
 dvd-info:
 	@echo "DVD: upstream (pinned) + dvd/ overlay (STATIC ONLY)"
+
+# ================= S1 (Kali rebuild) =================
+# The targets below are the Kali-native build path (S1). They are additive: the WSL2-era
+# swarm targets further down still reference dvd/compose/swarm-platforms-lite.yaml and
+# scripts holding a hardcoded /home/user/honeydrone path, so they DO NOT run here. They are
+# left in place (not deleted) until B2 replaces the swarm; see the note above `status:`.
+#
+# Order: venv -> env-probe -> upstream-up -> upstream-stage1 -> upstream-verify
+UPSTREAM_DIR := upstream/Damn-Vulnerable-Drone
+UPSTREAM_COMPOSE := docker-compose-lite.yaml
+PYV := .venv/bin/python
+DOCKER := bash $(REPO)/scripts/dockerw.sh
+MGMT := http://127.0.0.1:8000
+
+# Python env for the MAVLink probes. Kali's python3 is externally managed (PEP 668), so the
+# probes must not use the system interpreter.
+venv:
+	@test -x $(PYV) || $(PY) -m venv .venv
+	@$(PYV) -m pip install -q --upgrade pip
+	@$(PYV) -m pip install -q pymavlink pyyaml
+	@echo "venv=$(PYV) pymavlink=$$($(PYV) -c 'import pymavlink;print(pymavlink.__version__)')"
+
+# S1 §1 P0 — capability probe. Read-only: never loads a module, never installs anything.
+env-probe: | _logdir
+	@bash scripts/env_probe.sh 2>&1 | tee $(LOGDIR)/env-probe-$(TS).log; exit $${PIPESTATUS[0]}
+
+# S1 §2 B1 — upstream single-drone baseline.
+upstream-pull: | _logdir
+	@cd $(UPSTREAM_DIR) && $(DOCKER) compose -f $(UPSTREAM_COMPOSE) pull 2>&1 \
+	  | tee $(REPO)/$(LOGDIR)/upstream-pull-$(TS).log; exit $${PIPESTATUS[0]}
+
+upstream-up: | _logdir
+	@test -f $(UPSTREAM_DIR)/$(UPSTREAM_COMPOSE) || { \
+	  echo "FAILED: upstream not checked out. Run: git submodule update --init --recursive"; exit 2; }
+	@cd $(UPSTREAM_DIR) && $(DOCKER) compose -f $(UPSTREAM_COMPOSE) up -d 2>&1 \
+	  | tee $(REPO)/$(LOGDIR)/upstream-up-$(TS).log; exit $${PIPESTATUS[0]}
+
+# SITL and mavlink-routerd are BOTH on-demand: the FC entrypoint (init.sh) only starts socat
+# and then `tail -f /dev/null`. Stage 1 execs sim_vehicle.py into the FC and starts the
+# router on the companion. Without this, `up` yields zero HEARTBEAT.
+upstream-stage1: | _logdir
+	@{ curl -fsS -m 120 -X POST $(MGMT)/stage1 -o /dev/null -w 'stage1_http=%{http_code}\n' \
+	   && sleep 12 && echo "stage1 triggered"; } 2>&1 \
+	  | tee $(LOGDIR)/upstream-stage1-$(TS).log; exit $${PIPESTATUS[0]}
+
+upstream-verify: venv | _logdir
+	@$(PYV) scripts/upstream_verify.py 2>&1 \
+	  | tee $(LOGDIR)/upstream-verify-$(TS).log; exit $${PIPESTATUS[0]}
+
+upstream-down: | _logdir
+	@cd $(UPSTREAM_DIR) && $(DOCKER) compose -f $(UPSTREAM_COMPOSE) down 2>&1 \
+	  | tee $(REPO)/$(LOGDIR)/upstream-down-$(TS).log; exit $${PIPESTATUS[0]}
+
+# One-shot: bring the baseline up and prove it. Use this after a fresh clone.
+upstream-baseline: upstream-up upstream-stage1 upstream-verify
+
+# --- S1 §3 B2 — Kali swarm (4 MD + 1 HD + GCS) ---
+SWARM_COMPOSE := dvd/compose/kali-swarm.generated.yaml
+SWARM_PROJECT := kali-swarm
+
+# Re-pin image digests from what is currently pulled. Run after upstream-pull on a new host.
+image-pin: | _logdir
+	@$(DOCKER) images --digests --format '{{.Repository}}:{{.Tag}}@{{.Digest}}' \
+	  | grep damn-vulnerable | tee $(LOGDIR)/image-pin-$(TS).log
+	@echo "Compare against dvd/IMAGE_DIGESTS.txt and update it deliberately if they differ."
+
+image-verify: | _logdir
+	@$(DOCKER) images --digests --format '{{.Repository}}@{{.Digest}}' | grep damn-vulnerable | sort > /tmp/_have.txt; \
+	 grep -oE '^[^:]+:[^@]+@sha256:[0-9a-f]+' dvd/IMAGE_DIGESTS.txt | sed 's/:[^@]*@/@/' | sort > /tmp/_want.txt; \
+	 if diff -u /tmp/_want.txt /tmp/_have.txt; then \
+	   echo "EVIDENCE=dvd/IMAGE_DIGESTS.txt vs docker images --digests"; echo "RESULT=PASS"; \
+	 else echo "EVIDENCE=diff above"; echo "RESULT=FAIL image digest drift"; exit 1; fi
+
+# Generate the 16-service compose from config/swarm_nodes.yaml (single source).
+build: venv | _logdir
+	@$(PYV) scripts/swarm_compose_gen.py 2>&1 | tee $(LOGDIR)/build-$(TS).log; exit $${PIPESTATUS[0]}
+
+swarm-up: build | _logdir
+	@$(DOCKER) compose -p $(SWARM_PROJECT) -f $(SWARM_COMPOSE) up -d 2>&1 \
+	  | tee $(LOGDIR)/swarm-up-$(TS).log; exit $${PIPESTATUS[0]}
+
+swarm-down: | _logdir
+	@$(DOCKER) compose -p $(SWARM_PROJECT) -f $(SWARM_COMPOSE) down 2>&1 \
+	  | tee $(LOGDIR)/swarm-down-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Launch SITL + router in place. POD= restricts to one pod; never restarts a container.
+swarm-boot: venv | _logdir
+	@bash scripts/swarm_boot.sh $(POD) 2>&1 \
+	  | tee $(LOGDIR)/swarm-boot-$(TS).log; exit $${PIPESTATUS[0]}
+
+# S1 §4 B3. CE=<pod> runs the anti-self-report counterexample on that pod.
+verify-build: venv | _logdir
+	@$(PYV) scripts/swarm_verify.py $(if $(CE),--counterexample $(CE),) 2>&1 \
+	  | tee $(LOGDIR)/verify-build-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Full path from a fresh clone.
+swarm-all: swarm-up swarm-boot verify-build
 
 # ---------------- helpers / guards ----------------
 _logdir:

@@ -1,0 +1,28 @@
+# DVD container image digest pin — reproducibility baseline (VALIDITY.md §2-3).
+#
+# WHY THIS FILE EXISTS
+# upstream/Damn-Vulnerable-Drone/docker-compose-lite.yaml references all four images by
+# `:latest`. The source tree is pinned (submodule d757a31 + dvd/UPSTREAM_SHA256SUMS) but the
+# RUNTIME IMAGES were not, so two hosts pulling `:latest` on different days can run different
+# binaries while every source check still passes. That gap is exactly what makes a
+# cross-machine measurement mismatch impossible to diagnose.
+#
+# Captured on the Kali host at S1/B1 time, from images that produced the B1 PASS
+# (make upstream-verify -> aircraft_sysids=[1], verification_channel_tcp=[5762,5763]).
+#
+# Captured:  2026-08-07  (Kali 6.19.14+kali-amd64, Docker 29.7.2)
+# Command:   docker images --digests --format '{{.Repository}}:{{.Tag}}@{{.Digest}}'
+#
+# VERIFY the running host matches this pin:
+#   make image-verify
+#
+# To reproduce this exact stack elsewhere, pull BY DIGEST rather than by tag:
+#   docker pull n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce3...
+#
+# NOTE: these digests are what Docker Hub served on 2026-07-08-built images as of the
+# capture date. They are NOT a claim that upstream will keep serving them under `:latest`.
+
+n1ckaleks/damn-vulnerable-drone-flight-controller-lite:latest@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
+n1ckaleks/damn-vulnerable-drone-companion-computer-lite:latest@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
+n1ckaleks/damn-vulnerable-drone-ground-control-station-lite:latest@sha256:b5902c96673c4eb820e658c792df7742da9530cdde68b08e3cc37e76dfd20f9f
+n1ckaleks/damn-vulnerable-drone-simulator-lite:latest@sha256:2736df52a55746b4526ea5100abda2610449ace18120e361653ac9bc702ec0bb

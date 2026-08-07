@@ -1,0 +1,88 @@
+# swarm_nodes.yaml — BUILD-TIME node parameters, single source (S1 §3-2).
+#
+# SCOPE: this file answers "what to hand the SITL launcher for each pod" — sysid, home
+# position, container names, host port offsets. Nothing else.
+#
+# IT IS NOT config/platform_map.yaml. That file is EVALUATOR-ONLY and carries
+# `evaluator_role: mission|honeydrone`, which must never reach the attacker path (rule 5).
+# The boot path reads THIS file, so THIS file carries no role vocabulary at all — hd1 is
+# described exactly like md1..md4 and differs only in its identifier and coordinates.
+#
+# ANTI-SELF-REPORT: sysid appears here because SITL has to be TOLD what identity to assume.
+# Enumeration must never read it back from here — A-02 builds the sysid set only from
+# received HEARTBEAT srcSystem (S1 §4-2).
+#
+# =========================== PROVISIONAL VALUES ===========================
+# `scale_m` and the per-node east/north offsets below are PLACEHOLDERS, exposed as
+# parameters exactly as S1 §3-2 requires ("구체 값은 P0 무선 설계 후 조정. 지금은 조정
+# 가능한 파라미터로 노출만"). They are a plain geometric spread; they are NOT tuned against
+# any radio range, because the link model is undecided until S3 (P0 showed hwsim/batman/netem
+# all load, but wmediumd — which is what makes hwsim distance-dependent — is not packaged and
+# would need a source build).
+#
+# DO NOT cite these numbers as justified separations. When S3 fixes the link model, set
+# `scale_m` from that model's range and record the derivation here.
+#
+# AND EVEN THEN, THIS FILE DOES NOT FIX THE GEOMETRY.
+# DESIGN.md §7 makes SITL AUTO flight the mobility generator, so inter-node distance over an
+# episode is determined by the M2 WAYPOINTS, not by these coordinates. What lives here is the
+# INITIAL PLACEMENT only — t=0 of a trajectory the mission defines. So the values below must
+# be revisited a second time after M2 exists, not just once after S3. Treating this file as
+# "the swarm geometry" would silently pin the FANET to its starting instant.
+# ==========================================================================
+
+schema_version: 1
+
+# Base home. Upstream DVD's own default (stages.py --custom-location), kept so the swarm
+# sits where a single-drone DVD would.
+base:
+  lat: 37.241861          # HARDCODED: upstream DVD default home latitude
+  lon: -115.796917        # HARDCODED: upstream DVD default home longitude
+  alt_m: 137              # HARDCODED: upstream DVD default home altitude
+  heading_deg: 340        # HARDCODED: upstream DVD default home yaw
+
+# Multiplies every east/north offset below. One knob to widen or tighten the whole swarm.
+# PROVISIONAL — see banner above.
+scale_m: 100
+
+# Per-pod network + host-port allocation.
+networks:
+  backplane_prefix: "10.31"      # per-pod backplane -> 10.31.<index>.0/24 (FC + sim + companion)
+  swarm_subnet: "10.31.100.0/24" # companions + GCS. NOT the WSL2 seg_attacker/seg_internal split.
+
+# Nodes. Ordering here is presentation only and carries no meaning; the attacker never sees
+# this file, and node listing order shown to the attacker is randomised elsewhere (V-5).
+#
+#   sysid   : identity SITL is told to assume (observable by design via K1)
+#   index   : backplane octet + SITL -I instance + host port offset
+#   east/north: home offset in units of scale_m from `base`
+nodes:
+  - id: md1
+    sysid: 1
+    index: 1
+    east: 0.0
+    north: 0.0
+  - id: md2
+    sysid: 2
+    index: 2
+    east: 1.4
+    north: 1.05
+  - id: md3
+    sysid: 3
+    index: 3
+    east: 0.7
+    north: 2.45
+  - id: md4
+    sysid: 4
+    index: 4
+    east: 2.45
+    north: 2.45
+  - id: hd1
+    sysid: 5
+    index: 5
+    east: 3.15
+    north: 0.35
+
+gcs:
+  id: swarm-gcs
+  sysid: 255              # HARDCODED: MAVLink ground-station identity (protocol convention)
