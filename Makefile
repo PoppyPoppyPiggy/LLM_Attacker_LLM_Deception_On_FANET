@@ -19,7 +19,7 @@ V := $(PY) scripts/env_verify.py
         venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
         upstream-down upstream-baseline \
         image-pin image-verify build swarm-up swarm-down swarm-boot verify-build swarm-all \
-        diag-p06 unit-u13 \
+        diag-p06 unit-u13 test-attacker test-honeydrone \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
@@ -157,6 +157,15 @@ swarm-all: swarm-up swarm-boot verify-build
 # that failure is the correct state and must not be mistaken for a pass.
 unit-u13: venv | _logdir
 	@$(PYV) scripts/unit_u13.py 2>&1 | tee $(LOGDIR)/unit-u13-$(TS).log; exit $${PIPESTATUS[0]}
+
+# --- M3~M5 tests (ALGORITHMS A-06..A-14). Each runs its spec's counterexamples. ---
+test-attacker: venv | _logdir
+	@$(PYV) scripts/test_attacker.py $(if $(SEED),--seed $(SEED),) 2>&1 \
+	  | tee $(LOGDIR)/test-attacker-$(TS).log; exit $${PIPESTATUS[0]}
+
+test-honeydrone: venv | _logdir
+	@$(PYV) scripts/test_honeydrone.py $(if $(SEED),--seed $(SEED),) 2>&1 \
+	  | tee $(LOGDIR)/test-honeydrone-$(TS).log; exit $${PIPESTATUS[0]}
 
 diag-p06: venv | _logdir
 	@$(PYV) scripts/diag_p06.py --pod $(or $(POD),md2) --repeat $(or $(N),3) 2>&1 \

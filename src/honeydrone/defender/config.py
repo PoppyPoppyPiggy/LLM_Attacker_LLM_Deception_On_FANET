@@ -7,6 +7,7 @@ sent for reproducibility; no fallback model. R3 replaces the single RAG corpus w
 """
 from __future__ import annotations
 
+import os
 from dataclasses import asdict, dataclass
 
 from honeydrone.paths import REPO  # single resolver; never hardcode the root
@@ -15,8 +16,9 @@ DEFENDER_SYSTEM_PROMPT_VERSION = "r3-defender-engage-sys-v1"
 
 @dataclass(frozen=True)
 class DefenderConfig:
-    model: str = "qwen2.5:7b"
-    ollama_host: str = "http://127.0.0.1:11434"
+    model: str = "qwen2.5:7b"          # DESIGN §4: defender fixed at 7B through M5
+    # Inference is off-board. 127.0.0.1 was a WSL2-era default and resolves to nothing here.
+    ollama_host: str = os.environ.get("OLLAMA_HOST", "http://192.168.91.1:11434")
     temperature: float = 0.4
     top_p: float = 0.9
     num_ctx: int = 8192
