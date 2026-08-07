@@ -1,0 +1,22 @@
+# DVD official wiki — vendored content pin (VALIDITY.md reproducibility).
+#
+# WHY VENDORED AS PLAIN CONTENT, NOT A SUBMODULE
+# The upstream DVD source is a submodule, and on the WSL2 -> Kali migration it arrived EMPTY
+# (gitlink recorded, working tree unpopulated) — a fresh clone silently has no wiki until
+# someone remembers `git submodule update --init`. The wiki is an experiment INPUT (the
+# spike's A/B/C split reads it), so it is tracked as ordinary files instead. The clone's
+# embedded .git was removed after recording the identity below; re-clone with:
+#
+#   git clone https://github.com/nicholasaleks/Damn-Vulnerable-Drone.wiki.git
+#   git -C Damn-Vulnerable-Drone.wiki checkout 61a67e02caa938f00db3aa1476320931215a3c1e
+#
+# THE PIN MATTERS: upstream is a live wiki. This clone returned 49 md files where the old
+# machine had 48 — the content moved between the two captures. Any result derived from the
+# wiki is only reproducible against a fixed commit.
+
+url=https://github.com/nicholasaleks/Damn-Vulnerable-Drone.wiki.git
+commit=61a67e02caa938f00db3aa1476320931215a3c1e
+commit_date=2026-06-03T10:29:19-04:00
+cloned_at=2026-08-07
+md_files=49
+note=old WSL2 machine had 48 md at an unrecorded commit; not directly comparable

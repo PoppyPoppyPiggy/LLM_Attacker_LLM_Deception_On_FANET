@@ -269,6 +269,20 @@ services:
     networks:
       swarm-net:
         ipv4_address: 10.31.100.2
+  attacker-sidecar:
+    image: python:3.12-slim
+    container_name: attacker-sidecar
+    hostname: attacker-sidecar
+    restart: 'no'
+    cap_add:
+    - NET_ADMIN
+    - NET_RAW
+    command:
+    - sleep
+    - infinity
+    networks:
+      swarm-net:
+        ipv4_address: 10.31.100.250
 networks:
   swarm-net:
     driver: bridge

@@ -64,10 +64,28 @@ simulators/omnetpp/fanet/generated/
 artifacts/lab/
 artifacts/live_observer/
 
-# DVD official wiki reference (vendored, has embedded .git) — preserved on disk, not tracked
-refs/dvd_wiki/
-# VALID pcap preserved on disk (also covered by *.pcap above)
-data/valid/pcap/
+# ---------------------------------------------------------------------------
+# 2026-08-07 — these two exclusions caused a real, unrecoverable data loss.
+#
+# On the WSL2 -> Kali host migration only git came across. `refs/dvd_wiki/` (48 md) and
+# `data/valid/pcap/` (7 captures, DESIGN §8 "절대 폐기 금지") were ignored, therefore never
+# committed, therefore existed in exactly ONE place: the old machine's disk. The wiki was
+# re-clonable; the pcaps were not.
+#
+# Rule going forward: irreplaceable data does not live outside git.
+# The `*.pcap` blanket rule above still applies everywhere else, so scratch captures stay out.
+# ---------------------------------------------------------------------------
+
+# DVD official wiki reference. Tracked now — upstream is a live wiki that CHANGES: the
+# re-clone on 2026-08-07 (commit 61a67e02) returned 49 md where the old machine had 48.
+# Pinning the content is what makes an experiment that consumed it reproducible.
+# The clone carries an embedded .git; keep it out so this stays plain tracked content.
+refs/dvd_wiki/.git/
+
+# VALID pcap — NEGATED from the `*.pcap` rule above. These are the M8 substrate and cannot
+# be regenerated once the environment that produced them is gone.
+!data/valid/pcap/
+!data/valid/pcap/**
 # residual scratch guards
 audit_out/**/__pycache__/
 data/valid/**/__pycache__/

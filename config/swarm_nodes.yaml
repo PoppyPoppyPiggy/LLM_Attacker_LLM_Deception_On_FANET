@@ -86,3 +86,21 @@ nodes:
 gcs:
   id: swarm-gcs
   sysid: 255              # HARDCODED: MAVLink ground-station identity (protocol convention)
+
+# Attacker sidecar — the vantage every reachability/enumeration probe fires FROM.
+#
+# It exists regardless of which route Phase C takes: A-01 needs a place to stand, and
+# measuring from the host proves nothing (the host sits on every docker bridge and can reach
+# backplanes no swarm node can).
+#
+# PHASE B PLACEMENT IS DELIBERATELY FLAT: attached to `swarm-net`, the same network as the
+# companions. That means ONE hop and NO segmentation — it is a vantage, not yet a topology.
+# The segment split (attacker segment -> edge node -> internal nodes) is Phase C work and
+# depends on the wireless decision; building a wired 2-hop now would likely be thrown away
+# (DESIGN §6-2 calls the wired relay a minimal intermediate, and M1.6 replaces it with mesh).
+#
+# It carries no role vocabulary and never appears in the attacker's own observation.
+attacker:
+  id: attacker-sidecar
+  ip: "10.31.100.250"     # inside swarm_subnet, far from the .11-.15 companion block
+  image: "python:3.12-slim"   # HARDCODED: probe host only — pymavlink + iproute2, no DVD code

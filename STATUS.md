@@ -90,7 +90,22 @@ FC 격리(swarm-gcs → backplane :5762 전부 도달 불가) · 검증채널 57
 
 ## 데이터 보존 위치 (판정은 INVENTORY §6, 위치는 중립)
 
-- `data/valid/pcap/` — 검증된 실 캡처 7개 (건드리지 않음).
+- `data/valid/pcap/` — **`[WSL2 전용, 회수 불가]`** (2026-08-07).
+  7개 캡처는 `.gitignore` 의 `*.pcap` + `data/valid/pcap/` 에 걸려 **한 번도 커밋된 적이 없고**,
+  따라서 구 WSL2 머신 디스크에만 존재했다. WSL2 를 사용하지 않기로 결정했으므로 회수 경로가 없다.
+
+  **`DESIGN.md` §8 "유효 실험 데이터 절대 폐기 금지" 와의 관계**: 폐기가 아니라 **환경 소멸로
+  인한 접근 불가**다. 우리가 지운 것이 아니며, 판단이 바뀐 것도 아니다.
+
+  **치명적이지 않은 이유**: 그 캡처는 WSL2 구 토폴로지(seg_attacker/seg_internal 2홉) 산출이라
+  Kali·무선 환경 결과와 **비교 대상이 아니다.** M8 기판은 Kali 에서 새로 캡처한다
+  (`make capture-image` 는 이미 PASS).
+
+  **재발 방지 (조치 완료)**: `.gitignore` 에서 `data/valid/pcap/` 를 negate 했다. 재생성 불가
+  데이터의 유일한 사본을 git 밖에 두는 것이 이번 손실의 직접 원인이었다. `refs/dvd_wiki/` 도
+  같은 이유로 추적 대상으로 전환(내용 벤더링 + `refs/DVD_WIKI_PIN.txt` 에 커밋 핀 기록).
+  ※ 위키는 재클론으로 복구했으나 **49개 md 로 상류가 변해 있었다**(구 머신 48개) — 재생성
+  가능하다는 것과 재현 가능하다는 것은 다르다는 실증.
 - `data/results/` — per_episode.jsonl, attacker_observed_surface.
 - `data/audit_out/` — S6_5~S17 실행 산출 + 감사 프로브 출력 (폴더명은 유효성 무주장).
 - `refs/dvd_wiki/` — DVD 공식 위키 레퍼런스.

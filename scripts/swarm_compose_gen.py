@@ -141,6 +141,23 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
         "networks": {SWARM_NET: {"ipv4_address": "10.31.100.2"}},
     }
 
+    # Attacker sidecar (optional; present only when the config declares one).
+    # NOT pinned by digest: it is a plain probe host, not part of the system under test, so it
+    # carries no fidelity or reproducibility claim about DVD. It sleeps forever and does
+    # nothing until a probe execs into it.
+    att = cfg.get("attacker")
+    if att:
+        services[att["id"]] = {
+            "image": att["image"],
+            "container_name": att["id"],
+            "hostname": att["id"],
+            "restart": "no",
+            # NET_ADMIN so traceroute/tc work from the vantage without privileged:true.
+            "cap_add": ["NET_ADMIN", "NET_RAW"],
+            "command": ["sleep", "infinity"],
+            "networks": {SWARM_NET: {"ipv4_address": att["ip"]}},
+        }
+
     return {"services": services, "networks": networks, "volumes": volumes}
 
 
@@ -159,11 +176,17 @@ def main() -> int:
     print(f"nodes={pods} services={len(doc['services'])} networks={len(doc['networks'])}")
     print(f"OUT={OUT.relative_to(REPO)}")
     print()
+    att_id = (cfg.get("attacker") or {}).get("id")
+    expected = len(cfg["nodes"]) * 3 + 1 + (1 if att_id else 0)
+    # Digest pinning is asserted over DVD services only — the attacker sidecar is a probe host,
+    # not part of the system under test.
+    dvd_svc = {k: v for k, v in doc["services"].items() if k != att_id}
     print(f"VERIFY target=swarm-compose-gen ts={__import__('datetime').datetime.now().astimezone().isoformat(timespec='seconds')}")
-    print(f"services={len(doc['services'])} expected={len(cfg['nodes']) * 3 + 1}")
-    print(f"images_pinned_by_digest={all('@sha256:' in s['image'] for s in doc['services'].values())}")
+    print(f"services={len(doc['services'])} expected={expected}")
+    print(f"attacker_sidecar={att_id or 'none'}")
+    print(f"dvd_images_pinned_by_digest={all('@sha256:' in s['image'] for s in dvd_svc.values())}")
     print(f"EVIDENCE={OUT.relative_to(REPO)}")
-    ok = len(doc["services"]) == len(cfg["nodes"]) * 3 + 1
+    ok = len(doc["services"]) == expected
     print("RESULT=PASS" if ok else "RESULT=FAIL")
     return 0 if ok else 1
 
