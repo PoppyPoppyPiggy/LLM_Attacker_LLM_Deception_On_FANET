@@ -87,7 +87,11 @@ def main() -> int:
                     help="episode length from the FIRST valid attack action (결정 8)")
     ap.add_argument("--run-type", default="smoke", choices=list(event_ledger.RUN_TYPES))
     ap.add_argument("--seed", type=int, default=20260810)
+    ap.add_argument("--campaign-id", default="",
+                    help="the campaign this episode belongs to; recorded at both ends of the "
+                         "episode and used as the exact scope of a strict verdict (S-01A)")
     a = ap.parse_args()
+    campaign_id = a.campaign_id or None
 
     cond = a.condition
     # S-01 E-02. FIRST, before the container probe, before the corpus, before the ledger exists:
@@ -138,6 +142,7 @@ def main() -> int:
     el.append("evaluator", "episode_start",
               payload={**conditions.summary(cond), "seed": a.seed,
                        "seconds": a.seconds, "model": acfg.model,
+                       "campaign_id": campaign_id,
                        "cti_corpus_sha256": corpus_hash,
                        "cti_cards": [c["card_id"] for c in corpus["cards"]],
                        "preflight": pf,                       # what this run was allowed on
@@ -168,6 +173,7 @@ def main() -> int:
         """
         el.append("evaluator", "episode_end",
                   payload={"valid": False, "invalid_reasons": reasons,
+                           "campaign_id": campaign_id,
                            "turns": 0, "rejected": 0, "perceived_writes": 0,
                            "compromised_mission_drones": None, "compromised_nodes": [],
                            "hd_fc_changed": None, "restored": restored,
@@ -550,6 +556,7 @@ def main() -> int:
         invalid_reasons.append("RESTORE_FAILED:" + ",".join(restore_failures))
     el.append("evaluator", "episode_end",
               payload={"valid": not invalid_reasons, "invalid_reasons": invalid_reasons,
+                       "campaign_id": campaign_id,
                        "turns": turn, "rejected": len(rejects),
                        "perceived_writes": len(perceived),
                        "compromised_mission_drones": len(compromised_mds),

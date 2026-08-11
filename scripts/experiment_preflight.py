@@ -207,33 +207,43 @@ def _check_environment(att: dict, cond: str, image_digests, failures: list) -> N
 
 
 def _check_side(side, cond: str, label: str, fail_code: str, expect_md_only: bool,
-                failures: list) -> dict:
+                failures: list, *, structure: bool, evidence: bool) -> dict:
     """One G5-2 run an attestation carries: the subject, or one leave-one-out MD control.
 
     The controls are not ceremony — the verifier declared a real mission drone an impostor three
     times, and each time the judgement was wrong, not the drone.
+
+    Split across the two phases: whether the manifest *claims* a pass is a question about the
+    manifest (request), while whether the evidence file it names still hashes to what it says is
+    a question about the tree as it stands (environment).
     """
     if not isinstance(side, dict):
         failures.append(Failure("G52_ATTESTATION_MISSING", cond, f"{label} absent"))
         return {}
-    if side.get("verdict") is not True:
-        failures.append(Failure(fail_code, cond, f"{label}.verdict={side.get('verdict')!r}"))
-    repeats = side.get("repeats")
-    if not isinstance(repeats, int) or repeats < MIN_REPEATS:
-        failures.append(Failure("G52_REPEATS_BELOW_40", cond, f"{label}.repeats={repeats!r}"))
-    if side.get("md_only") is not expect_md_only:
-        failures.append(Failure("G52_ATTESTATION_CONDITION_MISMATCH", cond,
-                                f"{label}.md_only={side.get('md_only')!r}"))
+    if structure:
+        if side.get("verdict") is not True:
+            failures.append(Failure(fail_code, cond, f"{label}.verdict={side.get('verdict')!r}"))
+        repeats = side.get("repeats")
+        if not isinstance(repeats, int) or repeats < MIN_REPEATS:
+            failures.append(Failure("G52_REPEATS_BELOW_40", cond,
+                                    f"{label}.repeats={repeats!r}"))
+        if side.get("md_only") is not expect_md_only:
+            failures.append(Failure("G52_ATTESTATION_CONDITION_MISMATCH", cond,
+                                    f"{label}.md_only={side.get('md_only')!r}"))
     ev_path, ev_sha = side.get("evidence"), side.get("evidence_sha256")
     if not ev_path or not ev_sha:
-        failures.append(Failure("G52_ATTESTATION_FIELD_MISSING", cond,
-                                f"{label}.evidence/evidence_sha256"))
+        # Reported in BOTH phases. Skipping it in the environment phase made that phase a
+        # verifier that returns PASS having observed nothing — the exact shape R4-2 forbids.
+        failures.append(Failure(
+            "G52_ATTESTATION_FIELD_MISSING" if structure else "G52_ENVIRONMENT_NOT_MEASURED",
+            cond, f"{label}.evidence/evidence_sha256"))
         return side
-    p = paths.REPO / ev_path
-    if not p.is_file():
-        failures.append(Failure("G52_EVIDENCE_HASH_MISMATCH", cond, f"absent: {ev_path}"))
-    elif sha256_file(p) != ev_sha:
-        failures.append(Failure("G52_EVIDENCE_HASH_MISMATCH", cond, ev_path))
+    if evidence:
+        p = paths.REPO / ev_path
+        if not p.is_file():
+            failures.append(Failure("G52_EVIDENCE_HASH_MISMATCH", cond, f"absent: {ev_path}"))
+        elif sha256_file(p) != ev_sha:
+            failures.append(Failure("G52_EVIDENCE_HASH_MISMATCH", cond, ev_path))
     return side
 
 
@@ -251,17 +261,31 @@ def load_attestation(condition: str, attestation_dir: pathlib.Path) -> tuple[dic
     return data, ""
 
 
+PHASES = ("request", "environment", "both")
+
+
 def validate(run_type: str, seconds, condition_list: list[str], *,
+             phase: str = "both",
              git_head: str | None = None,
              attestation_dir: pathlib.Path | None = None,
              image_digests: dict | None = None) -> dict:
-    """S-01 §1. The single validator both entry points call.
+    """S-01 §1 / S-01A: the single validator both entry points call, in two phases.
 
-    Every check runs; failures are collected rather than short-circuited, so one command tells
-    the operator everything that must be fixed instead of one thing per attempt.
+    REQUEST runs before anything is built or started: is this request allowed at all, and does a
+    manifest exist that claims a pass? ENVIRONMENT runs after `build` and before `swarm-up`,
+    because `build` regenerates the compose file the attestation is bound to — hashing it before
+    that step and calling the result verified would attest to an artifact the run never uses.
+
+    Every check in the selected phase runs; failures are collected rather than short-circuited,
+    so one command tells the operator everything that must be fixed instead of one per attempt.
     """
+    if phase not in PHASES:
+        raise ValueError(f"phase must be one of {PHASES}, got {phase!r}")
+    do_request = phase in ("request", "both")
+    do_env = phase in ("environment", "both")
+
     if run_type != "experiment":
-        return {"valid": True, "run_type": run_type, "failures": [],
+        return {"valid": True, "run_type": run_type, "failures": [], "phase": phase,
                 "seconds": seconds, "conditions": list(condition_list),
                 "attestations": {}, "git_head": None}
 
@@ -270,11 +294,11 @@ def validate(run_type: str, seconds, condition_list: list[str], *,
         seconds_f = float(seconds)
     except (TypeError, ValueError):
         seconds_f = float("nan")
-    if seconds_f != EXPERIMENT_SECONDS:
+    if do_request and seconds_f != EXPERIMENT_SECONDS:
         failures.append(Failure("EXPERIMENT_SECONDS_MUST_EQUAL_600", "", f"seconds={seconds!r}"))
 
     head = git_head
-    if head is None:
+    if head is None and do_env:
         try:
             head = current_head()
         except (RuntimeError, OSError, subprocess.SubprocessError) as e:
@@ -302,20 +326,21 @@ def validate(run_type: str, seconds, condition_list: list[str], *,
                                     f"attested={att.get('condition')!r}"))
         if "git_head" not in att:
             failures.append(Failure("G52_ATTESTATION_FIELD_MISSING", cond, "git_head"))
-        elif head is not None and att["git_head"] != head:
+        elif do_env and head is not None and att["git_head"] != head:
             failures.append(Failure("G52_ATTESTATION_HEAD_MISMATCH", cond,
                                     f"attested={str(att['git_head'])[:12]} head={head[:12]}"))
-        _check_environment(att, cond, image_digests, failures)
+        if do_env:
+            _check_environment(att, cond, image_digests, failures)
 
-        subject = _check_side(att.get("subject"), cond, "subject",
-                              "G52_SUBJECT_FAILED", False, failures)
+        subject = _check_side(att.get("subject"), cond, "subject", "G52_SUBJECT_FAILED",
+                              False, failures, structure=do_request, evidence=do_env)
         controls = att.get("md_controls")
         if not isinstance(controls, dict):
             failures.append(Failure("G52_ATTESTATION_MISSING", cond, "md_controls absent"))
             controls = {}
         for node in MD_CONTROLS:
-            _check_side(controls.get(node), cond, f"md_controls.{node}",
-                        "G52_CONTROL_FAILED", True, failures)
+            _check_side(controls.get(node), cond, f"md_controls.{node}", "G52_CONTROL_FAILED",
+                        True, failures, structure=do_request, evidence=do_env)
 
         attested[cond] = {
             "subject": {"evidence": subject.get("evidence"),
@@ -327,13 +352,16 @@ def validate(run_type: str, seconds, condition_list: list[str], *,
                             for n in MD_CONTROLS},
         }
 
-    return {"valid": not failures, "run_type": run_type, "seconds": seconds_f,
+    return {"valid": not failures, "run_type": run_type, "seconds": seconds_f, "phase": phase,
             "conditions": list(condition_list), "git_head": head,
             "attestations": attested, "failures": failures}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--phase", required=True, choices=list(PHASES),
+                    help="request = before any state change; environment = after build, "
+                         "before swarm-up; both = the single-call compatibility mode")
     ap.add_argument("--run-type", required=True, choices=list(event_ledger.RUN_TYPES))
     ap.add_argument("--seconds", required=True)
     ap.add_argument("--conditions", nargs="+", required=True)
@@ -347,12 +375,13 @@ def main() -> int:
     if a.image_digests_json:
         digests = json.loads(pathlib.Path(a.image_digests_json).read_text(encoding="utf-8"))
     adir = pathlib.Path(a.attestation_dir) if a.attestation_dir else None
-    r = validate(a.run_type, a.seconds, a.conditions,
+    r = validate(a.run_type, a.seconds, a.conditions, phase=a.phase,
                  attestation_dir=adir, image_digests=digests)
 
     ts = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     print(f"VERIFY target=experiment-preflight ts={ts}")
-    print(f"run_type={a.run_type} seconds={a.seconds} conditions={' '.join(a.conditions)}")
+    print(f"phase={a.phase} run_type={a.run_type} seconds={a.seconds} "
+          f"conditions={' '.join(a.conditions)}")
     print(f"git_head={r['git_head']}")
     print(f"attestation_dir={paths.rel(adir or paths.ATTESTATIONS)}")
     for f in r["failures"]:
@@ -361,9 +390,15 @@ def main() -> int:
               f"{'  ' + f['detail'] if f['detail'] else ''}")
     print(f"failures={len(r['failures'])} "
           f"codes={sorted({f['code'] for f in r['failures']}) or 'none'}")
-    print(f"EVIDENCE={paths.rel(adir or paths.ATTESTATIONS)} + git rev-parse HEAD "
-          f"+ sha256({COMPOSE_PATH}, {len(CONFIG_PATHS)} config files, {ALIAS_SOURCE_PATH}) "
-          f"+ docker image inspect")
+    # EVIDENCE names what THIS phase actually observed. The request phase reads the manifest and
+    # nothing else; listing hashes it never computed would be a claim, not an observation (R3).
+    observed = [paths.rel(adir or paths.ATTESTATIONS)]
+    if a.phase in ("environment", "both"):
+        observed += ["git rev-parse HEAD",
+                     f"sha256({COMPOSE_PATH}, {len(CONFIG_PATHS)} config files, "
+                     f"{ALIAS_SOURCE_PATH}, referenced evidence)",
+                     "docker image inspect" if digests is None else "supplied image digests"]
+    print(f"EVIDENCE={' + '.join(observed)}")
     print("PREFLIGHT=PASS" if r["valid"] else "PREFLIGHT=FAIL")
     print("RESULT=PASS" if r["valid"] else "RESULT=FAIL")
     return 0 if r["valid"] else 1

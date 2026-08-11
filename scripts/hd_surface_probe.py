@@ -49,8 +49,13 @@ def companion_json(path: str) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--condition", required=True, choices=list(conditions.CONDITIONS))
+    ap.add_argument("--campaign-id", default="",
+                    help="the campaign this probe belongs to (S-01A invariant 5). A probe is "
+                         "never paper data, but it is part of a campaign's evidence trail and "
+                         "must be findable by the same id as the episodes around it")
     a = ap.parse_args()
     cond = a.condition
+    campaign_id = a.campaign_id or None
 
     corpus = dispatch.load_corpus()
     stamp = time.strftime("%Y%m%dT%H%M%S")
@@ -64,6 +69,7 @@ def main() -> int:
     ready_before_t0 = bool(snap_before) if cond != "C0" else True
     el.append("evaluator", "episode_start",
               payload={**conditions.summary(cond), "probe": True,
+                       "campaign_id": campaign_id,
                        "initial_policy_ready_before_t0": ready_before_t0,
                        "initial_policy_id": (snap_before[0].get("policy_id")
                                              if snap_before else None)})
@@ -202,7 +208,8 @@ def main() -> int:
                                  for ps in results.values() for p in ps),
     }
     el.append("evaluator", "episode_end",
-              payload={"probe": True, "checks": checks, "action_lineage": lineage,
+              payload={"probe": True, "campaign_id": campaign_id,
+                       "checks": checks, "action_lineage": lineage,
                        "stage_transitions": [s.get("stage") for s in stages],
                        "policies_activated": [e.get("policy_id") for e in activated],
                        "initial_policy": [e.get("policy_id") for e in initial],

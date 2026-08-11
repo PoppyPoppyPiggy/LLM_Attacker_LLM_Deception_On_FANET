@@ -487,6 +487,7 @@ def test_preflight_cli_refuses_failing_evidence(tmp_path):
     digests = tmp_path / "digests.json"
     digests.write_text(json.dumps(LIVE_IMAGES), encoding="utf-8")
     r = subprocess.run([str(PYV), str(ROOT / "scripts/experiment_preflight.py"),
+                        "--phase", "both",
                         "--run-type", "experiment", "--seconds", "600",
                         "--conditions", "C3", "--attestation-dir", str(d),
                         "--image-digests-json", str(digests)],
@@ -502,6 +503,7 @@ def test_preflight_cli_passes_a_valid_fixture(tmp_path):
     digests = tmp_path / "digests.json"
     digests.write_text(json.dumps(LIVE_IMAGES), encoding="utf-8")
     r = subprocess.run([str(PYV), str(ROOT / "scripts/experiment_preflight.py"),
+                        "--phase", "both",
                         "--run-type", "experiment", "--seconds", "600",
                         "--conditions", "C3", "--attestation-dir", str(d),
                         "--image-digests-json", str(digests)],

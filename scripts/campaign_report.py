@@ -7,11 +7,19 @@ and what the backplane says really changed. Nothing is recomputed from the runs'
 number is here, it is in the ledger, and the ledger is what the evidence trail is anchored to.
 
 ELIGIBLE IS NOT THE SAME AS LABELLED (S-01 E-13)
-`run_type` is printed on every row, but the paper section counts only episodes that
+`run_type` is printed on every row, but the eligibility section counts only episodes that
 `classify_episode` calls ELIGIBLE. Everything held back is printed with its reason codes rather
 than dropped quietly: a report that showed only what survived would make an incomplete campaign
-look like a smaller one. `--strict-paper` makes a quarantine an error, and the paper pipeline
-uses that mode; the everyday report warns and still exits zero (열린질문 5, 확정 A).
+look like a smaller one. `--strict-experiment` makes a quarantine an error, and the experiment
+results pipeline uses that mode; the everyday report warns and still exits zero.
+
+A VERDICT NEEDS A SCOPE (S-01A)
+Strict mode judges exactly one campaign (`--campaign-id`) or one directly-run episode
+(`--episode-id`), matched by exact id — never by `--since`, which selects rows to display and
+would quietly widen a verdict to every run whose name happens to share a prefix. Without that
+split, one quarantined episode failed every future campaign forever, and since raw evidence may
+not be deleted there was no way to recover. The whole-ledger audit is still printed; it just
+does not decide the verdict. An explicit scope that matches no experiment episode FAILS.
 """
 from __future__ import annotations
 
@@ -47,11 +55,27 @@ def _reason(text: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", default="", help="only episodes whose id contains this string")
+    ap.add_argument("--strict-experiment", action="store_true",
+                    help="exit non-zero if any experiment episode IN SCOPE is quarantined")
     ap.add_argument("--strict-paper", action="store_true",
-                    help="exit non-zero if any experiment episode is quarantined")
+                    help="deprecated alias for --strict-experiment")
+    ap.add_argument("--campaign-id", default="",
+                    help="exact campaign id; the scope a strict verdict is computed over")
+    ap.add_argument("--episode-id", default="",
+                    help="exact episode id, for a single directly-run experiment")
     ap.add_argument("--events", default="",
                     help="read a fixture ledger instead of the canonical one (tests only)")
     a = ap.parse_args()
+
+    if a.strict_paper:
+        print("WARNING: --strict-paper is deprecated; use --strict-experiment. "
+              "The verdict is identical.", file=sys.stderr)
+    strict = a.strict_experiment or a.strict_paper
+    if a.campaign_id and a.episode_id:
+        print("FAILED: scope by --campaign-id or --episode-id, not both")
+        return 2
+    campaign_id = a.campaign_id or None
+    episode_id = a.episode_id or None
 
     path = pathlib.Path(a.events) if a.events else None
     ledger_path = path or E.EVENTS_PATH
@@ -70,10 +94,10 @@ def main() -> int:
         # pipeline runs this straight after a campaign, so "no events" there means the ledger
         # was not written or not found — and exiting zero would make the only paper gate a
         # no-op precisely when it is misconfigured.
-        return verify(f"no events recorded yet at {ledger_path}", not a.strict_paper)
+        return verify(f"no events recorded yet at {ledger_path}", not strict)
     episodes = [e for e in E.episode_ids(path=path) if a.since in e]
     if not episodes:
-        return verify(f"no episodes matching {a.since!r}", not a.strict_paper)
+        return verify(f"no episodes matching {a.since!r}", not strict)
 
     print(f"{'episode':42} {'run_type':16} {'turns':>5} {'rej':>4} {'exec':>5} "
           f"{'HDcmd':>5} {'perc':>5} {'actMD':>6}  {'compromised':<24} {'HD FC':>6} {'restFail':>8}")
@@ -120,22 +144,33 @@ def main() -> int:
     counts = collections.Counter(e["run_type"] for e in evs)
     print(f"\nrun_type totals: {dict(counts)}")
 
-    rep = E.eligibility_report(path)
-    print("\npaper data eligibility (S-01):")
+    rep = E.eligibility_report(path, campaign_id=campaign_id, episode_id=episode_id)
+    scope = (f"campaign_id={campaign_id}" if campaign_id else
+             f"episode_id={episode_id}" if episode_id else "whole ledger")
+    print(f"\neligible experiment data (S-01/S-01A)   scope: {scope}")
     print(f"  eligible episodes   = {len(rep['eligible_episodes'])} "
           f"{rep['eligible_episodes'] or ''}")
-    print(f"  quarantined         = {len(rep['quarantined_episodes'])}")
+    print(f"  quarantined in scope= {len(rep['quarantined_episodes'])}")
     for q in rep["quarantined_episodes"]:
         print(f"    {q['episode_id']:42} {q['run_type']:8} {','.join(q['reasons'])}")
     print(f"  raw experiment rows = {rep['raw_experiment_rows']}   "
           f"eligible rows = {rep['eligible_rows']}")
-    print(f"experiment_events() = {len(E.experiment_events(path))}  "
-          f"(paper data; eligible episodes only — smoke and probe are excluded by E-14)")
+    # The whole-ledger audit stays visible and stays out of the verdict: a past quarantine is
+    # a fact worth showing and not a reason to fail a campaign that has nothing to do with it.
+    print(f"  global audit        : eligible={rep['global_eligible_count']} "
+          f"quarantined={rep['global_quarantine_count']} (not part of the scoped verdict)")
+    print(f"experiment_events() = "
+          f"{len(E.experiment_events(path, campaign_id=campaign_id, episode_id=episode_id))}  "
+          f"(eligible episodes only — smoke and probe are excluded by E-14)")
 
     quarantined = len(rep["quarantined_episodes"])
-    return verify(f"eligible={len(rep['eligible_episodes'])} quarantined={quarantined} "
-                  f"strict_paper={bool(a.strict_paper)}",
-                  not (a.strict_paper and quarantined))
+    if strict and rep["scope_empty"]:
+        return verify(f"EXPERIMENT_SCOPE_EMPTY  scope: {scope} matched no experiment episode",
+                      False)
+    return verify(f"eligible={len(rep['eligible_episodes'])} quarantined_in_scope={quarantined} "
+                  f"global_quarantined={rep['global_quarantine_count']} "
+                  f"strict_experiment={bool(strict)}",
+                  not (strict and quarantined))
 
 
 if __name__ == "__main__":

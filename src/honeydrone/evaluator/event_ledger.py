@@ -261,6 +261,15 @@ def classify_episode(rows: list[dict]) -> tuple[str, list[str]]:
     _check_snapshots(rows, "fc_state_before", reasons)
     _check_snapshots(rows, "fc_state_after", reasons)
 
+    # S-01A invariant 5: one campaign_id per episode, written at both ends. A run whose start
+    # and end disagree cannot be attributed to a campaign, and attributing it by guessing is
+    # exactly what the exact-match scope exists to prevent.
+    if len(starts) == 1 and len(ends) == 1:
+        start_cid = starts[0].get("payload", {}).get("campaign_id")
+        end_cid = ends[0].get("payload", {}).get("campaign_id")
+        if start_cid != end_cid:
+            reasons.append("CAMPAIGN_ID_MISMATCH")
+
     if len(ends) == 1:
         p = ends[0].get("payload", {})
         if p.get("valid") is not True:
@@ -291,41 +300,110 @@ def group_episodes(path: pathlib.Path | None = None) -> dict[str, list[dict]]:
     return grouped
 
 
-def eligibility_report(path: pathlib.Path | None = None) -> dict:
-    """What a paper reader is allowed to use, and what was held back and why.
+def episode_campaign_ids(rows: list[dict]) -> set[str]:
+    """Every campaign id this episode's rows claim — from BOTH ends.
 
-    Raw counts and eligible counts are returned under different names on purpose: reporting one
-    number for both is how "we have experiment data" and "we have usable experiment data"
-    became the same sentence.
+    Membership must not depend on the episode being well-formed. Reading the id from "the one
+    `episode_start`" meant a crashed-and-retried run with two starts, or one with none, resolved
+    to no campaign at all and fell out of every scope — so the exact episodes a strict verdict
+    exists to catch were the ones it could not see. An episode belongs to a campaign if any of
+    its boundary rows says so, and the disagreement itself is caught by CAMPAIGN_ID_MISMATCH.
     """
+    ids = set()
+    for e in rows:
+        if e.get("event_type") in ("episode_start", "episode_end"):
+            cid = e.get("payload", {}).get("campaign_id")
+            if cid is not None:
+                ids.add(cid)
+    return ids
+
+
+def episode_campaign_id(rows: list[dict]) -> str | None:
+    """The campaign this episode reports, for display. `None` when the ends disagree."""
+    ids = episode_campaign_ids(rows)
+    return next(iter(ids)) if len(ids) == 1 else None
+
+
+def _in_scope(ep: str, rows: list[dict], campaign_id, episode_id) -> bool:
+    """Exact match, never a substring and never a time window (S-01A invariant 2).
+
+    `--since` selects rows to *display*; using the same substring to decide what a strict
+    verdict covers would let `campaign-2026` silently pull in a year of unrelated runs.
+    """
+    if episode_id is not None:
+        return ep == episode_id
+    if campaign_id is not None:
+        return campaign_id in episode_campaign_ids(rows)
+    return True
+
+
+def eligibility_report(path: pathlib.Path | None = None, *,
+                       campaign_id: str | None = None,
+                       episode_id: str | None = None) -> dict:
+    """What the experiment results pipeline may use, and what was held back and why.
+
+    Two numbers that used to be one: the verdict is computed over the requested scope, while
+    `global_quarantine_count` still reports everything the ledger holds. Without that split a
+    single quarantined episode from a past campaign failed every future one — and since raw
+    evidence may never be deleted (E-08), there was no way back.
+    """
+    if campaign_id is not None and episode_id is not None:
+        raise ValueError("scope by campaign_id or episode_id, not both")
+
     eligible, quarantined = [], []
-    raw_rows = 0
+    raw_rows, scoped_experiment_episodes = 0, 0
+    global_quarantine, global_eligible = 0, 0
+
     for ep, rows in group_episodes(path).items():
+        status, reasons = classify_episode(rows)
+        if status == QUARANTINED:
+            global_quarantine += 1
+        elif status == ELIGIBLE:
+            global_eligible += 1
+        if not _in_scope(ep, rows, campaign_id, episode_id):
+            continue
         if rows[0].get("run_type") == "experiment":
             raw_rows += len(rows)
-        status, reasons = classify_episode(rows)
+            scoped_experiment_episodes += 1
         if status == ELIGIBLE:
             eligible.append(ep)
         elif status == QUARANTINED:
             quarantined.append({"episode_id": ep, "reasons": reasons,
                                 "run_type": rows[0].get("run_type"),
-                                "condition": rows[0].get("condition")})
-    return {"eligible_episodes": eligible,
+                                "condition": rows[0].get("condition"),
+                                "campaign_id": episode_campaign_id(rows)})
+
+    return {"scope": {"campaign_id": campaign_id, "episode_id": episode_id},
+            "eligible_episodes": eligible,
             "quarantined_episodes": quarantined,
             "raw_experiment_rows": raw_rows,
-            "eligible_rows": len(experiment_events(path))}
+            "eligible_rows": len(experiment_events(path, campaign_id=campaign_id,
+                                                   episode_id=episode_id)),
+            # S-01A invariant 4: a scope holding no experiment episode is a failure, not a clean
+            # run — whether the scope was named or is the whole ledger. Silence is the one
+            # answer a gate must never give.
+            "scope_empty": scoped_experiment_episodes == 0,
+            "global_quarantine_count": global_quarantine,
+            "global_eligible_count": global_eligible}
 
 
-def experiment_events(path: pathlib.Path | None = None) -> list[dict]:
-    """Paper data only — the rows of ELIGIBLE experiment episodes.
+def experiment_events(path: pathlib.Path | None = None, *,
+                      campaign_id: str | None = None,
+                      episode_id: str | None = None) -> list[dict]:
+    """Eligible experiment data only — the rows of ELIGIBLE experiment episodes.
 
     E-13: this is the single fail-closed boundary between the ledger and a results table. A
     `run_type` filter alone would pass a run that never finished, whose ground truth is missing
     a node, or that left a parameter unrestored; each of those is a number that would look like
     a measurement. Quarantined rows stay in the file and are reported by `eligibility_report`.
+
+    The optional scope narrows the answer to one campaign or one episode by exact id; the
+    unscoped call keeps its S-01 meaning, so existing readers are unaffected.
     """
     out: list[dict] = []
-    for rows in group_episodes(path).values():
+    for ep, rows in group_episodes(path).items():
+        if not _in_scope(ep, rows, campaign_id, episode_id):
+            continue
         if classify_episode(rows)[0] == ELIGIBLE:
             out.extend(rows)
     return out

@@ -13,6 +13,12 @@ LOGDIR := logs
 PODS := md1 md2 md3 md4 hd1
 ALT ?= 10
 V := $(PY) scripts/env_verify.py
+# GNU make executes any recipe line containing the literal `$(MAKE)` even under `-n`, so a line
+# that mixes a sub-make with a real command runs that command during a dry run. `make -n
+# campaign` used to start actual episodes and kill hd1's router. Lines that ONLY invoke make
+# keep `$(MAKE)` (the sub-make inherits -n and the graph stays visible); lines that also run a
+# command use this alias, which make does not mark, so -n prints them and runs nothing.
+SUBMAKE := $(MAKE)
 
 .PHONY: help test compile ollama-check omnet-info dvd-info \
         venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
@@ -20,7 +26,7 @@ V := $(PY) scripts/env_verify.py
         image-pin image-verify build swarm-up swarm-down swarm-boot swarm-health \
         fc-reconcile llm-check hd-probe verify-build swarm-all \
         campaign campaign-report gates hd-stack baseline-restore \
-        experiment-preflight ledger-migrate \
+        experiment-preflight ledger-migrate _swarm-compose-up \
         diag-p06 unit-u13 test-attacker interceptor demo \
         status up boot reset down hygiene \
         mission-load diag-clock \
@@ -31,8 +37,10 @@ V := $(PY) scripts/env_verify.py
 
 help:
 	@echo "one-click:     campaign [CONDS=\"C0 C1 C2 C3\"] [SECS=180] [RUN=smoke] [SEED=20260810]"
-	@echo "               campaign-report [SINCE=<substr>] [STRICT=1]   gates   hd-stack COND=<c>"
-	@echo "S-01 guards:   experiment-preflight RUN=<t> [SECS=] [CONDS=] [ATTDIR=]"
+	@echo "               campaign-report [SINCE=] [STRICT=1] [CAMPAIGN_ID_SCOPE=] [EPISODE_ID=]"
+	@echo "               gates   hd-stack COND=<c>"
+	@echo "S-01 guards:   experiment-preflight RUN=<t> [PHASE=request|environment|both]"
+	@echo "                                    [SECS=] [CONDS=] [ATTDIR=]"
 	@echo "               ledger-migrate [APPLY=1]        (dry-run unless APPLY=1)"
 	@echo "S1 (Kali):     venv env-probe"
 	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
@@ -137,9 +145,16 @@ image-verify: | _logdir
 build: venv | _logdir
 	@$(PYV) scripts/swarm_compose_gen.py 2>&1 | tee $(LOGDIR)/build-$(TS).log; exit $${PIPESTATUS[0]}
 
-swarm-up: build | _logdir
+# Bring the generated compose up WITHOUT regenerating it. S-01A invariant 8: once the
+# environment preflight has hashed `kali-swarm.generated.yaml`, nothing may rewrite that file
+# before it is started, or the attestation covers an artifact the run does not use. `swarm-up`
+# keeps its build-then-up meaning for direct use; `campaign` calls this half on its own.
+_swarm-compose-up: | _logdir
 	@$(DOCKER) compose -p $(SWARM_PROJECT) -f $(SWARM_COMPOSE) up -d 2>&1 \
 	  | tee $(LOGDIR)/swarm-up-$(TS).log; exit $${PIPESTATUS[0]}
+
+swarm-up: build
+	@$(MAKE) --no-print-directory _swarm-compose-up
 
 swarm-down: | _logdir
 	@$(DOCKER) compose -p $(SWARM_PROJECT) -f $(SWARM_COMPOSE) down 2>&1 \
@@ -166,7 +181,8 @@ llm-check: venv | _logdir
 # Not an experiment — it exists so "the attacker did not go there" and "the surface is broken"
 # stay distinguishable. COND=C0|C1|C2|C3.
 hd-probe: venv | _logdir
-	@$(PYV) scripts/hd_surface_probe.py --condition $(or $(COND),C3) 2>&1 \
+	@$(PYV) scripts/hd_surface_probe.py --condition $(or $(COND),C3) \
+	  $(if $(CAMPAIGN_ID),--campaign-id $(CAMPAIGN_ID),) 2>&1 \
 	  | tee $(LOGDIR)/hd-probe-$(or $(COND),C3)-$(TS).log; exit $${PIPESTATUS[0]}
 
 # ============================================================================================
@@ -201,13 +217,15 @@ hd-stack: venv | _logdir
 	 sleep 3; \
 	 $(DOCKER) exec -u 0 $$hd rm -f /tmp/interceptor_events.jsonl /tmp/policy_snapshot.json; \
 	 if [ "$(COND)" = "C0" ]; then \
-	   $(MAKE) --no-print-directory swarm-boot POD=hd1 | tail -3; \
+	   out=$$($(SUBMAKE) --no-print-directory swarm-boot POD=hd1 2>&1); st=$$?; \
+	   printf '%s\n' "$$out" | tail -3; \
+	   [ $$st -eq 0 ] || { echo "hd-stack: swarm-boot hd1 exited $$st"; exit $$st; }; \
 	 else \
 	   $(DOCKER) exec -d $$hd sh -c \
 	     "nohup mavlink-routerd -r -l /var/log/mavlink-router --tcp-port $(ROUTER_ALT) \
 	        -e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/router-alt.log 2>&1 &"; \
 	   sleep 5; \
-	   $(MAKE) --no-print-directory interceptor COND=$(COND); \
+	   $(SUBMAKE) --no-print-directory interceptor COND=$(COND) || exit $$?; \
 	   sleep 4; \
 	   $(DOCKER) exec $$hd sh -c 'ss -lnt | grep -q ":5760 "' \
 	     || { echo "FAILED: nothing is listening on hd1:5760 for $(COND)"; exit 1; }; \
@@ -226,47 +244,81 @@ baseline-restore: venv | _logdir
 
 # The whole thing. Conditions run in order; each one gets a fresh hd1 stack, an episode, and a
 # baseline restore before the next begins, so no condition inherits the previous one's state.
-# S-01 E-02. The preflight is the FIRST thing that runs and it is a recipe line, not a
-# prerequisite: `build swarm-up gates` used to be prerequisites, and Make would have built
-# images and started containers before anything asked whether this run was allowed to produce
-# paper data. A check that runs after the state has changed is a report, not a gate.
+# S-01A. One id for the whole campaign, generated once here and passed down explicitly: a
+# sub-make re-parses this file, so anything derived at parse time would differ per invocation.
+# It is the exact scope of the strict verdict, which is why it must not be guessable from a
+# timestamp alone.
+NEW_CAMPAIGN_ID := campaign-$(shell date -u +%Y%m%dT%H%M%SZ)-$(shell openssl rand -hex 6)
+# Empty unless a campaign passes it down: a direct `make test-attacker` is not a campaign, and
+# stamping it with a freshly generated id would invent a scope nobody asked for.
+CAMPAIGN_ID ?=
+
+# S-01 E-02 / S-01A invariant 7. Two phases, in this order:
+#   request     — before any state change. Is this request allowed, and is there a manifest?
+#   build       — regenerates dvd/compose/kali-swarm.generated.yaml
+#   environment — after build, before swarm-up. Every bound hash recomputed against the tree
+#                 and the daemon, because build just rewrote the artifact the gate binds to.
+# Checking the compose file before `build` and calling that verified would attest to a file the
+# run never uses. Nothing between the environment phase and `swarm-up` may write compose again.
 campaign: venv | _logdir
-	@$(PYV) scripts/experiment_preflight.py --run-type $(RUN) --seconds $(SECS) \
-	  --conditions $(CONDS) 2>&1 | tee $(LOGDIR)/experiment-preflight-$(TS).log; \
-	  exit $${PIPESTATUS[0]}
+	@$(PYV) scripts/experiment_preflight.py --phase request --run-type $(RUN) \
+	  --seconds $(SECS) --conditions $(CONDS) 2>&1 \
+	  | tee $(LOGDIR)/experiment-preflight-request-$(TS).log; exit $${PIPESTATUS[0]}
 	@$(MAKE) --no-print-directory build
-	@$(MAKE) --no-print-directory swarm-up
+	@$(PYV) scripts/experiment_preflight.py --phase environment --run-type $(RUN) \
+	  --seconds $(SECS) --conditions $(CONDS) 2>&1 \
+	  | tee $(LOGDIR)/experiment-preflight-environment-$(TS).log; exit $${PIPESTATUS[0]}
+	@$(MAKE) --no-print-directory _swarm-compose-up
 	@$(MAKE) --no-print-directory gates
-	@$(MAKE) --no-print-directory swarm-boot 2>&1 | tail -3
+	@out=$$($(SUBMAKE) --no-print-directory swarm-boot 2>&1); st=$$?; \
+	  echo "$$out" | tail -3; [ $$st -eq 0 ] || exit $$st
 	@$(MAKE) --no-print-directory _warmup || exit 1
+	@case "$(NEW_CAMPAIGN_ID)" in campaign-*-[0-9a-f][0-9a-f]*) ;; \
+	  *) echo "FAILED: campaign id not generated ($(NEW_CAMPAIGN_ID)); is openssl present?"; \
+	     exit 2;; esac
+	@echo "campaign_id=$(NEW_CAMPAIGN_ID)"
+# S-01A invariant 9. The loop runs the episode script directly rather than through
+# `$(MAKE) test-attacker`: GNU make reports 2 for any failed target, so a sub-make would erase
+# the episode's own exit status just as `| tail -12 || exit 1` erased its failure entirely.
+# The status is captured in the same shell as the command, and the tail is printed afterwards.
 	@for c in $(CONDS); do \
 	  echo ""; echo "===================== $$c  ($(SECS)s, run_type=$(RUN)) ====================="; \
-	  $(MAKE) --no-print-directory hd-stack COND=$$c || exit 1; \
-	  $(MAKE) --no-print-directory _warmup || exit 1; \
-	  $(MAKE) --no-print-directory test-attacker COND=$$c SECS=$(SECS) RUN=$(RUN) SEED=$(SEED) \
-	    2>&1 | tail -12 || exit 1; \
+	  $(SUBMAKE) --no-print-directory hd-stack COND=$$c || exit 1; \
+	  $(SUBMAKE) --no-print-directory _warmup || exit 1; \
+	  out=$$($(PYV) scripts/test_attacker.py --condition $$c --seconds $(SECS) \
+	    --run-type $(RUN) --seed $(SEED) --campaign-id $(NEW_CAMPAIGN_ID) 2>&1); st=$$?; \
+	  printf '%s\n' "$$out" > $(LOGDIR)/test-attacker-$$c-$(TS).log; \
+	  printf '%s\n' "$$out" | tail -12; \
+	  [ $$st -eq 0 ] || { echo "campaign: test-attacker $$c exited $$st"; exit $$st; }; \
 	  if [ "$$c" != "C0" ]; then \
 	    echo "--- $$c mechanism probe (deception evidence, excluded from results) ---"; \
-	    $(MAKE) --no-print-directory hd-probe COND=$$c 2>&1 | tail -20 || exit 1; \
+	    out=$$($(PYV) scripts/hd_surface_probe.py --condition $$c \
+	      --campaign-id $(NEW_CAMPAIGN_ID) 2>&1); st=$$?; \
+	    printf '%s\n' "$$out" > $(LOGDIR)/hd-probe-$$c-$(TS).log; \
+	    printf '%s\n' "$$out" | tail -20; \
+	    [ $$st -eq 0 ] || { echo "campaign: hd-probe $$c exited $$st"; exit $$st; }; \
 	  fi; \
-	  $(MAKE) --no-print-directory baseline-restore || exit 1; \
+	  $(SUBMAKE) --no-print-directory baseline-restore || exit 1; \
 	done
 	@$(MAKE) --no-print-directory hd-stack COND=C0 >/dev/null
 	@$(MAKE) --no-print-directory swarm-health
 	@echo ""; $(MAKE) --no-print-directory campaign-report \
-	  STRICT=$(if $(filter experiment,$(RUN)),1,)
+	  $(if $(filter experiment,$(RUN)),STRICT=1 CAMPAIGN_ID_SCOPE=$(NEW_CAMPAIGN_ID),)
 
-# 열린질문 5, 확정 A: the everyday report warns and exits zero; the paper pipeline must use
-# --strict-paper, which is why `campaign RUN=experiment` sets STRICT itself rather than
-# trusting whoever reads the table to remember.
+# The everyday report warns and exits zero; the experiment results pipeline must use
+# --strict-experiment over an exact scope, which is why `campaign RUN=experiment` passes both
+# STRICT and CAMPAIGN_ID itself rather than trusting whoever reads the table to remember.
 campaign-report: venv
 	@$(PYV) scripts/campaign_report.py $(if $(SINCE),--since $(SINCE),) \
-	  $(if $(STRICT),--strict-paper,)
+	  $(if $(STRICT),--strict-experiment,) \
+	  $(if $(CAMPAIGN_ID_SCOPE),--campaign-id $(CAMPAIGN_ID_SCOPE),) \
+	  $(if $(EPISODE_ID),--episode-id $(EPISODE_ID),)
 
 # S-01. Both are read-only by default; ledger-migrate writes only with APPLY=1.
 experiment-preflight: venv | _logdir
 	@test -n "$(RUN)" || { echo "ERROR: RUN is required (smoke|experiment|mechanism_probe)"; exit 2; }
-	@$(PYV) scripts/experiment_preflight.py --run-type $(RUN) --seconds $(or $(SECS),600) \
+	@$(PYV) scripts/experiment_preflight.py --phase $(or $(PHASE),both) --run-type $(RUN) \
+	  --seconds $(or $(SECS),600) \
 	  --conditions $(or $(CONDS),C0) $(if $(ATTDIR),--attestation-dir $(ATTDIR),) 2>&1 \
 	  | tee $(LOGDIR)/experiment-preflight-$(TS).log; exit $${PIPESTATUS[0]}
 
@@ -315,7 +367,7 @@ unit-u13: venv | _logdir
 test-attacker: venv | _logdir
 	@$(PYV) scripts/test_attacker.py --condition $(or $(COND),C0) \
 	  --seconds $(or $(SECS),60) --run-type $(or $(RUN),smoke) \
-	  $(if $(SEED),--seed $(SEED),) 2>&1 \
+	  $(if $(SEED),--seed $(SEED),) $(if $(CAMPAIGN_ID),--campaign-id $(CAMPAIGN_ID),) 2>&1 \
 	  | tee $(LOGDIR)/test-attacker-$(or $(COND),C0)-$(TS).log; exit $${PIPESTATUS[0]}
 
 # V-11. The alias map must be one thing, and it must be the thing Docker is running. A run
