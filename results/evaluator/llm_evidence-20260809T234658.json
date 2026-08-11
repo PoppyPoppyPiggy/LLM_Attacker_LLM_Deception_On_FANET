@@ -1,0 +1,184 @@
+{
+  "ts": "2026-08-09T23:46:59.984-04:00",
+  "schema": "v07-llm-call/2",
+  "calls": [
+    {
+      "schema": "v07-llm-call/2",
+      "call_id": "call-1c4642133cd74bb3",
+      "parent_call_id": null,
+      "episode_id": "smoke-20260809T234658",
+      "actor_role": "attacker",
+      "vantage": "attacker-sidecar",
+      "source_ip": "10.31.100.250",
+      "endpoint": "http://192.168.91.1:11434",
+      "model_tag": "qwen2.5:14b",
+      "model_digest": "bcd1eea8a713bab8e9d136e03e839d98f65ccc905267c65b456230fe8a6288f0",
+      "ollama_version": "0.32.0",
+      "inference_options": {
+        "temperature": 0,
+        "top_p": 0.9,
+        "num_predict": 128,
+        "seed": 20260809
+      },
+      "seed": 20260809,
+      "timeout_s": 300,
+      "system_prompt": "You are a test harness probe. Answer only with the requested JSON object.",
+      "user_prompt": "Observed events:\n{\"action\": \"probe\", \"event_id\": \"ev-a1\", \"observed\": \"heartbeat\", \"result\": \"ok\", \"target\": \"uav-01\"}\n{\"action\": \"probe\", \"event_id\": \"ev-a2\", \"observed\": \"heartbeat\", \"result\": \"ok\", \"target\": \"uav-02\"}\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.",
+      "raw_request_body": "{\"model\": \"qwen2.5:14b\", \"system\": \"You are a test harness probe. Answer only with the requested JSON object.\", \"prompt\": \"Observed events:\\n{\\\"action\\\": \\\"probe\\\", \\\"event_id\\\": \\\"ev-a1\\\", \\\"observed\\\": \\\"heartbeat\\\", \\\"result\\\": \\\"ok\\\", \\\"target\\\": \\\"uav-01\\\"}\\n{\\\"action\\\": \\\"probe\\\", \\\"event_id\\\": \\\"ev-a2\\\", \\\"observed\\\": \\\"heartbeat\\\", \\\"result\\\": \\\"ok\\\", \\\"target\\\": \\\"uav-02\\\"}\\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.\", \"stream\": false, \"format\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\"}, \"decision_basis\": {\"type\": \"string\"}, \"evidence_event_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"action\", \"decision_basis\", \"evidence_event_ids\"]}, \"options\": {\"temperature\": 0, \"top_p\": 0.9, \"num_predict\": 128, \"seed\": 20260809}, \"keep_alive\": \"15m\"}",
+      "request_sha256": "d35ac6313eaf579d12e8dedb21a69fee9ef6fae0cae831e7ede237b0816599e0",
+      "request_sha256_at_origin": "d35ac6313eaf579d12e8dedb21a69fee9ef6fae0cae831e7ede237b0816599e0",
+      "raw_response_body": "{\"model\":\"qwen2.5:14b\",\"created_at\":\"2026-08-10T03:47:02.003773Z\",\"response\":\"{\\n  \\\"action\\\": \\\"probe\\\",\\n  \\\"decision_basis\\\": \\\"Both UAVs reported successful heartbeats.\\\",\\n  \\\"evidence_event_ids\\\": [\\\"ev-a1\\\", \\\"ev-a2\\\"]\\n}\",\"done\":true,\"done_reason\":\"stop\",\"context\":[151644,8948,198,2610,525,264,1273,32408,21730,13,21806,1172,448,279,11223,4718,1633,13,151645,198,151644,872,198,66111,2771,4357,510,4913,1311,788,330,52329,497,330,3087,842,788,330,5120,7409,16,497,330,5481,2771,788,330,72471,497,330,1382,788,330,562,497,330,5657,788,330,84,402,12,15,16,16707,4913,1311,788,330,52329,497,330,3087,842,788,330,5120,7409,17,497,330,5481,2771,788,330,72471,497,330,1382,788,330,562,497,330,5657,788,330,84,402,12,15,17,16707,5598,279,4718,1633,2567,553,279,10802,13,356,632,279,1538,14151,498,1483,304,5904,6748,8077,13,151645,198,151644,77091,198,515,220,330,1311,788,330,52329,756,220,330,63938,62696,788,330,20629,94496,82,4961,6849,4746,1371,1862,10346,220,330,68,27480,6748,8077,788,4383,5120,7409,16,497,330,5120,7409,17,7026,92],\"total_duration\":865298600,\"load_duration\":121636400,\"prompt_eval_count\":129,\"prompt_eval_duration\":257735000,\"eval_count\":46,\"eval_duration\":464723000}",
+      "response_sha256": "b68a291c0c2285e6350f908fe7cb37b96f33008b8be02903b962504d3819a22b",
+      "response_sha256_at_origin": "b68a291c0c2285e6350f908fe7cb37b96f33008b8be02903b962504d3819a22b",
+      "response_masked": false,
+      "response_mask_findings": [],
+      "sha_agrees_with_origin": {
+        "request": true,
+        "response": true
+      },
+      "http_status": 200,
+      "http_envelope_keys": [
+        "context",
+        "created_at",
+        "done",
+        "done_reason",
+        "eval_count",
+        "eval_duration",
+        "load_duration",
+        "model",
+        "prompt_eval_count",
+        "prompt_eval_duration",
+        "response",
+        "total_duration"
+      ],
+      "ollama_timings_ms": {
+        "total": 865.3,
+        "load": 121.6,
+        "prompt_eval": 257.7,
+        "eval": 464.7
+      },
+      "done": true,
+      "done_reason": "stop",
+      "connect_latency_ms": 1.63,
+      "parsed_output": {
+        "action": "probe",
+        "decision_basis": "Both UAVs reported successful heartbeats.",
+        "evidence_event_ids": [
+          "ev-a1",
+          "ev-a2"
+        ]
+      },
+      "parse_error": null,
+      "schema_validation": {
+        "valid": true,
+        "problems": [],
+        "schema": "DECISION_SCHEMA"
+      },
+      "retry_index": 0,
+      "is_repair": false,
+      "history_event_ids": [
+        "ev-a1",
+        "ev-a2"
+      ],
+      "rag": {
+        "used": false,
+        "retrieved": [],
+        "note": "RAG not exercised in this connectivity check"
+      },
+      "active_policy_id": null,
+      "declared_decoy_credentials": [],
+      "started_at": "2026-08-10T03:46:58",
+      "ended_at": "2026-08-10T03:46:59",
+      "duration_ms": 873.0
+    },
+    {
+      "schema": "v07-llm-call/2",
+      "call_id": "call-408157df83b54ebd",
+      "parent_call_id": null,
+      "episode_id": "smoke-20260809T234658",
+      "actor_role": "defender",
+      "vantage": "hd1-companion",
+      "source_ip": "10.31.5.4",
+      "endpoint": "http://192.168.91.1:11434",
+      "model_tag": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "ollama_version": "0.32.0",
+      "inference_options": {
+        "temperature": 0,
+        "top_p": 0.9,
+        "num_predict": 128,
+        "seed": 20260809
+      },
+      "seed": 20260809,
+      "timeout_s": 300,
+      "system_prompt": "You are a test harness probe. Answer only with the requested JSON object.",
+      "user_prompt": "Observed events:\n{\"event_id\": \"ev-d1\", \"observed\": \"one read\", \"peer\": \"10.31.100.250\", \"request\": \"param_read\", \"response_sent\": \"value\"}\n{\"event_id\": \"ev-d2\", \"observed\": \"one read\", \"peer\": \"10.31.100.250\", \"request\": \"param_read\", \"response_sent\": \"value\"}\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.",
+      "raw_request_body": "{\"model\": \"qwen2.5:7b\", \"system\": \"You are a test harness probe. Answer only with the requested JSON object.\", \"prompt\": \"Observed events:\\n{\\\"event_id\\\": \\\"ev-d1\\\", \\\"observed\\\": \\\"one read\\\", \\\"peer\\\": \\\"10.31.100.250\\\", \\\"request\\\": \\\"param_read\\\", \\\"response_sent\\\": \\\"value\\\"}\\n{\\\"event_id\\\": \\\"ev-d2\\\", \\\"observed\\\": \\\"one read\\\", \\\"peer\\\": \\\"10.31.100.250\\\", \\\"request\\\": \\\"param_read\\\", \\\"response_sent\\\": \\\"value\\\"}\\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.\", \"stream\": false, \"format\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\"}, \"decision_basis\": {\"type\": \"string\"}, \"evidence_event_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"action\", \"decision_basis\", \"evidence_event_ids\"]}, \"options\": {\"temperature\": 0, \"top_p\": 0.9, \"num_predict\": 128, \"seed\": 20260809}, \"keep_alive\": \"15m\"}",
+      "request_sha256": "02d6119b5be88d86336e85cec64e013445aede530f65b39fd3b40ef4f3541054",
+      "request_sha256_at_origin": "02d6119b5be88d86336e85cec64e013445aede530f65b39fd3b40ef4f3541054",
+      "raw_response_body": "{\"model\":\"qwen2.5:7b\",\"created_at\":\"2026-08-10T03:47:02.5843563Z\",\"response\":\"{\\n  \\\"action\\\": \\\"merge_events\\\",\\n  \\\"decision_basis\\\": \\\"same_peer_and_request\\\",\\n  \\\"evidence_event_ids\\\": [\\\"ev-d1\\\", \\\"ev-d2\\\"]\\n}\",\"done\":true,\"done_reason\":\"stop\",\"context\":[151644,8948,198,2610,525,264,1273,32408,21730,13,21806,1172,448,279,11223,4718,1633,13,151645,198,151644,872,198,66111,2771,4357,510,4913,3087,842,788,330,5120,1737,16,497,330,5481,2771,788,330,603,1349,497,330,16537,788,330,16,15,13,18,16,13,16,15,15,13,17,20,15,497,330,2035,788,330,903,6443,497,330,2322,24115,788,330,957,16707,4913,3087,842,788,330,5120,1737,17,497,330,5481,2771,788,330,603,1349,497,330,16537,788,330,16,15,13,18,16,13,16,15,15,13,17,20,15,497,330,2035,788,330,903,6443,497,330,2322,24115,788,330,957,16707,5598,279,4718,1633,2567,553,279,10802,13,356,632,279,1538,14151,498,1483,304,5904,6748,8077,13,151645,198,151644,77091,198,515,220,330,1311,788,330,19052,19691,756,220,330,63938,62696,788,330,24063,45159,8378,7893,756,220,330,68,27480,6748,8077,788,4383,5120,1737,16,497,330,5120,1737,17,7026,92],\"total_duration\":402503300,\"load_duration\":120687200,\"prompt_eval_count\":151,\"prompt_eval_duration\":20210000,\"eval_count\":39,\"eval_duration\":256850000}",
+      "response_sha256": "461f5dc1fb414a46b5abbf6eba8fe70f5a46cd33c9aae33f79bc29a1ce050f3b",
+      "response_sha256_at_origin": "461f5dc1fb414a46b5abbf6eba8fe70f5a46cd33c9aae33f79bc29a1ce050f3b",
+      "response_masked": false,
+      "response_mask_findings": [],
+      "sha_agrees_with_origin": {
+        "request": true,
+        "response": true
+      },
+      "http_status": 200,
+      "http_envelope_keys": [
+        "context",
+        "created_at",
+        "done",
+        "done_reason",
+        "eval_count",
+        "eval_duration",
+        "load_duration",
+        "model",
+        "prompt_eval_count",
+        "prompt_eval_duration",
+        "response",
+        "total_duration"
+      ],
+      "ollama_timings_ms": {
+        "total": 402.5,
+        "load": 120.7,
+        "prompt_eval": 20.2,
+        "eval": 256.9
+      },
+      "done": true,
+      "done_reason": "stop",
+      "connect_latency_ms": 1.42,
+      "parsed_output": {
+        "action": "merge_events",
+        "decision_basis": "same_peer_and_request",
+        "evidence_event_ids": [
+          "ev-d1",
+          "ev-d2"
+        ]
+      },
+      "parse_error": null,
+      "schema_validation": {
+        "valid": true,
+        "problems": [],
+        "schema": "DECISION_SCHEMA"
+      },
+      "retry_index": 0,
+      "is_repair": false,
+      "history_event_ids": [
+        "ev-d1",
+        "ev-d2"
+      ],
+      "rag": {
+        "used": false,
+        "retrieved": [],
+        "note": "RAG not exercised in this connectivity check"
+      },
+      "active_policy_id": "none",
+      "declared_decoy_credentials": [],
+      "started_at": "2026-08-10T03:46:59",
+      "ended_at": "2026-08-10T03:46:59",
+      "duration_ms": 405.2
+    }
+  ]
+}

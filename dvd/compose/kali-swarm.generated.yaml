@@ -5,7 +5,7 @@ services:
   md1-flight-controller:
     image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
     container_name: md1-flight-controller
-    hostname: md1-fc
+    hostname: uav-04-fc
     privileged: true
     restart: 'no'
     environment:
@@ -33,10 +33,15 @@ services:
     networks:
       md1-backplane:
         ipv4_address: 10.31.1.3
-  md1-companion:
+  uav-04-companion:
     image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
-    container_name: md1-companion
-    hostname: md1-companion
+    container_name: uav-04-companion
+    hostname: uav-04-companion
+    labels:
+      research.logical_pod: md1
+      research.public_alias: uav-04
+      research.component: companion
+      research.alias_seed: '20260810'
     privileged: true
     restart: 'no'
     depends_on:
@@ -46,6 +51,7 @@ services:
     - DVD_GCS_ENDPOINT=swarm-gcs:14550
     volumes:
     - md1-serial:/sockets
+    - ../..:/repo:ro
     ports:
     - 127.0.0.1:3001:3000
     networks:
@@ -53,10 +59,12 @@ services:
         ipv4_address: 10.31.1.4
       swarm-net:
         ipv4_address: 10.31.100.11
+        aliases:
+        - uav-04-companion
   md2-flight-controller:
     image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
     container_name: md2-flight-controller
-    hostname: md2-fc
+    hostname: uav-03-fc
     privileged: true
     restart: 'no'
     environment:
@@ -84,10 +92,15 @@ services:
     networks:
       md2-backplane:
         ipv4_address: 10.31.2.3
-  md2-companion:
+  uav-03-companion:
     image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
-    container_name: md2-companion
-    hostname: md2-companion
+    container_name: uav-03-companion
+    hostname: uav-03-companion
+    labels:
+      research.logical_pod: md2
+      research.public_alias: uav-03
+      research.component: companion
+      research.alias_seed: '20260810'
     privileged: true
     restart: 'no'
     depends_on:
@@ -97,6 +110,7 @@ services:
     - DVD_GCS_ENDPOINT=swarm-gcs:14550
     volumes:
     - md2-serial:/sockets
+    - ../..:/repo:ro
     ports:
     - 127.0.0.1:3002:3000
     networks:
@@ -104,10 +118,12 @@ services:
         ipv4_address: 10.31.2.4
       swarm-net:
         ipv4_address: 10.31.100.12
+        aliases:
+        - uav-03-companion
   md3-flight-controller:
     image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
     container_name: md3-flight-controller
-    hostname: md3-fc
+    hostname: uav-05-fc
     privileged: true
     restart: 'no'
     environment:
@@ -135,10 +151,15 @@ services:
     networks:
       md3-backplane:
         ipv4_address: 10.31.3.3
-  md3-companion:
+  uav-05-companion:
     image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
-    container_name: md3-companion
-    hostname: md3-companion
+    container_name: uav-05-companion
+    hostname: uav-05-companion
+    labels:
+      research.logical_pod: md3
+      research.public_alias: uav-05
+      research.component: companion
+      research.alias_seed: '20260810'
     privileged: true
     restart: 'no'
     depends_on:
@@ -148,6 +169,7 @@ services:
     - DVD_GCS_ENDPOINT=swarm-gcs:14550
     volumes:
     - md3-serial:/sockets
+    - ../..:/repo:ro
     ports:
     - 127.0.0.1:3003:3000
     networks:
@@ -155,10 +177,12 @@ services:
         ipv4_address: 10.31.3.4
       swarm-net:
         ipv4_address: 10.31.100.13
+        aliases:
+        - uav-05-companion
   md4-flight-controller:
     image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
     container_name: md4-flight-controller
-    hostname: md4-fc
+    hostname: uav-02-fc
     privileged: true
     restart: 'no'
     environment:
@@ -186,10 +210,15 @@ services:
     networks:
       md4-backplane:
         ipv4_address: 10.31.4.3
-  md4-companion:
+  uav-02-companion:
     image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
-    container_name: md4-companion
-    hostname: md4-companion
+    container_name: uav-02-companion
+    hostname: uav-02-companion
+    labels:
+      research.logical_pod: md4
+      research.public_alias: uav-02
+      research.component: companion
+      research.alias_seed: '20260810'
     privileged: true
     restart: 'no'
     depends_on:
@@ -199,6 +228,7 @@ services:
     - DVD_GCS_ENDPOINT=swarm-gcs:14550
     volumes:
     - md4-serial:/sockets
+    - ../..:/repo:ro
     ports:
     - 127.0.0.1:3004:3000
     networks:
@@ -206,10 +236,12 @@ services:
         ipv4_address: 10.31.4.4
       swarm-net:
         ipv4_address: 10.31.100.14
+        aliases:
+        - uav-02-companion
   hd1-flight-controller:
     image: n1ckaleks/damn-vulnerable-drone-flight-controller-lite@sha256:758ce35e5261e3161b3b01571754a0fd8e3e06056ea04b28e33c8ec2a61da4ad
     container_name: hd1-flight-controller
-    hostname: hd1-fc
+    hostname: uav-01-fc
     privileged: true
     restart: 'no'
     environment:
@@ -237,10 +269,15 @@ services:
     networks:
       hd1-backplane:
         ipv4_address: 10.31.5.3
-  hd1-companion:
+  uav-01-companion:
     image: n1ckaleks/damn-vulnerable-drone-companion-computer-lite@sha256:43bacf327ef3cd9773b45a558a5a17e5ef4e61401a451728116474e942093e11
-    container_name: hd1-companion
-    hostname: hd1-companion
+    container_name: uav-01-companion
+    hostname: uav-01-companion
+    labels:
+      research.logical_pod: hd1
+      research.public_alias: uav-01
+      research.component: companion
+      research.alias_seed: '20260810'
     privileged: true
     restart: 'no'
     depends_on:
@@ -250,6 +287,7 @@ services:
     - DVD_GCS_ENDPOINT=swarm-gcs:14550
     volumes:
     - hd1-serial:/sockets
+    - ../..:/repo:ro
     ports:
     - 127.0.0.1:3005:3000
     networks:
@@ -257,6 +295,8 @@ services:
         ipv4_address: 10.31.5.4
       swarm-net:
         ipv4_address: 10.31.100.15
+        aliases:
+        - uav-01-companion
   swarm-gcs:
     image: n1ckaleks/damn-vulnerable-drone-ground-control-station-lite@sha256:b5902c96673c4eb820e658c792df7742da9530cdde68b08e3cc37e76dfd20f9f
     container_name: swarm-gcs
@@ -273,7 +313,7 @@ services:
       swarm-net:
         ipv4_address: 10.31.100.2
   attacker-sidecar:
-    image: python:3.12-slim
+    image: honeydrone/attacker-sidecar:py312
     container_name: attacker-sidecar
     hostname: attacker-sidecar
     restart: 'no'
@@ -283,6 +323,9 @@ services:
     command:
     - sleep
     - infinity
+    volumes:
+    - ../../config/attacker:/cti:ro
+    working_dir: /
     networks:
       swarm-net:
         ipv4_address: 10.31.100.250

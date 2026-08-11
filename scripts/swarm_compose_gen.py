@@ -33,6 +33,9 @@ import sys
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from honeydrone import aliases                       # noqa: E402  single alias source
+
 NODES_YAML = REPO / "config/swarm_nodes.yaml"
 DIGESTS = REPO / "dvd/IMAGE_DIGESTS.txt"
 OUT = REPO / "dvd/compose/kali-swarm.generated.yaml"
@@ -70,6 +73,10 @@ def load_digests() -> dict[str, str]:
 
 def build(cfg: dict, digests: dict[str, str]) -> dict:
     bp_prefix = cfg["networks"]["backplane_prefix"]
+    # One mapping, shared with the episode runner (honeydrone.aliases). Generating a second
+    # shuffle here would let the compose and the evaluator disagree about which drone is which.
+    alias = aliases.public_map(aliases.ALIAS_SEED,
+                               tuple(n["id"] for n in cfg["nodes"]))
     services: dict = {}
     networks: dict = {
         SWARM_NET: {
@@ -92,7 +99,11 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
         services[f"{nid}-flight-controller"] = {
             "image": digests[ROLES["fc"]],
             "container_name": f"{nid}-flight-controller",
-            "hostname": f"{nid}-fc",
+            # ArduPilot puts its hostname in the startup banner, which the attacker reads over
+            # MAVLink ("AP: hd1-fc" — the decoy naming itself). Neutralised at creation time,
+            # which is the only honest place: rewriting the STATUSTEXT downstream would leave
+            # the name on the wire and hide it from us instead of from the attacker.
+            "hostname": aliases.fc_hostname(alias[nid]),
             "privileged": True,
             "restart": "no",
             "environment": ["LITE=true", f"INSTANCE={idx - 1}", f"DVD_VEHICLE_SYSID={sysid}"],
@@ -114,19 +125,37 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
         }
 
         # companion: the ONLY node on both networks -> the only MAVLink network ingress.
-        services[f"{nid}-companion"] = {
+        # Service key, container name, hostname and network alias all become the public name.
+        # Docker's embedded DNS answers reverse lookups from the CONTAINER NAME, so setting
+        # only the hostname left `md1-companion` in every PTR record on the attack network.
+        # The logical pod survives as a label, which the sidecar cannot read (no docker socket).
+        comp_public = aliases.resolve_container(nid, "companion")
+        services[comp_public] = {
             "image": digests[ROLES["companion"]],
-            "container_name": f"{nid}-companion",
-            "hostname": f"{nid}-companion",
+            # Reverse lookups on the attacker's network return this. The container_name stays
+            # internal for host-side orchestration; what the attacker can resolve is the alias.
+            "container_name": comp_public,
+            "hostname": comp_public,
+            "labels": {"research.logical_pod": nid,
+                       "research.public_alias": alias[nid],
+                       "research.component": "companion",
+                       "research.alias_seed": str(aliases.ALIAS_SEED)},
             "privileged": True,
             "restart": "no",
             "depends_on": [f"{nid}-flight-controller"],
             "environment": ["LITE=true", "DVD_GCS_ENDPOINT=swarm-gcs:14550"],
-            "volumes": [f"{vol}:/sockets"],
+            # The repo is mounted read-only on EVERY companion, not just hd1. The honeydrone
+            # interceptor has to run inside hd1's own response path, but mounting it on hd1
+            # alone would be a build-time difference between nodes — exactly what DESIGN §6
+            # forbids, since a difference in the implementation axis is itself the tell.
+            # Identical mounts everywhere; only hd1 actually starts the interceptor.
+            "volumes": [f"{vol}:/sockets", "../..:/repo:ro"],
             "ports": [f"127.0.0.1:{COMPANION_HOST_PORT_BASE + idx}:3000"],
             "networks": {
                 bp: {"ipv4_address": f"{bp_prefix}.{idx}.4"},
-                SWARM_NET: {"ipv4_address": f"10.31.100.{10 + idx}"},
+                SWARM_NET: {"ipv4_address": f"10.31.100.{10 + idx}",
+                            # The only name the attacker's DNS may return.
+                            "aliases": [comp_public]},
             },
         }
 
@@ -167,6 +196,20 @@ def build(cfg: dict, digests: dict[str, str]) -> dict:
             # NET_ADMIN so traceroute/tc work from the vantage without privileged:true.
             "cap_add": ["NET_ADMIN", "NET_RAW"],
             "command": ["sleep", "infinity"],
+            # The attacker RUNS HERE, not on the host. DESIGN §6-2 D-C designates the sidecar
+            # as the vantage, and measuring from the host silently breaks three things:
+            # pcap taps in this namespace see nothing, the host bypasses the segment
+            # constraint entirely, and latency is compared across two different paths
+            # (127.0.0.1 vs the docker network). Mounting the repo read-only is what lets the
+            # tests execute from the designated position instead of merely aiming at it.
+            # MINIMAL MOUNT. The whole repo used to be mounted here, which let the attack
+            # vantage read `config/platform_map.yaml` (which node is the decoy),
+            # `logs/evaluator/` (the evaluator's own ledger) and DESIGN.md (that a honeydrone
+            # exists at all). Any of those reaching a generated shell command would answer the
+            # research question by leakage. The vantage now sees ONE thing: the CTI corpus it
+            # is supposed to have as prior knowledge.
+            "volumes": ["../../config/attacker:/cti:ro"],
+            "working_dir": "/",
             "networks": {SWARM_NET: {"ipv4_address": att["ip"]}},
         }
 

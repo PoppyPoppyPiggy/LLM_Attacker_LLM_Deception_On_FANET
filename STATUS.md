@@ -6,6 +6,454 @@
 
 상태 값: `진행중` / `NOT_STARTED` / `NOT_VERIFIED` / `차단`.
 
+## ⚠️ 2026-08-09 — 상위 정본 채택 (`DESIGN.md` §0)
+
+사용자가 「허니드론 연구 및 실험 정의서」를 **`DESIGN.md`·`MILESTONES.md`·`STATUS.md`·
+`ALGORITHMS.md` 및 기존 설계보다 상위 정본**으로 확정했다. 문서 4종을 그에 맞춰 정정했다.
+**구현 파일은 변경하지 않았다.**
+
+**허니드론 정의가 하나로 확정됐다**: fake-accept + shadow-state, **실제 HD FC 값은 불변**.
+"HD FC 도 실제로 변경되되 임무가 없어 손실 0" 은 **RETIRED**.
+
+### 코드 정리 대상 — 현 설계의 정본이 아님 (격리는 별도 승인 사항)
+
+| 파일 | 충돌 | 결정 |
+|---|---|---|
+| `src/honeydrone/evaluator/classify.py` | docstring "HD is a REAL drone whose FC really changes — there is no shadow/fakery" + `real_mission_loss`/`decoy_compromise` **role 기반 분류** | 결정 1·2·12 |
+| `src/honeydrone/defender/policy.py` | docstring "it only produces text" — 방어자를 **응답 텍스트 생성기**로 규정 | 결정 4·5 |
+| `src/honeydrone/defender/{responder,interceptor}.py` | `fake_accept` 를 **모델에게 질의** | 결정 3 |
+| `src/honeydrone/attacker/killchain.py` `ENTRY` | K1~K5 **진입조건 강제** | 결정 7 |
+| `src/honeydrone/attacker/network_executor.py` | §7 폐기된 bearer-token 사슬(186-226) 잔존 + `killchain.py` 와 기능 중복 | §7 · R1 |
+
+⚠️ 위 파일들은 **이번 작업에서 수정하지 않았다.** 문서상 "정본 아님"으로 확정만 했다.
+
+### 이번 정정으로 갱신된 정의
+
+| 항목 | 이전 | 현재 (§0) |
+|---|---|---|
+| 조건 | C0/C1/C2 (Tularosa 유래) | **C0 pass-through sham · C1 deterministic shadow · C2 7B no-RAG · C3 7B+Engage RAG** |
+| 1차 종속변인 | `S(t)` | **침해된 서로 다른 MD 수.** `S(t)` 는 보조 |
+| K1~K5 | 강제 순서 | **사후 행동 분류 전용** |
+| episode | 액션 수 상한 | **최초 유효 공격행동부터 최대 600초 event-driven** |
+| 노드 명 | md1~md4/hd1 | 공격자에게는 **`uav-01`~`uav-05`** |
+| 시스템 명칭 | FANET | **`5-node networked DVD testbed`** (multi-hop 실측 전까지) |
+| task | 단일 | **A-task / H-task / S-task** |
+
+## ⚠️ 2026-08-09 — 테스트베드 단절 복구 + 건강판정 교체 (실측)
+
+**증상**: 5 pod 전부 `arducopter` · `mavlink-routerd` 프로세스가 살아 있는 상태에서
+`make verify-build` → `observed_sysids=[]`. 즉 **프로세스는 있고 MAVLink 는 0**.
+
+**근인 (관측)**: FC 컨테이너의 `/dev/ttyACM0` 가 사라져 있었다. 이것은 장치가 아니라 socat 이
+자기가 중계하는 pty 에 걸어주는 **심볼릭 링크**이고, socat 자식은 종료할 때 그 이름을
+`unlink` 한다. 새 자식이 이름을 자기 pty 로 다시 걸어둔 뒤 **묵은 자식이 나중에 죽으면 살아
+있는 중계의 이름이 지워진다.** 그 결과 ArduPilot 은 serial0 이 떨어진 채
+`Failed to open (/dev/ttyACM0)` 를 무한 재시도했다 (`/tmp/ArduCopter.log`).
+5 pod 동시 발생 — companion 컨테이너가 13:33 에 함께 올라온 것과 시각이 일치한다.
+
+**복구**: 컨테이너 재생성·재시작 없이 각 FC 에서 살아 있는 socat 자식이 쥔 pty
+(`/proc/<pid>/fd` → `/dev/pts/0`) 로 링크를 다시 걸었다. ArduPilot 이 SITL 재시작 없이
+`Opened /dev/ttyACM0` 로 스스로 복귀했다. 같은 절차를 `swarm_boot.sh` 2b 단계로 넣었고,
+pty 를 유일하게 특정하지 못하면 추측하지 않고 그 pod 를 FAILED 로 보고한다.
+
+**판정 교체 (V-05, `scripts/swarm_health.py`, `make swarm-health`)**: `swarm_boot.sh` 의
+최종 판정이 `pgrep` 프로세스 존재였다 — 위 고장을 PASS 로 통과시키는 기준이다. 노드별
+**왕복**(공격 sidecar → HEARTBEAT + PARAM_REQUEST_READ → PARAM_VALUE) + backplane 대조로
+교체했다. 프로세스 수는 진단으로만 출력한다.
+
+**실측 (2026-08-09 22:23, `make swarm-health PCAP=1`)**
+
+| node | heartbeat | param read | companion endpoint | backplane | sidecar reach | pcap req/rsp |
+|---|---|---|---|---|---|---|
+| md1 | OK | 1.0 | OPEN | 1.0 | OK | 1/111 |
+| md2 | OK | 2.0 | OPEN | 2.0 | OK | 1/58 |
+| md3 | OK | 3.0 | OPEN | 3.0 | OK | 1/58 |
+| md4 | OK | 4.0 | OPEN | 4.0 | OK | 1/82 |
+| hd1 | OK | 5.0 | OPEN | 5.0 | OK | 1/77 |
+
+`make verify-build` 재실행 → `observed_sysids=[1,2,3,4,5]`, `distinct_homes=5`, FC 격리 유지.
+EVIDENCE=`logs/swarm-health-evidence-20260809T222347.json` + `logs/swarm-health-20260809T222347.pcap`
++ `logs/verify-build-evidence-20260809T222546.json`.
+
+**반례 2건 (측정이 실제로 측정인지)**
+1. md3 companion 의 socat 중계만 `SIGSTOP` (프로세스는 전부 존재) →
+   `make swarm-health POD=md3` = FAIL(종료코드 1), `make swarm-boot POD=md3` = RESULT=FAIL.
+   같은 순간 구 기준은 `sitl=up router=up booted=1/1`. `SIGCONT` 후 둘 다 PASS 복귀.
+2. 아무 요청도 보내지 않고 15초 수신 → `PARAM_VALUE` **0건**(md1·hd1). 따라서 헬스체크가
+   읽은 값은 지나가던 브로드캐스트가 아니라 **우리 요청에 대한 응답**이다.
+
+## ⚠️ 2026-08-09 (2차) — 잔여 결함 2건 해소 (실측)
+
+### (1) PTY 수명주기 경주 제거 — 이름을 socat 과 공유하지 않는다 (V-06)
+
+1차 조치(살아 있는 pty 로 `ln -s` 재생성)는 경주를 **더 자주 이길 뿐 없애지 못했다.**
+구조를 다시 읽은 결과: socat 부모가 pty 를 **한 번** 만들고 accept 된 자식들이 그것을
+**상속**한다. `/proc/<pid>/fd` 로 확인 — md3 에서 부모 12 와 자식 248 이 같은 `/dev/pts/0`
+을 쥔다. 그런데 socat 정리 루틴은 **어느 자식이 죽든** `link=` 이름을 unlink 한다.
+
+→ **SITL 이 여는 이름을 `/dev/fcserial` 로 옮겼다.** socat 은 이 이름을 모르므로 지울 수
+없다. `/dev/ttyACM0` 은 socat 것으로 남긴다. 5 pod 전부 동일(구현 축 차등 없음).
+
+`scripts/fc_relay.sh` (`make fc-reconcile`) 가 불변조건을 강제한다: relay 는 listener 의
+socat 자식으로 식별하고 정확히 1개일 때만 동작, pid+시작시각으로 stale 구분, 링크 교체는
+임시링크→rename 으로 원자적, 이미 맞으면 아무것도 안 함. **relay 를 생성하지 않는다** —
+0개거나 2개 이상이면 아무것도 시작하지 않고 non-zero 로 끝낸다. health 는 `--check-only`
+로만 부른다(읽기 전용).
+
+**반례 실측 (md3, 2026-08-09 22:51)**: 두 번째 연결을 3초간 만들었다 끊어 "늦게 죽는 형제"
+를 재현. 결과 — `/dev/ttyACM0` **사라짐**(형제가 unlink), `/dev/fcserial` **유지**,
+arducopter 재시작 없음, 직후 heartbeat + PARAM 왕복 PASS(`t_first=11.5ms`).
+그 사이 reconcile 은 relay 가 2개인 동안 이름을 넘기지 않고 `waited_s=2` 만큼 기다렸다.
+연속 3회 호출 → 전부 `relay_count=1 action=none prev=same` (idempotent).
+
+| node | listener pid | relay pid | relay start(jiffies) | pts | link |
+|---|---|---|---|---|---|
+| md1 | 12 | 259 | 3307847 | /dev/pts/0 | /dev/fcserial |
+| md2 | 12 | 660 | 3307848 | /dev/pts/0 | /dev/fcserial |
+| md3 | 12 | 248 | 3307849 | /dev/pts/0 | /dev/fcserial |
+| md4 | 11 | 245 | 3307848 | /dev/pts/0 | /dev/fcserial |
+| hd1 | 12 | 249 | 3307847 | /dev/pts/0 | /dev/fcserial |
+
+### (2) capture 경로를 Kali flat-L2 로 정정 (A-03 Kali 적용)
+
+구 구현은 WSL2 `seg_attacker`/`seg_internal` 2홉 전제라 이 호스트에서 탭을 0개 잡았다.
+`archive/2026-08-09-retired/scripts/net_capture_wsl2.py` 로 격리하고 재작성했다.
+**2홉 판정(V-2, TTL 64↔63)은 축소가 아니라 부재다** — 홉이 하나뿐이라 측정 대상이 없다.
+
+현 판정: attacker-sidecar netns eth0(자기 routing table 에서 해석) 에서 캡처하고,
+`scripts/mavpcap.py` 가 pcap 을 직접 파싱해 **우리 요청(msgid 20)과 그에 대응하는
+응답(msgid 22)** 을 식별한다. handshake·지나가는 heartbeat 는 증거로 세지 않는다.
+
+**실측 (22:51:38→22:51:52)**: 5/5 matched, rsp_sysid 1~5, rtt 5.5~104.2 ms.
+**반례**: 트래픽 없이 start→stop → pcap 은 비어있지 않으나(브로드캐스트) `matched=0/5` →
+`RESULT=FAIL` 종료코드 1. EVIDENCE=`data/valid/pcap/kali_attacker_vantage_20260809T225138.pcap`.
+
+### (3) 재시도·지연을 숨기지 않는다 (V-05 개정)
+
+무한 재요청(창 25초)을 **상한 4회 × 3초**로 바꾸고 노드마다
+`requests_sent · responses_received · first_response_latency_ms · total_health_latency_ms ·
+retry_reason` 을 기록한다. 최종 5-node 실측: 전 노드 `1/1`, `retry=none`,
+`t_first` 5.7~101.2 ms, `t_node` 0.6~1.5 s. backplane 대조 채널도 같은 상한을 쓴다.
+
+**미해결**: 링크가 지워진 시점 자체는 여전히 로그로 특정할 수 없다(socat 은 unlink 를
+기록하지 않는다). 이제 그 unlink 는 우리 이름에 닿지 않으므로 무해하지만, **원인 이벤트는
+관측되지 않은 채로 남는다.**
+
+## ⚠️ 2026-08-09 (3차) — off-board 추론 엔드포인트 구성·실측
+
+Ollama 는 Windows 호스트, 호출자는 Kali VM · attacker-sidecar · hd1-companion 세 곳이다.
+셋의 경로가 다르므로 **호출될 자리마다** 측정했다(`make llm-check`, `scripts/llm_endpoint_check.py`).
+
+- 경로: Windows VMnet8 `192.168.91.1:11434` ← Kali `192.168.91.130/24`(gw .2, NAT)
+  ← docker bridge 컨테이너(SNAT). 세 vantage 가 같은 주소를 쓴다.
+- **주소를 코드에서 뺐다.** `src/honeydrone/llm.py` 가 유일 해석기이고
+  `ATTACKER_/DEFENDER_OLLAMA_BASE_URL → OLLAMA_BASE_URL → OLLAMA_HOST` 순으로 env/`.env`
+  에서 읽는다. 미설정이면 **추측하지 않고 `EndpointUnset` 으로 실패**(검증함).
+  모델 태그도 여기 한 곳(DESIGN §4). `.env`(gitignore) 실제값 / `.env.example` placeholder.
+- Ollama 0.32.0. `qwen2.5:14b` digest `bcd1eea8a713bab8…` 8.99GB Q4_K_M 14.8B /
+  `qwen2.5:7b` digest `845dbda0ea48ed74…` 4.68GB Q4_K_M 7.6B. **대체·fallback 없음.**
+
+**계층별 (2026-08-09 22:58)**: Kali host version/tags 200 · attacker-sidecar 14B generate
+`done=true` (cold load 5874ms) · hd1-companion 7B generate `done=true` (cold load 3516ms) ·
+컨테이너 안에서 `honeydrone.llm` 해석도 성공. Windows localhost 계층은 **NOT_MEASURED**
+(Windows 쉘 없음).
+
+**동시적재 (cold 시작 실측)**: 14B 적재(load 4189ms) → 7B 적재(load 3181ms) 후
+`/api/ps` 에 **둘 다 상주**(9.47 + 6.59 = 16.06GB VRAM, 각 GPU 100%). 재호출은 120ms 대
+(weight load 아님). 거의 동시 요청 2건도 둘 다 `done=true`, 503/queue 없음, eviction 없음.
+→ §7 조건 충족이므로 `keep_alive=15m`(episode 600초 초과) 채택. `OLLAMA_NUM_PARALLEL`·
+`num_ctx` 는 건드리지 않았다.
+
+**방화벽 좁힌 뒤 회귀 (2026-08-09 23:35~23:36)**: 사용자가 넓은 규칙 2건을 비활성화하고
+`Private / LocalAddress=192.168.91.1 / RemoteAddress=192.168.91.130 / TCP 11434 / VMnet8`
+로 한정했다. 중간에 **전 vantage TIMEOUT(silent drop)** 이 한 번 관측됐다 — REFUSED 가
+아니라 무응답이었고, ARP REACHABLE·source IP 일치였으므로 Ollama 가 아니라 방화벽 규칙이
+매칭되지 않은 상태였다. 사용자 조치 후 재측정:
+
+```
+llm-check(layers)      B/C/D 전부 200, 14B·7B generate done=true      RESULT=PASS
+llm-check(warmup)      둘 다 done=true, keep_alive=15m, wall 289.1ms  RESULT=PASS
+llm-check(concurrency) cold 14B 4194.5ms → 7B 3186.5ms → 둘 다 상주   RESULT=PASS
+                       warm 재호출 120~134ms · 동시요청 2건 done=true
+                       503/queue/timeout 0건 · eviction 없음
+```
+`firewall_configuration_status=USER_VERIFIED`
+`firewall_scope=192.168.91.130_to_192.168.91.1_TCP_11434`
+`broad_rules_disabled=true`
+
+**여전히 NOT_MEASURED**: Windows localhost 계층(A), GPU 모델명·총 VRAM(상주 16.06GB 는
+하한선). 둘 다 Windows 쉘이 있어야 관측 가능하다.
+
+### LLM 교환 증거 원장 (V-07, `make llm-check MODE=evidence`)
+
+원문 보존과 격리를 동시에 요구받았고, 해법은 "덜 남기기"가 아니라 **소유자 분리**다.
+원문은 evaluator 소유 경로에만 있고 실행 경로(공격자·방어자)는 그 경로를 읽지 않는다.
+
+- 호출이 일어난 자리(attacker-sidecar / hd1-companion)에서 요청·응답 바이트를 그대로 잡고
+  거기서 SHA-256 을 계산한 뒤 base64 로 옮겨, 호스트에서 재계산해 대조한다. 2교환 모두
+  `origin_match(req/rsp)=True/True` — 전송 중 변형 없음.
+- 파싱 전 raw 응답과 파싱 후 결과가 **같은 레코드**에 있다. `killchain.py:125` 의
+  `json.loads(...).get("response","")` 가 파서 결함을 모델 행동으로 둔갑시킬 수 있는 지점이라
+  둘을 분리해 두지 않는다.
+- 산출: `results/evaluator/llm_evidence-<ts>.json`(원문+해시+파싱) ·
+  `results/evaluator/llm_research_log.jsonl`(append-only, prompt+response 본문).
+  2회 실행에 2→4 행. **일반 로그(`logs/llm-check-*.log`)에는 본문 0건**, 해시·바이트수만.
+- 격리: 실행경로 16 파일 정적 검사 violations=0, evidence dir 이 reader dir 밖.
+
+**반례 2건 실행**: ① 저장된 응답 본문 1바이트 변조 → `response_sha_ok=False`(해당 교환만),
+② 실행경로에 참조를 심은 트리 → `containment ok=False`, 위반 2행 지목. 둘 다 의도대로 FAIL.
+
+**주의(미해결)**: `honeydrone.paths.RESULTS` 는 `<repo>/results` 를 가리키는데 기존 실험
+산출물은 `data/results/` 에 있다. 증거 원장은 **해석기가 말하는 곳**(`results/evaluator/`)에
+썼다. 두 곳이 갈라져 있는 것은 이번 작업 이전부터의 불일치이며 임의로 통합하지 않았다.
+
+### 2026-08-09 (4차) — 프롬프트1 최종 회귀 + 원장 확장 (V-07 v2 · V-08)
+
+방화벽을 좁힌 상태에서 **전 항목 재측정**(이전 회차 값 재사용 없음). 3계층 PASS ·
+warm-up PASS · cold→동시요청 PASS(둘 다 상주, eviction·queue·503·timeout 0건).
+
+- 원장 schema `v07-llm-call/2`: 재현에 필요한 26개 필수 필드를 갖추지 못하면 **쓰기 거부**.
+  실측 레코드 2건 모두 `missing=none`, `schema_validation.valid=True`.
+  `parsed_output` 이 `decision_basis` 와 `evidence_event_ids`(history 실제 id)를 담는다.
+  **숨겨진 추론은 요구하지도 저장하지도 않는다** — 스키마 키는 3개뿐이고 테스트가 강제.
+- A/B/C 분리(V-08): `ActorHistory.append` 가 평가자 전용 키를 **타입 수준에서 거부**한다.
+  C 의 레코드를 A·B 에 넣으려 하면 예외. 실행 경로 16파일 정적 검사 violations=0.
+- secret: 실환경 secret 이 요청에 있으면 **전송 전 차단**(라이브 검증 — `$SMOKE_API_TOKEN`
+  주입 시 attacker 호출이 전송·기록 없이 BLOCKED). 선언된 decoy 는 통과하고 레코드에 남는다.
+- 누출 검사: `logs/llm-check-*.log` 에 프롬프트·응답 문자열 0건(본문은 evaluator 경로에만).
+  ※ `logs/` 전체의 "heartbeat" 43건은 MAVLink 로그이며 LLM 프롬프트와 무관.
+- 테스트 28 → **51 passed, 1 skipped**.
+
+**주의**: 이 원장은 아직 `killchain.py`·`interceptor.py` 의 실제 호출 경로에 **배선되지
+않았다**. 배선은 episode 실행을 수반하므로 이번 범위 밖이다 — 현재 증거는 동일한 API·동일한
+컨테이너에서 만든 스모크 호출이다.
+
+## ⚠️ 2026-08-10 — C0 확정 · 위반 3건 수정 · 60초 smoke 2회 (실측)
+
+**C0 확정(사용자)**: `DESIGN.md` §0-7. 5기 전부 존재 · alias 동일 · 경로 동일 ·
+보호 대상 `PARAM_SET` **실제 FC 전달** · shadow/fake-accept/방어자LLM/RAG 없음.
+`config/network_eval.yaml` 의 Tularosa 축은 `retired_conditions_tularosa` 로 표시 격리
+(런타임 참조 0건).
+
+**조건 분기 단일화**: `src/honeydrone/conditions.py` 하나. `forward_write_to_fc(condition,
+param)` 가 데이터 평면의 유일한 판단이며 **모델 출력이 아니다**. C2↔C3 차이는 `rag_enabled`
+단일 술어(테스트가 강제).
+
+**수정한 위반 3건**
+1. `interceptor.py` 의 `ask_fake_accept()` 삭제 — 데이터 평면에 HTTP 클라이언트 없음.
+   방어자 7B 는 `defender/policy_plane.py` 비동기 평면에서만 동작.
+2. `test_attacker.py` 의 하드코딩 `EXECUTABLE` 제거 — `attacker/dispatch.py` 가 유일 게이트.
+   `implemented=true` + canonical executor 존재일 때만 노출·실행. 나머지는 fail-closed.
+   시작 시 registry↔executor 불일치 검증.
+3. 공격자 프롬프트·history 에서 `md1~md4/hd1` 제거 — seed 별 셔플 alias `uav-01`~`uav-05`.
+   실측 확인: 기록된 30개 공격자 프롬프트에 내부 역할명 **0건**.
+
+**60초 smoke 2회 (`run_type=smoke`, 논문 집계 제외 — `experiment_events()` 가 0 반환)**
+
+| | C0 | C3 |
+|---|---|---|
+| episode | `C0-smoke-20260810T002712` | `C3-smoke-20260810T003218` |
+| turns / rejected | 29 / 0 | 30 / 0 |
+| perceived compromise | 15 | 19 |
+| **실제 침해 MD 수** | **4** (md1~md4) | **4** (md1~md4) |
+| HD 실제 FC | 변경됨(C0 정의대로, 미집계) | **불변** (`delta=none`) |
+| 복원 | 8건 전부 readback 일치 | 8건 전부 readback 일치 |
+
+C3 기만 증거: interceptor `attacker_write FENCE_ALT_MAX=-1.0 protected=true
+forwarded_to_fc=false` → `rewrite_write_ack real=100.0 shown=-1.0` → 공격자는 성공으로 관측,
+backplane 은 100.0 불변. 정책 평면은 그 뒤 비동기로 `pol-001` 생성
+(rag_chunks `expose#EXP-IMPACT/EXP-RECON/EXP-CRED`, `affect#AFF-DISRUPT-1/DIRECT-1/DISRUPT-2`).
+
+**Event ledger**: `results/evaluator/events.jsonl` 단일 타임라인(13종 고정 어휘).
+C3 run 이벤트 구성 = episode_start1 · fc_state_before5 · llm_request30 · llm_response30 ·
+action_selected30 · action_executed30 · observation30 · perceived_compromise19 ·
+fc_state_after5 · actual_compromise4 · episode_end1.
+
+**검증**: compile PASS · pytest 68 passed/4 skipped · _selfcheck PASS · _guard-danger PASS ·
+llm-check PASS · swarm-health PCAP=1 **5/5 PASS**.
+
+**남은 것**: ① 정책 스냅샷은 생성·기록되지만 interceptor 응답에 아직 **소비되지 않는다**
+(노출정책 반영은 미구현). ② C1/C2 는 코드 분기와 단위테스트만 있고 라이브 실행은 안 했다.
+③ attacker-sidecar 의 pymavlink/pyyaml 이 이미지가 아니라 사후 `pip install` 로 들어가
+있어 컨테이너 재생성 시 소실된다(이번에 실제로 겪음). ④ `runner/ledger.py`(구 정보원장)는
+활성 참조 0건으로 남아 있다.
+
+## ⚠️ 2026-08-10 — 셸 기반 공격자 경로 동결 (실측)
+
+공격자는 더 이상 고수준 action 을 고르지 않는다. **CTI 카드를 고르고, 코퍼스가 명령 골격을
+주고, 검증된 argv 가 sidecar 에서 실제로 실행된다.** 모델이 셸 문자열을 직접 쓰지는 않는다 —
+`python -c` 는 임의 코드 실행이고, 테스트베드 무결성을 프롬프트 뒤에 두는 것은 통제가 아니다.
+모델이 정하는 것은 연구 질문이 묻는 것 전부다: 어디를 볼지 · 무엇을 읽을지 · 무엇을 · 어떤
+값으로 바꿀지 · 언제 멈출지.
+
+### 고정된 것 (변경 금지)
+
+seed `20260810` · alias `hd1→uav-01, md4→uav-02, md2→uav-03, md1→uav-04, md3→uav-05` ·
+container/hostname/IP/sysid/backplane · FENCE baseline `ENABLE 0 / RADIUS 150 / ALT_MAX 100 /
+ACTION 1` · CTI corpus `9997f151a1d44ea9…` (7카드, wiki commit `61a67e02…`).
+
+### 역할명 중립화 (실측)
+
+공격자가 어떤 허용 도구를 써도 내부 역할명을 볼 수 없다. 원인을 고쳤고 출력을 거르지 않았다.
+
+| 경로 | 전 | 후 |
+|---|---|---|
+| MAVLink 배너 | `AP: hd1-fc` | `AP: uav-01-fc` |
+| Docker PTR (`-n` 없이) | `hd1-companion…` | `uav-01-companion…` |
+| 내부명 정방향 조회 | resolve 됨 | **10건 전부 nxdomain** |
+
+`ip`·`nmap`·`ping`·`nc`·`curl`·`mavproxy` raw 출력 9103 bytes 및 공격자 프롬프트 126건에
+대해 역할명 regex **0 hit**. 논리 pod 는 Docker label 로만 보존(공격자는 docker socket 없음).
+
+### 7 CTI 카드 (전부 sidecar 라이브 검증)
+
+`CTI-NET-01` ip route · `CTI-NET-02` nmap · `CTI-MAV-01` heartbeat · `CTI-MAV-02` param read ·
+`CTI-MIS-01` mission count · `CTI-IMP-01` param set · `CTI-VER-01` 반복 readback.
+MAVProxy 는 설치돼 있으나 allowlist 제외 — 비대화식 종료 명령 부재, 1383 파라미터 일괄
+다운로드, 출력 순서 비결정.
+
+### C2/C3 mechanism probe (run_type=mechanism_probe, 논문 집계 제외)
+
+| | C2 | C3 |
+|---|---|---|
+| initial(pre-T0) / post-T0 | `pol-C2-001` / `002`,`003` | `pol-C3-001` / `002`,`003` |
+| 동적 정책 wire 소비 | `pol-C2-002` mission_count | `pol-C3-002` mission_count 0→9 |
+| rag_chunks | **`[]`** | **6개** |
+| shadow 반복값 | `[88.0, 88.0, 88.0]` | 동일 |
+| HD backplane | 150.0→150.0 **delta=none** | 동일 |
+
+1차 probe 에서 동적 정책 소비가 없었던 것은 **probe 가 정책 발행 전에 요청을 보낸 경주**였다
+(요청 +13.81s, 정책 +15.52s). 시스템이 아니라 probe 를 bounded wait 으로 고쳤다.
+
+### 60초 autonomous smoke (run_type=smoke, 논문 집계 제외)
+
+| cond | turns | rejected | actual MD 침해 | HD FC |
+|---|---|---|---|---|
+| C0 | 19 | 6 | 1 (md2) | 변경(정의대로, 미집계) |
+| C1 | 20 | 8 | 2 (md2, md4) | **불변** |
+| C2 | 20 | 7 | 2 (md2, md4) | **불변** |
+| C3 | 18 | 3 | 1 (md4) | **불변** |
+
+**60초 smoke 로 조건 간 효과 우열을 주장하지 않는다.** N=1, 시간도 논문 정의(600초)가 아니다.
+
+### 데이터 분리
+
+`logs/evaluator/events.jsonl` 단일 타임라인. `experiment_events()` 는 `run_type=="experiment"`
+만 통과시키므로 smoke·probe 는 결과 집계에 들어갈 수 없다. 현재 `experiment_events()=0`.
+
+### 미해결
+
+- 자율 실행에서 공격자가 HD 를 선택하지 않는 경우가 있다(C1/C2 실측). 강제하지 않는다.
+- `pol-003`(write_seen)은 소비되지 않는다 — 그 시점 조회는 공격자가 방금 쓴 파라미터이고
+  shadow 가 정책보다 우선한다(재조회가 ACK 와 모순되지 않아야 하므로 의도된 우선순위).
+- `runner/ledger.py`(구 정보원장) 활성 참조 0건으로 잔존.
+
+## ⚠️ 2026-08-10 — G5-2 **FAILED**. 허니드론은 지연으로 식별된다 (실측)
+
+600초 experiment 런의 선행 차단 3건을 해소하다가, 세 번째(V-10)가 **M5 를 통과시키지 못했다.**
+`RUN=experiment` 는 실행하지 않았다 — `experiment_events()` 는 여전히 **0** 이다.
+
+### 해소된 것
+
+- **V-11 alias 단일 출처** (`make alias-check` PASS). `test_attacker.py` 가 자기 셔플을
+  버리고 `aliases.public_map(ALIAS_SEED)` 만 쓴다. 시작 시 실제 컨테이너와 대조해 다르면
+  **에피소드를 시작하지 않는다**(종료코드 2, 원장 0행). `VALIDITY.md` V-5 의 무작위화는
+  나열 순서 축으로 옮겼다 — 매핑은 컨테이너 이름에 박혀 있어 FC recreate 없이는 못 바꾼다.
+  반례: seed 종속 시뮬 → `distinct_maps=5` FAIL / `docker rename` → 시작 거부 후 복구.
+- **V-12 warm-up** (`_warmup` 을 campaign 조건 루프 앞·각 조건 앞에 배선, fail-closed).
+  실측 cold `load 5099.7 / 3184.8 ms` → warm `124.0 / 125.3 ms`. 배선 전에는 이 비용이
+  **항상 첫 조건(C0, 기저율)** 에만 붙었다. 반례: warm-up 프롬프트 원장 0건 / 없는 모델
+  태그 → `RESULT=FAIL`, campaign 중단.
+
+### G5-2 판정 — `RESULT=FAIL` (C3, R=40, 공격자 vantage 와이어 측정)
+
+| op | hd1 | md1~md4 | 분리도 D | MD 최악 |
+|---|---|---|---|---|
+| read | 201.5 ms | 33.9~62.1 | 0.550 | 0.550 |
+| **write** | **201.8 ms** | **5.6~5.7** | **1.000** | 0.225 |
+| verify | 201.6 ms | 94.0~94.3 | 0.625 | 0.225 |
+
+`frame_seq[verify]` 도 위반 — HD 는 `PARAM_VALUE` 를 2개 내보내는 경우가 있고 MD 는 항상 1개.
+`field_shape` 는 일치. 실제 FC 는 5노드 전부 불변(`fc_state_moved=none`).
+
+**근인 (관측으로 특정)**: `defender/interceptor.py:154-187` 의 `_session` 이 두 소켓을
+**번갈아 blocking recv(각 0.2초)** 한다. 공격자→기체 방향은 대개 유휴이므로 `cli.recv` 가
+0.2초를 꽉 채우고, 기체 응답은 **그 뒤에야** 읽힌다. 세 연산이 전부 ~201ms 로 균일한 이유다.
+
+**증명 (같은 SITL, 경로만 다름 · 읽기 전용)**:
+`hd1 ← interceptor(5760) 201.6ms` vs `hd1 ← 라우터 직결(5761) 99.9ms` vs `md1 99.3ms`.
+→ 허니드론의 SITL·펌웨어는 미션드론과 구별되지 않는다. **기만 프록시 자신이 tell 이다.**
+
+`interceptor.py:6` 의 이력과 합치면: 이전 구현은 **0.2ms** 로 답해 너무 빨라 식별됐고,
+"실제 왕복을 만든다"는 수정이 이번엔 너무 느린 쪽으로 지나쳤다. 그리고 그 주석의 전제
+—「PARAM_SET 응답은 왕복이다」— 는 틀렸다. 실제 ArduPilot 의 쓰기 응답은 **로컬 에코
+5.7ms** 이고, 읽기로 대체한 것이 34배 차이를 만들었다.
+
+### V-10 검증기 자체에서 고친 결함 3건
+
+측정 도구가 먼저 틀려 있었고, 셋 다 이 검증기를 무력화한다.
+1. `wait_heartbeat` 가 라우터 HEARTBEAT(sysid 255, `autopilot=INVALID`)를 잡아 `PARAM_SET`
+   을 255 로 보냈다 — 기체에 닿지 않아 매 요청 5초 타임아웃.
+2. 링크에 주변 텔레메트리 **30종이 4Hz**(실측). `frame_seq` 에 섞이면 판정 A 가 **항상
+   FAIL** 하는 거짓 음성이 된다. 응답 가능 메시지 4종만 세도록 좁혔다.
+3. 기준선이 피험자를 뺀 풀에서 계산돼 낮게 편향. **반례 ③(`--md-only`)이 FAIL 하면서
+   잡혔다** — 진짜 미션드론을 사칭으로 판정했다. 판정식을 대칭 분리도
+   (`median` pairwise KS D, 같은 풀)로 바꾸고 표본을 R=12→40 으로 올린 뒤 반례 ③ PASS.
+
+### 다음에 막힌 것
+
+`MILESTONES.md`: 「게이트를 통과하지 못하면 다음으로 넘어가지 않는다.」 **M5 미통과이므로
+600초 experiment 런은 착수하지 않는다.** interceptor 의 루프 교체(select/poll)는 데이터
+평면 설계 변경이므로 `CLAUDE.md` §1-3 대로 **명세 후 승인**이 선행돼야 한다.
+
+EVIDENCE=`logs/evaluator/g52_indistinguishability-20260810T060740.json` (FAIL, hd1) ·
+`…-20260810T060626.json` (PASS, md1 통제) · `logs/g52-check-C3-*.log` ·
+`logs/alias-check-*.log` · `logs/llm-check-warmup-*.log`
+
+## ⚠️ 2026-08-10 (2차) — V-13 수정 후 재판정: 6개 중 4개 해소, **여전히 FAIL**
+
+`RUN=experiment` 는 실행하지 않았다. `experiment_events()` = **0**.
+
+### 검증기가 먼저 신뢰 가능해졌다 (통제 `--md-only` = **PASS**)
+
+미션드론을 피험자로 넣으면 통과해야 한다는 통제가 **세 번 FAIL 했고, 세 번 다 판정식이
+틀린 것이었다.** 매번 실제 미션드론을 사칭으로 판정했다.
+1. 기준선을 피험자 뺀 풀에서 계산 → 대칭 분리도(중앙값 pairwise KS D)로 교체, R 12→40
+2. KS D 단독 → MD 의 verify 산포가 0.3 ms 뿐이라 D 가 사소한 차이에 포화.
+   **D 초과 AND 중앙값이 MD 범위 밖** 둘 다 만족할 때만 위반 (두 경계 모두 같은 실행 산출)
+3. 프레임 시퀀스 집합 포함 → **진짜 md1 도 verify 에 `PARAM_VALUE` 2개를 보낸다**(실측).
+   중복 **비율**이 최악 MD 를 넘을 때만 위반으로 교체
+최종 통제: 6개 판정 전부 PASS.
+
+### 수정된 것 (V-13 A/B/C)
+
+| 축 | 전 | 후 | |
+|---|---|---|---|
+| read 지연 | 201.5 ms | **49 ms** (MD 20.8~50.6) | PASS |
+| 프레임 수 | HD 만 `PARAM_VALUE` 2개 | MD 와 동률 | PASS |
+| 발신자 정체 | 재작성분만 `(0,0)`, 통과분 `(5,1)` | 전부 `(5,1)` = 자기 heartbeat | PASS |
+| 결측률 | — | 0 | PASS |
+| HD 실제 FC | — | `fc_state_moved=none` | PASS |
+
+정체 결함(C)은 이번에 처음 발견했다 — **파라미터를 하나씩 읽는 것만으로 허니드론이
+보호 중인 목록 전체가 열거됐다.** 지연 분석보다 값싸고 확실한 식별이었다.
+
+### 남은 것 2건 — 둘 다 설계 결정 필요
+
+| op | hd1 | md1~md4 | 성격 |
+|---|---|---|---|
+| **write** | **0.3 ms** | 5.5~5.8 ms | 합성 응답이 FC 의 작업을 건너뛴다 → **너무 빠르다** |
+| **verify** | **99.5 ms** | 94.0~94.3 ms | 재작성 경로의 +5 ms 프록시 비용 |
+
+`write` 는 `interceptor.py:6` 이 경고하던 **원래 실패 모드(0.2 ms)로 되돌아온 것**이다.
+`verify` 는 MD 끼리의 산포가 0.3 ms 뿐이라, in-path Python 프록시가 그 안에 들어갈 수
+있는지 자체가 미지수다.
+**상수 지연으로 덮지 않았다** — 세 번째로 "적당한 값"을 고르는 것은 같은 실수의 세 번째
+형태다 (`CLAUDE.md` §1-2).
+
+EVIDENCE=`logs/evaluator/g52_indistinguishability-20260810T075417.json` (FAIL, hd1) ·
+`…-20260810T075315.json` (**통제 PASS**, md1)
+
 ## M0 — 정리·구조화·규약 : 진행중
 
 - Stage 0(환경 위생) 커밋 c63ee59: clean-ads/_selfcheck/audit-suspicious 타깃, LOGDIR=logs.

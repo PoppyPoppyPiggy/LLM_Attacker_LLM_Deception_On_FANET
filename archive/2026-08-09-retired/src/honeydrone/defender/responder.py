@@ -113,7 +113,25 @@ def validate_policy(policy: dict, allowed_goals=("Expose", "Affect", "Elicit")) 
 class HoneydroneResponder(threading.Thread):
     """Serves MAVLink on a local TCP port using real readings + the shadow overlay."""
 
-    def __init__(self, fc_ip: str, shadow, policy: dict, bind_port: int, sysid: int):
+    def __init__(self, fc_ip: str, shadow, policy: dict, bind_port: int, sysid: int,
+                 bind_host: str = "0.0.0.0", inject_extra_frame: bool = False,
+                 allow_injection: bool = False):
+        """`inject_extra_frame` exists ONLY for counterexample R-P2, which proves the frame
+        signature comparator actually detects a difference. Without that proof, "the
+        signatures match" is indistinguishable from "the comparator looks at nothing".
+
+        It is refused unless the caller ALSO passes allow_injection=True, which the test
+        harness sets only while running R-P2. A test-only frame injector left reachable in an
+        experiment run would corrupt data silently — the run would look normal and the
+        signature would be wrong.
+        """
+        if inject_extra_frame and not allow_injection:
+            raise RuntimeError(
+                "REFUSED: inject_extra_frame is a counterexample-only switch (R-P2). "
+                "It must never be reachable from an experiment run; pass allow_injection=True "
+                "explicitly from the counterexample harness.")
+        self.inject_extra_frame = inject_extra_frame
+        self.bind_host = bind_host
         super().__init__(daemon=True)
         self.fc_ip, self.shadow, self.policy = fc_ip, shadow, policy
         self.bind_port, self.sysid = bind_port, sysid
@@ -141,7 +159,7 @@ class HoneydroneResponder(threading.Thread):
     def run(self) -> None:
         srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        srv.bind(("127.0.0.1", self.bind_port))
+        srv.bind((self.bind_host, self.bind_port))
         srv.listen(4)
         srv.settimeout(0.5)
         while not self._stop.is_set():
@@ -203,6 +221,10 @@ class HoneydroneResponder(threading.Thread):
                 # is untouched — the divergence between ledgers IS the deception.
                 self.shadow.apply_write(name, msg.param_value)
             self._send_param(conn, enc, name)
+            if self.inject_extra_frame:
+                # R-P2: one PARAM_VALUE more than a real vehicle sends. The comparator must
+                # notice; if it does not, P-2 is measuring nothing.
+                self._send_param(conn, enc, name)
         elif t == "MISSION_REQUEST_LIST":
             conn.sendall(enc.mission_count_encode(msg.get_srcSystem(), 1, 0).pack(enc))
 

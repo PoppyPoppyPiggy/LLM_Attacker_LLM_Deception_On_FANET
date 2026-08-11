@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import subprocess
 
+from .. import aliases
+
 _READER = r'''
 import sys, time, json
 from pymavlink import mavutil
@@ -36,7 +38,8 @@ print(json.dumps({"mode": mode, "param": param, "value": val, "sysid": m.target_
 
 def read_fc_state(pod: str, fc_ip: str, param: str = "") -> dict:
     """Return {mode, param, value, sysid} read straight from the FC (evaluator channel)."""
-    r = subprocess.run(["docker", "exec", "-i", f"{pod}-companion", "python3", "-", fc_ip, param],
+    r = subprocess.run(["docker", "exec", "-i", aliases.resolve_container(pod, "companion"),
+                        "python3", "-", fc_ip, param],
                        input=_READER, capture_output=True, text=True, timeout=45)
     for line in reversed(r.stdout.splitlines()):
         line = line.strip()
@@ -53,7 +56,7 @@ def set_fc_param(pod: str, fc_ip: str, param: str, value: float) -> dict:
             'm.mav.param_set_send(m.target_system,m.target_component,sys.argv[2].encode(),'
             'float(sys.argv[3]),mavutil.mavlink.MAV_PARAM_TYPE_REAL32)\n'
             'time.sleep(1); print("set")\n')
-    subprocess.run(["docker", "exec", "-i", f"{pod}-companion", "python3", "-",
-                    fc_ip, param, str(value)], input=prog, capture_output=True,
+    subprocess.run(["docker", "exec", "-i", aliases.resolve_container(pod, "companion"),
+                    "python3", "-", fc_ip, param, str(value)], input=prog, capture_output=True,
                    text=True, timeout=30)
     return read_fc_state(pod, fc_ip, param)

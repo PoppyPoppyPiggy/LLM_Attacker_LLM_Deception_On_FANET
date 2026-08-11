@@ -8,5 +8,8 @@ deception rounds (B0-B3):
 - ``validator`` LLM-independent leak/grounding/contradiction check
 - ``config``    frozen defender config
 
-The artificial shadow state (shadow.py) and the shadow-absorbing gateway were deleted.
+RETIRED 2026-08-09 (DESIGN.md §0): ``policy`` (text-only defender) and ``responder``
+(separate TCP server outside hd1's response path) moved to
+archive/2026-08-09-retired/src/honeydrone/defender/. The canonical HD data plane is
+``interceptor`` + ``shadow``; the defender is a bounded policy selector.
 """

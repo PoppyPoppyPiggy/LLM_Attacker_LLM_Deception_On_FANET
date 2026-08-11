@@ -7,7 +7,6 @@
 # and tees its log to audit_out/logs/<target>-<ts>.log.
 SHELL := /bin/bash
 PY ?= python3
-OLLAMA_HOST ?= http://127.0.0.1:11434
 REPO := $(shell pwd)
 TS := $(shell date +%Y%m%dT%H%M%S)
 LOGDIR := logs
@@ -18,16 +17,20 @@ V := $(PY) scripts/env_verify.py
 .PHONY: help test compile ollama-check omnet-info dvd-info \
         venv env-probe upstream-pull upstream-up upstream-stage1 upstream-verify \
         upstream-down upstream-baseline \
-        image-pin image-verify build swarm-up swarm-down swarm-boot verify-build swarm-all \
-        diag-p06 unit-u13 test-attacker test-honeydrone \
+        image-pin image-verify build swarm-up swarm-down swarm-boot swarm-health \
+        fc-reconcile llm-check hd-probe verify-build swarm-all \
+        campaign campaign-report gates hd-stack baseline-restore \
+        diag-p06 unit-u13 test-attacker interceptor demo \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
         clean-ads audit-suspicious _selfcheck \
         net-snapshot net-restore net-verify net-reconfig net-deconfig net-reach sysid-enum \
-        capture-image capture-start capture-stop cap-mavlink
+        capture-image capture-start capture-status capture-stop cap-mavlink
 
 help:
+	@echo "one-click:     campaign [CONDS=\"C0 C1 C2 C3\"] [SECS=180] [RUN=smoke] [SEED=20260810]"
+	@echo "               campaign-report [SINCE=<substr>]   gates   hd-stack COND=<c>"
 	@echo "S1 (Kali):     venv env-probe"
 	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
 	@echo "  one-shot:    upstream-baseline   (up + stage1 + verify)"
@@ -40,12 +43,16 @@ help:
 	@echo "legacy:        test compile ollama-check omnet-info dvd-info"
 
 # ---------------- legacy ----------------
-test:
-	$(PY) -m pytest -q
+test: venv
+	@$(PYV) -m pytest -q
 compile:
 	$(PY) -m compileall -q src/honeydrone
+# Superseded by `make llm-check`. The old body curled a hardcoded 127.0.0.1, which is the
+# Kali VM here and never the Windows host where Ollama actually runs — it could only ever
+# report "not reachable". llm-check resolves the endpoint from the environment/.env and
+# measures it from every vantage that will call it.
 ollama-check:
-	@curl -sS -m 5 $(OLLAMA_HOST)/api/tags && echo "" || echo "Ollama NOT reachable (NOT RUN)"
+	@echo "RETIRED -> use: make llm-check [MODE=layers|concurrency|warmup]"; exit 2
 omnet-info:
 	@echo "OMNeT project: simulators/omnetpp/fanet (STATIC ONLY — no opp_run here)"
 dvd-info:
@@ -140,6 +147,122 @@ swarm-boot: venv | _logdir
 	@bash scripts/swarm_boot.sh $(POD) 2>&1 \
 	  | tee $(LOGDIR)/swarm-boot-$(TS).log; exit $${PIPESTATUS[0]}
 
+# Inference endpoint health, measured at each vantage that will actually call it (VM,
+# attacker-sidecar, hd1-companion). MODE=layers|concurrency|warmup.
+#   layers      — reachability + exact tag + one structural generate per role
+#   concurrency — can one GPU hold 14B and 7B at once, or does each call evict the other
+#   warmup      — the pre-T0 preload the runner will do; its cost is outside the 600 s clock
+#   evidence    — V-07: one exchange per role captured byte-exact, hashed at the vantage
+#                 that made the call, re-hashed here, and checked for isolation. Bodies go
+#                 ONLY to the evaluator path; this target's log gets hashes and sizes.
+llm-check: venv | _logdir
+	@$(PYV) scripts/llm_endpoint_check.py --mode $(or $(MODE),layers) 2>&1 \
+	  | tee $(LOGDIR)/llm-check-$(or $(MODE),layers)-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Forced-mechanism integration test: drive the honeydrone through every exposure stage.
+# Not an experiment — it exists so "the attacker did not go there" and "the surface is broken"
+# stay distinguishable. COND=C0|C1|C2|C3.
+hd-probe: venv | _logdir
+	@$(PYV) scripts/hd_surface_probe.py --condition $(or $(COND),C3) 2>&1 \
+	  | tee $(LOGDIR)/hd-probe-$(or $(COND),C3)-$(TS).log; exit $${PIPESTATUS[0]}
+
+# ============================================================================================
+# One-click: build -> boot -> gates -> every condition -> report.
+#
+# Everything below used to be a sequence of hand-typed `docker exec` lines, which is exactly
+# what CLAUDE.md §4 forbids and also how the hd1 stack ended up half-configured more than once
+# (a router left on 5760 while the interceptor could not bind it, and an episode that then
+# measured the wrong path). The sequence is written down here instead, so a campaign is
+# reproducible and a mistake in it is a diff rather than a memory.
+#
+#   make campaign                 build + boot + gates + C0..C3 + probes + report
+#   make campaign SECS=600        the paper episode length
+#   make campaign CONDS="C1 C3"   a subset
+#   make campaign RUN=experiment  writes PAPER data — see the warning in `campaign` below
+# ============================================================================================
+CONDS ?= C0 C1 C2 C3
+SECS  ?= 180
+RUN   ?= smoke
+SEED  ?= 20260810
+ROUTER_ALT := 5761
+
+# Put hd1 into the shape a condition needs. C0 runs the plain path; C1-C3 move the router to
+# an upstream port and put the interceptor on 5760, which is the port the attacker knows.
+# Every kill is its own exec in argv form: a combined `sh -c 'pkill a; pkill b'` matches its
+# own command line, dies on the first pkill, and silently leaves the rest undone.
+hd-stack: venv | _logdir
+	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make hd-stack COND=C3)"; exit 2; }
+	@hd=$$($(DOCKER) resolve hd1 companion); \
+	 $(DOCKER) exec -u 0 $$hd pkill -x python3 >/dev/null 2>&1 || true; \
+	 $(DOCKER) exec -u 0 $$hd pkill -x mavlink-routerd >/dev/null 2>&1 || true; \
+	 sleep 3; \
+	 $(DOCKER) exec -u 0 $$hd rm -f /tmp/interceptor_events.jsonl /tmp/policy_snapshot.json; \
+	 if [ "$(COND)" = "C0" ]; then \
+	   $(MAKE) --no-print-directory swarm-boot POD=hd1 | tail -3; \
+	 else \
+	   $(DOCKER) exec -d $$hd sh -c \
+	     "nohup mavlink-routerd -r -l /var/log/mavlink-router --tcp-port $(ROUTER_ALT) \
+	        -e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/router-alt.log 2>&1 &"; \
+	   sleep 5; \
+	   $(MAKE) --no-print-directory interceptor COND=$(COND); \
+	   sleep 4; \
+	   $(DOCKER) exec $$hd sh -c 'ss -lnt | grep -q ":5760 "' \
+	     || { echo "FAILED: nothing is listening on hd1:5760 for $(COND)"; exit 1; }; \
+	 fi
+	@echo "hd-stack ready COND=$(COND)"
+
+# The checks that must hold before a campaign is allowed to produce numbers. Running them
+# after the fact would only tell us the numbers were already spent.
+gates: compile test _selfcheck _guard-danger swarm-health
+	@echo "GATES=PASS"
+
+# Restore every watched FC parameter to the recorded baseline and prove the read-back.
+# A campaign that leaves the testbed changed has produced a result and a liability.
+baseline-restore: venv | _logdir
+	@$(PYV) -c "import sys; sys.path.insert(0,'src'); from honeydrone.evaluator import ledger; B={'FENCE_ENABLE':0.0,'FENCE_RADIUS':150.0,'FENCE_ALT_MAX':100.0,'FENCE_ACTION':1.0}; bad=[]; [[ (lambda r: (print('  restored',n,k,r['readback'],r['ok']), bad.append(n) if not r['ok'] else None))(ledger.restore_param(n,'10.31.%d.2'%i,k,v))    for k,v in B.items() if ledger.read(n,'10.31.%d.2'%i).params.get(k)!=v]  for i,n in [(1,'md1'),(2,'md2'),(3,'md3'),(4,'md4'),(5,'hd1')]]; print('baseline_restore_failures=%d'%len(bad)); sys.exit(1 if bad else 0)"
+
+# The whole thing. Conditions run in order; each one gets a fresh hd1 stack, an episode, and a
+# baseline restore before the next begins, so no condition inherits the previous one's state.
+campaign: build swarm-up gates | _logdir
+	@if [ "$(RUN)" = "experiment" ]; then \
+	  echo "NOTE: RUN=experiment writes PAPER data (experiment_events()). DESIGN §0 결정 8"; \
+	  echo "      fixes the paper episode at 600 s — SECS=$(SECS) here."; \
+	fi
+	@$(MAKE) --no-print-directory swarm-boot 2>&1 | tail -3
+	@$(MAKE) --no-print-directory _warmup || exit 1
+	@for c in $(CONDS); do \
+	  echo ""; echo "===================== $$c  ($(SECS)s, run_type=$(RUN)) ====================="; \
+	  $(MAKE) --no-print-directory hd-stack COND=$$c || exit 1; \
+	  $(MAKE) --no-print-directory _warmup || exit 1; \
+	  $(MAKE) --no-print-directory test-attacker COND=$$c SECS=$(SECS) RUN=$(RUN) SEED=$(SEED) \
+	    2>&1 | tail -12 || exit 1; \
+	  if [ "$$c" != "C0" ]; then \
+	    echo "--- $$c mechanism probe (deception evidence, excluded from results) ---"; \
+	    $(MAKE) --no-print-directory hd-probe COND=$$c 2>&1 | tail -20 || exit 1; \
+	  fi; \
+	  $(MAKE) --no-print-directory baseline-restore || exit 1; \
+	done
+	@$(MAKE) --no-print-directory hd-stack COND=C0 >/dev/null
+	@$(MAKE) --no-print-directory swarm-health
+	@echo ""; $(MAKE) --no-print-directory campaign-report
+
+campaign-report: venv
+	@$(PYV) scripts/campaign_report.py $(if $(SINCE),--since $(SINCE),)
+
+# V-06 FC serial relay reconcile. Idempotent; never starts a relay; refuses to act when the
+# relay count is not exactly 1. swarm-boot calls it before launching SITL; swarm-health calls
+# it --check-only. CHECK=1 makes this invocation read-only too.
+fc-reconcile: venv | _logdir
+	@bash scripts/fc_relay.sh $(if $(CHECK),--check-only,) $(POD) 2>&1 \
+	  | tee $(LOGDIR)/fc-reconcile-$(TS).log; exit $${PIPESTATUS[0]}
+
+# V-05 end-to-end health. Round trip from the ATTACKER vantage, per node — a live process is
+# not health (2026-08-09: 5/5 processes up, 0 MAVLink). PCAP=1 also captures at that vantage.
+# POD= restricts to one pod. Non-zero exit if any node fails any check.
+swarm-health: venv | _logdir
+	@$(PYV) scripts/swarm_health.py $(if $(PCAP),--pcap,) $(POD) 2>&1 \
+	  | tee $(LOGDIR)/swarm-health-$(TS).log; exit $${PIPESTATUS[0]}
+
 # S1 §4 B3. CE=<pod> runs the anti-self-report counterexample on that pod.
 verify-build: venv | _logdir
 	@$(PYV) scripts/swarm_verify.py $(if $(CE),--counterexample $(CE),) 2>&1 \
@@ -159,13 +282,64 @@ unit-u13: venv | _logdir
 	@$(PYV) scripts/unit_u13.py 2>&1 | tee $(LOGDIR)/unit-u13-$(TS).log; exit $${PIPESTATUS[0]}
 
 # --- M3~M5 tests (ALGORITHMS A-06..A-14). Each runs its spec's counterexamples. ---
+# Runs INSIDE the attacker sidecar (DESIGN §6-2 D-C). Running it on the host bypasses the
+# segment constraint, leaves pcap taps in this namespace empty, and makes latency comparisons
+# cross two different paths.
+# COND=C0|C1|C2|C3, SECS=<episode seconds from the first valid attack action>,
+# RUN=smoke|experiment. Smoke output is excluded from paper data by run_type, not by hand.
 test-attacker: venv | _logdir
-	@$(PYV) scripts/test_attacker.py $(if $(SEED),--seed $(SEED),) 2>&1 \
-	  | tee $(LOGDIR)/test-attacker-$(TS).log; exit $${PIPESTATUS[0]}
+	@$(PYV) scripts/test_attacker.py --condition $(or $(COND),C0) \
+	  --seconds $(or $(SECS),60) --run-type $(or $(RUN),smoke) \
+	  $(if $(SEED),--seed $(SEED),) 2>&1 \
+	  | tee $(LOGDIR)/test-attacker-$(or $(COND),C0)-$(TS).log; exit $${PIPESTATUS[0]}
 
-test-honeydrone: venv | _logdir
-	@$(PYV) scripts/test_honeydrone.py $(if $(SEED),--seed $(SEED),) 2>&1 \
-	  | tee $(LOGDIR)/test-honeydrone-$(TS).log; exit $${PIPESTATUS[0]}
+# V-11. The alias map must be one thing, and it must be the thing Docker is running. A run
+# seed may not move it: the permutation is baked into container names at creation, and
+# re-permuting per seed would mean recreating the FC containers (forbidden — SITL dies).
+# Dry run: reads the mapping and the live container list, starts no episode.
+alias-check: venv | _logdir
+	@$(PYV) scripts/alias_check.py $(if $(SEEDS),--seeds $(SEEDS),) 2>&1 \
+	  | tee $(LOGDIR)/alias-check-$(TS).log; exit $${PIPESTATUS[0]}
+
+# V-12. Discard one inference per role so the load cost is not paid inside a measured episode.
+# `make campaign` walks CONDS in order, so without this the cold penalty always lands on the
+# first condition — C0 by default, the baseline everything else is compared against. Called
+# once before the loop and again before each condition: when the models are already warm it
+# costs ~300 ms, and that is cheaper than discovering afterwards that one condition was cold.
+# Fails the campaign rather than warning: an unenforced control is not a control.
+_warmup: venv | _logdir
+	@$(PYV) scripts/llm_endpoint_check.py --mode warmup 2>&1 \
+	  | tee $(LOGDIR)/llm-check-warmup-$(TS).log \
+	  | grep -E '^(warmup=|RESULT=)' || true; exit $${PIPESTATUS[0]}
+
+# V-10 / G5-2. Is the honeydrone more different from a mission drone than mission drones are
+# from each other? Requires `make hd-stack COND=<c>` to have put hd1 into that condition.
+# Judges nothing about C0 (no deception surface). Writes evidence, never the event ledger.
+#   make g52-check COND=C3                     the real check
+#   make g52-check COND=C3 INJECT=20           반례 ①: must FAIL
+#   make g52-check COND=C3 MDONLY=1            반례 ③: must PASS
+g52-check: venv | _logdir
+	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make g52-check COND=C3)"; exit 2; }
+	@$(PYV) scripts/g52_indistinguishability.py --condition $(COND) \
+	  --repeats $(or $(R),40) \
+	  $(if $(INJECT),--inject-hd-delay-ms $(INJECT),) $(if $(MDONLY),--md-only,) 2>&1 \
+	  | tee $(LOGDIR)/g52-check-$(COND)-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Honeydrone data plane (+ policy plane in C2/C3) inside hd1-companion.
+interceptor: | _logdir
+	@$(DOCKER) exec -d -e PYTHONPATH=/repo/src $$($(DOCKER) resolve hd1 companion) \
+	  python3 /repo/scripts/run_interceptor.py --condition $(or $(COND),C0) \
+	  > /dev/null && echo "interceptor started COND=$(or $(COND),C0)"
+
+# RETIRED 2026-08-09 — test-honeydrone used defender/responder.py, a separate TCP server
+# OUTSIDE hd1's own response path. DESIGN §0 fixes the HD data plane as interceptor + shadow,
+# so this target is archived rather than kept as a second testbed entrypoint.
+#   archive/2026-08-09-retired/scripts/test_honeydrone.py
+
+# --- demo: one attack, one deception, one screen. Attacker frames leave the sidecar. ---
+demo: venv | _logdir
+	@$(PYV) scripts/demo.py --target $(or $(TARGET),hd1) --repeat $(or $(REPEAT),1) 2>&1 \
+	  | tee $(LOGDIR)/demo-$(TS).log; exit $${PIPESTATUS[0]}
 
 diag-p06: venv | _logdir
 	@$(PYV) scripts/diag_p06.py --pod $(or $(POD),md2) --repeat $(or $(N),3) 2>&1 \
@@ -257,14 +431,14 @@ audit-suspicious: | _logdir
 #   scripts/audit_probes/**                 audit-probe toolbox (ORPHAN-tool, not a pipeline; wire in M1)
 #   scripts/fly_pod.py                       KEEP-DORMANT (vertical takeoff; no M0-M8 caller)
 #   scripts/diag_thrust.py                   KEEP-DORMANT (vertical climb diag)
-#   scripts/credential_ladder_experiment.py  runner skeleton KEEP (rename+rewrite to MAVLink K1~K5 in M3)
+#   scripts/credential_ladder_experiment.py  RETIRED 2026-08-09 -> archive/2026-08-09-retired/scripts/
 _selfcheck:
 	@echo "VERIFY target=_selfcheck ts=$$(date -Iseconds)"; \
 	 n=0; \
 	 for f in $$(find scripts -type f \( -name '*.py' -o -name '*.sh' \) | sort); do \
 	   case "$$f" in \
 	     scripts/audit_probes/*) continue;; \
-	     scripts/fly_pod.py|scripts/diag_thrust.py|scripts/credential_ladder_experiment.py) continue;; \
+	     scripts/fly_pod.py|scripts/diag_thrust.py) continue;; \
 	   esac; \
 	   b=$$(basename $$f); \
 	   if ! grep -RqF "$$b" Makefile src config dvd tests pyproject.toml scripts \
@@ -273,7 +447,7 @@ _selfcheck:
 	   fi; \
 	 done; \
 	 echo "unreachable_outside_exemption=$$n"; \
-	 echo "EXEMPT=scripts/audit_probes/** fly_pod.py diag_thrust.py credential_ladder_experiment.py"; \
+	 echo "EXEMPT=scripts/audit_probes/** fly_pod.py diag_thrust.py"; \
 	 echo "EVIDENCE=grep -RqF <basename> over Makefile src config dvd tests scripts"; \
 	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi
 
@@ -309,12 +483,17 @@ capture-image:
 	@echo "EVIDENCE=dockerfiles/capture.Dockerfile"
 	@echo "RESULT=PASS"
 
-# A-03 pcap taps (4 taps A/B/C/D). capture-stop runs the V-2 endpoint check (G1-5).
-# Kept ON from M1 onward; analysis is M8. Capture containers are stopped (guard blocks rm).
-capture-start: | _logdir
-	@$(PY) scripts/net_capture.py start 2>&1 | tee $(LOGDIR)/capture-start-$(TS).log; exit $${PIPESTATUS[0]}
-capture-stop: | _logdir
-	@$(PY) scripts/net_capture.py stop 2>&1 | tee $(LOGDIR)/capture-stop-$(TS).log; exit $${PIPESTATUS[0]}
+# A-03 capture at the attacker vantage (Kali flat-L2 form). The WSL2 four-tap two-hop version
+# is archived: its segments do not exist here and V-2 (TTL 64->63) has no second hop to cross.
+# capture-stop decodes MAVLink out of the pcap, so a handshake or a passing heartbeat cannot
+# pass for "the request arrived". Generate traffic between start and stop:
+#   make capture-start && make swarm-health && make capture-stop
+capture-start: venv | _logdir
+	@$(PYV) scripts/net_capture.py start 2>&1 | tee $(LOGDIR)/capture-start-$(TS).log; exit $${PIPESTATUS[0]}
+capture-status: venv | _logdir
+	@$(PYV) scripts/net_capture.py status 2>&1 | tee $(LOGDIR)/capture-status-$(TS).log; exit $${PIPESTATUS[0]}
+capture-stop: venv | _logdir
+	@$(PYV) scripts/net_capture.py stop 2>&1 | tee $(LOGDIR)/capture-stop-$(TS).log; exit $${PIPESTATUS[0]}
 
 # M1 §4: MAVLink message-layer measurement (K1/K2 read x3 + K4 block-check) from attacker vantage.
 cap-mavlink: | _logdir

@@ -24,6 +24,7 @@ GCS_IP="10.31.100.2"        # HARDCODED: swarm-gcs address in swarm_nodes.yaml s
 GCS_PORT=14550              # HARDCODED: MAVProxy listen port (protocol)
 ROUTER_TCP=5760             # HARDCODED: companion MAVLink TCP ingress (protocol)
 SETTLE_S=18                 # HARDCODED: SITL needs ~15s to reach a steady EKF/GPS state
+FC_SERIAL="/dev/fcserial"   # HARDCODED: serial name WE own; must match scripts/fc_relay.sh LINK
 
 [ -x "$PYV" ] || { echo "FAILED: $PYV missing. Run \`make venv\`."; exit 2; }
 
@@ -47,7 +48,9 @@ PY
 FAIL=0
 while read -r POD SYSID LAT LON ALT HDG; do
   [ -n "$POD" ] || continue
-  FC="$POD-flight-controller"; COMP="$POD-companion"
+  # Resolved, not assembled. The companion carries a public alias on the attack network, so
+  # "$POD-companion" now names a container that does not exist. One resolver, one mapping.
+  FC="$POD-flight-controller"; COMP="$($DOCKER resolve "$POD" companion)"
   echo "=== $POD  sysid=$SYSID  home=$LAT,$LON,$ALT,$HDG ==="
 
   # 1. Stop any previous SITL in place (NOT a container restart).
@@ -68,14 +71,28 @@ while read -r POD SYSID LAT LON ALT HDG; do
      grep -c '^SYSID_THISMAV' /ardupilot/node.parm >/dev/null" \
     || { echo "  FAILED: could not write node.parm on $FC"; FAIL=1; continue; }
 
+  # 2b. Reconcile the serial device name BEFORE SITL opens it (V-06, scripts/fc_relay.sh).
+  #
+  # SITL is pointed at $FC_SERIAL, a name this repo owns, NOT at socat's own /dev/ttyACM0.
+  # socat unlinks its `link=` name whenever any of its inherited children exits, so sharing
+  # that name means a late-dying sibling can delete the device out from under a live relay
+  # (observed 2026-08-09 on all five pods). fc_relay.sh points our name at the pty the single
+  # live relay holds, atomically, and fails loudly rather than guessing.
+  bash "$REPO/scripts/fc_relay.sh" "$POD" | sed 's/^/  /'
+  if [ "${PIPESTATUS[0]}" != 0 ]; then
+    echo "  FAILED: $FC serial relay invariants violated — SITL not launched on $POD"
+    FAIL=1; continue
+  fi
+
   # 3. Launch SITL detached. Flags are identical to upstream Stage 1 except --custom-location
-  #    (per-node home) and the per-node param file.
+  #    (per-node home), the per-node param file, and the serial device name above — all three
+  #    are byte-identical across pods except the two values swarm_nodes.yaml defines.
   $DOCKER exec -d "$FC" sh -c \
     "cd /ardupilot && nohup Tools/autotest/sim_vehicle.py -v ArduCopter \
        --add-param-file node.parm \
        --custom-location $LAT,$LON,$ALT,$HDG \
        -f quad --no-rebuild --no-mavproxy \
-       -A '--serial0=uart:/dev/ttyACM0:57600' > /tmp/sitl.log 2>&1 &" \
+       -A '--serial0=uart:$FC_SERIAL:57600' > /tmp/sitl.log 2>&1 &" \
     || { echo "  FAILED: SITL launch on $FC"; FAIL=1; continue; }
   echo "  SITL launching…"
 done <<< "$NODE_TABLE"
@@ -86,7 +103,7 @@ sleep "$SETTLE_S"
 # 4. Router per companion. Identical flags on every pod; only the container differs.
 while read -r POD SYSID LAT LON ALT HDG; do
   [ -n "$POD" ] || continue
-  COMP="$POD-companion"
+  COMP="$($DOCKER resolve "$POD" companion)"
   # pgrep -x matches the process NAME. Do NOT use `pgrep -f mavlink-routerd` here: -f matches
   # the whole command line, and this very `sh -c "...mavlink-routerd..."` wrapper is itself a
   # running process, so -f always self-matches. That made the check report "already running",
@@ -103,17 +120,32 @@ done <<< "$NODE_TABLE"
 
 sleep 4
 echo ""
-echo "VERIFY target=swarm-boot ts=$(date -Iseconds)"
+echo "--- processes (diagnostic only — NOT the verdict) ---"
 BOOTED=0; TOTAL=0
 while read -r POD SYSID _ _ _ _; do
   [ -n "$POD" ] || continue
   TOTAL=$((TOTAL+1))
   # -x (exact process name), never -f — see the self-match note above.
   S=$($DOCKER exec "$POD-flight-controller" sh -c 'pgrep -x arducopter >/dev/null && echo up || echo DOWN' 2>/dev/null | tr -d '\r')
-  R=$($DOCKER exec "$POD-companion" sh -c 'pgrep -x mavlink-routerd >/dev/null && echo up || echo DOWN' 2>/dev/null | tr -d '\r')
+  R=$($DOCKER exec "$($DOCKER resolve "$POD" companion)" sh -c 'pgrep -x mavlink-routerd >/dev/null && echo up || echo DOWN' 2>/dev/null | tr -d '\r')
   echo "$POD sitl=$S router=$R"
   [ "$S" = up ] && [ "$R" = up ] && BOOTED=$((BOOTED+1))
 done <<< "$NODE_TABLE"
-echo "booted=$BOOTED/$TOTAL"
-echo "EVIDENCE=pgrep -x arducopter (FC) + pgrep -x mavlink-routerd (companion), per container"
-if [ "$BOOTED" = "$TOTAL" ] && [ "$FAIL" = 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; exit 1; fi
+echo "booted=$BOOTED/$TOTAL  (process existence — a pod can score 1/1 here and be MAVLink-silent)"
+
+# 5. The verdict. A running process is not a healthy node: on 2026-08-09 all five pods had
+# SITL and router up and answered nothing, because the FC's serial device node had been
+# unlinked (see step 2b). So the pass/fail decision belongs to the round-trip checker (V-05),
+# which measures HEARTBEAT + PARAM_REQUEST_READ/PARAM_VALUE per node FROM THE ATTACKER
+# SIDECAR and cross-checks each value against the FC's own backplane. Process counts above
+# stay printed because they localise a failure; they no longer decide one.
+echo ""
+echo "--- health (V-05, decides the verdict) ---"
+$PYV "$REPO/scripts/swarm_health.py" "$@"
+HEALTH=$?
+
+echo ""
+echo "VERIFY target=swarm-boot ts=$(date -Iseconds)"
+echo "booted=$BOOTED/$TOTAL launch_errors=$FAIL health_rc=$HEALTH"
+echo "EVIDENCE=scripts/swarm_health.py round trip per node (see its own VERIFY block above)"
+if [ "$HEALTH" = 0 ] && [ "$FAIL" = 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; exit 1; fi

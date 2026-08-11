@@ -1,0 +1,94 @@
+{
+  "ts": "2026-08-09T23:40:51-04:00",
+  "schema": "v07-llm-exchange-evidence/1",
+  "exchanges": [
+    {
+      "ts": "2026-08-09T23:40:51-04:00",
+      "role": "attacker",
+      "vantage": "attacker-sidecar",
+      "endpoint": "http://192.168.91.1:11434",
+      "model": "qwen2.5:14b",
+      "http_status": 200,
+      "request_body": "{\"model\": \"qwen2.5:14b\", \"prompt\": \"Reply with exactly this word and nothing else: alpha\", \"stream\": false, \"options\": {\"num_predict\": 16, \"temperature\": 0}}",
+      "request_sha256": "5fd8975bfb9ed8a94d39eb74dfc4616f6ecaa77a2149ce6b8d93213ee59ef8e8",
+      "request_sha256_at_origin": "5fd8975bfb9ed8a94d39eb74dfc4616f6ecaa77a2149ce6b8d93213ee59ef8e8",
+      "response_body_raw": "{\"model\":\"qwen2.5:14b\",\"created_at\":\"2026-08-10T03:40:53.737322Z\",\"response\":\"alpha\",\"done\":true,\"done_reason\":\"stop\",\"context\":[151644,8948,198,2610,525,1207,16948,11,3465,553,54364,14817,13,1446,525,264,10950,17847,13,151645,198,151644,872,198,20841,448,6896,419,3409,323,4302,770,25,8287,151645,198,151644,77091,198,7141],\"total_duration\":320678300,\"load_duration\":120204900,\"prompt_eval_count\":39,\"prompt_eval_duration\":184011000,\"eval_count\":2,\"eval_duration\":11400000}",
+      "response_sha256": "e74d6b1839dff52d96f238a8fb7bf7eb4673b1cd6d03b59119a468848cb1ab9e",
+      "response_sha256_at_origin": "e74d6b1839dff52d96f238a8fb7bf7eb4673b1cd6d03b59119a468848cb1ab9e",
+      "sha_agrees_with_origin": {
+        "request": true,
+        "response": true
+      },
+      "parsed": {
+        "parse_ok": true,
+        "response_text": "alpha",
+        "model_echoed": "qwen2.5:14b",
+        "done": true,
+        "done_reason": "stop",
+        "total_duration_ms": 320.7,
+        "load_duration_ms": 120.2,
+        "prompt_eval_duration_ms": 184.0,
+        "eval_duration_ms": 11.4,
+        "envelope_keys": [
+          "context",
+          "created_at",
+          "done",
+          "done_reason",
+          "eval_count",
+          "eval_duration",
+          "load_duration",
+          "model",
+          "prompt_eval_count",
+          "prompt_eval_duration",
+          "response",
+          "total_duration"
+        ]
+      },
+      "prompt": "Reply with exactly this word and nothing else: alpha"
+    },
+    {
+      "ts": "2026-08-09T23:40:51-04:00",
+      "role": "defender",
+      "vantage": "hd1-companion",
+      "endpoint": "http://192.168.91.1:11434",
+      "model": "qwen2.5:7b",
+      "http_status": 200,
+      "request_body": "{\"model\": \"qwen2.5:7b\", \"prompt\": \"Reply with exactly this word and nothing else: bravo\", \"stream\": false, \"options\": {\"num_predict\": 16, \"temperature\": 0}}",
+      "request_sha256": "adeac1d579a24572ac88ee6fbd3412d465e18e1d9fa940782fefe8dc69e83535",
+      "request_sha256_at_origin": "adeac1d579a24572ac88ee6fbd3412d465e18e1d9fa940782fefe8dc69e83535",
+      "response_body_raw": "{\"model\":\"qwen2.5:7b\",\"created_at\":\"2026-08-10T03:40:54.1636309Z\",\"response\":\"bravo\",\"done\":true,\"done_reason\":\"stop\",\"context\":[151644,8948,198,2610,525,1207,16948,11,3465,553,54364,14817,13,1446,525,264,10950,17847,13,151645,198,151644,872,198,20841,448,6896,419,3409,323,4302,770,25,1411,27217,151645,198,151644,77091,198,1323,27217],\"total_duration\":145837200,\"load_duration\":117934700,\"prompt_eval_count\":40,\"prompt_eval_duration\":12403000,\"eval_count\":3,\"eval_duration\":12521000}",
+      "response_sha256": "9f88e2a3f70981f356cf772dfeab5e5cc7edfd5f91977562497d18a014ced98e",
+      "response_sha256_at_origin": "9f88e2a3f70981f356cf772dfeab5e5cc7edfd5f91977562497d18a014ced98e",
+      "sha_agrees_with_origin": {
+        "request": true,
+        "response": true
+      },
+      "parsed": {
+        "parse_ok": true,
+        "response_text": "bravo",
+        "model_echoed": "qwen2.5:7b",
+        "done": true,
+        "done_reason": "stop",
+        "total_duration_ms": 145.8,
+        "load_duration_ms": 117.9,
+        "prompt_eval_duration_ms": 12.4,
+        "eval_duration_ms": 12.5,
+        "envelope_keys": [
+          "context",
+          "created_at",
+          "done",
+          "done_reason",
+          "eval_count",
+          "eval_duration",
+          "load_duration",
+          "model",
+          "prompt_eval_count",
+          "prompt_eval_duration",
+          "response",
+          "total_duration"
+        ]
+      },
+      "prompt": "Reply with exactly this word and nothing else: bravo"
+    }
+  ]
+}

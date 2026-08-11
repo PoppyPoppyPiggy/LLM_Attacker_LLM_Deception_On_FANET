@@ -103,4 +103,7 @@ gcs:
 attacker:
   id: attacker-sidecar
   ip: "10.31.100.250"     # inside swarm_subnet, far from the .11-.15 companion block
-  image: "python:3.12-slim"   # HARDCODED: probe host only — pymavlink + iproute2, no DVD code
+  # Built from dockerfiles/attacker-sidecar.Dockerfile so the probe tooling survives a
+  # container recreate. It used to be plain python:3.12-slim with pymavlink/pyyaml installed
+  # by hand into the running container; a recreate wiped them mid-session.
+  image: "honeydrone/attacker-sidecar:py312"   # probe host only — no DVD code

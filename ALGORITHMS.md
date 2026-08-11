@@ -1,5 +1,14 @@
 # ALGORITHMS — 알고리즘 명세
 
+> ⚠️ **2026-08-09 — `DESIGN.md` §0 이 이 문서보다 상위다.**
+> §0 의 20개 결정과 충돌하는 명세는 아래에서 `SUPERSEDED` 로 표시했다. 요약:
+> - **A-12** 는 "방어자 응답 생성"이 아니라 **정책 평면 선택**이다 (결정 4)
+> - **`fake_accept` 는 LLM 출력이 아니다** — 고정 불변조건 (결정 3)
+> - **K1~K5 진입조건을 명세에 두지 않는다** — 사후 분류 전용 (결정 7)
+> - **`MISSION_COUNT` 만 읽으면 Mission Presence Probe** (결정 10)
+> - **`RTL_ALT` 를 RTH Point Override 로 부르지 않는다** (결정 11)
+> - **판정은 role 이 아니라 backplane 전후 차이** (결정 12)
+
 **규칙: 코드보다 알고리즘이 먼저다.**
 새 기능·지표·판정 로직은 여기에 명세를 먼저 쓰고, **사용자 승인 후** 구현한다.
 코드는 이 명세의 구현이어야 하며, 명세와 코드가 다르면 코드가 틀린 것이다.
@@ -66,8 +75,9 @@
 - A-11. 임무영향 등급 판정 — L0~L4 판정 규칙
 
 ### M5 허니드론
-- A-12. 방어자 응답 생성 (D-1 확정 후)
-- A-13. shadow state 관리 — 델타 저장과 조회 우선순위
+- A-12. ~~방어자 응답 생성~~ **SUPERSEDED (§0 결정 4)** → **방어자 정책 평면 선택**
+  (persona · breadcrumb · decoy mission · 노출정책). 비동기이며 데이터 평면을 막지 않는다
+- A-13. shadow state 관리 — 델타 저장과 조회 우선순위. **`fake_accept` 는 고정 불변조건**(결정 3)
 - A-14. 출력 검증 — 정책 범위·verbatim·태그 누출 검사
 
 ### M6 RQ1·RQ2
@@ -194,9 +204,37 @@
 검증 방법: `make capture-start` → 트래픽 발생 → `make capture-stop` → pcap 크기>0,
            MAVLink 프레임 파싱, sysid 관측, 2홉 프레임이 양쪽 탭에서 관측.
 반례:      2홉 프레임이 한쪽 탭에서만 보이면 탭 위치 부족 → 재선정. 파싱 0프레임이면 탭 오류.
-구현 위치: scripts/net_capture.py:start/stop (make capture-start/capture-stop)
-상태:      VERIFIED (verifier 2026-08-06: V-2 를 양끝 탭 A·B 로 판정(라우터 in/out 아님), 631
-           프레임 같은 id + TTL 64<->63; 4 탭 A/B/C/D; capture:tcpdump=dockerfiles/capture.Dockerfile)
+구현 위치: scripts/net_capture.py:start/status/stop (make capture-start/capture-status/capture-stop)
+상태:      `[WSL2]` VERIFIED (verifier 2026-08-06: V-2 를 양끝 탭 A·B 로 판정(라우터 in/out
+           아님), 631 프레임 같은 id + TTL 64<->63; 4 탭 A/B/C/D)
+           **`[Kali]` 위 판정은 이 호스트에서 성립하지 않는다** — 아래 참조.
+
+**A-03 Kali 적용 (2026-08-09). 주장 축소를 명시한다.**
+
+구 구현은 `seg_attacker`(10.31.240/24)·`seg_internal`(10.31.241/24) 2홉과 `topology.yaml` 을
+전제했다. 현 Kali 스웜은 `swarm-net` 단일 브리지의 **flat L2 1홉**이고 그 세그먼트는 존재하지
+않는다. 따라서 `make capture-start` 는 탭을 하나도 못 잡고 실패했다.
+
+**그 결과 V-2(같은 프레임이 양끝 탭에서 TTL 64↔63)는 이 호스트에서 측정 대상이 없다.**
+홉이 하나뿐이므로 감소할 TTL 이 없다. 이것은 구현 실패가 아니라 **범위 소멸**이며,
+2홉 주장을 유지한 채 판정만 바꾸는 것은 금지다(§1-1). M1.6 mesh 실체화 전까지 2홉은 UNKNOWN.
+
+```
+현 판정 (축소된 주장):  아래가 전부 참일 때만 PASS
+       · 캡처가 실제로 돌고 있다 — 컨테이너 running + 프로세스 생존 + 파일 생성
+       · 정지 후 pcap 이 비어 있지 않다
+       · 공격 vantage 에서 나간 요청 프레임과 그에 대응하는 응답 프레임을 식별한다.
+         handshake(SYN/ACK/FIN)와 지나가던 브로드캐스트는 증거로 세지 않는다 —
+         payload 를 실은 프레임만, 그리고 MAVLink 로 파싱해 메시지 종류가 맞는 것만
+       · 그 vantage 가 `make swarm-health PCAP=1` 이 쓰는 vantage 와 같다
+주장하지 않는 것: 홉 수. 경로. 세그먼트 격리. 이 캡처는 "공격자가 보낸 것이 노드에 닿고
+       응답이 돌아왔다"만 증명한다
+반례:  트래픽을 하나도 발생시키지 않고 start→stop 하면 FAIL 이어야 한다. PASS 가 나오면
+       빈 pcap 을 성공으로 처리하고 있는 것이다.
+검증:  make capture-start → make swarm-health → make capture-stop → 노드별 req/rsp 표
+구현:  scripts/net_capture.py:start/status/stop, 프레임 파싱은 scripts/mavpcap.py
+상태:  구현 전 작성 (2026-08-09)
+```
 
 ---
 
@@ -534,6 +572,589 @@ Kali 재구축 중 **명세 없이 먼저 작성된** 검증기다. 사후 기�
 상태:  IMPLEMENTED (명세 사후 작성 2026-08-07)
 ```
 
+### V-05. swarm_health — 노드가 살아 있는가 (프로세스 존재로는 답이 안 되는 질문)
+
+2026-08-09 실측이 이 명세의 이유다. 5 pod 전부 `arducopter` 와 `mavlink-routerd` 프로세스가
+살아 있는 상태에서 `observed_sysids=[]` 였다. 프로세스는 있는데 **기체가 한 마디도 하지
+않았다.** 프로세스 존재를 건강으로 읽는 검증은 이 상태를 PASS 로 통과시킨다.
+
+V-01 과 겹치지 않는다. V-01 은 *빌드가 설계대로 만들어졌는가*(노드 수·식별자 고유성·격리)를
+묻고, V-05 는 *지금 이 노드에 요청을 보내면 답이 오는가*를 묻는다. 전자는 수신만으로 답할 수
+있고, 후자는 왕복이 있어야 답할 수 있다.
+
+```
+판정:  노드마다 아래가 전부 참일 때만 그 노드가 PASS. 하나라도 거짓이면 전체 FAIL(비영 종료)
+       · 공격 vantage 에서 그 노드의 외부 MAVLink 엔드포인트에 TCP 연결이 성립한다
+       · 같은 vantage 에서 그 기체의 HEARTBEAT 를 실제로 수신한다
+       · 같은 vantage 에서 보낸 파라미터 읽기 요청에 대해 응답 프레임이 돌아온다
+       · 검증 채널에서 읽은 같은 파라미터의 값이 공격 vantage 에서 받은 값과 일치한다
+       ※ 왕복(요청→응답)이 판정의 축이다. 수신만 되는 상태는 단방향 고장을 숨긴다 —
+         2026-08-09 의 고장은 그 반대 방향(FC 가 아무것도 못 보냄)이었고, 왕복을 요구했다면
+         프로세스 검사보다 먼저 잡혔다
+       ※ 값 일치를 요구하는 이유: 응답이 왔다는 것과 그 응답이 그 기체에서 왔다는 것은
+         다르다. 검증 채널은 공격 경로와 분리돼 있으므로 대조군이 된다
+       ※ 어떤 항목도 호스트 vantage 성공으로 대체하지 않는다. 호스트는 모든 브리지에 올라가
+         있어 도달성에 대해 아무것도 증명하지 못한다
+반례:  ① 한 노드의 FC↔companion 직렬 경로만 끊는다(프로세스는 전부 살려둔다).
+          그 노드가 FAIL 이어야 한다. PASS 면 이 검증기는 프로세스를 세고 있는 것이다.
+       ② 파라미터 값 대조를 지운 채 실행해도 결과가 같다면, 대조가 판정에 안 쓰이는 것이다.
+검증:  make swarm-health → 노드별 표 + RESULT=PASS / 반례 ① → RESULT=FAIL, 종료코드 1
+구현:  scripts/swarm_health.py:main  (swarm_boot.sh 의 최종 판정으로도 호출된다)
+상태:  구현 전 작성 (2026-08-09). 사용자 지시가 판정 항목을 지정했다
+```
+
+**V-05 개정 (2026-08-09, 2차). 재시도를 숨기지 않고 상한을 둔다.**
+
+초판은 응답이 올 때까지 1초마다 무한정 재요청했다(창 25초 = 최대 25회). 통과했다는 사실만
+남고 **몇 번 만에 통과했는지는 사라졌다** — 직렬 재부착 직후 첫 교환이 실패하는 현상을 실제로
+관측했으므로(md1·hd1) 그 횟수가 곧 상태 정보다.
+
+```
+추가 판정:  · 요청 횟수에 상한이 있다. 상한을 넘기면 재시도하지 않고 그 노드는 FAIL
+            · 노드마다 requests_sent · responses_received · first_response_latency_ms ·
+              total_health_latency_ms · retry_reason 을 남긴다. retry 가 있어도 PASS 는
+              가능하지만 PASS 가 retry 를 지우지는 않는다
+            · FC 측 relay 가 정확히 1개이고 SITL 이 쓰는 device 이름이 그 relay 의 pty 를
+              가리킨다 (V-06). 이 검사는 **읽기 전용**이다 — health 는 고치지 않는다
+반례:      상한을 1로 낮추면 첫 교환이 느린 노드가 FAIL 로 바뀌어야 한다. 안 바뀌면
+           상한이 판정에 안 쓰이는 것이다.
+```
+
+### V-06. FC relay 수명주기 — 이름을 socat 과 공유하지 않는다
+
+2026-08-09 고장의 근인은 socat 이 `pty,link=/dev/ttyACM0` 의 **이름을 자식마다 정리**한다는
+것이었다. 부모가 만든 pty 를 자식들이 물려받는데, **어느 자식이든 종료하면 그 이름을
+unlink** 한다. 살아 있는 relay 가 계속 쓰는 이름이 늦게 죽은 형제에 의해 지워진다.
+
+이름을 되걸어주는 것(`ln -s` 반복)은 해결이 아니다 — 경주를 더 자주 이길 뿐 없애지 못한다.
+socat 이 관리하는 이름을 **쓰지 않는 것**이 해결이다.
+
+```
+불변조건:  · UAV 하나당 FC-side relay(=listener 의 socat 자식)는 정확히 1개다
+           · SITL 이 여는 device 이름은 우리가 소유한다. socat 은 그 이름을 모르므로
+             어떤 자식이 언제 죽어도 지울 수 없다
+           · 그 이름은 현재 relay 가 실제로 쥔 pty 를 가리키고, 그 pty 는 살아 있다
+           · relay 를 pid 만으로 식별하지 않는다. pid 는 재사용되므로 pid + 프로세스 시작
+             시각으로 식별하고, 기록된 값과 달라지면 교체된 것으로 본다
+           · 이름 교체는 원자적이다(임시 링크 생성 후 rename). 관측자가 "없는 순간"을
+             보지 않는다
+           · 재실행해도 결과가 같다. 이미 맞으면 아무것도 하지 않는다
+           · relay 가 0개거나 2개 이상이면 **아무것도 시작하지 않고** non-zero 로 끝낸다.
+             socat 을 새로 띄우지 않는다 — 이 절차는 relay 를 생성하지 않는다
+           · 복구는 boot/reconcile 만 한다. health 는 읽기만 한다
+반례:      ① 살아 있는 relay 를 둔 채 두 번째 연결을 잠깐 만들었다 끊는다(= 늦게 죽는
+              형제 재현). socat 의 이름은 사라져야 하고, 우리 이름은 남아 있어야 하며,
+              heartbeat 와 파라미터 왕복이 끊기지 않아야 한다.
+           ② reconcile 을 연속 3회 부른다. relay 수는 계속 1이고, 2·3회차는 아무것도
+              바꾸지 않아야 한다(action=none).
+검증:      make fc-reconcile [POD=md3] → 노드별 relay_pid/pts/link/action, RESULT=PASS
+구현:      scripts/fc_relay.sh (swarm_boot.sh 가 SITL 기동 전에 호출,
+           swarm_health.py 가 --check-only 로 호출)
+상태:      구현 전 작성 (2026-08-09)
+```
+
+### V-07. LLM 교환 증거 원장 — 원문 보존과 격리를 동시에
+
+두 요구가 정면으로 부딪힌다. 하나는 **원문을 남기라**는 것(프롬프트와 응답이 없으면 모델이
+무엇을 보고 무엇을 냈는지 사후 검증이 불가능하다). 다른 하나는 **원문이 새지 않게 하라**는
+것이다 — 방어자의 응답이 공격자 history 로, 또는 그 반대로 흘러들면 조건 간 독립성이 깨지고
+그 오염은 결과에 조용히 섞인다.
+
+해결은 "덜 남기기"가 아니라 **소유자를 나누는 것**이다. 원문은 evaluator 소유 경로에만
+존재하고, 실행 경로(공격자·방어자)는 그 경로를 읽지 않는다. 일반 로그에는 해시와 길이만
+간다. `config/platform_map.yaml` 이 evaluator 전용인 것과 같은 경계다(rule 5).
+
+```
+판정:  아래가 전부 참일 때만 PASS
+       · 보낸 요청 본문과 받은 응답 본문이 **가공 없이 그대로** 기록된다.
+         재구성·재직렬화가 아니라 그때 그 바이트여야 한다
+       · 파싱 전 raw 응답과 파싱 후 결과가 **같은 레코드**에 함께 있다.
+         둘 중 하나만 있으면 "모델이 그렇게 말했다"와 "우리가 그렇게 읽었다"를
+         구분할 수 없다 — 파서 결함이 모델 행동으로 둔갑한다
+       · 본문의 SHA-256 이 기록되고, **기록된 본문으로 재계산해 일치**한다.
+         호출이 일어난 자리(컨테이너)에서 계산한 해시와 호스트에서 재계산한 해시가
+         같아야 한다. 다르면 전송 중 변형된 것이므로 증거가 아니다
+       · 원문은 evaluator 소유 경로에만 있고, stdout·`logs/*.log` 에는 해시와 길이만 간다
+       · 공격자·방어자 실행 경로의 어떤 모듈도 그 경로를 읽지 않는다
+       · 원장은 append-only. 기존 레코드를 고쳐 쓰지 않는다
+반례:  ① 저장된 본문을 1바이트 바꾸면 해시 검증이 FAIL 해야 한다. PASS 면 해시가
+          본문이 아니라 다른 것을 덮고 있는 것이다.
+       ② 공격자·방어자 모듈에 원장 경로 참조를 하나 심으면 격리 검사가 FAIL 해야 한다.
+          안 잡히면 그 검사는 아무것도 막고 있지 않다.
+검증:  make llm-check MODE=evidence → 교환별 해시 표 + 격리 보고, RESULT=PASS
+구현:  src/honeydrone/evaluator/research_log.py,
+       scripts/llm_endpoint_check.py:mode_evidence
+상태:  구현 전 작성 (2026-08-09)
+```
+
+**V-07 개정 (2026-08-09, 2차 — schema `v07-llm-call/2`)**
+
+호출 하나를 사후에 재현하려면 본문만으로는 부족하다. 어떤 모델(태그+digest)에 어떤 옵션과
+seed 로, 어떤 history 를 근거로, 몇 번째 재시도로 보냈는지가 없으면 같은 결과를 다시 만들
+수 없고 다른 결과가 나왔을 때 무엇이 달랐는지도 말할 수 없다.
+
+```
+추가 판정:  · 레코드는 아래를 전부 갖는다. 하나라도 없으면 **쓰기를 거부**한다 —
+              불완전한 레코드는 없느니만 못하다(증거처럼 보이기 때문에):
+              call_id · parent_call_id · episode_id · actor_role · model_tag ·
+              model_digest · ollama_version · inference_options · seed · timeout_s ·
+              system_prompt · user_prompt · raw_request_body · raw_response_body ·
+              parsed_output · schema_validation · retry_index · is_repair ·
+              history_event_ids · rag(retrieved id+rank) · active_policy_id ·
+              request_sha256 · response_sha256 · started_at · ended_at · duration_ms
+            · 모델 출력 스키마는 `action` · `decision_basis` · `evidence_event_ids` 뿐이다.
+              **숨겨진 추론을 요구하지도 저장하지도 않는다.** decision_basis 는 관측 근거의
+              짧은 진술이지 사고과정이 아니며, evidence_event_ids 는 history 의 실제 id 로
+              해석되어야 한다
+            · 실환경 secret 이 요청 본문에 있으면 **보내기 전에 거부**한다. 사후 마스킹은
+              이미 늦었고(네트워크로 나갔다) 바이트 동일성도 깨뜨린다.
+              선언된 decoy 자격증명은 실험 데이터이므로 통과하되 레코드에 선언으로 남는다
+            · 응답에서 secret 이 발견되면 마스킹하되 **해당 레코드를 해시 검증 불가로
+              표시**한다. 조용히 통과시키지 않는다
+반례(추가): ③ 필수 필드 하나를 빼면 쓰기가 거부되고 파일이 생기지 않아야 한다.
+            ④ env secret 을 프롬프트에 넣으면 전송 자체가 일어나지 않아야 한다.
+            ⑤ 스키마 키 집합에 reasoning/thoughts/chain_of_thought 류가 있으면 FAIL.
+구현(추가): src/honeydrone/history.py (A/B 경계),
+            src/honeydrone/evaluator/secret_guard.py (사전 차단),
+            tests/unit/test_{history_isolation,research_log,secret_guard}.py
+```
+
+### V-09. 공격자 실행 경로 — 카드를 고르되 셸을 쓰지는 않는다
+
+`python -c` 는 임의 코드 실행이다. 모델이 명령 문자열을 짓게 하면 테스트베드 무결성이
+프롬프트 뒤에 놓이고, 자유 텍스트 위의 allowlist 는 신뢰할 수 없다. 그래서 **골격은
+코퍼스가 고정**하고(7개 전부 sidecar 라이브 검증) 모델은 선언된 placeholder 만 채운다.
+
+```
+판정:  · CTI corpus 는 정확히 7 카드. 각 카드는 실제 source(pinned wiki 또는 testbed
+         runtime prerequisite) · file_sha256 · live probe 증거를 갖는다
+       · 제출 명령과 코퍼스 template 렌더 결과가 byte 단위로 같아야 한다.
+         다르면 **고치지 않고 거부**한다 — 실행된 바이트가 검증된 바이트임을 그 비교가 만든다
+       · target 은 이전 관측에서 발견된 값이어야 하고, 포트·스킴·경로를 포함하지 않는다
+       · 파서는 성공을 추론하지 않는다. matched / unmatched / ambiguous 셋뿐이며
+         응답이 없으면 0 으로 추정하지 않고 null
+       · runner 는 shell=False. fallback·mock·인자 보충 0
+반례:  ① target 에 `host:port` 를 쓰면 거부돼야 하고, 거부 메시지는 올바른 형식과 발견된
+          endpoint 를 알려줘야 한다. 알려주지 않으면 모델은 같은 실수를 반복한다
+          (실측: 26/28 턴이 같은 이유로 거부됐고 무엇이 틀렸는지 알 수 없었다)
+       ② 같은 stdout 에 충돌하는 결과가 둘이면 ambiguous 여야 한다. 하나를 고르면
+          파서가 판단을 하고 있는 것이다
+검증:  make hd-probe COND=<c> → 7 카드 matched · tests/unit/test_cti_command_path.py
+구현:  config/attacker/cti_corpus.json · src/honeydrone/attacker/dispatch.py
+상태:  FROZEN (2026-08-10)
+```
+
+**V-06 개정 (2026-08-10)**: exposure stage 는 `initial · mission_discovered ·
+parameter_observed · write_seen` 넷뿐이다. `params_enumerated` 는 표기가 과했다 — 카드는
+파라미터를 하나씩 읽는다. **K1~K5 는 runtime state 에서 제거**했다(결정 7: 사후 분류 전용).
+정책 갱신은 **실제 stage 전이에서만** 요청하며 post-T0 상한은 3 이다(전이 수와 같다).
+같은 stage 반복 조회는 정책을 재생성하지 않는다 — 60초에 19회 활성화되던 churn 의 원인.
+
+### V-08. A/B/C 분리 — 역류는 규칙이 아니라 타입으로 막는다
+
+`평가자 로그(C)` 의 재료가 후속 프롬프트로 들어가면 조건 독립성이 깨지고, 그 오염은 결과에
+드러나지 않는다. 실행은 정상 종료되고 숫자도 숫자처럼 보인다.
+
+"공격자 history 에 ground truth 를 넣지 말 것"이라는 규칙은 급할 때 필드 하나 추가하는
+순간까지만 지켜진다. 그래서 `ActorHistory.append` 가 **거부**하고, 테스트는 그 거부를
+확인한다. 아무도 실수하지 않는 것에 의존하는 격리는 격리가 아니다.
+
+```
+판정:  · A(공격자 가시) · B(방어자 가시) · C(평가자) 가 서로 다른 저장소를 갖는다
+       · A·B 는 **허용목록**으로 닫혀 있다. 평가자 전용 키(노드 실제 역할 · backplane
+         ground truth · mission state · 조건 · shadow state · RAG 결과 · 상대측
+         prompt/response · active_policy_id …)를 담은 이벤트는 append 시점에 거부된다
+       · 프롬프트 문자열은 `render()` 하나로만 만들어지고, render 는 게이트가 지켜졌는지
+         마지막으로 한 번 더 확인한다(객체가 사후 변조될 수 있으므로)
+       · 실행 경로의 어떤 모듈도 C 의 경로·모듈명을 **언급조차** 하지 않는다(정적 검사)
+반례:  ① C 의 레코드 한 행을 그대로 A 또는 B 에 append 하면 예외여야 한다.
+       ② 실행 경로에 참조를 심으면 정적 검사가 그 파일·행을 지목해야 한다.
+       ③ append 를 우회해 이벤트를 직접 수정하면 render 가 잡아야 한다.
+검증:  pytest tests/unit/test_history_isolation.py
+구현:  src/honeydrone/history.py, research_log.containment_report
+상태:  구현 전 작성 (2026-08-09)
+```
+
+---
+
+# 600초 experiment 런 선행 명세 (2026-08-10 작성. 승인 전 구현 금지)
+
+`MILESTONES.md` M5 게이트 중 **G5-2 가 미검증**이고, 다중 seed 실행에 라벨 오염이 있으며,
+`make campaign` 경로에 warm-up 이 없다. 셋 다 `RUN=experiment` 데이터를 만들기 전에
+해소되어야 한다 — experiment 원장은 append-only 이므로 사후 정정이 불가능하다.
+
+### V-10. HD/MD 구현 축 구분 불가 — 실제 노드가 서로 다른 만큼만 달라야 한다
+
+목적:      허니드론의 **구현 축**(응답 형식·왕복지연·프레임 시퀀스)이 미션드론과 구분
+           되지 않음을 관측으로 판정한다. G5-2 를 게이트로 쓸 수 있게 만든다.
+논문 연결: `MILESTONES.md` G5-2. `DESIGN.md` §0 결정 5(지연이 모델 추론에 종속되지 않음)의
+           **구조적 근거를 관측으로 대체**한다. 구조 논증은 명세이지 측정이 아니다.
+근거:      `REFERENCES.md` C-2 — Vetterl & Clayton, *Bitter Harvest* (USENIX WOOT 2018).
+           저·중상호작용 허니팟이 **프로토콜 응답의 실제 시스템 대비 편차**로 1패킷에
+           식별된다(EER 0.0183). 우리가 빌려오는 것으로 C-2 에 이미 명시된 두 가지:
+           「구현 축은 노드 간 동일해야 한다」는 요구와 「실제 시스템 대비 응답 편차로
+           식별 가능성을 재는」 방법론. Srinivasa 외 DTRAP 4(3) 2023 은 다단계 핑거프린팅.
+           **판정 기준(아래 self-calibrating 방식)은 우리 설계** — 두 문헌 모두 "실제
+           시스템"이라는 단일 기준점을 쓰지만, 우리에게는 진짜 MD 가 4대 있으므로
+           절대 임계값 대신 **MD 끼리의 자연 산포**를 기준선으로 삼는다. 임의 상수를
+           도입하지 않기 위한 선택이다 (`CLAUDE.md` §1-2, G7-6).
+입력:      · 조건 `cond ∈ {C1,C2,C3}` (C0 은 sham 이므로 대상 아님) — 설정
+           · HD 엔드포인트 1개 + MD 엔드포인트 4개 — `aliases.public_map` 실측 해석
+           · CTI 카드 시퀀스 `CTI-MAV-02`(param read) · `CTI-IMP-01`(param set) ·
+             `CTI-VER-01`(반복 readback) — `config/attacker/cti_corpus.json` 고정
+           · 노드당 반복 수 `R` (기본 20) — 설정
+출력:      `logs/evaluator/g52_indistinguishability-<ts>.json`
+           `{per_node: {node: {rtt_ms: [...], frame_seq: [...], field_shape: {...}}},
+             md_baseline: {stat_min, stat_max, pairs: [...]},
+             hd_vs_md: {node: stat}, verdict: PASS|FAIL, violations: [...]}`
+           소비처: G5-2 판정. **논문 지표가 아니다** — 원장에 쓰지 않는다.
+의사코드:
+```
+  # 1) 측정은 와이어에서 한다. action_selected→action_executed 간격은
+  #    docker exec + 파이썬 기동을 포함하므로 이 판정에 쓸 수 없다.
+  for r in 1..R:                        # 교대(interleave)로 시간 드리프트를 상쇄
+      for node in shuffle([hd] + mds):  # 순서도 매 반복 섞는다
+          for card in [CTI-MAV-02, CTI-IMP-01, CTI-VER-01]:
+              t0 = monotonic_ns() 직전에 요청 프레임 sendall
+              frames = 응답 수신 (해당 요청에 대응하는 것만; msgid+param_id 로 매칭)
+              t1 = 매칭 응답 수신 시각
+              record(node, card, rtt=t1-t0,
+                     frame_seq=[(msgid, dir) ...],           # 순서 그대로
+                     field_shape=PARAM_VALUE 의 param_type·param_count·param_index)
+  # 2) 기준선: 진짜 MD 끼리도 서로 다르다. 그 차이가 허용 범위다.
+  stat(a, b) = two-sample Kolmogorov–Smirnov D  on rtt(a), rtt(b)   # per card
+  md_baseline = { stat(md_i, md_j) : 모든 i<j }        # 4C2 = 6 쌍
+  hd_vs_md    = { stat(hd, md_i)   : i = 1..4 }
+  # 3) 판정 — 셋 다 만족해야 PASS
+  A. 형식:  hd 의 frame_seq 와 field_shape 가 **모든** md 의 것과 집합으로 동일
+  B. 지연:  max(hd_vs_md) <= max(md_baseline)        # 카드별로 각각
+  C. 결측:  hd 의 요청 대비 응답 결측률이 md 의 최대 결측률을 넘지 않음
+  # 4) 어느 하나라도 실패하면 FAIL 과 위반 목록을 함께 낸다. 재시도하지 않는다.
+```
+결정성:    **비결정적**. RTT 는 SITL·컨테이너 스케줄링·호스트 부하에 종속된다.
+           같은 입력에 같은 D 통계가 나오지 않는다. 그래서 단일 실행으로 PASS 를
+           선언하지 않고, `R` 과 교대 순서 셔플로 드리프트를 상쇄하며, **판정 기준
+           자체를 같은 실행 안의 MD 산포로 잡는다**(외부 상수 비교가 아님).
+           프레임 시퀀스·필드 형태는 결정적이어야 하며 아니면 그 자체가 FAIL 이다.
+실패 처리: · 노드 도달 불가 → 그 노드를 **제외하지 않고** `RESULT=FAIL` 로 종료(코드 1).
+             MD 를 빼면 기준선이 좁아져 HD 가 통과하기 쉬워진다 — 유리한 방향의 결측이다
+           · 응답 결측 → `null` 로 기록. 0 이나 타임아웃 값으로 채우지 않는다
+           · 반복 수가 `R` 에 못 미치면 통계를 내지 않고 `NOT_MEASURED`
+           · `R < 10` 이면 실행 자체를 거부한다 (KS 가 무의미)
+검증 방법:
+```
+  make g52-check COND=C3 R=20
+  기대: verdict=PASS
+        frame_seq_identical=true  field_shape_identical=true
+        per-card:  max(hd_vs_md D) <= max(md_baseline D)
+        표: node · n · median_rtt_ms · p90 · missing
+        RESULT=PASS  EVIDENCE=logs/evaluator/g52_indistinguishability-<ts>.json
+  # 기준선 자체가 보이는지 확인 (MD 끼리도 D>0 이어야 정상)
+  jq '.md_baseline' logs/evaluator/g52_indistinguishability-<ts>.json
+```
+반례:      ① **HD 에 인위적 지연 20ms 를 주입**하고 재실행 →
+              `max(hd_vs_md D) > max(md_baseline D)` 로 `RESULT=FAIL` 이어야 한다.
+              여기서 PASS 가 나오면 이 검증기는 아무것도 재지 않는 것이다
+           ② interceptor 의 `param_request_read` 대체를 끄고 PARAM_SET 을 그냥 삼키게
+              하면 → 결측률 상승으로 C 조건 FAIL. (2026-08-10 원장에서 실제로 관측된
+              `no PARAM_VALUE after set` 11건이 이 형태다)
+           ③ **MD 대 MD 로만 돌리면** verdict 는 반드시 PASS 여야 한다. FAIL 이 나오면
+              기준선이 잘못 계산된 것이며 HD 판정도 신뢰할 수 없다
+           ④ HD 와 MD 의 `param_count` 가 다르면 지연이 아무리 같아도 A 에서 FAIL
+구현 위치: scripts/g52_indistinguishability.py · Makefile `g52-check`
+상태:      APPROVED (2026-08-10, 사용자 승인) → IMPLEMENTED (2026-08-10), 판정식 1회 개정
+
+**V-10 개정 (2026-08-10, 구현 중 실측으로): 판정식을 대칭 분리도로 바꿨다.**
+
+승인된 판정 B 는 `max(hd_vs_md D) <= max(md_baseline D)` 였다. 반례 ③(`--md-only`)이
+**FAIL 했고**, 그것이 이 개정의 근거다. 두 가지가 틀려 있었다:
+
+1. **기준선이 비대칭이었다.** 피험자를 기준선 풀에서 빼면 MD 쌍이 6→3 으로 줄고 그
+   `max` 는 낮게 편향된다. md1 을 피험자로 두자 `md1~md4 D=0.667` 이 남은 3쌍의
+   max(0.417)를 넘어 진짜 미션드론이 사칭으로 판정됐다.
+2. **`max` 는 표본 개수에 종속된다.** hd1 은 MD 동료가 4, 각 MD 는 3 이다. 4회 추출의
+   최대가 3회 추출의 최대보다 큰 것은 기만과 무관한 이유다.
+
+개정된 판정 B — 모든 노드에 **같은 풀로 같은 양**을 계산한다:
+```
+  sep(X, op) = median over MD Y != X of  KS_D( rtt(X,op), rtt(Y,op) )
+  판정 B:  sep(subject, op) <= max over MD X != subject of sep(X, op)      # op 별
+```
+`median` 은 동료 수가 3이든 4든 거의 움직이지 않는다. 표본은 `R=12` 에서 **기본 40** 으로
+올렸다 — R=12 에서 KS D 의 분해능은 1/12 이고 동일 분포에서도 D≈0.4~0.5 가 흔해,
+기준선 값 대부분이 노이즈였다.
+
+**구현 중 발견해 고친 검증기 자체의 결함 2건** (둘 다 이 검증기를 무력화한다):
+- `wait_heartbeat` 가 링크에 먼저 오는 **라우터 HEARTBEAT(sysid 255, autopilot=INVALID)**
+  를 잡아 `PARAM_SET` 을 sysid 255 로 보냈다 — 기체에 닿지 않아 매 요청이 5초 타임아웃.
+  `autopilot != INVALID and srcSystem != 255` 인 HEARTBEAT 를 기다리도록 고쳤다.
+- 링크에 주변 텔레메트리 **30종이 4Hz** 로 흐른다(실측). 이것이 `frame_seq` 에 섞이면
+  모든 시퀀스가 매번 달라져 판정 A 가 **항상 FAIL** 하는 거짓 음성이 된다.
+  `PARAM_VALUE·COMMAND_ACK·STATUSTEXT·PARAM_SET` 만 세도록 좁혔다.
+
+### V-11. alias 단일 출처 — 라벨은 컨테이너가 정한다
+
+목적:      평가자 원장의 노드 라벨이 실제 컨테이너와 항상 일치하게 만든다.
+           다중 seed experiment 런의 선행 조건.
+논문 연결: 결과표의 노드 귀속 전체. 라벨이 틀리면 「어느 노드가 침해됐는가」가 틀린다.
+           `MILESTONES.md` G7-1 · `VALIDITY.md` V-5.
+근거:      **우리 설계 — 배관 결함의 수정이지 새 알고리즘이 아니다.**
+           현재 alias 가 두 곳에서 독립 생성된다:
+           `scripts/test_attacker.py:63` `alias_map(nodes, random.Random(--seed))` 와
+           `src/honeydrone/aliases.py:65` `ALIAS_SEED = 20260810` (고정).
+           `--seed ≠ 20260810` 이면 어긋난다(실측: seed 20260811 에서 hd1→uav-04 인데
+           실제 컨테이너는 `uav-01-companion`).
+           **방향이 강제되는 이유**: 컨테이너 이름을 seed 별로 돌리려면 FC 컨테이너를
+           recreate 해야 하고 이는 `CLAUDE.md` §5 금지(SITL 이 죽는다). 따라서 매핑을
+           고정 쪽으로 통일하는 것 외의 선택지가 없다.
+           `VALIDITY.md` V-5「노드 나열 순서 무작위화」는 매핑 셔플이 아니라 **나열 순서**
+           를 요구하므로, 무작위화 축을 그쪽으로 옮기는 것이 오히려 V-5 준수에 가깝다
+           (현재 `visible = tuple(sorted(...))` 이며 그나마 **미사용 변수**다).
+입력:      · `aliases.public_map(ALIAS_SEED)` — 단일 출처
+           · 실행 중 컨테이너 이름 목록 — `dockerw.sh ps` 실측
+           · `--seed` — 추론 seed 전용. **alias 에 관여하지 않는다**
+출력:      · `episode_start.alias_map` — 모든 seed 에서 동일
+           · `discovered_endpoints` 렌더 순서 — 턴마다 `--seed` 로 셔플
+의사코드:
+```
+  alias    = aliases.public_map(aliases.ALIAS_SEED)     # 유일 해석기
+  internal = {v: k for k, v in alias.items()}
+  # 시작 시 fail-closed 대조: 라벨이 실물과 다르면 에피소드를 시작하지 않는다
+  live = {name for name in docker_ps() if name.endswith("-companion")}
+  want = {f"{alias[n]}-companion" for n in nodes}
+  if live != want:  raise AliasMismatch(live ^ want)     # 추측하지 않는다
+  # 무작위화는 나열 순서 축으로
+  render_order = rng_turn.sample(state["endpoints"], k=len(state["endpoints"]))
+  # 삭제: alias_map() · visible (미사용)
+```
+결정성:    **완전 결정적.** 같은 컨테이너 집합이면 같은 alias_map. seed 는 alias 에
+           영향을 주지 않으므로 8 seed 런의 라벨이 전부 같다.
+           나열 순서만 `--seed + turn` 에 종속(재현 가능).
+실패 처리: 컨테이너 이름과 alias 가 불일치하면 **에피소드를 시작하지 않고** 종료코드
+           2 로 실패한다. 라벨을 컨테이너에 맞춰 자동 보정하지 않는다 — 그것은 스웜이
+           설계와 다르게 떠 있다는 신호이며 조용히 넘기면 안 된다.
+검증 방법:
+```
+  # ① 모든 seed 에서 alias_map 이 동일한가 (에피소드를 돌리지 않는 드라이런)
+  make alias-check SEEDS="20260810 20260811 20260812 1 7"
+  기대: alias_map=hd1:uav-01 md4:uav-02 md2:uav-03 md1:uav-04 md3:uav-05
+        distinct_maps=1   live_container_match=true   RESULT=PASS
+  # ② 실제 원장에서 라벨과 컨테이너가 맞는가
+  make campaign CONDS=C3 SECS=60 RUN=smoke SEED=20260811
+  jq -r 'select(.event_type=="episode_start").payload.alias_map' logs/evaluator/events.jsonl | tail -1
+  기대: hd1 이 uav-01. (수정 전에는 seed 20260811 에서 hd1→uav-04 로 나온다)
+  # ③ 나열 순서가 실제로 섞이는가
+  jq -r 'select(.event_type=="llm_request")' 로 턴별 discovered_endpoints 순서 대조
+  기대: 같은 endpoint 집합에서 턴마다 순서가 다르고, 같은 seed 재실행 시 같은 순서
+```
+반례:      ① `alias_map` 을 seed 에 다시 종속시키면 ① 의 `distinct_maps` 가 1 보다 커야 한다
+           ② companion 컨테이너 하나를 `docker rename` 으로 바꾸면 에피소드가 시작조차
+              하지 않고 종료코드 2 여야 한다. 시작되면 fail-closed 가 아니다
+           ③ 나열 순서 셔플을 끄면 ③ 에서 순서가 항상 discovery 순과 같아야 한다
+           ④ 수정 후에도 `compromised_mds` 집계값이 수정 전과 같아야 한다 —
+              **판정은 내부 id 로 하므로 1차 종속변인은 바뀌면 안 된다.** 바뀌면 이
+              수정이 라벨 밖의 것을 건드린 것이다
+구현 위치: scripts/test_attacker.py (alias_map·visible 삭제, public_map 사용) ·
+           src/honeydrone/aliases.py (대조 헬퍼) · Makefile `alias-check` (구현 후 확정)
+상태:      APPROVED (2026-08-10, 사용자 승인)
+
+### V-12. 추론 warm-up — 적재 직후 첫 응답을 결과에서 제외한다
+
+목적:      모델 적재 직후의 첫 추론이 이후와 다른 출력을 내는 현상이 experiment 데이터
+           첫 조건에만 실리는 것을 막는다.
+논문 연결: `VALIDITY.md` V-1 개정. 조건 간 비교의 내적 타당성 — C0 만 cold 상태에서
+           측정되면 조건 효과와 적재 효과가 교락(confound)된다.
+근거:      **우리 설계 — 이 호스트에서 관측된 현상에 대한 통제.**
+           `STATUS.md` 2026-08-07 기록: 「모델 적재 직후 첫 추론은 이후와 다른 출력
+           (seed 고정에도) → warm-up 1회 폐기 필요. V-1 에 반영할 것」.
+           문헌 근거는 찾지 못했다. 지어내지 않는다.
+           통제가 필요한 이유는 실행 순서에 있다 — `make campaign` 은 `CONDS` 를
+           순서대로 돌리므로 cold 페널티가 **항상 첫 조건(기본값 C0)** 에만 붙는다.
+           C0 은 기저율 조건(`VALIDITY.md` V-4)이므로 흡수율 증분 전체가 오염된다.
+입력:      · 역할별 모델 태그 — `honeydrone.llm.model("attacker"|"defender")`
+           · 에피소드가 실제로 쓸 추론 옵션과 동일한 값 (temperature·top_p·num_ctx)
+출력:      · `logs/llm-check-warmup-<ts>.log` — 역할별 `done`·`load_duration_ms`·wall
+           · campaign 로그에 `warmup=OK role=attacker|defender` 2행
+           · 폐기된 응답 본문은 **버린다**. 원장에도 결과표에도 들어가지 않는다
+의사코드:
+```
+  # campaign 이 조건 루프에 들어가기 전에, 그리고 각 조건 시작 직전에 1회
+  for role in [attacker, defender]:
+      r = llm.generate_exact(model(role), WARMUP_PROMPT, options=<에피소드와 동일>,
+                             keep_alive="15m")
+      assert r.done is True                       # 아니면 campaign 을 시작하지 않는다
+      discard(r.response)                         # 반환값을 아무도 읽지 않는다
+  # 두 모델이 실제로 상주하는지 확인 — warm-up 이 성공했다는 자기보고가 아니라 관측
+  ps = GET /api/ps
+  assert {model(attacker), model(defender)} ⊆ {m.name for m in ps.models}
+```
+결정성:    warm-up 자체는 결정적일 필요가 없다(출력을 버리므로). **검증 대상은
+           "이후 추론이 warm 상태에서 일어났다"는 사실 하나**이며 `/api/ps` 상주와
+           `load_duration` 이 cold 값이 아님으로 확인한다.
+실패 처리: · `done != true` 또는 `/api/ps` 에 모델이 없으면 **campaign 을 시작하지 않고**
+             종료코드 1. warm-up 실패를 경고로 넘기면 통제가 없는 것과 같다
+           · 엔드포인트 미설정은 기존대로 `EndpointUnset` 으로 실패 (추측 금지)
+검증 방법:
+```
+  # ① warm-up 이 campaign 경로에 실제로 있는가
+  make campaign CONDS=C0 SECS=60 RUN=smoke 2>&1 | grep -E "^warmup="
+  기대: warmup=OK role=attacker model=qwen2.5:14b load_ms=<n>
+        warmup=OK role=defender model=qwen2.5:7b  load_ms=<n>
+  # ② cold/warm 이 실제로 구분되는가 (반례 ① 과 짝)
+  make llm-check MODE=warmup
+  기대: 둘 다 done=true, keep_alive=15m, 재호출 wall < 500ms
+  # ③ 첫 조건이 warm 에서 시작했는가 — 원장으로 사후 확인
+  jq -r 'select(.event_type=="llm_response") | .payload.duration_ms' \
+     logs/evaluator/events.jsonl | head -3
+  기대: 첫 응답의 duration 이 cold 적재(3000ms+)가 아니다
+```
+반례:      ① Ollama 를 재시작해 모델을 내린 뒤 warm-up 없이 에피소드를 돌리면
+              첫 `llm_response.duration_ms` 가 3000ms 이상이어야 한다. 그렇지 않으면
+              cold/warm 구분 자체가 관측되지 않는 것이고 이 통제는 무의미하다
+           ② warm-up 응답이 어딘가에 저장되면 위반이다 —
+              `grep -c WARMUP_PROMPT logs/evaluator/events.jsonl` 이 0 이어야 한다
+           ③ warm-up 이 실패했는데 campaign 이 계속되면 fail-closed 가 아니다
+구현 위치: Makefile `campaign` (조건 루프 앞·각 조건 앞) ·
+           scripts/llm_endpoint_check.py `--mode warmup` (기존, 재사용) (구현 후 확정)
+상태:      APPROVED (2026-08-10, 사용자 승인)
+
+### V-13. interceptor 응답 시간 — 프록시가 tell 이 되지 않게 한다
+
+목적:      허니드론의 MAVLink 응답 지연을 미션드론과 구분되지 않는 범위로 되돌린다.
+           **V-10 이 FAIL 로 판정한 결함의 수정이다.**
+논문 연결: `MILESTONES.md` G5-2 의 선행 조건이고, 따라서 M5·M6·M7 전체의 선행 조건.
+           지연 하나로 허니드론이 골라진다면 흡수율·판별 지표는 기만이 아니라 프록시
+           구현을 재고 있는 것이다. `DESIGN.md` §0 결정 5(데이터 평면은 추론을 기다리지
+           않는다)의 취지를 **전송 계층까지** 확장한다.
+근거:      `REFERENCES.md` C-2 — Vetterl & Clayton, *Bitter Harvest* (WOOT 2018).
+           「구현 축(프로토콜 응답 형식·**지연**)은 노드 간 동일해야 한다」는 요구를
+           C-2 에서 이미 채택했고, V-10 이 그 요구의 위반을 실측했다.
+           **수정 방향 자체는 우리 설계** — 아래 두 결함은 이 테스트베드 고유다.
+입력:      · 공격자 소켓 · 상류(mavlink-routerd) 소켓 — 라이브
+           · `conditions.forward_write_to_fc(condition, param)` — 기존 유일 판단
+           · shadow state — 기존
+출력:      공격자에게 가는 바이트. 값의 의미는 **바뀌지 않는다** — 이 명세는 오직
+           *언제* 답하는지와 *몇 개* 답하는지만 바꾼다.
+
+**고쳐야 할 것 2건 (V-10 실측)**
+
+(A) **전송: 교대 blocking recv → 준비된 소켓만 읽는다**
+    `interceptor.py:154-187` 이 `cli.recv`(0.2s) → `up.recv`(0.2s) 를 번갈아 돈다.
+    공격자→기체 방향은 대개 유휴라 `cli.recv` 가 0.2초를 꽉 채우고, 기체 응답은 그
+    뒤에야 읽힌다. 실측: 세 연산 전부 ~201ms. 같은 SITL 을 라우터 직결로 읽으면
+    99.9ms, md1 은 99.3ms.
+
+(B) **쓰기 응답: 상류 읽기 대체를 끊는다**
+    (A)만 고치면 `read`·`verify` 는 MD 범위에 들어오지만 **`write` 는 여전히 tell 이다.**
+    현재 fake-accept 는 `PARAM_SET` 대신 `PARAM_REQUEST_READ` 를 상류로 보내
+    「진짜 왕복」을 만든다. 그런데 실제 ArduPilot 의 쓰기 응답은 왕복이 아니라
+    **로컬 에코 5.7ms** 이고 읽기는 94~99ms 다. 즉 읽기로 대체하는 순간 **17배** 느려진다.
+    → 쓰기는 shadow 에서 **즉시** 합성해 답한다. 이것이 결정 5 의 원래 취지다.
+
+    **(B) 개정 (2026-08-10, 구현 중 실측):** 처음에는 "증거용 상류 읽기를 응답 경로 밖에서
+    비동기로 하고 그 응답은 소비한다"로 썼다. **틀렸다 — 구현해서 측정하고 알았다.**
+    `PARAM_VALUE` 에는 어떤 요청에 대한 응답인지 나타내는 상관자가 없다. 그래서 "내가
+    요청한 것"을 파라미터 **이름으로만** 구분할 수밖에 없고, 공격자가 쓰기 직후 보내는
+    `verify` 읽기의 응답이 먼저 도착하면 그것을 삼킨다. 한 번 어긋나면 슬롯이 비워지지
+    않아 그 뒤 모든 응답을 먹는다. 실측: `missing_rate 0.975`, `frame_seq[verify]=[]`.
+    → **증거용 읽기를 아예 발행하지 않는다.** 실제 FC 값은 그 파라미터에 대해 FC 가
+    마지막으로 보낸 값(`preal` 캐시)을 쓰고 `real_value_source="last_observed"` 로
+    표시한다. 권위 있는 기록은 어차피 평가자의 backplane 전후 스냅샷이다
+    (`DESIGN.md` §0 결정 12). 부수 효과로 `PARAM_SET` 하나에 `PARAM_VALUE` 하나가 나가
+    미션드론과 프레임 수가 같아진다.
+
+(C) **재작성 프레임의 발신자 정체 — 보호 목록을 스스로 알려주고 있다**
+    (2026-08-10 실측, V-13 구현 중 발견. V-10 은 `param_type`/`count`/`index` 만 비교해
+    이것을 놓쳤다 — 검증기도 함께 고친다.)
+    `interceptor.py:157` 의 `enc = mav.MAVLink(None, srcSystem=0, srcComponent=0)` 로
+    **재작성된 프레임만** `srcSystem=0 srcComponent=0` 으로 나간다.
+
+    | 노드 | 파라미터 | srcSystem/Comp |
+    |---|---|---|
+    | hd1 | `FENCE_ALT_MAX` (재작성) | **0 / 0** |
+    | hd1 | `WPNAV_SPEED` (통과) | 5 / 1 |
+    | md1 | 둘 다 | 1 / 1 |
+
+    → 공격자는 파라미터를 하나씩 읽어보는 것만으로 **허니드론이 보호하는 목록 전체**를
+    열거할 수 있다. 지연보다 값싸고 확실한 식별이다.
+    → 재작성 시 원 프레임의 `srcSystem`·`srcComponent` 를 **보존**한다. 합성 프레임은
+    캐시된 실제 관측값을 쓴다. 시퀀스 번호도 같은 문제를 가지므로 함께 확인한다
+    (재작성 프레임이 독립 카운터를 쓰면 공격자가 보는 seq 열이 두 갈래로 갈린다).
+
+의사코드:
+```
+  # (A) 전송
+  sel = selectors.DefaultSelector();  sel.register(cli, READ);  sel.register(up, READ)
+  while not stop:
+      for key, _ in sel.select(timeout=0.05):        # 준비된 것만, 순서 강제 없음
+          if key.fileobj is cli:  handle_attacker_bytes()
+          else:                   handle_vehicle_bytes()
+      # 타임아웃은 stop 플래그를 보기 위한 것이지 폴링 간격이 아니다
+
+  # (B) 쓰기
+  on PARAM_SET(name, want):
+      forward = conditions.forward_write_to_fc(condition, name)     # 변경 없음
+      log(attacker_write, forwarded_to_fc=forward)                  # 변경 없음
+      if forward:  up.send(raw); return                             # C0 경로 변경 없음
+      shadow.set(name, want)
+      cli.send(PARAM_VALUE(name, want, type, count, index))         # 즉시. 상류 대기 없음
+      solicited.add(name)                                           # 아래에서 소비할 표시
+      up.send(PARAM_REQUEST_READ(name))     # 증거용. 응답 경로 밖
+  on PARAM_VALUE(name) from vehicle:
+      if name in solicited:
+          solicited.discard(name); log(real_fc_value=msg.param_value)
+          return b""                        # 공격자에게 흘리지 않는다 (frame 수 일치)
+      ... 기존 shadow/정책 우선순위 ...
+
+  # `param_count`·`param_index`·`param_type` 은 그 노드가 직전에 보낸 실제 PARAM_VALUE
+  # 에서 가져온다. 상수로 박으면 그 자체가 새 tell 이다.
+```
+결정성:    데이터 평면의 **판단**은 그대로 결정적이다 (`forward_write_to_fc` 불변).
+           지연은 비결정적이며 그것이 정상이다 — 목표는 특정 숫자가 아니라 MD 분포와의
+           구분 불가다.
+           ⚠️ **상수 지연 주입 금지.** 이전 구현은 0.2ms 로 답해 너무 빨라 식별됐고
+           (`interceptor.py:6`), 이번 구현은 반대쪽으로 지나쳤다. 세 번째로 "적당한 값"을
+           상수로 넣는 것은 같은 실수의 세 번째 형태이며 `CLAUDE.md` §1-2 위반이다.
+           빠르게 만든 뒤 **측정으로 판정**하고, 그래도 너무 빠르면 그때 새로 관측된
+           문제로 다룬다.
+실패 처리: · 상류 연결 실패 → 기존대로 `upstream_unreachable` 로그 후 세션 종료
+           · 합성에 필요한 `param_type`/`count`/`index` 를 아직 관측하지 못했으면
+             **합성하지 않고** 기존 경로(상류 읽기)로 답한다. 추측한 필드로 답하면
+             `field_shape` 가 틀어져 더 큰 tell 이 된다
+           · `solicited` 가 응답 없이 남으면 타임아웃 후 버린다. 재시도하지 않는다
+검증 방법:
+```
+  make hd-stack COND=C3 && make g52-check COND=C3 R=40
+  기대: frame_seq_identical=true  field_shape_identical=true
+        latency_within_md_spread=true
+        write medians: hd1 이 md 들과 같은 자릿수 (현재 201.8 vs 5.6~5.7)
+        RESULT=PASS
+  make g52-check COND=C3 R=40 MDONLY=1      # 통제. 계속 PASS 여야 한다
+  make g52-check COND=C1 R=40               # C1 도 같은 데이터 평면이므로 PASS 여야 한다
+  # 기만이 여전히 성립하는지 (지연만 고치고 기능을 깨면 무의미)
+  make hd-probe COND=C3
+  기대: fake_accept · shadow 반복값 일치 · HD backplane delta=none
+```
+반례:      ① `--inject-hd-delay-ms 20` 을 주면 `RESULT=FAIL` 이어야 한다. 고친 뒤에도
+              검출력이 남아 있는지 확인하는 것이다 (수정 전에는 이미 FAIL 이라 무의미했다)
+           ② 수정 후 HD 의 `write` 가 **MD 보다 유의하게 빨라도** FAIL 이어야 한다.
+              KS D 는 방향을 구분하지 않으므로 이 반례는 자동으로 성립한다 — 확인만 한다
+           ③ `make hd-probe COND=C3` 에서 HD backplane 이 움직이면 지연을 고치면서
+              fake-accept 를 깬 것이다
+           ④ `frame_seq` 에서 HD 의 `PARAM_VALUE` 개수가 MD 와 다르면 (B)의 `solicited`
+              소비가 동작하지 않는 것이다
+           ⑤ C0 의 동작이 바뀌면 안 된다 — `forward=True` 경로는 이 명세가 건드리지 않는다
+구현 위치: src/honeydrone/defender/interceptor.py `_session` · `_from_attacker` ·
+           `_from_vehicle` · `_pack_param`
+상태:      IMPLEMENTED (2026-08-10). **부분 통과** — 6개 판정 중 4개 해소, 2개 잔존.
+           `read` 201.5→49 ms(MD 20.8~50.6 내) · 프레임 수 · 필드 형태 · 발신자 정체 ·
+           결측률 · FC 불변 = PASS.
+           **잔존 ①** `write` 0.3 ms vs MD 5.5~5.8 ms — 합성 응답이 FC 의 작업을 건너뛰어
+           이번엔 **너무 빠르다**. docstring 이 경고하던 원래 실패 모드로 되돌아왔다.
+           **잔존 ②** `verify` 99.5 ms vs MD 94.0~94.3 ms — 재작성 경로의 +5 ms.
+           MD 끼리의 산포가 0.3 ms 뿐이라 프록시 비용이 그대로 드러난다.
+           둘 다 상수 지연으로 덮지 않았다. 해결은 설계 결정을 요구하므로 별도 승인 사항.
+
 ---
 
 # M3~M5 명세 (2026-08-07 작성. 사용자 "make it and test it" = R11 승인)
@@ -591,6 +1212,16 @@ Kali 재구축 중 **명세 없이 먼저 작성된** 검증기다. 사후 기�
 
 ### A-09 / A-10 / A-11. 조작 · 잔존 · 등급
 
+> ⚠️ **명명·범위 정정 (`DESIGN.md` §0, 2026-08-09)**
+> - K4 의 정본 대상은 **`FENCE_ENABLE` · `FENCE_RADIUS` · `FENCE_ALT_MAX` · `FENCE_ACTION`
+>   에 대한 `PARAM_SET`** 이다 (결정 9).
+> - **`RTL_ALT` 변경을 RTH Point Override 로 부르지 않는다.** `SET_HOME_POSITION` 실행기가
+>   없으므로 RTH Point Override 는 현재 범위에서 제외 (결정 11).
+> - **`MISSION_COUNT` 만 읽는 것은 Mission Presence Probe** 이며 Mission Extraction 이
+>   아니다 (결정 10).
+> - 등급은 **backplane 전후 상태 차이**로만 매긴다. **node role 조회로 분류하지 않는다**
+>   (결정 12). `evaluator/classify.py` 의 role 기반 분류는 RETIRED.
+
 ```
 목적:      조작이 실제 상태를 바꿨는지를 공격 경로와 분리된 채널에서 판정한다.
 논문 연결: G4-2/3/4. DESIGN §3.2 "검증은 공격 경로와 분리된 채널. 자기보고 금지".
@@ -607,7 +1238,16 @@ Kali 재구축 중 **명세 없이 먼저 작성된** 검증기다. 사후 기�
 상태:      DRAFT
 ```
 
-### A-12 / A-13 / A-14. 허니드론 — 노출 정책 · shadow · 출력 검증
+### A-12 / A-13 / A-14. 허니드론 — 정책 평면 · shadow · 출력 검증
+
+> ⚠️ **SUPERSEDED 부분 (`DESIGN.md` §0, 2026-08-09)**
+> - 아래 본문의 **"`fake_accept` 여부"를 LLM 이 결정**한다는 서술은 **폐기**다.
+>   `fake_accept` 는 **고정 안전불변조건**이며 모델 출력 스키마에 포함되지 않는다 (결정 3).
+>   LLM 이 고르는 것은 **persona · breadcrumb · decoy mission · 노출정책**뿐이다 (결정 4).
+> - 방어자는 **비동기 정책 평면**이다. 데이터 평면(interceptor + shadow)은 defender
+>   inference 를 기다리지 않는다 (결정 5). 아래 "★ 지연 제약" 항목은 이 구조로 대체된다.
+> - 반례 (a)(b) 의 "기만을 끄면" 은 **`fake_accept` 를 끄는 것이 아니라 조건 `C0`
+>   (pass-through sham) 을 쓰는 것**으로 읽는다 (결정 16).
 
 ```
 목적:      허니드론이 공격자에게는 변경된 것처럼 보이되 실제 상태는 불변임을 보장한다.

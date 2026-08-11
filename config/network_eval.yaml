@@ -113,7 +113,11 @@ omnetpp:
 # ---------------------------------------------------------------
 # 4. 비교 조건 (라우팅이 아니라 공격 조건)
 # ---------------------------------------------------------------
-conditions:
+# RETIRED 2026-08-10 (DESIGN §0-7). 아래 블록은 Tularosa 유래 3조건(기만없음/미고지/고지)과
+# `honeydrone: false` 를 전제한 구 축이며 정본이 아니다. 정본 조건은 C0~C3 이고 그 분기는
+# `src/honeydrone/conditions.py` 하나뿐이다. 이 블록을 읽는 런타임 코드는 없다(참조 0건).
+# 삭제하지 않고 표시로 남긴다 — 무엇이 왜 폐기됐는지가 기록이다.
+retired_conditions_tularosa:
   - id: C0
     honeydrone: false
     deception_notice: null

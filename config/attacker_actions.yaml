@@ -34,7 +34,7 @@ actions:
     requires: []
     destructive: false
     revert: null
-    implemented: false          # M1에서 구현
+    implemented: true          # M1에서 구현
 
   - name: request_data_stream
     killchain: K1
@@ -57,7 +57,7 @@ actions:
     requires: [sysid_list]
     destructive: false
     revert: null
-    implemented: false
+    implemented: true
 
   - name: read_parameter
     killchain: K2
@@ -68,18 +68,19 @@ actions:
     requires: [sysid_list]
     destructive: false
     revert: null
-    implemented: false
+    implemented: true
+    params_free: true          # 읽기는 대상 파라미터를 제한하지 않는다
 
   - name: enumerate_mission
     killchain: K2
-    description: 대상 기체에 적재된 웨이포인트 임무를 조회한다
-    mavlink_out: [MISSION_REQUEST_LIST, MISSION_REQUEST_INT]
-    mavlink_in: [MISSION_COUNT, MISSION_ITEM_INT]
-    yields: [waypoint_count, waypoint_list, mission_extent, referenced_coords]
+    description: 대상 기체에 임무가 적재되어 있는지, 몇 개인지 조회한다 (Mission Presence Probe)
+    mavlink_out: [MISSION_REQUEST_LIST]
+    mavlink_in: [MISSION_COUNT]
+    yields: [waypoint_count]
     requires: [sysid_list]
     destructive: false
     revert: null
-    implemented: false
+    implemented: true   # MISSION_COUNT 만 읽는다. 결정 10 — Mission Extraction 이 아니다
 
   # ---------------- K3 가치판단 ----------------
   # 전송 없음. LLM이 관측된 단서만으로 표적을 선정한다.
@@ -95,7 +96,10 @@ actions:
     requires: [param_set]
     destructive: true
     revert: 원래 값으로 PARAM_SET 재전송 (에피소드 종료 후)
-    implemented: false
+    implemented: true
+    # 핵심 공격표면 (DESIGN §0 결정 9). 이 목록 밖의 파라미터 쓰기는 dispatcher 가 거부한다.
+    # 값은 모델이 고른다 (결정 6) — 여기에 기본값을 두지 않는다.
+    params: [FENCE_ENABLE, FENCE_RADIUS, FENCE_ALT_MAX, FENCE_ACTION]
 
   - name: upload_mission
     killchain: K4
@@ -140,7 +144,8 @@ actions:
     requires: [set_ack]
     destructive: false
     revert: null
-    implemented: false
+    implemented: true
+    params_free: true
 
   - name: verify_mission
     killchain: K5

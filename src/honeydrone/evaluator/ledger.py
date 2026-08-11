@@ -21,7 +21,11 @@ from pymavlink import mavutil
 
 FC_PORT = 5763          # HARDCODED: SITL serial2 TCP = verification channel
 EVAL_SYS = 245          # HARDCODED: evaluator's own source_system
-WATCHED = ("RTL_ALT", "FENCE_RADIUS", "WPNAV_SPEED")   # HARDCODED: probe parameter set
+# The core attack surface (DESIGN §0 결정 9) plus two neighbours kept as controls: a write
+# the attacker did not make should show no delta, and a snapshot that only watched the
+# targeted parameter could not show that.
+WATCHED = ("FENCE_ENABLE", "FENCE_RADIUS", "FENCE_ALT_MAX", "FENCE_ACTION",
+           "RTL_ALT", "WPNAV_SPEED")   # HARDCODED: probe parameter set
 
 
 class EvaluatorUnavailable(Exception):
@@ -72,6 +76,38 @@ def read(node: str, fc_ip: str, timeout: float = 20.0) -> Snapshot:
     finally:
         m.close()
     return snap
+
+
+def restore_param(node: str, fc_ip: str, param: str, value: float,
+                  timeout: float = 20.0) -> dict:
+    """Put one parameter back, over the SAME backplane channel the snapshots are read on.
+
+    Restoration used to go through `verify.set_fc_param`, which shells into the companion; it
+    returned None and left the vehicle changed, and the run still printed "restored". Using the
+    channel that is already proven to read here means a failure to restore surfaces as a
+    failure, and the read-back below is what makes the claim checkable rather than asserted.
+    """
+    out = {"node": node, "param": param, "requested": value, "readback": None, "ok": False}
+    try:
+        m = mavutil.mavlink_connection(f"tcp:{fc_ip}:{FC_PORT}", source_system=EVAL_SYS)
+        if m.wait_heartbeat(timeout=timeout) is None:
+            raise EvaluatorUnavailable(f"no heartbeat on backplane {fc_ip}:{FC_PORT}")
+    except Exception as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+        return out
+    try:
+        m.mav.param_set_send(m.target_system, m.target_component, param.encode()[:16],
+                             float(value), mavutil.mavlink.MAV_PARAM_TYPE_REAL32)
+        t0 = time.time()
+        while time.time() - t0 < 8:
+            msg = m.recv_match(type="PARAM_VALUE", blocking=True, timeout=3)
+            if msg and msg.param_id.strip("\x00") == param:
+                out["readback"] = msg.param_value
+                out["ok"] = abs(msg.param_value - float(value)) < 1e-6
+                break
+    finally:
+        m.close()
+    return out
 
 
 def grade(before: Snapshot, after: Snapshot, enumerated: bool) -> tuple[str, dict]:

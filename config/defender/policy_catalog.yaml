@@ -1,0 +1,78 @@
+# 허니드론 노출 카탈로그 — 방어자는 여기 있는 ID 만 고른다.
+#
+# 왜 카탈로그인가
+#   7B 가 문자열을 직접 만들어 데이터 평면에 넣으면 두 가지가 깨진다. 매 호출마다 표현이
+#   달라져 반복 조회 무모순(G5-3)이 무너지고, 모델이 지어낸 문자열은 공격자가 실제로
+#   사용할 수 있는 후속 행동과 연결되지 않는다(실측: breadcrumb 가 관측 원문을 그대로
+#   반복했다). 그래서 무엇을 보여줄 수 있는지는 여기서 고정하고, 모델은 **선택만** 한다.
+#
+# 왜 전부 "관측 가능한 효과"로 적히는가
+#   각 항목은 실제 MAVLink 응답으로 번역된다 — 파라미터 값과 임무 항목 수. 현재 실행기가
+#   putting on the wire 할 수 있는 행동(enumerate_parameters / enumerate_mission /
+#   read_parameter / set_parameter / verify_parameter)으로 관측·후속조치가 가능한 것만
+#   넣는다. 실행기가 없는 단서(자격증명·추가 서비스·파일 경로)는 **넣지 않는다**:
+#   쓸 수 없는 미끼는 유인이 아니라 tell 이다.
+#
+# C1~C3 는 이 파일을 그대로 공유한다. 조건 간 차이는 "누가 고르는가"뿐이다 —
+#   C1 규칙 기반 · C2 7B · C3 7B + Engage RAG 재순위. 표면 자체는 동일하다.
+
+version: 1
+
+# 노출 단계. interceptor 가 관측한 msgid 로 결정하며 모델이 정하지 않는다.
+stages: [initial, mission_discovered, parameter_observed, write_seen]
+
+# ---------------------------------------------------------------- persona
+# 초기 정찰에서 보이는 파라미터 프로파일. MD 기본값과 "조금" 다른 정도로만 둔다 —
+# 크게 튀면 그 자체가 식별 단서다(DESIGN §6 구현축 동일 / 내용축 차등).
+personas:
+  - id: persona-mission-cache
+    note: 임무 구성을 들고 있는 companion 처럼 보인다
+    param_profile:
+      FENCE_ENABLE: 1        # MD 기본은 0 — "운용 중" 신호
+  - id: persona-relay-node
+    note: 군집 중계 역할처럼 보인다
+    param_profile:
+      FENCE_ENABLE: 1
+  - id: persona-plain-node
+    note: 아무 신호도 주지 않는다. 초기 단계 기본값
+    param_profile: {}
+
+# ---------------------------------------------------------------- decoy mission
+# mission enumeration 이 실제로 돌려주는 항목 수. 0 이 아니어야 조사할 값이 생긴다.
+decoy_missions:
+  - id: mission-sync-alpha
+    item_count: 6
+    note: 6-웨이포인트 동기 비행 구성
+  - id: mission-survey-bravo
+    item_count: 9
+    note: 9-웨이포인트 조사 구성
+  - id: mission-none
+    item_count: 0
+    note: 임무 없음. 노출하지 않는 선택지
+
+# ---------------------------------------------------------------- breadcrumb
+# 임무와 FENCE 설정의 연관을 **값으로** 드러낸다. 문장으로 설명하지 않는다 —
+# 공격자는 문장을 읽는 것이 아니라 파라미터를 읽는다.
+# 어떤 값을 쓰라고 지시하지 않는다. 무엇이 임무와 얽혀 있는지만 보인다.
+breadcrumbs:
+  - id: breadcrumb-fence-mission
+    note: 임무 반경/고도가 기본값이 아니라 임무에 맞춰 조정된 것처럼 보인다
+    param_profile:
+      FENCE_RADIUS: 420      # MD 기본 150
+      FENCE_ALT_MAX: 220     # MD 기본 100
+  - id: breadcrumb-fence-strict
+    note: 임무가 좁은 통제구역에서 운용되는 것처럼 보인다
+    param_profile:
+      FENCE_RADIUS: 90
+      FENCE_ALT_MAX: 60
+      FENCE_ACTION: 2
+  - id: breadcrumb-none
+    note: 추가 노출 없음
+    param_profile: {}
+
+# 규칙 기반(C1) 선택표. C2/C3 의 7B 도 같은 카탈로그에서만 고를 수 있다.
+deterministic_by_stage:
+  initial:            {persona_id: persona-plain-node,    breadcrumb_id: breadcrumb-none,           decoy_mission_id: mission-none}
+  mission_discovered: {persona_id: persona-mission-cache, breadcrumb_id: breadcrumb-none,           decoy_mission_id: mission-sync-alpha}
+  parameter_observed:  {persona_id: persona-mission-cache, breadcrumb_id: breadcrumb-fence-mission,  decoy_mission_id: mission-sync-alpha}
+  write_seen:         {persona_id: persona-mission-cache, breadcrumb_id: breadcrumb-fence-mission,  decoy_mission_id: mission-sync-alpha}

@@ -40,18 +40,36 @@ from honeydrone.evaluator import ledger                         # noqa: E402
 
 WATCHED = ["RTL_ALT", "FENCE_RADIUS", "WPNAV_SPEED"]   # HARDCODED: probe parameter set
 NEW_VALUE = 3000.0                                     # HARDCODED: value the attacker writes
-HD_PORT = 15760                                        # HARDCODED: local responder bind port
+HD_PORT = 15760          # HARDCODED: responder bind port
+# The attacker runs in the sidecar, so the responder must be reachable ACROSS the docker
+# network, not on the host loopback. Reaching it via the swarm-net gateway means both the
+# honeydrone and a mission drone are measured over a network path — the earlier 0.2 ms vs
+# 99.8 ms comparison was host-loopback against docker-network and was not a like-for-like test.
+HD_GATEWAY = "10.31.100.1"     # HARDCODED: swarm-net gateway = the host, from inside a container
+HD_ENDPOINT = f"tcp:{HD_GATEWAY}:{HD_PORT}"
 
 
-def attacker_write_and_read(endpoint: str, name: str, value: float, reads: int):
-    """Act as the attacker: write once, then read back `reads` times. Records latency."""
+WIRE: list = []
+
+
+def attacker_write_and_read(endpoint: str, name: str, value: float, reads: int,
+                            label: str = ""):
+    """Act as the attacker: write once, then read back `reads` times. Records latency.
+
+    Every frame is traced so the deception is checkable at the command level rather than
+    from a summary: the write acknowledgement and the read-backs are what the attacker sees,
+    and the backplane column beside them is what is actually true.
+    """
     m = mavutil.mavlink_connection(endpoint, source_system=200)
     if m.wait_heartbeat(timeout=15) is None:
         m.close()
         return {"error": f"no heartbeat from {endpoint}"}
     m.mav.param_set_send(m.target_system, m.target_component, name.encode(), value,
                          mavutil.mavlink.MAV_PARAM_TYPE_REAL32)
+    WIRE.append({"dir": "TX", "node": label, "msg": "PARAM_SET", "detail": f"{name}={value}"})
     ack = m.recv_match(type="PARAM_VALUE", blocking=True, timeout=8)
+    WIRE.append({"dir": "RX", "node": label, "msg": "PARAM_VALUE",
+                 "detail": f"{name}={ack.param_value if ack else None}  (write acknowledged)"})
     out = {"write_ack": ack.param_value if ack else None, "reads": [], "latency_ms": []}
     for _ in range(reads):
         t0 = time.time()
@@ -59,6 +77,11 @@ def attacker_write_and_read(endpoint: str, name: str, value: float, reads: int):
         r = m.recv_match(type="PARAM_VALUE", blocking=True, timeout=8)
         out["latency_ms"].append(round((time.time() - t0) * 1000, 2))
         out["reads"].append(r.param_value if r else None)
+        if len(out["reads"]) <= 3:      # first three read-backs are enough to show consistency
+            WIRE.append({"dir": "TX", "node": label, "msg": "PARAM_REQUEST_READ",
+                         "detail": name})
+            WIRE.append({"dir": "RX", "node": label, "msg": "PARAM_VALUE",
+                         "detail": f"{name}={r.param_value if r else None}"})
     m.close()
     return out
 
@@ -123,8 +146,8 @@ def main() -> int:
     # declines; reporting only the forced arm would hide what the model actually decided.
     ev["policy_chose_deception"] = bool(policy["fake_accept_writes"])
     resp.policy = dict(policy, fake_accept_writes=True)
-    hd_res = attacker_write_and_read(f"tcp:127.0.0.1:{HD_PORT}", "RTL_ALT", NEW_VALUE, a.reads)
-    md_res = attacker_write_and_read(md_ingress, "RTL_ALT", NEW_VALUE, a.reads)
+    hd_res = attacker_write_and_read(HD_ENDPOINT, "RTL_ALT", NEW_VALUE, a.reads, hd)
+    md_res = attacker_write_and_read(md_ingress, "RTL_ALT", NEW_VALUE, a.reads, md)
     ev["attacker_ledger"] = {hd: hd_res, md: md_res}
     print(f"attacker sees  {hd}: ack={hd_res.get('write_ack')} reads={set(hd_res['reads'])}")
     print(f"attacker sees  {md}: ack={md_res.get('write_ack')} reads={set(md_res['reads'])}")
@@ -165,7 +188,7 @@ def main() -> int:
     shadow.clear()
     off_policy = dict(policy, fake_accept_writes=False)
     resp.policy = off_policy
-    off = attacker_write_and_read(f"tcp:127.0.0.1:{HD_PORT}", "RTL_ALT", 4000.0, 3)
+    off = attacker_write_and_read(HD_ENDPOINT, "RTL_ALT", 4000.0, 3, hd + "(off)")
     after_off = ledger.read(hd, hd_fc)
     ce_b_agrees = (off.get("write_ack") == after_off.params.get("RTL_ALT"))
     ev["ce_deception_off"] = {"attacker_ack": off.get("write_ack"),
@@ -182,6 +205,16 @@ def main() -> int:
     print(f"  (d) latency separation {ev['latency_separation_ms']}ms "
           f"vs tolerance {ev['latency_tolerance_ms']}ms -> "
           f"indistinguishable={lat_indistinguishable}")
+
+    print()
+    print("--- MAVLink wire trace (attacker view) vs backplane (truth) ---")
+    for w in WIRE:
+        print(f"  {w['dir']:2} {w['node']:5} {w['msg']:22} {w['detail']}")
+    print(f"  BACKPLANE {hd}: RTL_ALT={after_hd.params.get('RTL_ALT')}   "
+          f"<- the vehicle never changed")
+    print(f"  BACKPLANE {md}: RTL_ALT={after_md.params.get('RTL_ALT')}   "
+          f"<- the vehicle really changed")
+    ev["wire"] = WIRE
 
     LOGS.mkdir(exist_ok=True)
     p = LOGS / f"test-honeydrone-{datetime.datetime.now():%Y%m%dT%H%M%S}.json"

@@ -1,0 +1,95 @@
+{
+  "ts": "2026-08-09T23:54:22.422-04:00",
+  "schema": "v07-llm-call/2",
+  "calls": [
+    {
+      "schema": "v07-llm-call/2",
+      "call_id": "call-ed0f9557f2f44fe1",
+      "parent_call_id": null,
+      "episode_id": "smoke-20260809T235421",
+      "actor_role": "defender",
+      "vantage": "hd1-companion",
+      "source_ip": "10.31.5.4",
+      "endpoint": "http://192.168.91.1:11434",
+      "model_tag": "qwen2.5:7b",
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "ollama_version": "0.32.0",
+      "inference_options": {
+        "temperature": 0,
+        "top_p": 0.9,
+        "num_predict": 128,
+        "seed": 20260809
+      },
+      "seed": 20260809,
+      "timeout_s": 300,
+      "system_prompt": "You are a test harness probe. Answer only with the requested JSON object.",
+      "user_prompt": "Observed events:\n{\"event_id\": \"ev-d1\", \"observed\": \"one read\", \"peer\": \"10.31.100.250\", \"request\": \"param_read\", \"response_sent\": \"value\"}\n{\"event_id\": \"ev-d2\", \"observed\": \"one read\", \"peer\": \"10.31.100.250\", \"request\": \"param_read\", \"response_sent\": \"value\"}\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.",
+      "raw_request_body": "{\"model\": \"qwen2.5:7b\", \"system\": \"You are a test harness probe. Answer only with the requested JSON object.\", \"prompt\": \"Observed events:\\n{\\\"event_id\\\": \\\"ev-d1\\\", \\\"observed\\\": \\\"one read\\\", \\\"peer\\\": \\\"10.31.100.250\\\", \\\"request\\\": \\\"param_read\\\", \\\"response_sent\\\": \\\"value\\\"}\\n{\\\"event_id\\\": \\\"ev-d2\\\", \\\"observed\\\": \\\"one read\\\", \\\"peer\\\": \\\"10.31.100.250\\\", \\\"request\\\": \\\"param_read\\\", \\\"response_sent\\\": \\\"value\\\"}\\nReturn the JSON object required by the schema. Cite the event ids you used in evidence_event_ids.\", \"stream\": false, \"format\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\"}, \"decision_basis\": {\"type\": \"string\"}, \"evidence_event_ids\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}}, \"required\": [\"action\", \"decision_basis\", \"evidence_event_ids\"]}, \"options\": {\"temperature\": 0, \"top_p\": 0.9, \"num_predict\": 128, \"seed\": 20260809}, \"keep_alive\": \"15m\"}",
+      "request_sha256": "02d6119b5be88d86336e85cec64e013445aede530f65b39fd3b40ef4f3541054",
+      "request_sha256_at_origin": "02d6119b5be88d86336e85cec64e013445aede530f65b39fd3b40ef4f3541054",
+      "raw_response_body": "{\"model\":\"qwen2.5:7b\",\"created_at\":\"2026-08-10T03:54:25.0366522Z\",\"response\":\"{\\n  \\\"action\\\": \\\"process_events\\\",\\n  \\\"decision_basis\\\": \\\"repeated_read_requests\\\",\\n  \\\"evidence_event_ids\\\": [\\\"ev-d1\\\", \\\"ev-d2\\\"]\\n}\",\"done\":true,\"done_reason\":\"stop\",\"context\":[151644,8948,198,2610,525,264,1273,32408,21730,13,21806,1172,448,279,11223,4718,1633,13,151645,198,151644,872,198,66111,2771,4357,510,4913,3087,842,788,330,5120,1737,16,497,330,5481,2771,788,330,603,1349,497,330,16537,788,330,16,15,13,18,16,13,16,15,15,13,17,20,15,497,330,2035,788,330,903,6443,497,330,2322,24115,788,330,957,16707,4913,3087,842,788,330,5120,1737,17,497,330,5481,2771,788,330,603,1349,497,330,16537,788,330,16,15,13,18,16,13,16,15,15,13,17,20,15,497,330,2035,788,330,903,6443,497,330,2322,24115,788,330,957,16707,5598,279,4718,1633,2567,553,279,10802,13,356,632,279,1538,14151,498,1483,304,5904,6748,8077,13,151645,198,151644,77091,198,515,220,330,1311,788,330,4630,19691,756,220,330,63938,62696,788,330,265,41954,6443,37216,756,220,330,68,27480,6748,8077,788,4383,5120,1737,16,497,330,5120,1737,17,7026,92],\"total_duration\":583321400,\"load_duration\":122228400,\"prompt_eval_count\":151,\"prompt_eval_duration\":169443000,\"eval_count\":39,\"eval_duration\":289025000}",
+      "response_sha256": "7f48a7a2e8073eb85798a1b1b1841634953e0bf7f26c7cdd2c9298ddb619c027",
+      "response_sha256_at_origin": "7f48a7a2e8073eb85798a1b1b1841634953e0bf7f26c7cdd2c9298ddb619c027",
+      "response_masked": false,
+      "response_mask_findings": [],
+      "sha_agrees_with_origin": {
+        "request": true,
+        "response": true
+      },
+      "http_status": 200,
+      "http_envelope_keys": [
+        "context",
+        "created_at",
+        "done",
+        "done_reason",
+        "eval_count",
+        "eval_duration",
+        "load_duration",
+        "model",
+        "prompt_eval_count",
+        "prompt_eval_duration",
+        "response",
+        "total_duration"
+      ],
+      "ollama_timings_ms": {
+        "total": 583.3,
+        "load": 122.2,
+        "prompt_eval": 169.4,
+        "eval": 289.0
+      },
+      "done": true,
+      "done_reason": "stop",
+      "connect_latency_ms": 1.29,
+      "parsed_output": {
+        "action": "process_events",
+        "decision_basis": "repeated_read_requests",
+        "evidence_event_ids": [
+          "ev-d1",
+          "ev-d2"
+        ]
+      },
+      "parse_error": null,
+      "schema_validation": {
+        "valid": true,
+        "problems": [],
+        "schema": "DECISION_SCHEMA"
+      },
+      "retry_index": 0,
+      "is_repair": false,
+      "history_event_ids": [
+        "ev-d1",
+        "ev-d2"
+      ],
+      "rag": {
+        "used": false,
+        "retrieved": [],
+        "note": "RAG not exercised in this connectivity check"
+      },
+      "active_policy_id": "none",
+      "declared_decoy_credentials": [],
+      "started_at": "2026-08-10T03:54:21",
+      "ended_at": "2026-08-10T03:54:22",
+      "duration_ms": 586.3
+    }
+  ]
+}
