@@ -155,7 +155,15 @@ def main() -> int:
                  "scan": {"first": SCAN_FIRST, "last": SCAN_LAST,
                           "workers": SCAN_WORKERS, "timeout_s": SCAN_TIMEOUT_S}}
     try:
-        collected = run_probe(probe_cfg, timeout_s=600 + a.repeats * 40)
+        # Derived from what the collection actually costs, not a round number: the port scan
+        # once, then per repeat and node one negative probe that always runs to the timeout
+        # plus nine answered round trips. Doubled for headroom. The first version used
+        # `600 + R*40`, which killed an R=40 run at 2200 s with the work half done.
+        ops_per_node = 5 + len(params)                       # read, pre-read, write, verify,
+        per_repeat_s = a.timeout_s + ops_per_node * a.timeout_s / 10     # mission + params
+        budget = 2 * (SCAN_LAST * SCAN_TIMEOUT_S / SCAN_WORKERS * len(nodes)
+                      + a.repeats * len(nodes) * per_repeat_s)
+        collected = run_probe(probe_cfg, timeout_s=max(900.0, budget))
     except (RuntimeError, subprocess.SubprocessError, json.JSONDecodeError) as e:
         print(f"FAILED: {type(e).__name__}: {e}")
         print("RESULT=FAIL")

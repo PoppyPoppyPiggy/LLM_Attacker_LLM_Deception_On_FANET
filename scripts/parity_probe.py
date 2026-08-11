@@ -129,13 +129,23 @@ def roundtrip(m, sysid, comp, kind, name, timeout_s, value=None):
             frames.append(msg.get_type())
         if msg.get_type() == "PARAM_VALUE" and msg.param_id.strip("\x00") == name:
             matches += 1
-            if hit is None:
-                hit = msg
-                t1 = time.perf_counter()
-                status = "ok"
-            # keep reading to the deadline only long enough to see an immediate duplicate
-            if matches > 1:
-                break
+            hit = msg
+            t1 = time.perf_counter()
+            status = "ok"
+            # A duplicate answer arrives in the same burst as the first, so it is already in
+            # the socket buffer: take what is queued and stop. Waiting out the full timeout on
+            # every successful request instead cost five seconds per operation — R=40 could not
+            # finish — and would have counted a later unrelated frame as a duplicate.
+            while True:
+                extra = m.recv_match(blocking=False)
+                if extra is None:
+                    break
+                if extra.get_type() in RESPONSE_TYPES:
+                    frames.append(extra.get_type())
+                if (extra.get_type() == "PARAM_VALUE"
+                        and extra.param_id.strip("\x00") == name):
+                    matches += 1
+            break
     if hit is None:
         return {"rtt_ms": None, "frames": frames, "status": status, "resp": None,
                 "matches": 0}
@@ -166,8 +176,15 @@ def mission_probe(m, sysid, comp, timeout_s):
         if msg.get_type() in RESPONSE_TYPES:
             frames.append(msg.get_type())
         if msg.get_type() == "MISSION_COUNT":
-            return {"rtt_ms": (time.perf_counter() - t0) * 1000.0, "frames": frames,
-                    "status": "ok", "resp": shape_of(msg), "count": int(msg.count)}
+            rtt = (time.perf_counter() - t0) * 1000.0
+            while True:                       # same burst-drain rule as roundtrip()
+                extra = m.recv_match(blocking=False)
+                if extra is None:
+                    break
+                if extra.get_type() in RESPONSE_TYPES:
+                    frames.append(extra.get_type())
+            return {"rtt_ms": rtt, "frames": frames, "status": "ok",
+                    "resp": shape_of(msg), "count": int(msg.count)}
     return {"rtt_ms": None, "frames": frames, "status": "timeout", "resp": None, "count": None}
 
 
