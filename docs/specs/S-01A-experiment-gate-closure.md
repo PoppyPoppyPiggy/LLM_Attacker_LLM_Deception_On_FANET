@@ -122,7 +122,7 @@ Bash를 사용하면 `PIPESTATUS[0]`을 같은 shell recipe 안에서 즉시 저
 8. request PASS 후 build가 compose를 변경하고 environment manifest가 구 hash인 fixture → `G52_ENVIRONMENT_HASH_MISMATCH`, swarm-up spy 호출 0.
 9. build 산출물과 모든 hash가 일치 → environment preflight PASS.
 10. environment preflight 뒤 compose writer 호출이 campaign command graph에 없음.
-11. test-attacker child exit 7 + tail exit 0 반례 → campaign exit 7, 다음 조건 실행 0회.
+11. test-attacker child exit 7 + tail exit 0 반례 → campaign은 nonzero로 종료하고 로그에 `test-attacker <condition> exited 7`을 보존하며 다음 조건 실행 0회. GNU make 최상위 종료코드가 2로 정규화되는 것은 허용하되 하위 실패코드 7을 성공으로 바꾸거나 증거에서 잃으면 FAIL.
 12. test-attacker child exit 0 → 다음 조건 실행 가능.
 13. `--strict-paper` 사용 → deprecated 경고와 동일 판정; `--strict-experiment`는 경고 없음.
 14. 기존 S-01 테스트와 전체 pytest 전부 PASS.

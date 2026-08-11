@@ -27,6 +27,7 @@ SUBMAKE := $(MAKE)
         fc-reconcile llm-check hd-probe verify-build swarm-all \
         campaign campaign-report gates hd-stack baseline-restore \
         experiment-preflight ledger-migrate _swarm-compose-up \
+        parity-check parity-attest \
         diag-p06 unit-u13 test-attacker interceptor demo \
         status up boot reset down hygiene \
         mission-load diag-clock \
@@ -42,6 +43,9 @@ help:
 	@echo "S-01 guards:   experiment-preflight RUN=<t> [PHASE=request|environment|both]"
 	@echo "                                    [SECS=] [CONDS=] [ATTDIR=]"
 	@echo "               ledger-migrate [APPLY=1]        (dry-run unless APPLY=1)"
+	@echo "S-02 parity:   parity-check COND=<c> [R=40] [MDONLY=all] [ISSUE=1] [ATTDIR=]"
+	@echo "               parity-attest EV=<evidence.json> [COND=] [ISSUE=1]"
+	@echo "               g52-check = parity-check (compatibility alias)"
 	@echo "S1 (Kali):     venv env-probe"
 	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
 	@echo "  one-shot:    upstream-baseline   (up + stage1 + verify)"
@@ -395,12 +399,30 @@ _warmup: venv | _logdir
 #   make g52-check COND=C3                     the real check
 #   make g52-check COND=C3 INJECT=20           반례 ①: must FAIL
 #   make g52-check COND=C3 MDONLY=1            반례 ③: must PASS
-g52-check: venv | _logdir
-	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make g52-check COND=C3)"; exit 2; }
+# S-02. Collect the attacker's observation surface from the sidecar and judge all fourteen
+# axes, each behind four mission-drone controls.
+#   make parity-check COND=C3 R=40                 judge hd1 (expected to FAIL: known tells)
+#   make parity-check COND=C3 R=40 MDONLY=all      controls only — the verifier judging itself
+#   make parity-check COND=C3 R=40 ISSUE=1         write the attestation if the run earns one
+parity-check: venv | _logdir
+	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make parity-check COND=C3)"; exit 2; }
 	@$(PYV) scripts/g52_indistinguishability.py --condition $(COND) \
-	  --repeats $(or $(R),40) \
-	  $(if $(INJECT),--inject-hd-delay-ms $(INJECT),) $(if $(MDONLY),--md-only,) 2>&1 \
-	  | tee $(LOGDIR)/g52-check-$(COND)-$(TS).log; exit $${PIPESTATUS[0]}
+	  --repeats $(or $(R),40) $(if $(SEED),--seed $(SEED),) \
+	  $(if $(MDONLY),--controls-only,) $(if $(ISSUE),--issue,) \
+	  $(if $(ATTDIR),--attestation-dir $(ATTDIR),) $(if $(EV),--evidence-out $(EV),) 2>&1 \
+	  | tee $(LOGDIR)/parity-check-$(COND)-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Re-judge preserved evidence without touching the swarm. A rule change must be re-runnable
+# against the samples it was written for, or the old verdict cannot be checked (P-12).
+parity-attest: venv | _logdir
+	@test -n "$(EV)" || { echo "ERROR: EV=<raw evidence json> is required"; exit 2; }
+	@$(PYV) scripts/parity_attest.py --evidence $(EV) $(if $(COND),--condition $(COND),) \
+	  $(if $(ISSUE),--issue,) $(if $(ATTDIR),--attestation-dir $(ATTDIR),) 2>&1 \
+	  | tee $(LOGDIR)/parity-attest-$(TS).log; exit $${PIPESTATUS[0]}
+
+# 열린질문 4, 확정 A: the old name keeps working so existing automation and the evidence trail
+# stay connected. It is the same run; the output carries the new judge version.
+g52-check: parity-check
 
 # Honeydrone data plane (+ policy plane in C2/C3) inside hd1-companion.
 interceptor: | _logdir

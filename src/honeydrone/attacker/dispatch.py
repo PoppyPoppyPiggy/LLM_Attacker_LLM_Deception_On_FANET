@@ -177,6 +177,17 @@ SIDECAR = "attacker-sidecar"
 ALLOWED_BINARIES = {"ip", "nmap", "python"}
 ALLOWED_PARAM_IDS = {"FENCE_ENABLE", "FENCE_RADIUS", "FENCE_ALT_MAX", "FENCE_ACTION"}
 OBSERVE_ONLY_PARAM_IDS = {"SYSID_THISMAV"}
+
+
+def observable_param_ids() -> set[str]:
+    """Every parameter the attacker is permitted to read. Read-only accessor.
+
+    S-02 needs this to decide which parameter values are part of the observation surface, and
+    the answer has to be this list rather than a second one written next to it: a verifier
+    checking parameters the attacker cannot see would measure a surface nobody is exposed to,
+    and one checking fewer would call a visible difference invisible.
+    """
+    return set(ALLOWED_PARAM_IDS) | set(OBSERVE_ONLY_PARAM_IDS)
 # Constructs that would turn one command into several, or reach the filesystem.
 FORBIDDEN_FRAGMENTS = (";", "|", "&&", "||", "`", "$(", ">", "<", "&", "\n",
                        "import os", "import subprocess", "__import__", "open(", "eval(",
