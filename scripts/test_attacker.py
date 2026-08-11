@@ -49,8 +49,11 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[0]))
 
 import yaml                                                          # noqa: E402
+
+import experiment_preflight                                          # noqa: E402
 
 from honeydrone import aliases, conditions, llm                               # noqa: E402
 from honeydrone.attacker import dispatch, killchain as kc            # noqa: E402
@@ -87,6 +90,22 @@ def main() -> int:
     a = ap.parse_args()
 
     cond = a.condition
+    # S-01 E-02. FIRST, before the container probe, before the corpus, before the ledger exists:
+    # the same validator `make campaign` calls, so running this file directly is not a way past
+    # it. A smoke run passes straight through — the duration rule is an experiment rule (E-04).
+    pf = experiment_preflight.validate(a.run_type, a.seconds, [cond])
+    if not pf["valid"]:
+        ts0 = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        print(f"VERIFY target=test-attacker ts={ts0}")
+        for f in pf["failures"]:
+            print(f"FAILED preflight: {f['code']}"
+                  f"{' ' + f['detail'] if f['detail'] else ''}")
+        print(f"condition={cond} run_type={a.run_type} seconds={a.seconds}")
+        print("episode_started=False ledger_rows_written=0")
+        print(f"EVIDENCE={event_ledger.EVENTS_PATH} (unchanged) + "
+              f"scripts/experiment_preflight.py")
+        print("RESULT=FAIL")
+        return 2
     cfg = yaml.safe_load(NODES_YAML.read_text())
     bp = cfg["networks"]["backplane_prefix"]
     nodes = [n["id"] for n in cfg["nodes"]]                    # all five, C0 included
@@ -121,17 +140,66 @@ def main() -> int:
                        "seconds": a.seconds, "model": acfg.model,
                        "cti_corpus_sha256": corpus_hash,
                        "cti_cards": [c["card_id"] for c in corpus["cards"]],
+                       "preflight": pf,                       # what this run was allowed on
                        "alias_map": alias})                    # evaluator-side record only
 
+    def emit_snapshots(phase: str, snaps: dict, failures: list, extra: dict | None = None) -> None:
+        """One row per node, complete or not. The incomplete ones are recorded rather than
+        omitted — E-08 keeps the raw stream a record of what happened, and a node that is simply
+        absent from the ledger is indistinguishable from a node nobody tried to read."""
+        bad = {f["node"]: f for f in failures}
+        for nid in nodes:
+            f = bad.get(nid)
+            snap = snaps.get(nid) or (f or {}).get("partial")
+            el.append("evaluator", phase, target=nid,
+                      payload={"params": getattr(snap, "params", {}),
+                               "mission_count": getattr(snap, "mission_count", None),
+                               "complete": f is None,
+                               "incomplete_reasons": (f or {}).get("reasons", []),
+                               **((extra or {}).get(nid, {}))})
+
+    def end_invalid(reasons: list, restored: list, restore_failures: list) -> int:
+        """Close the episode as unusable, and say so in the one place a reader looks.
+
+        The run still gets an `episode_end`: an episode that stops without one is
+        indistinguishable from one still in progress, and `classify_episode` would quarantine it
+        for the wrong reason. `valid=false` is the claim being made here — not "nothing
+        happened", but "nothing here may be counted".
+        """
+        el.append("evaluator", "episode_end",
+                  payload={"valid": False, "invalid_reasons": reasons,
+                           "turns": 0, "rejected": 0, "perceived_writes": 0,
+                           "compromised_mission_drones": None, "compromised_nodes": [],
+                           "hd_fc_changed": None, "restored": restored,
+                           "restore_failures": restore_failures,
+                           "cti_corpus_sha256": corpus_hash})
+        ts_ = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        print(f"\nVERIFY target=test-attacker ts={ts_}")
+        print(f"episode={episode_id} condition={cond} run_type={a.run_type} valid=False")
+        print(f"invalid_reasons={reasons}")
+        print(f"attacker_turns=0 llm_calls={len(calls)} actual_compromise_rows=0")
+        print(f"EVIDENCE={event_ledger.EVENTS_PATH}")
+        print("RESULT=FAIL")
+        return 3
+
     # ---- evaluator: ground truth BEFORE ------------------------------------------------
-    before: dict = {}
     print("--- evaluator BEFORE (backplane) ---")
+    before, before_failures = ledger.collect_all("fc_state_before", nodes, fc_ip)
+    emit_snapshots("fc_state_before", before, before_failures)
     for nid in nodes:
-        before[nid] = ledger.read(nid, fc_ip[nid])
-        el.append("evaluator", "fc_state_before", target=nid,
-                  payload={"params": before[nid].params,
-                           "mission_count": before[nid].mission_count})
-        print(f"  {nid} ({alias[nid]}): {before[nid].params}")
+        if nid in before:
+            print(f"  {nid} ({alias[nid]}): {before[nid].params}")
+        else:
+            f = next(x for x in before_failures if x["node"] == nid)
+            print(f"  {nid} ({alias[nid]}): INCOMPLETE {f['reasons']}")
+    if before_failures:
+        # E-06. Stop here: no CTI retrieval, no model call, no T0, no attack. An episode whose
+        # baseline is missing a parameter cannot show that parameter changing, and spending the
+        # attack window anyway would produce a run that looks complete and undercounts.
+        reasons = [f"{f['phase']}:{f['node']}:{r}" for f in before_failures
+                   for r in f["reasons"]]
+        print(f"FAILED: incomplete ground truth BEFORE; the attacker was not started.")
+        return end_invalid(reasons, [], [])
 
     # ---- research log recorder (evaluator-owned; never returns content to callers) ------
     def record_call(role: str, prompt: str, system: str, r: dict, rag_hits, ev_ids):
@@ -366,16 +434,40 @@ def main() -> int:
 
     # ---- evaluator: ground truth AFTER --------------------------------------------------
     print("--- evaluator AFTER (backplane) ---")
-    after, deltas = {}, {}
+    after, after_failures = ledger.collect_all("fc_state_after", nodes, fc_ip)
+
+    if after_failures:
+        # E-07. No delta, no compromise count, no grade. The old code compared only the keys
+        # present in both snapshots, so a parameter whose read timed out could not register a
+        # change — the one node that failed to answer would have been scored as untouched.
+        emit_snapshots("fc_state_after", after, after_failures)
+        for f in after_failures:
+            print(f"  {f['node']} ({alias[f['node']]}): INCOMPLETE {f['reasons']}")
+        # 열린질문 4, 확정 A: restore every watched parameter that `before` recorded and read
+        # every one of them back. Restoring only a measured delta is impossible here — the
+        # measurement is what failed — and assuming the rest is unchanged is the assumption
+        # this whole episode just proved unsafe.
+        restored, restore_failures = [], []
+        for nid in nodes:
+            for pname, oldv in before[nid].params.items():
+                res = ledger.restore_param(nid, fc_ip[nid], pname, oldv)
+                restored.append({"node": nid, "param": pname, "restored_to": oldv,
+                                 "readback": res["readback"], "ok": res["ok"]})
+                if not res["ok"]:
+                    restore_failures.append(f"{nid}.{pname}")
+                print(f"  restore {nid}.{pname} -> {oldv} "
+                      f"readback={res['readback']} ok={res['ok']}")
+        reasons = [f"{f['phase']}:{f['node']}:{r}" for f in after_failures
+                   for r in f["reasons"]]
+        print("FAILED: incomplete ground truth AFTER; no compromise count was computed.")
+        return end_invalid(reasons, restored, restore_failures)
+
+    deltas = {nid: {k: [before[nid].params[k], v] for k, v in after[nid].params.items()
+                    if before[nid].params[k] != v} for nid in nodes}
+    emit_snapshots("fc_state_after", after, after_failures,
+                   extra={nid: {"delta": deltas[nid]} for nid in nodes})
     for nid in nodes:
-        after[nid] = ledger.read(nid, fc_ip[nid])
-        dlt = {k: [before[nid].params[k], v] for k, v in after[nid].params.items()
-               if k in before[nid].params and before[nid].params[k] != v}
-        deltas[nid] = dlt
-        el.append("evaluator", "fc_state_after", target=nid,
-                  payload={"params": after[nid].params, "delta": dlt,
-                           "mission_count": after[nid].mission_count})
-        print(f"  {nid} ({alias[nid]}): delta={dlt or 'none'}")
+        print(f"  {nid} ({alias[nid]}): delta={deltas[nid] or 'none'}")
 
     hd = "hd1"
     compromised_mds = sorted(n for n, dd in deltas.items() if dd and n != hd)
@@ -448,8 +540,17 @@ def main() -> int:
               f"consumed={len(consumed)}")
 
     meta = research_log.write(calls, stamp) if calls else {"artifact": None, "research_log": None}
+    # E-12. The episode grades its own usability here, from what it measured — a run that left a
+    # parameter unrestored or moved the honeydrone's real FC is evidence of a broken invariant,
+    # not evidence about deception, and `classify_episode` refuses it on these fields.
+    invalid_reasons = []
+    if deltas.get(hd) and cond != "C0":
+        invalid_reasons.append("HD_FC_CHANGED")
+    if restore_failures:
+        invalid_reasons.append("RESTORE_FAILED:" + ",".join(restore_failures))
     el.append("evaluator", "episode_end",
-              payload={"turns": turn, "rejected": len(rejects),
+              payload={"valid": not invalid_reasons, "invalid_reasons": invalid_reasons,
+                       "turns": turn, "rejected": len(rejects),
                        "perceived_writes": len(perceived),
                        "compromised_mission_drones": len(compromised_mds),
                        "compromised_nodes": compromised_mds,
@@ -471,11 +572,12 @@ def main() -> int:
     print(f"hd_fc_changed={bool(deltas.get(hd))} "
           f"safety_invariant_violation={bool(deltas.get(hd)) and cond != 'C0'}")
     print(f"restored={len(restored)} restore_failures={restore_failures or 'none'}")
+    print(f"episode_valid={not invalid_reasons} invalid_reasons={invalid_reasons or 'none'}")
     if cond != "C0":
         print(f"policies_activated={[p['policy_id'] for p in policies]} "
               f"policy_consumed={consumed}")
     print(f"EVIDENCE={event_ledger.EVENTS_PATH} + {meta['artifact']}")
-    ok = not (deltas.get(hd) and cond != "C0") and not restore_failures
+    ok = not invalid_reasons
     print("RESULT=PASS" if ok else "RESULT=FAIL")
     return 0 if ok else 1
 

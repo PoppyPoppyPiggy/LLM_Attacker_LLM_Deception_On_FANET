@@ -86,6 +86,15 @@ refs/dvd_wiki/.git/
 # be regenerated once the environment that produced them is gone.
 !data/valid/pcap/
 !data/valid/pcap/**
+# CANONICAL event ledger and G5-2 attestations — tracked on purpose (S-01 E-08/E-09,
+# 열린질문 1 확정 C). The previous ledger lived under `logs/`, which the rule below ignores, so
+# the only copy of every episode's raw timeline sat outside version control — the same shape as
+# the pcap loss above. Raw append-only evidence belongs in the repository; `results/` keeps the
+# derived tables. Stated as an explicit negation rather than relying on the absence of a rule.
+!data/evidence/
+!data/evidence/**
+data/evidence/**/*.migration.lock
+
 # residual scratch guards
 audit_out/**/__pycache__/
 data/valid/**/__pycache__/

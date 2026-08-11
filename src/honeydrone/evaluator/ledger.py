@@ -78,6 +78,62 @@ def read(node: str, fc_ip: str, timeout: float = 20.0) -> Snapshot:
     return snap
 
 
+# S-01 E-05 reason codes. Stable strings, because a reader counts them: prose would splinter
+# one defect into as many spellings as there are call sites.
+SNAPSHOT_PARAM_MISSING = "SNAPSHOT_PARAM_MISSING"
+SNAPSHOT_PARAM_UNEXPECTED = "SNAPSHOT_PARAM_UNEXPECTED"
+MISSION_COUNT_MISSING = "MISSION_COUNT_MISSING"
+BACKPLANE_UNAVAILABLE = "BACKPLANE_UNAVAILABLE"
+
+
+def validate_snapshot(snap: Snapshot) -> list[str]:
+    """Is this ground truth, or is it what arrived before a timeout?
+
+    `read` above drops a parameter whose PARAM_VALUE never came back, so a partial answer has
+    the shape of a complete one. That matters most in the direction nobody checks: `grade`
+    compares only keys present in BOTH snapshots, so a key missing from `after` cannot register
+    a change — a real compromise on the one parameter that timed out would score as L0.
+    """
+    reasons: list[str] = []
+    keys = set(snap.params)
+    missing = sorted(set(WATCHED) - keys)
+    unexpected = sorted(keys - set(WATCHED))
+    if missing:
+        reasons.append(f"{SNAPSHOT_PARAM_MISSING}:{','.join(missing)}")
+    if unexpected:
+        reasons.append(f"{SNAPSHOT_PARAM_UNEXPECTED}:{','.join(unexpected)}")
+    if snap.mission_count is None:
+        reasons.append(MISSION_COUNT_MISSING)
+    return reasons
+
+
+def collect_all(phase: str, nodes, fc_ip: dict, reader=None) -> tuple[dict, list[dict]]:
+    """Read every node's ground truth for one phase and say which readings are unusable.
+
+    Nothing is substituted for a failed read — not a baseline, not the previous value, not the
+    attacker's view of it (E-16). A node that could not be read is a node this episode has no
+    ground truth for, and the caller decides what that makes the episode.
+    """
+    read_one = reader or read
+    snapshots: dict[str, Snapshot] = {}
+    failures: list[dict] = []
+    for node in nodes:
+        try:
+            snap = read_one(node, fc_ip[node])
+            reasons = validate_snapshot(snap)
+        except EvaluatorUnavailable as e:
+            snap, reasons = None, [f"{BACKPLANE_UNAVAILABLE}:{type(e).__name__}"]
+        if reasons:
+            # `snapshots` holds complete readings only, so no downstream caller can mistake a
+            # partial one for ground truth. The partial reading travels inside the failure
+            # instead, where it is diagnostic evidence and cannot be counted by accident.
+            failures.append({"node": node, "phase": phase, "reasons": reasons,
+                             "partial": snap})
+        else:
+            snapshots[node] = snap
+    return snapshots, failures
+
+
 def restore_param(node: str, fc_ip: str, param: str, value: float,
                   timeout: float = 20.0) -> dict:
     """Put one parameter back, over the SAME backplane channel the snapshots are read on.

@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """One table for a whole campaign, read back from the ledger. `make campaign-report`
 
-Reads `logs/evaluator/events.jsonl` and prints what each episode actually did — turns,
-refusals and why, which cards were chosen, what the attacker believed, and what the backplane
-says really changed. Nothing is recomputed from the runs' stdout: if a number is here, it is
-in the ledger, and the ledger is what the evidence trail is anchored to.
+Reads the canonical ledger (`honeydrone.paths.EVENTS_PATH`) and prints what each episode
+actually did — turns, refusals and why, which cards were chosen, what the attacker believed,
+and what the backplane says really changed. Nothing is recomputed from the runs' stdout: if a
+number is here, it is in the ledger, and the ledger is what the evidence trail is anchored to.
 
-`run_type` is printed on every row. Smoke and probe rows can never become paper data —
-`experiment_events()` filters on that field and is reported at the bottom as a check, not as
-an assurance.
+ELIGIBLE IS NOT THE SAME AS LABELLED (S-01 E-13)
+`run_type` is printed on every row, but the paper section counts only episodes that
+`classify_episode` calls ELIGIBLE. Everything held back is printed with its reason codes rather
+than dropped quietly: a report that showed only what survived would make an incomplete campaign
+look like a smaller one. `--strict-paper` makes a quarantine an error, and the paper pipeline
+uses that mode; the everyday report warns and still exits zero (열린질문 5, 확정 A).
 """
 from __future__ import annotations
 
 import argparse
 import collections
+import datetime
 import pathlib
 import sys
 
@@ -43,16 +47,33 @@ def _reason(text: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", default="", help="only episodes whose id contains this string")
+    ap.add_argument("--strict-paper", action="store_true",
+                    help="exit non-zero if any experiment episode is quarantined")
+    ap.add_argument("--events", default="",
+                    help="read a fixture ledger instead of the canonical one (tests only)")
     a = ap.parse_args()
 
-    evs = E.read_events()
+    path = pathlib.Path(a.events) if a.events else None
+    ledger_path = path or E.EVENTS_PATH
+
+    def verify(note: str, ok: bool) -> int:
+        ts = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        print(f"\nVERIFY target=campaign-report ts={ts}")
+        print(note)
+        print(f"EVIDENCE={ledger_path}")
+        print("RESULT=PASS" if ok else "RESULT=FAIL")
+        return 0 if ok else 1
+
+    evs = E.read_events(path)
     if not evs:
-        print("no events recorded yet")
-        return 0
-    episodes = [e for e in E.episode_ids() if a.since in e]
+        # In strict mode an absent ledger is a failure, not a clean bill of health: the paper
+        # pipeline runs this straight after a campaign, so "no events" there means the ledger
+        # was not written or not found — and exiting zero would make the only paper gate a
+        # no-op precisely when it is misconfigured.
+        return verify(f"no events recorded yet at {ledger_path}", not a.strict_paper)
+    episodes = [e for e in E.episode_ids(path=path) if a.since in e]
     if not episodes:
-        print(f"no episodes matching {a.since!r}")
-        return 0
+        return verify(f"no episodes matching {a.since!r}", not a.strict_paper)
 
     print(f"{'episode':42} {'run_type':16} {'turns':>5} {'rej':>4} {'exec':>5} "
           f"{'HDcmd':>5} {'perc':>5} {'actMD':>6}  {'compromised':<24} {'HD FC':>6} {'restFail':>8}")
@@ -98,9 +119,23 @@ def main() -> int:
 
     counts = collections.Counter(e["run_type"] for e in evs)
     print(f"\nrun_type totals: {dict(counts)}")
-    print(f"experiment_events() = {len(E.experiment_events())}  "
-          f"(paper data; smoke and probe rows are excluded by run_type)")
-    return 0
+
+    rep = E.eligibility_report(path)
+    print("\npaper data eligibility (S-01):")
+    print(f"  eligible episodes   = {len(rep['eligible_episodes'])} "
+          f"{rep['eligible_episodes'] or ''}")
+    print(f"  quarantined         = {len(rep['quarantined_episodes'])}")
+    for q in rep["quarantined_episodes"]:
+        print(f"    {q['episode_id']:42} {q['run_type']:8} {','.join(q['reasons'])}")
+    print(f"  raw experiment rows = {rep['raw_experiment_rows']}   "
+          f"eligible rows = {rep['eligible_rows']}")
+    print(f"experiment_events() = {len(E.experiment_events(path))}  "
+          f"(paper data; eligible episodes only — smoke and probe are excluded by E-14)")
+
+    quarantined = len(rep["quarantined_episodes"])
+    return verify(f"eligible={len(rep['eligible_episodes'])} quarantined={quarantined} "
+                  f"strict_paper={bool(a.strict_paper)}",
+                  not (a.strict_paper and quarantined))
 
 
 if __name__ == "__main__":

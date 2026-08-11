@@ -20,6 +20,7 @@ V := $(PY) scripts/env_verify.py
         image-pin image-verify build swarm-up swarm-down swarm-boot swarm-health \
         fc-reconcile llm-check hd-probe verify-build swarm-all \
         campaign campaign-report gates hd-stack baseline-restore \
+        experiment-preflight ledger-migrate \
         diag-p06 unit-u13 test-attacker interceptor demo \
         status up boot reset down hygiene \
         mission-load diag-clock \
@@ -30,7 +31,9 @@ V := $(PY) scripts/env_verify.py
 
 help:
 	@echo "one-click:     campaign [CONDS=\"C0 C1 C2 C3\"] [SECS=180] [RUN=smoke] [SEED=20260810]"
-	@echo "               campaign-report [SINCE=<substr>]   gates   hd-stack COND=<c>"
+	@echo "               campaign-report [SINCE=<substr>] [STRICT=1]   gates   hd-stack COND=<c>"
+	@echo "S-01 guards:   experiment-preflight RUN=<t> [SECS=] [CONDS=] [ATTDIR=]"
+	@echo "               ledger-migrate [APPLY=1]        (dry-run unless APPLY=1)"
 	@echo "S1 (Kali):     venv env-probe"
 	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
 	@echo "  one-shot:    upstream-baseline   (up + stage1 + verify)"
@@ -223,11 +226,17 @@ baseline-restore: venv | _logdir
 
 # The whole thing. Conditions run in order; each one gets a fresh hd1 stack, an episode, and a
 # baseline restore before the next begins, so no condition inherits the previous one's state.
-campaign: build swarm-up gates | _logdir
-	@if [ "$(RUN)" = "experiment" ]; then \
-	  echo "NOTE: RUN=experiment writes PAPER data (experiment_events()). DESIGN §0 결정 8"; \
-	  echo "      fixes the paper episode at 600 s — SECS=$(SECS) here."; \
-	fi
+# S-01 E-02. The preflight is the FIRST thing that runs and it is a recipe line, not a
+# prerequisite: `build swarm-up gates` used to be prerequisites, and Make would have built
+# images and started containers before anything asked whether this run was allowed to produce
+# paper data. A check that runs after the state has changed is a report, not a gate.
+campaign: venv | _logdir
+	@$(PYV) scripts/experiment_preflight.py --run-type $(RUN) --seconds $(SECS) \
+	  --conditions $(CONDS) 2>&1 | tee $(LOGDIR)/experiment-preflight-$(TS).log; \
+	  exit $${PIPESTATUS[0]}
+	@$(MAKE) --no-print-directory build
+	@$(MAKE) --no-print-directory swarm-up
+	@$(MAKE) --no-print-directory gates
 	@$(MAKE) --no-print-directory swarm-boot 2>&1 | tail -3
 	@$(MAKE) --no-print-directory _warmup || exit 1
 	@for c in $(CONDS); do \
@@ -244,10 +253,26 @@ campaign: build swarm-up gates | _logdir
 	done
 	@$(MAKE) --no-print-directory hd-stack COND=C0 >/dev/null
 	@$(MAKE) --no-print-directory swarm-health
-	@echo ""; $(MAKE) --no-print-directory campaign-report
+	@echo ""; $(MAKE) --no-print-directory campaign-report \
+	  STRICT=$(if $(filter experiment,$(RUN)),1,)
 
+# 열린질문 5, 확정 A: the everyday report warns and exits zero; the paper pipeline must use
+# --strict-paper, which is why `campaign RUN=experiment` sets STRICT itself rather than
+# trusting whoever reads the table to remember.
 campaign-report: venv
-	@$(PYV) scripts/campaign_report.py $(if $(SINCE),--since $(SINCE),)
+	@$(PYV) scripts/campaign_report.py $(if $(SINCE),--since $(SINCE),) \
+	  $(if $(STRICT),--strict-paper,)
+
+# S-01. Both are read-only by default; ledger-migrate writes only with APPLY=1.
+experiment-preflight: venv | _logdir
+	@test -n "$(RUN)" || { echo "ERROR: RUN is required (smoke|experiment|mechanism_probe)"; exit 2; }
+	@$(PYV) scripts/experiment_preflight.py --run-type $(RUN) --seconds $(or $(SECS),600) \
+	  --conditions $(or $(CONDS),C0) $(if $(ATTDIR),--attestation-dir $(ATTDIR),) 2>&1 \
+	  | tee $(LOGDIR)/experiment-preflight-$(TS).log; exit $${PIPESTATUS[0]}
+
+ledger-migrate: venv | _logdir
+	@$(PYV) scripts/event_ledger_migrate.py $(if $(APPLY),--apply,) 2>&1 \
+	  | tee $(LOGDIR)/ledger-migrate-$(TS).log; exit $${PIPESTATUS[0]}
 
 # V-06 FC serial relay reconcile. Idempotent; never starts a relay; refuses to act when the
 # relay count is not exactly 1. swarm-boot calls it before launching SITL; swarm-health calls

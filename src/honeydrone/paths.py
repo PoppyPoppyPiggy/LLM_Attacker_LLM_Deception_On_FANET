@@ -39,6 +39,21 @@ RESULTS = REPO / "results"
 REFS = REPO / "refs"
 SRC = REPO / "src"
 
+# S-01 E-09. Raw append-only evidence lives under data/evidence/ and derived paper tables under
+# results/; the split is what keeps "what happened" separable from "what we concluded". These
+# are the ONLY definitions of those paths — a writer, a reader, a report and the migration tool
+# all import from here, because two spellings of one ledger is how a timeline stopped being one
+# timeline before (logs/evaluator vs results/evaluator, 3214 rows against 706).
+EVIDENCE = DATA / "evidence"
+EVALUATOR_EVIDENCE = EVIDENCE / "evaluator"
+EVENTS_PATH = EVALUATOR_EVIDENCE / "events.jsonl"
+ATTESTATIONS = EVALUATOR_EVIDENCE / "attestations"
+
+# The two trees that held the ledger before S-01. Named here so the migration tool can declare
+# them explicitly instead of hardcoding strings, and so nothing else has an excuse to read them.
+LEGACY_EVENTS_PATHS = (LOGS / "evaluator" / "events.jsonl",
+                       RESULTS / "evaluator" / "events.jsonl")
+
 # Frequently referenced files, named once so a rename is a one-line change.
 TOPOLOGY_YAML = CONFIG / "topology.yaml"
 SWARM_NODES_YAML = CONFIG / "swarm_nodes.yaml"
@@ -66,6 +81,8 @@ def rel(p: pathlib.Path | str) -> str:
 
 __all__ = [
     "REPO", "CONFIG", "SCRIPTS", "LOGS", "DATA", "RESULTS", "REFS", "SRC",
+    "EVIDENCE", "EVALUATOR_EVIDENCE", "EVENTS_PATH", "ATTESTATIONS",
+    "LEGACY_EVENTS_PATHS",
     "TOPOLOGY_YAML", "SWARM_NODES_YAML", "NET_BASELINE_JSON", "PLATFORM_MAP_YAML",
     "VALID_DIR", "PCAP_DIR", "CAPTURE_STATE", "DVD_WIKI", "rel",
 ]
