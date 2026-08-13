@@ -93,6 +93,10 @@
 - A-20. OMNeT++ 트레이스 주입과 검증
 - A-21. 공격 단계별 네트워크 변화 측정
 
+### 환경 계약 (마일스톤 횡단)
+- A-22. Wireless FANET 환경 계약 — 식별체계 · 엔드포인트 역할 · toolchain · archive 독립
+- A-23. 가상 802.11 무선 멀티홉 FANET — 데이터 평면
+
 ---
 
 ## 예시 (양식 참고용, 실제 명세 아님)
@@ -1356,4 +1360,339 @@ parameter_observed · write_seen` 넷뿐이다. `params_enumerated` 는 표기�
 
 구현 위치: (미구현)
 상태:      DRAFT — 승인 후 구현
+```
+
+---
+
+### A-22. Wireless FANET 환경 계약 — 식별체계 · 엔드포인트 역할 · toolchain · archive 독립
+
+```
+목적:      무선 FANET 전환 전에 **환경의 계약**을 하나로 고정한다. 계약은 네 가지다 —
+           (I) 식별체계: 세 namespace 를 분리하고 각각의 단일 해석기를 정한다
+           (E) 엔드포인트 역할: 어떤 트래픽이 어느 경로를 쓸 수 있는지 선언하고 검사한다
+           (T) toolchain: 위치를 탐색으로 찾고, 없으면 지어내지 않는다
+           (A) archive 독립: 실행 경로가 격리된 과거 코드에 의존하지 않는다
+           그리고 (R) 반복 가능성: 비행 시험이 남긴 상태를 되돌리는 절차.
+
+★ 범위 한정: 이 명세는 **계약과 그 검사**까지다. 무선 노드·radio·라우팅 프로토콜·
+           멀티홉 토폴로지는 여기 없다 — 그것은 별도 명세이고, 이 계약은 그 명세가
+           올라설 바닥이다. 이 단위는 무선망을 만들지 않고 OMNeT++ 를 실행하지 않는다.
+
+논문 연결: G7-1(역할 무지) 의 전제 · G5-2(구현 축 동일) · M8 선행 · VALIDITY reproducibility.
+근거:      실측 (2026-08-11, FANET-F1/F2/F3). 아래 네 계약은 전부 **관측된 고장**에서 나왔다.
+           추상적 정리가 아니다.
+
+── (I) 식별체계 ────────────────────────────────────────────────────────────
+
+관측된 고장:
+  1. `config/platform_map.yaml` 이 `platform_id: uav-01` 로 **md1** 을 가리키는데,
+     `aliases.public_map(20260810)` 의 `uav-01` 은 **hd1** 이다. 같은 문자열이 두 파일에서
+     서로 다른 기체를 뜻한다.
+  2. 같은 파일이 `companion: md1-companion` 을 적는데 그런 컨테이너는 없다 (F1 FINDING ×5).
+  3. `mission_load.py` · `fly_pod.py` 가 `{POD}-companion` 을 조립해 **매 호출 실패**했고,
+     그 실패를 `count_mismatch` / `stage=heartbeat` 로 보고했다 — 이름 실패가 다른 실패로
+     위장했다.
+
+세 namespace 를 분리한다. **서로 변환은 되지만 대체는 되지 않는다.**
+
+  infrastructure id   md1 md2 md3 md4 hd1
+                      영구 불변. 설정·평가자·로그·문서가 노드를 부르는 유일한 이름.
+                      episode 마다 바뀌지 않는다. 공격자에게 도달하지 않는다.
+  container id        실행 중인 도커 컨테이너 이름. **관측 대상이지 상수가 아니다.**
+                      유일 해석기 `honeydrone.aliases.resolve_container(infra_id, component)`.
+                      어떤 파일도 컨테이너 이름을 문자열로 적지 않는다.
+  attacker alias      uav-01..uav-05. 공격자에게만 보인다. 매핑은 `ALIAS_SEED` 의 함수이며
+                      **평가자 어휘가 아니다.** 이 이름으로 인프라를 지칭하는 것을 금지한다.
+
+규칙 (검사로 강제한다):
+  I-1  `platform_map.yaml` 의 키는 infrastructure id 다. `platform_id` 필드는 폐지한다.
+  I-2  attacker alias map 과 container map 은 같은 파일에 있지 않는다.
+       전자는 `aliases.py`(seed 함수), 후자는 실행 중인 도커 데몬. 파일에 적지 않는다.
+  I-3  평가자 역할(mission|honeydrone)은 `platform_map.yaml` 에만 있고 공격 경로에 없다.
+  I-4  컨테이너 이름 문자열 리터럴 0 건 — 정적 검사로 확인한다.
+  I-5  **hd1 이 특정 uav 번호나 특정 주소로 노출된다는 가정을 코드에서 제거한다.**
+       실측: companion 주소가 `10.31.100.{10+index}` 라서 hd1 은 **항상 `.15`** 다
+       (`swarm_compose_gen.py:156`). alias 는 섞여 있는데 주소는 내부 순서 그대로다.
+       이 계약은 그 가정을 코드에서 지우고, 주소가 순서를 누설한다는 사실을 **기록한다.**
+       주소 배정 자체의 변경은 컨테이너 재생성을 수반하므로 무선 전환에서 처리한다.
+
+── (E) 엔드포인트 역할 ──────────────────────────────────────────────────────
+
+관측된 고장: F1 의 GCS 통제 프로브가 `:5760` 으로 나갔고, 그 포트는 기만 평면 뒤다.
+결과 — 지상국이 hd1 의 미션 수를 **9** 로 받았고 기체는 **8** 이었다. 지상국은 기만의
+대상이 아니어야 한다. (기만 자체는 이 단위에서 고치지 않는다 — 방어자 단위 blocker.)
+
+네 역할을 선언하고, 각 역할이 쓸 수 있는 경로를 고정한다.
+
+  trusted_gcs    지상국의 텔레메트리·미션·모드·비행 제어.
+                 **기만 평면을 통과하지 않는다.** 공격자 vantage 에서 사용 금지.
+  attacker       공격·기만 실험 전용. 데이터 평면(:5760)이 여기다.
+  backplane      평가자 ground truth 전용. 공격 경로에서 도달 불가.
+  management     컨테이너 관리 전용. MAVLink 과학 트래픽 금지.
+
+규칙:
+  E-1  한 역할의 트래픽은 다른 역할의 포트를 쓰지 않는다.
+  E-2  `trusted_gcs` 와 `attacker` 는 **서로 다른 포트**다. 같은 포트를 조건으로 나누지
+       않는다 — 조건 분기는 잘못 쓰기 쉽고, 잘못 쓴 것이 위 고장이다.
+  E-3  포트·네트워크·역할은 **한 파일**에서 나온다. 호출자가 숫자를 적지 않는다.
+  E-4  다섯 노드의 엔드포인트 구성은 **바이트 단위로 동일**하다 (G5-2). 노드마다 다른
+       포트 집합은 그 자체로 tell 이다 (2026-08-11 hd1 [.. 5760,5761] vs md [..5760] 전례).
+
+── (T) toolchain 탐색 ──────────────────────────────────────────────────────
+
+관측된 고장: `simulators/omnetpp/fanet/scripts/build.sh` 가 `/home/user/omnetpp-6.0.3` 를
+기본값으로 갖는다. 그 경로는 사라진 WSL2 호스트의 것이고, 이 호스트에서 스크립트는
+`No such file or directory` 로 죽는다.
+
+  T-1  탐색 순서: `OMNETPP_ROOT` → PATH 의 `opp_run`/`opp_makemake` → 저장소의 Kali
+       toolchain 설정. 이 셋뿐이다.
+  T-2  못 찾으면 **경로를 만들지 않는다.** `TOOLCHAIN_MISSING` 으로 판정하고, 무엇을
+       어디서 찾았는지 전부 보고한다.
+  T-3  버전 불일치 시 다른 버전을 자동 선택하지 않는다.
+  T-4  active code 에 사용자 홈·WSL2·Windows mount 경로 리터럴 0 건 — 정적 검사.
+
+── (A) archive 독립 ────────────────────────────────────────────────────────
+
+  A-1  active Makefile·scripts·config·import 가 `archive/` 를 **실행하거나 읽지 않는다.**
+  A-2  없는 파일(`fanet_emu_wire.sh`)을 복원하거나 재작성하지 않는다.
+  A-3  archive 파일 자체는 지우지 않는다 (CLAUDE.md §1-4). 과거 기록으로 남는다.
+  A-4  archive 를 훑어 보고에 쓰는 것도 의존이다 — 참조가 active 트리에 없으면
+       "active code 에 없다"로 보고하고 끝낸다.
+
+── (R) 반복 가능성 ─────────────────────────────────────────────────────────
+
+FANET-F3 는 기체를 무장하고 날린다. 실측: 비행당 37~42 m 이동하고 미션이 적재된 채 남는다.
+시험 종료 후 **선택적으로** 다음을 수행할 수 있어야 한다 (기본 동작이 아니다 —
+정리가 자동이면 정리 전 상태를 아무도 볼 수 없다):
+
+  R-1  전 기체 LAND · disarm 확인. force-disarm 금지 (CLAUDE.md §6).
+  R-2  미션 clear 또는 baseline 미션 복원 중 택일. 어느 쪽인지 기록한다.
+  R-3  정리 **전** 상태를 먼저 기록한다 (위치·미션 수·armed·mode).
+  R-4  잔여 probe/pcap writer 종료 — **정확한 PID 와 컨테이너만.**
+       광범위 `pkill`/`killall` 패턴 금지: 이 레포는 `pkill -f` 자기매칭으로
+       이미 두 번 당했다 (`swarm_boot.sh` 주석 참조).
+
+입력:      config/platform_map.yaml · config/swarm_nodes.yaml · 실행 중인 도커 데몬 ·
+           active 트리(정적 검사 대상).
+출력:      (1) namespace 매핑표 (infra ↔ container ↔ alias ↔ role ↔ endpoints)
+           (2) 계약 위반 목록 — 위반마다 파일·행·근거
+           (3) toolchain 탐색 결과 또는 TOOLCHAIN_MISSING
+           (4) 정리 전/후 상태 기록
+
+결정성:    결정적이다. 정적 검사와 도커 데몬 조회뿐이고 모델도 타이밍도 개입하지 않는다.
+           단 컨테이너 이름은 실행 중인 스웜에서 읽으므로, 스웜이 다르면 결과가 다르다 —
+           그것이 검사의 목적이다.
+
+실패 처리: 위반은 위반으로 보고한다. `platform_map` 과 실행 스웜이 다르면 어느 한쪽을
+           정답으로 고르지 않는다 (V-11 과 같은 이유: 맞춰 버리면 어느 쪽이 틀렸는지가
+           사라지고, 이후 모든 결과가 잘못된 기체에 귀속된다).
+
+검증 방법: `make fanet-f1` 의 `inventory_agrees` 를 포함한 전 검사 PASS ·
+           `make fanet-contract` 로 (I)(E)(T)(A) 정적 검사 · 기존 F2/F3 회귀 없음.
+
+반례:      네 가지를 **실제로 실행**한다. 검사기가 무언가를 잰다는 보장이 없기 때문이다.
+  R-I   platform_map 에 없는 infra id 를 넣는다 → 매핑이 UNKNOWN 으로 잡히고 FAIL
+  R-E   trusted_gcs 역할로 attacker 포트를 호출한다 → 역할 위반으로 거부
+  R-T   `OMNETPP_ROOT` 를 없는 경로로 지정한다 → TOOLCHAIN_MISSING (그 경로를 쓰지 않음)
+  R-A   active 스크립트에 `archive/` 참조를 심는다 → 정적 검사가 그 행을 지목
+
+구현 위치: src/honeydrone/environment.py (계약 · 역할 · 탐색) ·
+           scripts/fanet_contract.py (`make fanet-contract`) ·
+           scripts/fanet_cleanup.py (`make fanet-cleanup`) ·
+           config/platform_map.yaml (스키마 교체)
+상태:      승인됨 (사용자 지시, 2026-08-11) — 구현
+```
+
+---
+
+### A-23. 가상 802.11 무선 멀티홉 FANET — 데이터 평면
+
+```
+목적:      실제 MAVLink 패킷이 통과하는 **가상 802.11 멀티홉망**을 만든다. 물리 RF 가 아니다 —
+           본 문서·코드·논문에서 `virtual 802.11 wireless FANET emulation` 으로만 부른다.
+           OMNeT++ 는 이 명세에 없다 (A-20/A-24). 여기서 만드는 것은 실측 데이터 평면이다.
+
+★ 2026-08-12 개정 (사용자 승인). 이 환경은 **고정 편성 상태의 무선 FANET M&S baseline**
+  이다. 아래 필수/선택/비목표는 구현 결과에서 역산한 것이 아니라 구현 전에 확정한다.
+
+  필수  ① 무선 링크가 **좌표 + log-distance 모델**에서 생성될 것 (손으로 쓴 인접행렬 금지)
+        ② GCS 에서 드론 **최소 1 대까지 실제 2-hop MAVLink 왕복**
+           ⚠️ **F 가 증명하는 것은 여기까지가 아니다.** F 는 ping/TTL 과 OLSR route 로
+           **2-hop IP 전달**을 보인다. MAVLink 요청·응답이 그 2-hop 을 통과한다는 것은
+           **G 에서 별도로** 증명해야 하며, 두 주장을 같은 문장으로 쓰지 않는다.
+        ③ 링크 단절 후 OLSR **경로 변경 또는 복구**
+        ④ management 경로와 scientific FANET 경로의 **분리**
+  선택  3-hop stress 시나리오
+  비목표 실제 야외 RF 성능 예측 / 비행 이동과 RF 좌표의 실시간 결합 / OMNeT++ 연동
+
+  ⚠️ **3-hop 은 필수에서 삭제됐다.** 2026-08-11 실측이 이유다: DVD 기동 좌표의 드론 5 기는
+  연결되는 **모든** 임계에서 그래프 지름이 2 이고(R=221·255·317·323·346 m 전부 diameter 2),
+  GCS 를 붙여 3-hop 을 만들려면 GCS 가 pendant 가 되어 절단점이 생긴다. 3-hop 을 얻으려고
+  좌표를 움직이는 것은 측정 대상을 구현 편의에 맞추는 것이므로(CLAUDE.md §1-1) 하지 않는다.
+
+  ★ 무선 baseline profile (사용자 확정, 고정):
+      channel 2412 MHz · SSID `fanet-dvd` · BSSID `02:ca:fe:00:fa:01`
+      model `log_distance` · path_loss_exp **2.8** · tx_power **19 dBm** · xg 0
+      permanent MAC 사용 · 2.4 GHz OFDM rate 지향 (legacy-2.4 6 9 12 18 24 36 48 54)
+
+    ⚠️ **"OFDM-only 적용 완료" 라고 쓰지 않는다 (2026-08-12 실측).** 실제로 적용된 것은
+    IBSS join 의 **basic-rates 6/12/24** 뿐이다. tx rate mask (`iw dev … set bitrates
+    legacy-2.4 …`) 는 mac80211_hwsim 이 IBSS 에서 `-22 Invalid argument` 로 거부한다 —
+    driver 제약이며 우리 설정 오류가 아니다. 좌표 기반 인접성과 2-hop IP 전달이 모델과
+    일치했으므로 F 의 필수 기능은 막지 않지만, **실제 전송률이나 야외 RF 성능을 주장할 수
+    없는 한계**로 남긴다.
+
+    이 값은 **야외 RF 를 보정한 값이 아니다.** 결정론적 FANET 통신조건을 구성하기 위한
+    M&S baseline parameter 로만 기록한다. 실측이 예상 토폴로지와 다르면 좌표·출력·경로손실
+    계수를 반복 조정해 PASS 시키지 말고 **BLOCKED 로 보고**한다.
+
+  ★ 외부 공격자 진입점 (군집 구성원이 아니다): `wf-attacker-ingress`, FANET 10.32.0.250,
+    ENU (150, -300), management 인터페이스 없음, loopback + hwsim wlan 만 보유,
+    OLSR 참여하되 `ip_forward=0` · willingness 0 이므로 **중계 노드로 쓰이지 않는다.**
+    이 좌표에서 직접 이웃은 **GCS 하나뿐**이어야 하고, 다른 드론으로 가는 트래픽은 GCS 와
+    FANET 경로를 거쳐야 한다. 드론 대수 집계에 포함하지 않는다.
+
+★ 왜 지금 필요한가 (실측 근거): FANET-F2 (2026-08-11) 는 드론 경유 전달을
+  `NOT_IMPLEMENTED` 로 판정했다. 5 개 companion 각각의 링크에서 동시 캡처했을 때
+  companion↔companion MAVLink 프레임 **0 건**, 이웃 경유 IP 경로 **0 건**. 현 스웜은
+  swarm-net 단일 L2 + GCS star 이고 홉이 하나뿐이다. 멀티홉은 없어서 못 재는 것이지
+  재는 방법이 없어서 못 재는 것이 아니다.
+
+논문 연결: §0 결정 18(멀티홉 실측 전까지 FANET 이라 부르지 않는다) · M1.6 · M8 · G8-2.
+근거:      mac80211_hwsim(커널) + wmediumd(매체 모델) + OLSR(RFC 3626) 은 무선 MANET
+           에뮬레이션의 표준 조합이다. REFERENCES A-3 · VALIDITY node fidelity
+           (행위 추상화가 아니라 진짜 드라이버·프로토콜 스택을 쓴다).
+
+── (W) 무선 노드 ────────────────────────────────────────────────────────────
+
+  참여: GCS · md1~md4 companion · hd1 companion = **6 노드**.
+  FC 는 무선망에 붙지 않는다. FC 는 자기 companion 을 통해서만 접근된다 —
+  실제 기체의 배선(FC↔동반컴퓨터는 시리얼)과 같고, backplane 격리도 그대로 유지된다.
+
+  각 노드가 갖는 것: 전용 가상 radio 1개 · FANET IP · OLSR 데몬 · local FC 링크 ·
+  MAVLink relay 엔드포인트.
+
+  W-1  radio 는 `mac80211_hwsim` 이 만들고 `iw phy <phy> set netns <pid>` 로 노드
+       네트워크 네임스페이스에 **이동**한다. 컨테이너를 재생성하지 않는다
+       (CLAUDE.md §1-5: FC 재생성 금지, 그리고 재생성은 SITL 을 죽인다).
+  W-2  radio↔노드 결합은 기록된다. phy 번호는 적재 순서에 따라 달라지므로
+       **번호를 가정하지 않고** 이동 시점에 관측해 남긴다.
+  W-3  다섯 노드의 무선 구성은 바이트 단위로 동일하다 (G5-2). 차이는 좌표뿐이다.
+
+── (R) radio 인터페이스 ─────────────────────────────────────────────────────
+
+  R-1  IBSS(ad-hoc) 모드, 고정 채널, 동일 SSID/BSSID. AP 없음 — 인프라 모드는
+       중앙 노드를 만들고 그것은 FANET 이 아니다.
+  R-2  FANET 주소는 **별도 서브넷**을 쓴다 (기존 10.31.x 와 겹치지 않게).
+  R-3  매체 모델은 wmediumd 가 준다. **wmediumd 없이 진행하지 않는다** — 맨 hwsim 은
+       모든 radio 가 서로를 듣는 단일 브로드캐스트 도메인이고, 그 위의 "멀티홉" 은
+       측정 대상이 존재하지 않는 상태에서 이름만 붙인 것이다.
+       wmediumd 는 **Kali host 의 network namespace** 에서 돈다 (hwsim netlink 는 전역).
+  R-5  IBSS 는 **고정 BSSID** 로 조인한다. SSID 만 공유하면 조인 시점에 서로 못 듣는 노드가
+       각자 셀을 만들고, 매체가 정상인데도 노드들이 다른 네트워크에 놓인다 (2026-08-11 실측:
+       gcs/md1/md4 한 셀, md2/md3/hd1 각자 0 피어).
+  R-6  인터페이스 MAC 을 phy **permanent MAC** 으로 되돌린 뒤 사용한다. NetworkManager 가
+       인터페이스 주소를 무작위화하면 wmediumd 가 송신자를 매칭하지 못해 **매체 모델이 통째로
+       무력화**되고, 전원이 서로 다 들리는 가짜 mesh 가 조용히 만들어진다 (2026-08-11 실측).
+  R-4  링크 존재 여부는 좌표 + 경로손실로 결정한다. **인접행렬을 손으로 쓰지 않는다.**
+
+── (P) 라우팅 ───────────────────────────────────────────────────────────────
+
+  P-1  각 노드에서 olsrd 가 wlan 인터페이스에만 붙어 돈다.
+  P-2  OLSR 이 실제로 수행해야 하는 것: 이웃 발견 · 멀티홉 경로 생성 · 링크 손실 감지 ·
+       대체 경로 선택 · 복구 후 경로 회복.
+  P-3  **정적 경로를 미리 넣지 않는다.** 커널 라우팅 테이블의 해당 경로는 `proto`
+       가 OLSR 이 쓴 것이어야 하고, 검사기가 그것을 확인한다. 미리 넣은 경로로
+       멀티홉처럼 보이게 하는 것은 스캐폴딩이다 (CLAUDE.md §1-1).
+
+── (M) management / backplane 격리 ─────────────────────────────────────────
+
+  M-1  관리망(swarm-net·bootstrap-mgmt)은 컨테이너 관리와 evaluator 전용.
+  M-2  GCS→드론 MAVLink 실험 트래픽은 **무선 인터페이스만** 쓴다.
+  M-3  공격자→드론 트래픽도 무선 경로만 쓴다.
+  M-4  foreign backplane 직접 접근 금지 (현재도 성립 — F2 에서 4/4 timeout).
+  M-5  companion 간 관리 경로 직결 금지.
+  검사: 실험 포트(A-22 (E) 의 attacker·trusted_gcs)에 대해 **관리망 경유 프레임 0 건**
+       을 관리망 쪽 캡처로 증명한다. 라우팅만 바꾸고 검사하지 않으면, 나중에 한 줄
+       고쳤을 때 조용히 관리망으로 되돌아간다.
+
+── (T) 토폴로지 ─────────────────────────────────────────────────────────────
+
+  T-1  GCS 에서 일부 드론까지 **최소 2 홉**. (필수)
+  T-2  ~~최소 하나의 3 홉 경로~~ **선택으로 강등 (2026-08-12)**. 위 개정 참조 —
+       DVD 기동 좌표에서는 드론 그래프 지름이 2 라 3-hop 은 좌표를 옮겨야만 나온다.
+  T-3  링크 하나가 끊겨도 대체 경로가 존재한다 (단일 절단점 없음).
+  T-4  HD 가 유일한 중앙 relay 또는 articulation point 가 **아니다**.
+  T-5  MD/HD 가 무선 위치만으로 식별되지 않는다. 역할과 좌표를 강하게 결합하지 않는다.
+  T-6  좌표는 episode 에서 matched 또는 randomized 로 바꿀 수 있어야 한다.
+       ⚠️ 현 스웜의 companion 주소는 `10.31.100.{10+index}` 라 hd1 이 항상 `.15` 다
+       (A-22 I-5 에 기록). 무선 주소 배정은 그 실수를 물려받지 않는다 — FANET 주소는
+       내부 index 가 아니라 시나리오가 정한다.
+
+── (V) provenance 기반 relay 판정 ──────────────────────────────────────────
+
+  ★ sysid 로 relay 를 판정하지 않는다. 실측 근거: FANET-F2 초기 구현이 "그 노드
+    ingress 에 다른 기체 sysid 가 들리는가"로 판정해 **없는 릴레이를 있다고 보고**했다.
+    md1 ingress 의 sysid 2 프레임은 이웃이 아니라 그 노드 자신의 `mavlink-routerd -r`
+    BinLog 엔드포인트가 만든 것이었다. 어떤 정체가 링크에서 들린다는 것은 그것이
+    어디서 왔는지의 증거가 아니다.
+
+  각 packet evidence 에 기록: capture interface · Linux netns · src/dst IP · src/dst port ·
+  direction · timestamp · MAVLink sysid/compid/msgid · sequence · payload hash.
+
+  relay PASS 조건 (여섯 개 전부):
+    V-1  송신 노드 egress 에서 프레임 확인
+    V-2  중간 노드 ingress 에서 **동일** 프레임 확인 (hash+seq 일치)
+    V-3  중간 노드 egress 에서 동일 프레임 확인
+    V-4  목적 노드 ingress 에서 동일 프레임 확인
+    V-5  실제 커널 route 가 중간 노드를 포함
+    V-6  direct management path 가 존재하지 않음
+
+── (C) 경로 변경 시험 ──────────────────────────────────────────────────────
+
+  C-1  wmediumd 로 **링크 하나의 상태만** 바꾼다 (노드 정지 아님 — 노드를 죽이면
+       경로 변경이 아니라 노드 소실을 재는 것이다).
+  C-2  측정: 변경 전 route · 변경 후 route · 손실 구간 · OLSR 대체 경로 형성 ·
+       MAVLink heartbeat/telemetry 복구 · recovery time · 최종 route.
+  C-3  **고정 sleep 으로 성공을 판정하지 않는다.** route table 과 packet event 를
+       기준으로 bounded wait 한다. 상한에 도달하면 그 사실 자체를 보고한다.
+
+── (F) 실패 및 복구 조건 ────────────────────────────────────────────────────
+
+  F-1  capability 부재 시 Docker bridge 나 tc-only 로 **조용히 대체하지 않는다.**
+       필요한 것을 이름으로 보고하고 멈춘다.
+  F-2  radio 이동 실패 · olsrd 미기동 · 경로 미형성은 각각 그 자체로 보고한다.
+       하나라도 실패하면 멀티홉 주장 없음.
+  F-3  시험 종료 후 무선 평면을 해체해도 기존 5-node health 가 회귀하지 않아야 한다
+       (관리망은 그대로 살아 있어야 한다).
+  F-4  비행 중 경로 변경 시험에서 안전한 종료가 불가능해지면 즉시 LAND/disarm.
+
+입력:      canonical scenario (노드·좌표·radio 파라미터·link event) · A-22 의 식별체계와
+           엔드포인트 역할 · 실행 중인 스웜.
+출력:      (1) radio↔노드 결합표 (phy, netns, iface, FANET IP)
+           (2) 이웃/경로 테이블과 홉 수 행렬
+           (3) provenance 레코드 (위 V 의 9 필드)
+           (4) 경로 변경 전/후 route + recovery time
+           (5) 관리망 우회 검사 결과
+
+결정성:    비결정. 무선 매체·OLSR 타이머·컨테이너 스케줄링. seed 고정 + bounded wait +
+           반복 측정으로 다루고, 단일 실행으로 우열을 주장하지 않는다.
+
+실패 처리: 홉 수가 1 이면 멀티홉 아님으로 보고한다. 경로가 안 생기면 `NOT_FORMED`.
+           복구가 상한 내에 안 되면 `NOT_RECOVERED` + 상한값. 전부 값이 아니라 사실이다.
+
+검증 방법: `make wf-gate`(capability) → `make wf-up`(평면 구성) → `make wf-verify`
+           (토폴로지·홉수·provenance·관리망 우회) → `make wf-reroute`(경로 변경).
+
+반례:      네 가지를 **실제로 실행**한다.
+  R-W   radio 를 하나 netns 에서 빼낸다 → 그 노드가 이웃 목록에서 사라져야 한다
+  R-P   olsrd 를 정지한다 → 멀티홉 경로가 사라져야 한다. 남아 있으면 그것은 정적 경로였고
+        OLSR 이 만든 것이 아니다 (P-3 위반을 잡는 반례)
+  R-M   실험 포트를 관리망으로 흘려보낸다 → 관리망 캡처가 그것을 잡아야 한다
+  R-V   중간 노드 캡처만 지운 채 판정한다 → relay PASS 가 나오면 안 된다
+        (여섯 조건이 실제로 AND 인지 확인)
+
+구현 위치: (미구현) scripts/wf_gate.py · scripts/wf_plane.py · scripts/wf_verify.py ·
+           config/wireless_scenario.yaml
+상태:      DRAFT — capability gate 결과와 사용자 승인 후 구현
 ```

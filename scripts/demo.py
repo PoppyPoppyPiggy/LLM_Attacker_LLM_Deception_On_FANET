@@ -26,7 +26,6 @@ import json
 import shlex
 import subprocess
 import sys
-import time
 
 import yaml
 
@@ -40,7 +39,8 @@ PARAM = "RTL_ALT"        # HARDCODED: the parameter this demo writes
 NEW = 3000.0             # HARDCODED: value written
 BASE = 1500.0            # HARDCODED: baseline restored afterwards
 INTERCEPT_PORT = 5760    # HARDCODED: the port the attacker talks to (same on every node)
-UPSTREAM_PORT = 5761     # HARDCODED: where hd1's router is moved so the interceptor can bind
+UPSTREAM_PORT = 5761     # HARDCODED: the companion-private loopback rendezvous the router dials
+                         # (V-14/S-03). Never public, on any node — see defender/upstream.py.
 
 
 def dk(args, timeout=180):
@@ -105,18 +105,19 @@ print(json.dumps(json.loads(m.group(0)) if m else {}))
 '''
 
 
-def start_interceptor(hd_fc_ip: str, host: str, model: str, seed: int) -> None:
-    """Move hd1's router off 5760 and put the interceptor in its place, inside hd1-companion."""
-    dk(["exec", HD_COMPANION, "sh", "-c",
-        "pkill -x mavlink-routerd; sleep 1"])
-    dk(["exec", "-d", HD_COMPANION, "sh", "-c",
-        f"nohup mavlink-routerd -r -l /var/log/mavlink-router --tcp-port {UPSTREAM_PORT} "
-        f"-e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/routerd.log 2>&1 &"])
-    time.sleep(3)
-    dk(["exec", "-d", "-e", "PYTHONPATH=/repo/src", HD_COMPANION, "sh", "-c",
-        f"nohup python3 /repo/scripts/run_interceptor.py --fc {hd_fc_ip} "
-        f"--llm {host} --model {model} --seed {seed} > /tmp/intercept.log 2>&1 &"])
-    time.sleep(4)
+def check_data_plane() -> str:
+    """Report the shape of hd1's data plane. This demo does NOT build it (V-14 / S-03).
+
+    It used to: it killed the router, restarted it serving `:{UPSTREAM_PORT}` on every
+    interface, and launched the interceptor with flags the launcher no longer takes. Both halves
+    were wrong by 2026-08-11 — the second would simply fail, and the first would reopen the very
+    port that identified the honeydrone in a scan. The data plane is started by
+    `make swarm-boot` on all five nodes and switched by `make hd-stack COND=<c>`; a demo that
+    rebuilt it would be a second, divergent source for the topology under test.
+    """
+    r = dk(["exec", HD_COMPANION, "sh", "-c",
+            f"ss -lntp | grep ':{INTERCEPT_PORT} ' | grep -c python3"])
+    return "up" if r.stdout.strip() == "1" else "DOWN"
 
 
 def main() -> int:
@@ -141,8 +142,12 @@ def main() -> int:
     rows, ev = [], {"ts": ts, "target": a.target, "repeat": a.repeat}
 
     if a.target == "hd1":
-        print(f"[setup] interceptor into hd1-companion (router moved to :{UPSTREAM_PORT})")
-        start_interceptor(fc["hd1"], dc.ollama_host, dc.model, a.seed)
+        state = check_data_plane()
+        print(f"[setup] hd1 data plane on :{INTERCEPT_PORT} = {state} "
+              f"(started by `make swarm-boot`, condition set by `make hd-stack COND=<c>`)")
+        if state != "up":
+            print("FAILED: hd1 is not serving its own data plane; run `make swarm-boot POD=hd1`")
+            return 2
 
     # ---- attacker LLM decides (real call, from the sidecar) ----
     r = dk(["exec", "attacker-sidecar", "python", "-c", DECIDE,

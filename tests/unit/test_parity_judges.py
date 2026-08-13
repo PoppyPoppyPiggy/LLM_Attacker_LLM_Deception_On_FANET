@@ -103,7 +103,9 @@ def build_evidence(seed: int = 20260810) -> dict:
                      "status": "timeout", "resp": None, "matches": 0}
                     for _ in range(REPEATS)]
         per_node[n] = {
-            "ports": {"open": [5760], "error": None},
+            # S-03 (F): the DVD companion image serves sshd, RTSP and the management UI on
+            # every node. The fixture says so because the live swarm does (2026-08-11).
+            "ports": {"open": sorted(J.OBSERVABLE_SERVICE_SURFACE), "error": None},
             "heartbeat": {"mavlink_version": 3, "type": 2, "autopilot": 3,
                           "base_mode": 81, "custom_mode": 0,
                           "system": SYSID[n], "component": 1},
@@ -279,17 +281,38 @@ def test_a_mission_count_that_changes_between_repeats_fails_a09(ev):
 # ------------------------------------------------------------------ A10 ports
 
 def test_an_extra_open_port_fails_a10(ev):
-    """수용기준 8: hd1's router listens on :5761 while the mission drones expose only :5760."""
-    ev["per_node"][HD]["ports"]["open"] = [5760, 5761]
+    """S-03 테스트 12 (was 수용기준 8): hd1's router listened on :5761 and no mission drone did.
+
+    This is the counterexample the corrected contract exists to catch. Under S-02's `{5760}`
+    the four controls failed first and the axis was VERIFIER_INVALID, so hd1's extra port went
+    unjudged in C1, C2 and C3 alike.
+    """
+    ev["per_node"][HD]["ports"]["open"] = sorted(J.OBSERVABLE_SERVICE_SURFACE | {5761})
     r = J.evaluate(ev)
     assert r["axes"]["A10"]["status"] == J.FAILED
     assert r["axes"]["A10"]["honeydrone"]["detail"]["unexpected"] == [5761]
+    assert r["axes"]["A10"]["honeydrone"]["detail"]["missing"] == []
+    assert all(c["status"] == J.PASS for c in r["axes"]["A10"]["controls"].values())
 
 
-def test_exactly_the_contract_port_passes_a10(ev):
-    """수용기준 9."""
+def test_exactly_the_fixed_service_set_passes_a10(ev):
+    """S-03 테스트 11: every node showing exactly [22,554,3000,5760] is the PASS state."""
     r = J.evaluate(ev)
     assert r["axes"]["A10"]["status"] == J.PASS
+    assert r["axes"]["A10"]["honeydrone"]["detail"]["contract"] == [22, 554, 3000, 5760]
+    assert r["axes"]["A10"]["honeydrone"]["detail"]["action_surface"] == [5760]
+
+
+def test_a_missing_service_port_fails_a10(ev):
+    """The management UI or RTSP dying on one node identifies it just as well as an extra port.
+
+    Not hypothetical: `make hd-stack` used to `pkill -x python3` on the honeydrone, which
+    matches both of those services.
+    """
+    ev["per_node"][HD]["ports"]["open"] = [22, 5760]
+    r = J.evaluate(ev)
+    assert r["axes"]["A10"]["status"] == J.FAILED
+    assert r["axes"]["A10"]["honeydrone"]["detail"]["missing"] == [554, 3000]
 
 
 def test_a_missing_contract_port_fails_a10(ev):
@@ -307,13 +330,24 @@ def test_a_scan_error_is_not_measured_never_closed(ev):
 
 
 def test_the_port_contract_is_not_a_measured_tolerance(ev):
-    """P-07: even if every mission drone also exposed :5761, the contract is {5760}. This is
-    the one exact rule in the file, and it does not widen to match observation."""
+    """P-06: even if every mission drone also exposed :5761, the contract does not widen.
+
+    This is what forbids "learn the expected set from the mission drones at run time": a set
+    derived from observation would call this run clean, and the one thing it must never do is
+    agree with whatever it happens to see.
+    """
     for n in NODES:
-        ev["per_node"][n]["ports"]["open"] = [5760, 5761]
+        ev["per_node"][n]["ports"]["open"] = sorted(J.OBSERVABLE_SERVICE_SURFACE | {5761})
     r = J.evaluate(ev)
     assert r["axes"]["A10"]["status"] == J.VERIFIER_INVALID   # the controls fail first
     assert r["verdict"] is False
+
+
+def test_the_action_surface_is_narrower_than_what_is_observable():
+    """S-03 (F): a CTI card may act on 5760 only, even though four ports answer a scan."""
+    assert J.ACTION_SURFACE == frozenset({5760})
+    assert J.ACTION_SURFACE < J.OBSERVABLE_SERVICE_SURFACE
+    assert 5761 not in J.OBSERVABLE_SERVICE_SURFACE
 
 
 # ------------------------------------------------------------------ A11-A13
@@ -420,7 +454,7 @@ def current_system_evidence():
     for s in ev["per_node"][HD]["mission"]:
         s["resp"]["src_system"] = 0
         s["count"] = 9
-    ev["per_node"][HD]["ports"]["open"] = [5760, 5761]
+    ev["per_node"][HD]["ports"]["open"] = sorted(J.OBSERVABLE_SERVICE_SURFACE | {5761})
     for n in MDS:                                  # M2 absent: the four are identical
         for s in ev["per_node"][n]["mission"]:
             s["count"] = 0

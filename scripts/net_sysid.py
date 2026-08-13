@@ -12,7 +12,10 @@ would still show it). Then restart routerd (finally) and confirm via make status
 
 R4-2: docker/probe failures surfaced. R4-3: ports are HARDCODED protocol constants.
 """
-import sys, subprocess, json, datetime, yaml
+import sys, subprocess, json, datetime, pathlib, yaml
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from honeydrone import aliases          # the one container-name resolver (A-22 I)
 
 from _paths import TOPOLOGY_YAML
 TOPO = yaml.safe_load(open(TOPOLOGY_YAML))
@@ -24,7 +27,11 @@ COMPANION_PORT = 5760           # HARDCODED: companion attacker MAVLink ingress 
 GCS_PORT = 14550                # HARDCODED: GCS MAVProxy (protocol)
 GCS_SYSID = 255                 # HARDCODED: GCS/ground identity (not an aircraft)
 PROBE_SYS = 200                 # HARDCODED: our probe's own source_system (excluded)
-CE_NODE = "md3-companion"       # counterexample victim: internal node, NOT the router
+# Counterexample victim: an internal node, NOT the router. Resolved, never assembled (A-22
+# I-4) — written as a literal this named a container that has not existed since the companions
+# took public aliases, so the counterexample would have "passed" by failing to find its target.
+CE_POD = "md3"
+CE_NODE = aliases.resolve_container(CE_POD, "companion")
 ROUTERD_CMD = "mavlink-routerd -c /tmp/swarm-mavlink-router.conf > /tmp/mr.log 2>&1"
 
 # In-container probe: for each (name, ip, port) send a heartbeat and collect srcSystem.

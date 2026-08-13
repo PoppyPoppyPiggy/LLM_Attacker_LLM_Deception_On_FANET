@@ -4,10 +4,19 @@ Validates Ad Hoc multi-hop FANET mechanics for the honeydrone research substrate
 calibrated radio model and **not** OLSR-equivalent (runtime target is OLSR; this uses AODV). No DVD
 co-simulation, no attacker/deception. See `docs/N1_OMNETPP_STATIC_FANET_VALIDATION.md`.
 
-## Toolchain (pinned, prebuilt on this host)
+## Toolchain (discovered, never assumed — A-22 (T))
 
-- OMNeT++ 6.0.3 (`/home/user/omnetpp-6.0.3`)
-- INET 4.5 (`/home/user/inet4.5`, `src/libINET.so` prebuilt)
+Required: OMNeT++ 6.0.3 and INET 4.5 (`src/libINET.so` prebuilt).
+
+`scripts/toolchain.sh` locates them in one order and one place — `OMNETPP_ROOT`, then
+`opp_run` on `PATH`, then `config/toolchain.yaml` — by asking
+`src/honeydrone/environment.find_omnetpp()`. If none answers, every script here exits with
+`RESULT=TOOLCHAIN_MISSING` and reports what it tried. It does not guess a path and it does
+not fall back to another version.
+
+The three scripts used to default to `/home/user/omnetpp-6.0.3`, a directory on the retired
+WSL2 host; on any other machine that turned "the toolchain is not installed" into a
+`No such file or directory` on line 10.
 
 The model is **NED + ini only** (no custom C++), so nothing compiles; INET's library is loaded at
 run time.

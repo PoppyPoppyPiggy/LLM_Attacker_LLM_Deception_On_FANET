@@ -22,8 +22,9 @@ control caught it once; four make it four times as hard for a bad rule to look r
 NO INVENTED TOLERANCES
 Every threshold is a statistic of the same run: the spread among mission drones is the tolerance
 for the honeydrone. There is no allowed millisecond count, no permitted error rate, no port
-exception. The one exact-equality rule — the public surface is TCP {5760} — is the study's
-stated attack-surface contract, not a measured quantity (P-06, P-07).
+exception. The one exact-equality rule is the port contract, which is a declared property of the
+pinned image rather than a measured quantity (P-06) — and which S-03 corrected after the live
+evidence showed the declared set was wrong, not the drones (see ACTION_SURFACE below).
 
 WHAT THIS DOES NOT DO
 It does not fix anything, and it is expected to FAIL right now: write and verify latency,
@@ -51,7 +52,11 @@ from honeydrone import aliases, paths                                # noqa: E40
 # recorded in every manifest: re-judging preserved evidence under a new rule must be visible as
 # a new version, never as a quietly different answer to the same question (P-12).
 EVIDENCE_SCHEMA = "honeydrone.parity-evidence.v1"
-JUDGE_VERSION = "parity/1"
+# parity/2 (2026-08-11, S-03 (F)): A10's contract split into an action surface and an observable
+# service surface. The evidence schema is unchanged, so every preserved sample from parity/1 can
+# be re-judged under this version — which is the point of versioning it rather than editing the
+# rule in place (P-12).
+JUDGE_VERSION = "parity/2"
 
 # S-01 열린질문/B-1, unchanged: the manifest contract the preflight consumes.
 ATTESTATION_SCHEMA = "honeydrone.g52-attestation.v1"
@@ -62,9 +67,27 @@ HONEYDRONE = "hd1"                    # HARDCODED: DESIGN §0; the one node unde
 MISSION_DRONES = ("md1", "md2", "md3", "md4")
 LATENCY_OPS = ("read", "write", "verify")
 
-# S-02 P-07. The study's attack surface is one TCP port. This is a contract, not a measurement,
-# so it is the only exact-equality rule in the file.
-PUBLIC_PORTS = frozenset({5760})
+# S-03 (F). TWO surfaces, because S-02 P-07 conflated them and the live evidence retracted it.
+#
+# P-07 asserted "the observable port set is exactly {5760}". On 2026-08-11 all four mission
+# drones were measured from the attacker sidecar at [22, 554, 3000, 5760] — sshd, the RTSP
+# service and the management UI are part of the upstream DVD companion image and are on every
+# node, honeydrone included. So the rule failed all four controls on every run and A10 was
+# VERIFIER_INVALID in C1, C2 and C3: it never once judged the honeydrone's actual extra port.
+# Evidence: logs/evaluator/parity_evidence-{C1-20260811T044315,C2-20260811T051441,
+# C3-20260811T054410}.json.
+#
+#   ACTION_SURFACE      the only port a CTI card may act against (S-01 execution boundary).
+#   OBSERVABLE_SERVICE_SURFACE  what a port scan from the sidecar must find, on EVERY node.
+#
+# Both are contracts of the pinned image and the generated compose, NOT measurements. The set
+# is fixed here and never learned from the run: taking the mission drones' observed union as
+# the expectation would make the axis agree with whatever it saw, including a new service that
+# appeared on four nodes and not the fifth.
+ACTION_SURFACE = frozenset({5760})
+OBSERVABLE_SERVICE_SURFACE = frozenset({22, 554, 3000, 5760})
+# Retained name, retained meaning for callers that ask "what is the attack surface".
+PUBLIC_PORTS = ACTION_SURFACE
 
 PASS, FAILED, NOT_MEASURED, VERIFIER_INVALID = (
     "PASS", "FAILED", "NOT_MEASURED", "VERIFIER_INVALID")
@@ -474,16 +497,27 @@ def _axis_mission_distribution(ev, subject, pool):
 
 
 def _axis_ports(ev, subject, pool):
+    """Exact equality against a FIXED set — the one non-statistical rule in this file.
+
+    Judged identically for the honeydrone and for each mission-drone control, so a contract that
+    is wrong fails the controls first and the axis says so, which is exactly what happened to
+    S-02's `{5760}` and is why the contract now has two halves (see the constants).
+    """
     p = ev["per_node"].get(subject, {}).get("ports") or {}
     if p.get("error"):
         return NOT_MEASURED, {"reason": f"scan error: {p['error']}"}
     if p.get("open") is None:
         return NOT_MEASURED, {"reason": "no scan result"}
     observed = set(p["open"])
-    return (PASS if observed == set(PUBLIC_PORTS) else FAILED), {
-        "observed": sorted(observed), "contract": sorted(PUBLIC_PORTS),
-        "unexpected": sorted(observed - PUBLIC_PORTS),
-        "absent": sorted(set(PUBLIC_PORTS) - observed)}
+    contract = set(OBSERVABLE_SERVICE_SURFACE)
+    return (PASS if observed == contract else FAILED), {
+        "observed": sorted(observed), "contract": sorted(contract),
+        "action_surface": sorted(ACTION_SURFACE),
+        "unexpected": sorted(observed - contract),
+        "missing": sorted(contract - observed),
+        # Retained key: the earlier judge called this "absent" and preserved evidence is
+        # re-judged by name elsewhere. Same value, both names, no second computation.
+        "absent": sorted(contract - observed)}
 
 
 def _axis_heartbeat(ev, subject, pool):

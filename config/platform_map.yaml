@@ -1,62 +1,70 @@
-# platform_map.yaml — evaluator-only mapping between OMNeT nodes, DVD platforms,
-# and containers. evaluator_role is NEVER exposed to the attacker (attacker sees
-# only per-episode aliases, assigned elsewhere). AODV is NOT a node/platform — it
-# is a routing protocol inside each OMNeT uav[*]/gcs host, so it does not appear here.
+# platform_map.yaml — EVALUATOR-ONLY inventory, keyed by INFRASTRUCTURE ID (A-22 (I)).
+#
+# WHAT CHANGED ON 2026-08-11 AND WHY
+# This file used to be keyed by `platform_id: uav-01`, and it meant md1. `honeydrone/aliases.py`
+# also says uav-01, and it means hd1. Two evaluator-side files, the same string, different
+# aircraft — and nothing could detect it, because both were "correct" in their own namespace.
+# It also stored container names (`companion: md1-companion`), none of which have existed since
+# the companions took public aliases; `make fanet-f1` reported all five as findings.
+#
+# So: the key is the infrastructure id, which never changes, and container names are NOT stored.
+#
+#   infrastructure id   md1..md4, hd1   permanent. This file, the evaluator, the logs.
+#   container id        RESOLVED at call time -> honeydrone.aliases.resolve_container()
+#   attacker alias      uav-01..uav-05  a function of ALIAS_SEED, in aliases.py, NOT here
+#
+# THE ATTACKER ALIAS MAP IS NOT IN THIS FILE, deliberately (A-22 I-2). One file holding both
+# "which container is this" and "what does the attacker call it" is one file that can put the
+# evaluator's ledger and the attacker's scan on different drones.
+#
+# `evaluator_role` NEVER reaches the attacker: it is read here, handed to the companion as argv
+# on the private side, and never written into an observation, a prompt, or a public name.
+#
+# `omnet_node` is the STABLE name used by the OMNeT++ model (simulators/omnetpp/fanet), not an
+# alias. It was `uav[0]`..`uav[4]`, which matched neither the NED network (whose hosts are
+# MD1..MD4, HD1, GCS, ATT) nor anything else; a name that matches nothing cannot be checked.
+
+schema_version: 2
 
 gcs:
-  platform_id: gcs
-  omnet_node: gcs
-  dvd_services:
-    - swarm-gcs
+  container: swarm-gcs
+  omnet_node: GCS
+  sysid: 255                     # HARDCODED: MAVLink ground-station identity (protocol)
 
-uavs:
-  - platform_id: uav-01
+nodes:
+  md1:
+    sysid: 1
+    index: 1                     # backplane octet + SITL instance; see config/swarm_nodes.yaml
     evaluator_role: mission
-    omnet_node: uav[0]
-    sysid: 1                       # intended; see blocker B1 (drone.parm overlay needed)
-    simulator: md1-simulator
-    flight_controller: md1-flight-controller
-    companion: md1-companion
-
-  - platform_id: uav-02
-    evaluator_role: mission
-    omnet_node: uav[1]
+    omnet_node: MD1
+  md2:
     sysid: 2
-    simulator: md2-simulator
-    flight_controller: md2-flight-controller
-    companion: md2-companion
-
-  - platform_id: uav-03
+    index: 2
     evaluator_role: mission
-    omnet_node: uav[2]
+    omnet_node: MD2
+  md3:
     sysid: 3
-    simulator: md3-simulator
-    flight_controller: md3-flight-controller
-    companion: md3-companion
-
-  - platform_id: uav-04
+    index: 3
     evaluator_role: mission
-    omnet_node: uav[3]
+    omnet_node: MD3
+  md4:
     sysid: 4
-    simulator: md4-simulator
-    flight_controller: md4-flight-controller
-    companion: md4-companion
-
-  - platform_id: uav-05
-    evaluator_role: honeydrone
-    omnet_node: uav[4]
+    index: 4
+    evaluator_role: mission
+    omnet_node: MD4
+  hd1:
     sysid: 5
-    simulator: hd1-simulator
-    flight_controller: hd1-flight-controller
-    companion: hd1-companion
+    index: 5
+    evaluator_role: honeydrone
+    omnet_node: HD1
 
-# Reserved logical FANET interfaces (NOT created as a Docker network in this phase;
-# no fake FANET bridge). Each is later bound to an OMNeT external endpoint /
-# veth/TAP / lockstep bridge.
+# Reserved logical FANET interfaces (NOT created as a Docker network in this phase; no fake
+# FANET bridge). Named by infrastructure id for the same reason as everything else above: the
+# wireless plane must not inherit the alias-as-key mistake.
 fanet_interfaces:
-  - gcs-fanet
-  - uav-01-fanet
-  - uav-02-fanet
-  - uav-03-fanet
-  - uav-04-fanet
-  - uav-05-fanet
+  gcs: gcs-fanet
+  md1: md1-fanet
+  md2: md2-fanet
+  md3: md3-fanet
+  md4: md4-fanet
+  hd1: hd1-fanet

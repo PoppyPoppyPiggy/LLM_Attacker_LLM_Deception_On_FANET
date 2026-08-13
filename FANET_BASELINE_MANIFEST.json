@@ -1,0 +1,352 @@
+{
+  "generated": "2026-08-12T06:28:14-04:00",
+  "run_id": "baseline-20260812T062150",
+  "git": {
+    "head": "f858fd42c5673e30ceb5d6ebbcdd7e38edee9b2b",
+    "diff_sha256": "d390d23ea8a4b7b371752d394742d3147cc76a220a734215e9426b2faddf721e",
+    "diff_bytes": 160134,
+    "status_sha256": "6ddd6ee2ac75cc0b187b594d5fc91d602494bcc8520d625e62219099236adc6c",
+    "dirty_paths": 54
+  },
+  "core_files": {
+    "config/wireless_scenario.yaml": "9d664165c08f5ec8736932d50b3b8155a2d547e8ba8eba58a5eea43512039f62",
+    "config/platform_map.yaml": "9aafb8bda394ee737befbb5cb6b7d4dcf1b4220ae644ecef0b9f6e383c939ada",
+    "config/swarm_nodes.yaml": "63d147dc91224ed7270c5948f99acd2768216d7160ccc99f00deb67f4b0b33d0",
+    "config/toolchain.yaml": "bb602a97ff28053f9c1c6253704ce5a0d3584881ceecd5421e5ff9e243c495e9",
+    "dockerfiles/wireless.Dockerfile": "923881aaa629faa343966ce698a2326ed65cf307aecb836359176d1af944492a",
+    "scripts/wf_plane.py": "a22b0743ce5903fe436a6660d57b5bb96c4bb8372f0f1937b03b542e54449f09",
+    "scripts/wf_scientific.py": "a3e7c79055220256d19c413a5fd3f4e0292aa3aad25c1a8ee6e31983e5f7a450",
+    "scripts/wf_failover.py": "52b40d555af1de37d834a468be134b80c56ced90a8c34440bb2dbb64df65e2dd",
+    "scripts/wf_lifecycle.sh": "55fa495a71ae55311a86425b6889212a98a99c0304361af9eec63978b7a0f615",
+    "scripts/wf_gate.py": "d279a0b9f0bafff5a1136b77b7448178ffe0bd6de59f8dec35e9c22cbe2dac8d",
+    "scripts/wf_evidence.py": "d2d25c711eefb7ab083a4f0aada2f74a546a80e76a94e2d182a80e4d3ecf7cfb",
+    "scripts/gcs_trusted_hub.py": "3c1c9ad3afeb7a44ffc097c74648915192bc687d71398d9272c29d597cca9109",
+    "scripts/gcs_link.py": "aff4d70fcbced14a51b408abb8368c8ef1188569e53b3d2734dd2d336631cf83",
+    "scripts/tlog_segment.py": "385fca2228e86a96a65e850180e54bca9c838b212332dbc33b8aa58ad8cc7b69",
+    "scripts/fanet_inventory.py": "c48732c291842e42cc5691d88e076686a9e15cb8992cb04488089a19e8693b23",
+    "scripts/fanet_paths.py": "dda6131546a1f8d5e292555b2f6cd16bb3c327a9449c6bb217a3aeef8713e4b4",
+    "scripts/fanet_flight.py": "15fb7200f9af519db57672c6c2e6cfb2d4b51b82a78d3378f7176fcc49704979",
+    "scripts/fanet_contract.py": "a7d979704bc9c44f4d45158404edafeebe3272be0ecf375490ec05c19d4c1a12",
+    "scripts/mavpcap.py": "1d2d2cd7309fb0fa273c22f6003553f88889e8dc4818ec766ceda4da5112adcb",
+    "src/honeydrone/environment.py": "9c7999aa4a36cd019be7a62831f01081373bb3f0dab9f19f8f3a295223b68dfd",
+    "src/honeydrone/aliases.py": "7f312b15ffdfc17fa683b0a6ad55fe01b3474334cf7c97946e247e7b93fd6412",
+    "ALGORITHMS.md": "e698448d064f75cf81d8f27d4d5b24a152651e432b0498afcbcd1ccfd4acf5c9"
+  },
+  "toolchain": {
+    "olsrd_commit": "3653c47b88653be6c5dcf9e8ce3a5efbb69684a4",
+    "olsrd_build": "make EXTRA_CFLAGS=\"-std=gnu11\"",
+    "wmediumd_commit": "717e5d7fcc23eecbc8e32bd897a8fd4b1e3ba640",
+    "sidecar_image": "honeydrone/wireless:olsrd",
+    "sidecar_base": "debian:bookworm-slim"
+  },
+  "radio_profile": {
+    "model": "log_distance",
+    "path_loss_exp": 2.8,
+    "xg": 0.0,
+    "tx_power_dbm": 19.0,
+    "frequency_mhz": 2412,
+    "mode": "ibss",
+    "ssid": "fanet-dvd",
+    "bssid": "02:ca:fe:00:fa:01",
+    "rates_legacy_24": [
+      6,
+      9,
+      12,
+      18,
+      24,
+      36,
+      48,
+      54
+    ],
+    "basic_rates_applied": [
+      6,
+      12,
+      24
+    ],
+    "tx_bitrate_mask_supported": false,
+    "cca_threshold_dbm": -90.0,
+    "derived_range_m": 285
+  },
+  "coordinates": {
+    "nodes": {
+      "md1": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "md2": [
+        140.0,
+        105.0,
+        0.0
+      ],
+      "md3": [
+        70.0,
+        245.0,
+        0.0
+      ],
+      "md4": [
+        245.0,
+        245.0,
+        0.0
+      ],
+      "hd1": [
+        315.0,
+        35.0,
+        0.0
+      ]
+    },
+    "gcs": [
+      150.0,
+      -150.0,
+      0.0
+    ],
+    "attacker_ingress": [
+      150.0,
+      -300.0,
+      0.0
+    ]
+  },
+  "expected_topology": {
+    "direct_links": [
+      [
+        "gcs",
+        "md1"
+      ],
+      [
+        "gcs",
+        "md2"
+      ],
+      [
+        "gcs",
+        "hd1"
+      ],
+      [
+        "md1",
+        "md2"
+      ],
+      [
+        "md1",
+        "md3"
+      ],
+      [
+        "md2",
+        "md3"
+      ],
+      [
+        "md2",
+        "md4"
+      ],
+      [
+        "md2",
+        "hd1"
+      ],
+      [
+        "md3",
+        "md4"
+      ],
+      [
+        "md4",
+        "hd1"
+      ]
+    ],
+    "non_direct_links": [
+      [
+        "gcs",
+        "md3"
+      ],
+      [
+        "gcs",
+        "md4"
+      ],
+      [
+        "md1",
+        "md4"
+      ],
+      [
+        "md1",
+        "hd1"
+      ],
+      [
+        "md3",
+        "hd1"
+      ]
+    ],
+    "gcs_hops": {
+      "md1": 1,
+      "md2": 1,
+      "hd1": 1,
+      "md3": 2,
+      "md4": 2
+    },
+    "attacker_direct_neighbours": [
+      "gcs"
+    ],
+    "attacker_hops": {
+      "gcs": 1,
+      "md1": 2,
+      "md2": 2,
+      "hd1": 2,
+      "md3": 3,
+      "md4": 3
+    },
+    "two_hop_targets": [
+      "md3",
+      "md4"
+    ],
+    "three_hop_from_gcs": false
+  },
+  "evidence": {
+    "00-prestate/20260812T062151": {
+      "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/baseline-20260812T062150/00-prestate/20260812T062151",
+      "files": 1,
+      "intact": true
+    },
+    "10-f1-with-hub/20260812T062151": {
+      "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/baseline-20260812T062150/10-f1-with-hub/20260812T062151",
+      "files": 3,
+      "intact": true
+    },
+    "20-cold-lifecycle/20260812T062220": {
+      "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/baseline-20260812T062150/20-cold-lifecycle/20260812T062220",
+      "files": 3,
+      "intact": true
+    },
+    "90-poststate/20260812T062814": {
+      "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/baseline-20260812T062150/90-poststate/20260812T062814",
+      "files": 1,
+      "intact": true
+    }
+  },
+  "final_state": {
+    "routers": {
+      "md1": {
+        "container": "uav-04-companion",
+        "pid": "8173",
+        "endpoint": "10.31.100.2:14551"
+      },
+      "md2": {
+        "container": "uav-03-companion",
+        "pid": "3003",
+        "endpoint": "10.31.100.2:14551"
+      },
+      "md3": {
+        "container": "uav-05-companion",
+        "pid": "2203",
+        "endpoint": "10.31.100.2:14551"
+      },
+      "md4": {
+        "container": "uav-02-companion",
+        "pid": "2072",
+        "endpoint": "10.31.100.2:14551"
+      },
+      "hd1": {
+        "container": "uav-01-companion",
+        "pid": "2645",
+        "endpoint": "10.31.100.2:14551"
+      }
+    },
+    "hub": {
+      "vehicles": 5,
+      "peer_ips": [
+        "10.31.100.11",
+        "10.31.100.12",
+        "10.31.100.13",
+        "10.31.100.14",
+        "10.31.100.15"
+      ],
+      "sysids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "duplicates": 0,
+      "wireless_peers": [],
+      "allowed_ips": [
+        "10.31.100.11",
+        "10.31.100.12",
+        "10.31.100.13",
+        "10.31.100.14",
+        "10.31.100.15",
+        "127.0.0.1",
+        "::1"
+      ],
+      "rejected_total": 0
+    },
+    "tlog": {
+      "size": 2376397423,
+      "inode": 4197376,
+      "mavproxy": "10 /usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550"
+    },
+    "armed": {
+      "md1": {
+        "armed": false,
+        "mode": 9
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9
+      },
+      "hd1": {
+        "armed": false,
+        "mode": 9
+      }
+    },
+    "leftovers": {
+      "wf_containers": 0,
+      "wmediumd": 0,
+      "olsrd": 0,
+      "host_phys": 7
+    }
+  },
+  "checks": {
+    "functional": {
+      "f1_13_of_13_with_hub_running": true,
+      "cold_lifecycle": true,
+      "gcs_readonly_5_of_5": true,
+      "two_hop_mavlink": true,
+      "attacker_5760_readonly": true,
+      "management_bypass_zero": true,
+      "endpoint_rollback": true,
+      "wireless_cleanup": true,
+      "topology_matches_model": true,
+      "static_routes_zero": true
+    },
+    "rollback": {
+      "routers_on_management": true,
+      "hub_allowlist_management": true,
+      "hub_vehicle_peers_5": true,
+      "hub_peers_are_management": true,
+      "no_wireless_peers": true,
+      "no_duplicate_connections": true,
+      "no_leftover_wf_containers": true,
+      "no_leftover_wmediumd": true,
+      "no_leftover_olsrd": true,
+      "radios_returned_to_host": true,
+      "mavproxy_pid_unchanged": true,
+      "tlog_inode_unchanged": true,
+      "tlog_grew": true,
+      "all_disarmed": true
+    }
+  },
+  "verdicts": {
+    "FUNCTIONAL_VERDICT": "PASS",
+    "EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "ROLLBACK_VERDICT": "PASS",
+    "BASELINE_READY_FOR_ATTACKER": true
+  },
+  "not_restored": [
+    "logs/wf/wf-20260812T031240/G2-gcs-readonly.json",
+    "logs/wf/wf-20260812T031240/G456-separation-ingress.json"
+  ],
+  "not_restored_note": "overwritten by the H-6 regression before evidence was made append-only; not recoverable and not reconstructed"
+}

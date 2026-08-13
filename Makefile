@@ -25,10 +25,13 @@ SUBMAKE := $(MAKE)
         upstream-down upstream-baseline \
         image-pin image-verify build swarm-up swarm-down swarm-boot swarm-health \
         fc-reconcile llm-check hd-probe verify-build swarm-all \
+        fanet-f1 fanet-f2 fanet-f3 fanet-omnet fanet-all fanet-contract fanet-cleanup \
+        wf-gate wireless-image wf-sci wf-fail tlog-sample wf-lifecycle wf-baseline a1 \
+        wf-up wf-down a1-closure \
         campaign campaign-report gates hd-stack baseline-restore \
         experiment-preflight ledger-migrate _swarm-compose-up \
         parity-check parity-attest \
-        diag-p06 unit-u13 test-attacker interceptor demo \
+        diag-p06 diag-v1 diag-v2 unit-u13 test-attacker interceptor demo \
         status up boot reset down hygiene \
         mission-load diag-clock \
         guard-pod _logdir _guard-danger \
@@ -46,6 +49,18 @@ help:
 	@echo "S-02 parity:   parity-check COND=<c> [R=40] [MDONLY=all] [ISSUE=1] [ATTDIR=]"
 	@echo "               parity-attest EV=<evidence.json> [COND=] [ISSUE=1]"
 	@echo "               g52-check = parity-check (compatibility alias)"
+	@echo "FANET units:   fanet-f1 [PODS=\"md1 hd1\"]   inventory: gcs + 5 aircraft"
+	@echo "               fanet-f2 [PODS=]              MAVLink paths + pcap"
+	@echo "               fanet-f3 [PHASE=single|sequential|concurrent|all] [POD=] [F3_ALT=]"
+	@echo "                                             REAL FLIGHT — arms and moves aircraft"
+	@echo "               wf-sci CMD=g1|g2|g3|g456|rollback   GCS control over the FANET"
+	@echo "               wf-fail [BASELINE=][OUTAGE=][RECOVER=]  relay-down route change"
+	@echo "               tlog-sample [SECS=][LABEL=]   MAVProxy tlog by offset"
+	@echo "               wf-baseline [RUN_ID=]         closure: re-verify + seal + manifest"
+	@echo "               fanet-omnet                   OMNeT++ model + DVD coupling"
+	@echo "               fanet-contract                A-22 identity/endpoint/toolchain/archive"
+	@echo "               fanet-cleanup [MISSION=keep|clear|baseline] [DRY=1] [PODS=]"
+	@echo "               fanet-all                     all four in order"
 	@echo "S1 (Kali):     venv env-probe"
 	@echo "  baseline:    upstream-pull upstream-up upstream-stage1 upstream-verify upstream-down"
 	@echo "  one-shot:    upstream-baseline   (up + stage1 + verify)"
@@ -165,8 +180,10 @@ swarm-down: | _logdir
 	  | tee $(LOGDIR)/swarm-down-$(TS).log; exit $${PIPESTATUS[0]}
 
 # Launch SITL + router in place. POD= restricts to one pod; never restarts a container.
+# FORCE=1 also rebuilds a data path that already has the right shape — use it after changing
+# the data plane's code, where the shape is unchanged and the running binary is stale.
 swarm-boot: venv | _logdir
-	@bash scripts/swarm_boot.sh $(POD) 2>&1 \
+	@FORCE=$(or $(FORCE),0) bash scripts/swarm_boot.sh $(POD) 2>&1 \
 	  | tee $(LOGDIR)/swarm-boot-$(TS).log; exit $${PIPESTATUS[0]}
 
 # Inference endpoint health, measured at each vantage that will actually call it (VM,
@@ -207,33 +224,41 @@ CONDS ?= C0 C1 C2 C3
 SECS  ?= 180
 RUN   ?= smoke
 SEED  ?= 20260810
+# V-14(S-03). The companion-private rendezvous the router dials out to. Loopback only, on
+# every node — see scripts/swarm_boot.sh and src/honeydrone/defender/upstream.py.
 ROUTER_ALT := 5761
 
-# Put hd1 into the shape a condition needs. C0 runs the plain path; C1-C3 move the router to
-# an upstream port and put the interceptor on 5760, which is the port the attacker knows.
-# Every kill is its own exec in argv form: a combined `sh -c 'pkill a; pkill b'` matches its
-# own command line, dies on the first pkill, and silently leaves the rest undone.
+# Put hd1 into the shape a condition needs. Since S-03 this restarts ONE process: the data
+# plane every node already runs, with a different condition. The router is not touched, the
+# ports do not move, and C0 is no longer a different topology from C1-C3 — it is the same path
+# with the condition that forwards every write.
+#
+# The old version killed by `pkill -x python3`, which also matches the companion's management
+# UI (:3000) and RTSP service (:554) — two ports the observable-surface contract requires to be
+# there. Killing them would have made hd1 the node MISSING two ports instead of the node with
+# one extra. Matching on the script path leaves them alone.
+#
+# The previous condition's interceptor events are ARCHIVED, not deleted. Deleting them cost the
+# S-03 review the per-condition segment timings for C1 and C2 outright: by the time the C2 A02
+# failure needed explaining, only C3's timestamps still existed and the comparison had to be
+# reported NOT_MEASURED (P-12 — a verdict that cannot be recomputed from stored samples is an
+# opinion). The policy snapshot IS removed: a stale one would colour the next condition.
 hd-stack: venv | _logdir
 	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make hd-stack COND=C3)"; exit 2; }
 	@hd=$$($(DOCKER) resolve hd1 companion); \
-	 $(DOCKER) exec -u 0 $$hd pkill -x python3 >/dev/null 2>&1 || true; \
-	 $(DOCKER) exec -u 0 $$hd pkill -x mavlink-routerd >/dev/null 2>&1 || true; \
-	 sleep 3; \
-	 $(DOCKER) exec -u 0 $$hd rm -f /tmp/interceptor_events.jsonl /tmp/policy_snapshot.json; \
-	 if [ "$(COND)" = "C0" ]; then \
-	   out=$$($(SUBMAKE) --no-print-directory swarm-boot POD=hd1 2>&1); st=$$?; \
-	   printf '%s\n' "$$out" | tail -3; \
-	   [ $$st -eq 0 ] || { echo "hd-stack: swarm-boot hd1 exited $$st"; exit $$st; }; \
-	 else \
-	   $(DOCKER) exec -d $$hd sh -c \
-	     "nohup mavlink-routerd -r -l /var/log/mavlink-router --tcp-port $(ROUTER_ALT) \
-	        -e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/router-alt.log 2>&1 &"; \
-	   sleep 5; \
-	   $(SUBMAKE) --no-print-directory interceptor COND=$(COND) || exit $$?; \
-	   sleep 4; \
-	   $(DOCKER) exec $$hd sh -c 'ss -lnt | grep -q ":5760 "' \
-	     || { echo "FAILED: nothing is listening on hd1:5760 for $(COND)"; exit 1; }; \
-	 fi
+	 $(DOCKER) exec -u 0 $$hd pkill -f /repo/scripts/run_interceptor.py >/dev/null 2>&1 || true; \
+	 sleep 2; \
+	 $(DOCKER) exec -u 0 $$hd sh -c \
+	   'test -f /tmp/interceptor_events.jsonl && \
+	    mv /tmp/interceptor_events.jsonl /tmp/interceptor_events-prev-$$(date +%Y%m%dT%H%M%S).jsonl || true'; \
+	 $(DOCKER) exec -u 0 $$hd rm -f /tmp/policy_snapshot.json; \
+	 $(SUBMAKE) --no-print-directory interceptor POD=hd1 ROLE=honeydrone COND=$(COND) || exit $$?; \
+	 sleep 5; \
+	 n=$$($(DOCKER) exec $$hd sh -c 'ss -lnt | grep -c ":5760 "' | tr -d '\r'); \
+	 [ "$$n" = 1 ] \
+	   || { echo "FAILED: hd1 public :5760 listeners=$$n (expected exactly 1) for $(COND)"; exit 1; }; \
+	 $(DOCKER) exec $$hd sh -c 'pgrep -x mavlink-routerd >/dev/null' \
+	   || { echo "FAILED: hd1 router is not running; run \`make swarm-boot POD=hd1\`"; exit 1; }
 	@echo "hd-stack ready COND=$(COND)"
 
 # The checks that must hold before a campaign is allowed to produce numbers. Running them
@@ -352,6 +377,179 @@ verify-build: venv | _logdir
 # Full path from a fresh clone.
 swarm-all: swarm-up swarm-boot verify-build
 
+# ============================================================================================
+# FANET environment unit tests (F1/F2/F3 + the OMNeT++ model).
+#
+# These verify the SUBSTRATE the attack/deception experiment stands on, and nothing else: no
+# attacker model, no defender model, no RAG, no deception assets. Each one prints its own
+# RESULT=FANET-Fn:<PASS|PARTIAL|FAIL|NOT_IMPLEMENTED> line and writes evidence to logs/.
+#
+#   make fanet-f1        ground station + 5 aircraft: containers, identities, GCS reception
+#   make fanet-f2        every MAVLink path that exists, with pcap; relay reported as-is
+#   make fanet-f3        real flight, gated single -> sequential -> concurrent
+#   make fanet-omnet     what the OMNeT++ model defines, and whether it is coupled to DVD
+#   make fanet-all       all four, in order
+#
+# F3 ARMS AND FLIES THE AIRCRAFT. It uploads a mission and leaves the vehicle where the
+# mission ended, so it changes testbed state — unlike F1/F2, which are read-only. Run it
+# deliberately, not as part of a pre-experiment gate.
+# ============================================================================================
+fanet-f1: venv | _logdir
+	@$(PYV) scripts/fanet_inventory.py $(PODS) 2>&1 \
+	  | tee $(LOGDIR)/fanet-f1-$(TS).log; exit $${PIPESTATUS[0]}
+
+fanet-f2: venv | _logdir
+	@$(PYV) scripts/fanet_paths.py $(PODS) 2>&1 \
+	  | tee $(LOGDIR)/fanet-f2-$(TS).log; exit $${PIPESTATUS[0]}
+
+# PHASE=single|sequential|concurrent|all (default all, which gates each phase on the previous).
+#
+# F3_ALT, not ALT. `ALT ?= 10` is already a global in this file (line 14, for the legacy `fly`
+# target), so `$(if $(ALT),...)` is ALWAYS true and this target silently flew at 10 m while the
+# script's own default said 20 m — the run passed and the altitude in the report was not the
+# altitude anyone asked for. A knob shared by two targets is a knob that changes an experiment
+# from a distance.
+fanet-f3: venv | _logdir
+	@$(PYV) scripts/fanet_flight.py --phase $(or $(PHASE),all) \
+	  $(if $(POD),--pod $(POD),) $(if $(F3_ALT),--alt $(F3_ALT),) 2>&1 \
+	  | tee $(LOGDIR)/fanet-f3-$(TS).log; exit $${PIPESTATUS[0]}
+
+fanet-omnet: venv | _logdir
+	@$(PYV) scripts/fanet_omnet_check.py 2>&1 \
+	  | tee $(LOGDIR)/fanet-omnet-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A-23 (F-1). Wireless capability gate — READ-ONLY. Loads no module, installs nothing, creates
+# no interface. If it is not READY, nothing here substitutes a Docker bridge or tc for the
+# radio plane: the missing pieces are named and the build stops.
+wf-gate: venv | _logdir
+	@$(PYV) scripts/wf_gate.py 2>&1 \
+	  | tee $(LOGDIR)/wf-gate-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Namespace tooling for the radio plane. A sidecar image, not an install into the companions:
+# a package present on one node and absent on another is the asymmetry G5-2 forbids.
+wireless-image:
+	@$(DOCKER) build -t honeydrone/wireless:iw - < dockerfiles/wireless.Dockerfile 2>&1 | tail -3
+	@echo "VERIFY target=wireless-image ts=$$(date -Iseconds)"
+	@echo "iw=$$($(DOCKER) run --rm honeydrone/wireless:iw iw --version 2>&1 | head -1)"
+	@echo "EVIDENCE=dockerfiles/wireless.Dockerfile"
+	@echo "RESULT=PASS"
+
+# G — move the GCS control endpoint onto the FANET and prove MAVLink crosses it.
+#   wf-sci CMD=g1|g2|g3|g456|rollback   [POD="md1"] [TARGET=md3]
+# g1 is bounded: md1 alone first, and any failed check restores that router from its RECORDED
+# argv before anything else is touched.
+wf-sci: venv | _logdir
+	@$(PYV) scripts/wf_scientific.py $(or $(CMD),g2) \
+	  $(if $(PODS),--pods $(PODS),) $(if $(TARGET),--target $(TARGET),) 2>&1 \
+	  | tee $(LOGDIR)/wf-sci-$(or $(CMD),g2)-$(TS).log; exit $${PIPESTATUS[0]}
+
+# H — down the selected relay's wireless interface and measure route change + recovery.
+# The target and the relay are chosen from live routes, never hardcoded. This is a route-change
+# test, not flight-induced topology change and not jamming.
+wf-fail: venv | _logdir
+	@$(PYV) scripts/wf_failover.py $(if $(BASELINE),--baseline $(BASELINE),) \
+	  $(if $(OUTAGE),--outage $(OUTAGE),) $(if $(RECOVER),--recover $(RECOVER),) 2>&1 \
+	  | tee $(LOGDIR)/wf-fail-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Sample MAVProxy's telemetry log by OFFSET. Never copies or rewrites the 2 GB artifact.
+tlog-sample: venv | _logdir
+	@$(PYV) scripts/tlog_segment.py --seconds $(or $(SECS),20) \
+	  --label $(or $(LABEL),sample) 2>&1 \
+	  | tee $(LOGDIR)/tlog-sample-$(TS).log; exit $${PIPESTATUS[0]}
+
+# H-10. Cold lifecycle: up -> topology -> FANET endpoint -> read -> bypass -> rollback -> down.
+# A thin sequencer over the existing entrypoints; it adds no logic and flies nothing.
+wf-lifecycle: venv | _logdir
+	@bash scripts/wf_lifecycle.sh 2>&1 \
+	  | tee $(LOGDIR)/wf-lifecycle-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Baseline closure: re-verify the closing subset under a fresh run id, seal every artifact
+# append-only, and emit FANET_BASELINE_MANIFEST.json with four separate verdicts.
+wf-baseline: venv | _logdir
+	@$(PYV) scripts/wf_baseline.py $(if $(RUN_ID),--run-id $(RUN_ID),) 2>&1 \
+	  | tee $(LOGDIR)/wf-baseline-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A1's precondition, made reachable. `wf-lifecycle` brings the plane up and then takes it back
+# down, so before this there was no sanctioned way to LEAVE it up — the only route was calling
+# scripts/wf_plane.py by hand, which CLAUDE.md §4 forbids. These two targets run the SAME
+# entrypoints wf_lifecycle.sh uses, in the same order, and add no logic of their own; the
+# lifecycle test keeps its own copy so this cannot silently change what that test exercises.
+# (scripts/wf_lifecycle.sh is a FANET baseline core file and is not modified.)
+#
+#   wf-up    plane up -> OLSR convergence -> hub allowlist to FANET -> endpoints to FANET
+#   wf-down  endpoints back to management -> hub allowlist to management -> plane down
+wf-up: venv | _logdir
+	@set -e; \
+	 $(PYV) scripts/wf_plane.py up; \
+	 echo "  waiting 75s for OLSR convergence (the status check below decides, not the wait)"; \
+	 sleep 75; \
+	 $(PYV) scripts/wf_plane.py status; \
+	 ips=$$($(PYV) scripts/wf_plane.py fanet-ips); echo "  hub allowlist -> $$ips"; \
+	 $(PYV) scripts/gcs_trusted_hub.py stop >/dev/null 2>&1 || true; \
+	 $(PYV) scripts/gcs_trusted_hub.py start --vehicle-ips "$$ips" >/dev/null; \
+	 sleep 12; \
+	 $(PYV) scripts/wf_scientific.py g1 --pods md1; \
+	 $(PYV) scripts/wf_scientific.py g1 --pods md2 md3 md4 hd1 \
+	 2>&1 | tee $(LOGDIR)/wf-up-$(TS).log; exit $${PIPESTATUS[0]}
+
+wf-down: venv | _logdir
+	@set -e; \
+	 if [ -f logs/wf/plane-state.json ]; then \
+	   $(PYV) scripts/wf_scientific.py rollback; \
+	 else \
+	   echo "  no plane-state.json: the plane never came up, so there is no endpoint"; \
+	   echo "  switch to roll back. Skipping step 6 and continuing to the cleanup."; \
+	   for c in $$(bash scripts/dockerw.sh ps -a --format '{{.Names}}' | grep '^wf-' || true); do \
+	     echo "  removing $$c left by a failed bring-up (wf_plane.py down only removes the"; \
+	     echo "  ingress when a plane state exists, so an aborted bring-up leaves it behind)"; \
+	     bash scripts/dockerw.sh rm -f $$c >/dev/null; \
+	   done; \
+	 fi; \
+	 $(PYV) scripts/gcs_trusted_hub.py stop >/dev/null 2>&1 || true; \
+	 $(PYV) scripts/gcs_trusted_hub.py start >/dev/null; \
+	 sleep 15; \
+	 $(PYV) scripts/wf_plane.py down \
+	 2>&1 | tee $(LOGDIR)/wf-down-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A1 — Qwen 14B against ONE mission drone over the FANET. Requires the wireless plane UP.
+# Every action runs in wf-attacker-ingress's namespace; the model runs on this host.
+a1: venv | _logdir
+	@$(PYV) scripts/a1_attacker.py $(if $(EPISODE_ID),--episode-id $(EPISODE_ID),) \
+	  $(if $(MAX_DECISIONS),--max-decisions $(MAX_DECISIONS),) 2>&1 \
+	  | tee $(LOGDIR)/a1-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A1 §14 — episode closure, judged separately from the episode that made the mess.
+# Runs `wf-down` for steps 4-6 and checks the other eight against the pre-episode record.
+a1-closure: venv | _logdir
+	@$(PYV) scripts/a1_closure.py --episode-id $(EPISODE_ID) $(if $(SKIP_TEARDOWN),--skip-teardown,) 2>&1 \
+	  | tee $(LOGDIR)/a1-closure-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A-22. The environment contract, checked statically — identity namespaces, endpoint roles,
+# toolchain discovery, archive independence. Needs no swarm: every defect it looks for was in
+# the source and survived because catching it required a live testbed.
+fanet-contract: venv | _logdir
+	@$(PYV) scripts/fanet_contract.py 2>&1 \
+	  | tee $(LOGDIR)/fanet-contract-$(TS).log; exit $${PIPESTATUS[0]}
+
+# A-22 (R). Put the testbed back after a flight test. OPT-IN, never automatic: cleanup that
+# runs itself destroys the state you need in order to explain a failure.
+#   MISSION=keep|clear|baseline   DRY=1 to record and report without changing anything
+fanet-cleanup: venv | _logdir
+	@$(PYV) scripts/fanet_cleanup.py --mission $(or $(MISSION),keep) \
+	  $(if $(DRY),--dry-run,) $(PODS) 2>&1 \
+	  | tee $(LOGDIR)/fanet-cleanup-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Keeps going after a failing unit and reports the set, because "F3 failed" is a different
+# situation from "F1 failed so nothing else ran", and stopping at the first one hides which.
+fanet-all: | _logdir
+	@rc=0; \
+	 for t in fanet-contract fanet-f1 fanet-f2 fanet-omnet fanet-f3; do \
+	   echo ""; echo "===================== $$t ====================="; \
+	   $(SUBMAKE) --no-print-directory $$t || rc=1; \
+	 done; \
+	 echo ""; echo "fanet-all finished (rc=$$rc; read each unit's own RESULT= line)"; \
+	 exit $$rc
+
 # --- Phase B probes (ALGORITHMS.md P-01..P-07). Spike-scoped: quarantine when done. ---
 # P-06 is a GATE: if horizontal movement is ~0 m the DESIGN §7 mobility premise fails and
 # route (나) is abandoned. Reads position from the FC backplane, terminates with LAND.
@@ -412,6 +610,17 @@ parity-check: venv | _logdir
 	  $(if $(ATTDIR),--attestation-dir $(ATTDIR),) $(if $(EV),--evidence-out $(EV),) 2>&1 \
 	  | tee $(LOGDIR)/parity-check-$(COND)-$(TS).log; exit $${PIPESTATUS[0]}
 
+# S-03. Does a protected write reach the FC? Asked of hd1 AND of a mission drone in the same
+# run, because the right answer differs by condition and by role:
+#   make dataplane-check COND=C0    hd1 must really change (pass-through sham)
+#   make dataplane-check COND=C3    hd1 must not change, md1 must
+# Writes, then restores what it wrote and proves the read-back. `make hd-stack COND=<c>` must
+# already have put hd1 into that condition.
+dataplane-check: venv | _logdir
+	@test -n "$(COND)" || { echo "ERROR: COND is required (e.g. make dataplane-check COND=C1)"; exit 2; }
+	@$(PYV) scripts/dataplane_check.py --condition $(COND) 2>&1 \
+	  | tee $(LOGDIR)/dataplane-check-$(COND)-$(TS).log; exit $${PIPESTATUS[0]}
+
 # Re-judge preserved evidence without touching the swarm. A rule change must be re-runnable
 # against the samples it was written for, or the old verdict cannot be checked (P-12).
 parity-attest: venv | _logdir
@@ -424,11 +633,15 @@ parity-attest: venv | _logdir
 # stay connected. It is the same run; the output carries the new judge version.
 g52-check: parity-check
 
-# Honeydrone data plane (+ policy plane in C2/C3) inside hd1-companion.
+# The data plane (+ policy plane on the honeydrone in C2/C3) inside ONE companion.
+# Every node runs this same process; `make swarm-boot` starts all five. POD/ROLE default to the
+# honeydrone because that is the only node whose condition ever changes after boot.
 interceptor: | _logdir
-	@$(DOCKER) exec -d -e PYTHONPATH=/repo/src $$($(DOCKER) resolve hd1 companion) \
+	@$(DOCKER) exec -d -e PYTHONPATH=/repo/src $$($(DOCKER) resolve $(or $(POD),hd1) companion) \
 	  python3 /repo/scripts/run_interceptor.py --condition $(or $(COND),C0) \
-	  > /dev/null && echo "interceptor started COND=$(or $(COND),C0)"
+	  --node $(or $(POD),hd1) --role $(or $(ROLE),honeydrone) \
+	  --listen 5760 --upstream $(ROUTER_ALT) \
+	  > /dev/null && echo "interceptor started POD=$(or $(POD),hd1) COND=$(or $(COND),C0)"
 
 # RETIRED 2026-08-09 — test-honeydrone used defender/responder.py, a separate TCP server
 # OUTSIDE hd1's own response path. DESIGN §0 fixes the HD data plane as interceptor + shadow,
@@ -443,6 +656,16 @@ demo: venv | _logdir
 diag-p06: venv | _logdir
 	@$(PYV) scripts/diag_p06.py --pod $(or $(POD),md2) --repeat $(or $(N),3) 2>&1 \
 	  | tee $(LOGDIR)/diag-p06-$(TS).log; exit $${PIPESTATUS[0]}
+
+# V-1 (Phase 0): what does SYSID_ENFORCE actually block? `baseline` is read-only.
+diag-v1: venv | _logdir
+	@$(PYV) scripts/diag_v1_sysid_enforce.py $(or $(MODE),baseline) 2>&1 \
+	  | tee $(LOGDIR)/diag-v1-$(TS).log; exit $${PIPESTATUS[0]}
+
+# V-2 (Phase 0): which GPS attack path actually has an effect? `enumerate` is read-only.
+diag-v2: venv | _logdir
+	@$(PYV) scripts/diag_v2_gps.py $(or $(MODE),enumerate) 2>&1 \
+	  | tee $(LOGDIR)/diag-v2-$(TS).log; exit $${PIPESTATUS[0]}
 
 # ---------------- helpers / guards ----------------
 _logdir:

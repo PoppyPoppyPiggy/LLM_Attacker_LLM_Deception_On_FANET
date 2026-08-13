@@ -1,6 +1,6 @@
 {
   "schema": "honeydrone.parity-evidence.v1",
-  "judge_version": "parity/1",
+  "judge_version": "parity/2",
   "condition": "C3",
   "repeats": 40,
   "seed": 20260810,
@@ -34,6 +34,9 @@
     "md1": {
       "ports": {
         "open": [
+          22,
+          554,
+          3000,
           5760
         ],
         "error": null
@@ -3597,6 +3600,9 @@
     "md2": {
       "ports": {
         "open": [
+          22,
+          554,
+          3000,
           5760
         ],
         "error": null
@@ -7160,6 +7166,9 @@
     "md3": {
       "ports": {
         "open": [
+          22,
+          554,
+          3000,
           5760
         ],
         "error": null
@@ -10723,6 +10732,9 @@
     "md4": {
       "ports": {
         "open": [
+          22,
+          554,
+          3000,
           5760
         ],
         "error": null
@@ -14286,6 +14298,9 @@
     "hd1": {
       "ports": {
         "open": [
+          22,
+          554,
+          3000,
           5760
         ],
         "error": null

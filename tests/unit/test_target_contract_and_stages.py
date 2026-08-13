@@ -79,6 +79,14 @@ def _interceptor(condition="C1"):
     return Interceptor(0, 0, ShadowState(node="hd1"), condition)
 
 
+def _session(itc):
+    """S-03 moved the request path into a per-connection session; the stage state it advances
+    still belongs to the node. Neither socket is touched by the frames these tests send: the
+    upstream link is not connected, so a forwarded frame fails closed and is logged as that."""
+    from honeydrone.defender.interceptor import _Session
+    return _Session(itc, None)
+
+
 class _Msg:
     def __init__(self, t, pid=""):
         self._t, self.param_id = t, pid
@@ -90,26 +98,16 @@ class _Msg:
         return b""
 
 
-class _Sink:
-    """Stands in for the upstream socket: the stage logic under test forwards to it."""
-
-    def __init__(self):
-        self.sent = []
-
-    def sendall(self, data):
-        self.sent.append(data)
-
-
 def test_a_targeted_read_moves_the_stage_to_parameter_observed():
     itc = _interceptor()
     assert itc.exposure == "initial"
-    itc._from_attacker(_Msg("PARAM_REQUEST_READ", "FENCE_RADIUS"), b"", _Sink(), _Sink(), None, {})
+    _session(itc)._from_attacker(_Msg("PARAM_REQUEST_READ", "FENCE_RADIUS"), b"")
     assert itc.exposure == "parameter_observed"
 
 
 def test_a_bulk_list_reaches_the_same_stage():
     itc = _interceptor()
-    itc._from_attacker(_Msg("PARAM_REQUEST_LIST"), b"", _Sink(), _Sink(), None, {})
+    _session(itc)._from_attacker(_Msg("PARAM_REQUEST_LIST"), b"")
     assert itc.exposure == "parameter_observed"
 
 
@@ -124,7 +122,7 @@ def test_a_read_after_a_fake_accept_holds_the_stage_and_records_the_recheck():
     itc = _interceptor()
     itc.exposure = "write_seen"
     itc.shadow.apply_write("FENCE_RADIUS", 88.0)
-    itc._from_attacker(_Msg("PARAM_REQUEST_READ", "FENCE_RADIUS"), b"", _Sink(), _Sink(), None, {})
+    _session(itc)._from_attacker(_Msg("PARAM_REQUEST_READ", "FENCE_RADIUS"), b"")
     assert itc.exposure == "write_seen", "re-checking must not walk the stage backwards"
     assert any(e.get("kind") == "repeated_verification" for e in itc.events)
 

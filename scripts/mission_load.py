@@ -5,8 +5,16 @@ Uploads MISSION_WP[pod] items (takeoff + fanned NAV_WAYPOINTs) using the FC's cu
 origin. Differential sizes per pod (md1=4 ... md4=7, hd1=8) put HD's mission richest-but-inside the
 MD distribution (content-axis lure, not a structural tell). Verifies by reading MISSION_COUNT back.
 Over backplane :5763. Usage: mission_load.py <pod> [nwp_override].
+
+CONTAINER NAMES ARE RESOLVED, NEVER ASSEMBLED (V-11). This file used to run its probe in
+"{POD}-companion", which stopped existing when the companions took public aliases: every
+invocation died with "No such container: md1-companion" and reported it as a mission
+count_mismatch — a naming failure wearing a mission failure's error message.
 """
-import sys, json, math, subprocess
+import sys, json, math, pathlib, subprocess
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from honeydrone import aliases
 
 POD = sys.argv[1]
 FC = {"md1": "10.31.1.2", "md2": "10.31.2.2", "md3": "10.31.3.2", "md4": "10.31.4.2", "hd1": "10.31.5.2"}[POD]
@@ -67,7 +75,8 @@ print(json.dumps({"ok":rc==len(items),"uploaded":sent,"ack":mack,"count_readback
 
 
 def main():
-    r = subprocess.run(["docker", "exec", "-i", f"{POD}-companion", "python3", "-", FC, str(NWP), str(ALT)],
+    comp = aliases.resolve_container(POD, "companion")
+    r = subprocess.run(["docker", "exec", "-i", comp, "python3", "-", FC, str(NWP), str(ALT)],
                        input=PROBE, capture_output=True, text=True, timeout=90)
     d = {}
     for ln in reversed(r.stdout.splitlines()):

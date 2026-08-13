@@ -93,6 +93,102 @@ def read_tcp_payloads(path: str):
                    struct.unpack(">H", tcp[0:2])[0], struct.unpack(">H", tcp[2:4])[0], payload)
 
 
+def read_tcp_l2(path: str):
+    """Like read_tcp_payloads, but also yields the ETHERNET addresses and TCP sequence.
+
+    Provenance needs the layer-2 hop, not just the endpoints: on a relayed path the IP pair is
+    identical at every hop and only the MAC pair changes, so "the same frame was forwarded by
+    that node" is a statement about MACs. Yields
+    (ts, src_mac, dst_mac, src_ip, dst_ip, sport, dport, tcp_seq, payload).
+    """
+    with open(path, "rb") as fh:
+        hdr = fh.read(24)
+        if len(hdr) < 24:
+            return
+        (magic,) = struct.unpack("<I", hdr[:4])
+        if magic not in PCAP_MAGICS:
+            raise ValueError(f"{path}: not a pcap file (magic {magic:#x})")
+        endian, tick = PCAP_MAGICS[magic]
+        (linktype,) = struct.unpack(endian + "I", hdr[20:24])
+        if linktype != LINKTYPE_ETHERNET:
+            raise ValueError(f"{path}: linktype {linktype}, expected Ethernet")
+        while True:
+            rec = fh.read(16)
+            if len(rec) < 16:
+                return
+            ts_s, ts_frac, incl, _orig = struct.unpack(endian + "IIII", rec)
+            data = fh.read(incl)
+            if len(data) < incl:
+                return
+            if len(data) < 14 or data[12:14] != b"\x08\x00":
+                continue
+            dmac = ":".join(f"{b:02x}" for b in data[0:6])
+            smac = ":".join(f"{b:02x}" for b in data[6:12])
+            ip = data[14:]
+            if len(ip) < 20 or (ip[0] >> 4) != 4:
+                continue
+            ihl = (ip[0] & 0x0F) * 4
+            if ip[9] != 6 or len(ip) < ihl + 20:
+                continue
+            total_len = struct.unpack(">H", ip[2:4])[0]
+            tcp = ip[ihl:total_len] if total_len >= ihl + 20 else ip[ihl:]
+            if len(tcp) < 20:
+                continue
+            doff = (tcp[12] >> 4) * 4
+            payload = tcp[doff:]
+            if not payload:
+                continue
+            yield (ts_s + ts_frac / tick, smac, dmac, _ip4(ip[12:16]), _ip4(ip[16:20]),
+                   struct.unpack(">H", tcp[0:2])[0], struct.unpack(">H", tcp[2:4])[0],
+                   struct.unpack(">I", tcp[4:8])[0], payload)
+
+
+def read_udp_payloads(path: str):
+    """Yield (ts, src_ip, dst_ip, src_port, dst_port, payload) for every UDP datagram.
+
+    The TCP reader above cannot see the GCS link: mavlink-router reaches swarm-gcs over a UDP
+    endpoint (`-e 10.31.100.2:14550`), so a TCP-only decoder reports zero frames on the one
+    path the ground station actually uses. Kept as a separate function rather than a flag on
+    the TCP reader, because the "drop empty payloads" rule there exists to discard TCP
+    handshakes and has no meaning for a datagram protocol.
+    """
+    with open(path, "rb") as fh:
+        hdr = fh.read(24)
+        if len(hdr) < 24:
+            return
+        (magic,) = struct.unpack("<I", hdr[:4])
+        if magic not in PCAP_MAGICS:
+            raise ValueError(f"{path}: not a pcap file (magic {magic:#x})")
+        endian, tick = PCAP_MAGICS[magic]
+        (linktype,) = struct.unpack(endian + "I", hdr[20:24])
+        if linktype != LINKTYPE_ETHERNET:
+            raise ValueError(f"{path}: linktype {linktype}, expected Ethernet "
+                             f"({LINKTYPE_ETHERNET}) — capture with -i <iface>, not -i any")
+        while True:
+            rec = fh.read(16)
+            if len(rec) < 16:
+                return
+            ts_s, ts_frac, incl, _orig = struct.unpack(endian + "IIII", rec)
+            data = fh.read(incl)
+            if len(data) < incl:
+                return                                  # truncated tail: stop, do not guess
+            if len(data) < 14 or data[12:14] != b"\x08\x00":
+                continue
+            ip = data[14:]
+            if len(ip) < 20 or (ip[0] >> 4) != 4:
+                continue
+            ihl = (ip[0] & 0x0F) * 4
+            if ip[9] != 17 or len(ip) < ihl + 8:        # protocol 17 = UDP
+                continue
+            udp = ip[ihl:]
+            length = struct.unpack(">H", udp[4:6])[0]   # UDP length includes the 8-byte header
+            payload = udp[8:length] if 8 <= length <= len(udp) else udp[8:]
+            if not payload:
+                continue
+            yield (ts_s + ts_frac / tick, _ip4(ip[12:16]), _ip4(ip[16:20]),
+                   struct.unpack(">H", udp[0:2])[0], struct.unpack(">H", udp[2:4])[0], payload)
+
+
 def mav_frames(payload: bytes):
     """Yield (msgid, srcsys, body) for every MAVLink frame found in one TCP payload.
 
@@ -127,6 +223,48 @@ def param_id_of(msgid: int, body: bytes) -> str:
         return ""
     raw = body[off:off + 16].split(b"\x00", 1)[0]
     return "".join(chr(c) for c in raw if 32 <= c < 127)
+
+
+def udp_census(path: str, vantage_ip: str, port: int) -> dict:
+    """Per-peer MAVLink census of a UDP link, split by direction, as seen at one vantage.
+
+    Answers the ground station's two questions separately, because they fail separately: are
+    that peer's frames ARRIVING here (inbound, keyed by the sysid inside the frame), and is
+    anything LEAVING here towards it (outbound). A link can be inbound-healthy and outbound
+    dead — that is exactly the MAVProxy-with-five-peers case — and a single packet count
+    cannot tell the two apart.
+
+    Heartbeats are counted apart from everything else. A node that emits only HEARTBEAT is up
+    but is not streaming telemetry, and "the GCS sees the drone" must not be satisfiable by a
+    keepalive.
+    """
+    peers: dict = {}
+
+    def slot(ip: str) -> dict:
+        return peers.setdefault(ip, {"in_frames": 0, "in_heartbeats": 0, "in_telemetry": 0,
+                                     "in_sysids": {}, "in_msgids": {},
+                                     "out_frames": 0, "out_sysids": {},
+                                     "first_ts": None, "last_ts": None})
+
+    for ts, src, dst, sport, dport, pl in read_udp_payloads(path):
+        if dst == vantage_ip and dport == port:
+            s = slot(src)
+            for msgid, sysid, _body in mav_frames(pl):
+                s["in_frames"] += 1
+                s["in_sysids"][sysid] = s["in_sysids"].get(sysid, 0) + 1
+                s["in_msgids"][msgid] = s["in_msgids"].get(msgid, 0) + 1
+                if msgid == MSG_HEARTBEAT:
+                    s["in_heartbeats"] += 1
+                else:
+                    s["in_telemetry"] += 1
+                s["first_ts"] = ts if s["first_ts"] is None else s["first_ts"]
+                s["last_ts"] = ts
+        elif src == vantage_ip and sport == port:
+            s = slot(dst)
+            for _msgid, sysid, _body in mav_frames(pl):
+                s["out_frames"] += 1
+                s["out_sysids"][sysid] = s["out_sysids"].get(sysid, 0) + 1
+    return peers
 
 
 def exchanges(path: str, vantage_ip: str, peer_ip: str, port: int, param: str) -> dict:

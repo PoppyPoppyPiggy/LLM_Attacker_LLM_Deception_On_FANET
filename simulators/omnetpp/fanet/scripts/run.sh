@@ -3,15 +3,25 @@
 #   run.sh [CONFIG] [COMM_RANGE]   (default: T3-M0-AODV 250)
 # Results (native .sca/.vec/.rt + normalized JSONL traces) go to the gitignored artifacts tree.
 set -eo pipefail
-OMNETPP_DIR="${OMNETPP_DIR:-/home/user/omnetpp-6.0.3}"
-INET_DIR="${INET_DIR:-/home/user/inet4.5}"
+# A-22 (T). No default path: discovery is OMNETPP_ROOT -> PATH -> config/toolchain.yaml,
+# implemented once in src/honeydrone/environment.py. The former default
+# (/home/user/omnetpp-6.0.3) belonged to a host that no longer exists and turned "not
+# installed here" into "No such file or directory" on every run.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/toolchain.sh"
+if [ "$OMNETPP_STATE" != "FOUND" ]; then
+  echo "RESULT=TOOLCHAIN_MISSING"
+  echo "detail=$OMNETPP_DETAIL"
+  exit 1
+fi
+OMNETPP_DIR="$OMNETPP_ROOT"
+INET_DIR="$INET_ROOT"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 CONFIG="${1:-T3-M0-AODV}"
 RANGE="${2:-250}"
 GIT_COMMIT="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 
-source "$OMNETPP_DIR/setenv" -q
+[ -f "$OMNETPP_DIR/setenv" ] && . "$OMNETPP_DIR/setenv" -q
 OUTBASE="$ROOT/artifacts/simulations/omnetpp"
 mkdir -p "$OUTBASE"
 

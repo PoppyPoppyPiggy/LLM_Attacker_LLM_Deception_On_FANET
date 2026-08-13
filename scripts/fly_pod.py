@@ -7,8 +7,15 @@ working bring_swarm run) is: wait for EKF/GPS ready, set GUIDED, arm with retrie
 NAV_TAKEOFF re-asserting GUIDED, and confirm the vehicle actually climbs. Over backplane :5763.
 
 Usage: fly_pod.py <pod> [alt]   -> prints RESULT=PASS if airborne at >=alt*0.7 else FAIL.
+
+CONTAINER NAMES ARE RESOLVED, NEVER ASSEMBLED (V-11) — same fix, same reason as
+scripts/mission_load.py: "{POD}-companion" has not named a running container since the
+companions took public aliases.
 """
-import sys, json, subprocess
+import sys, json, pathlib, subprocess
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+from honeydrone import aliases
 
 POD = sys.argv[1]
 ALT = float(sys.argv[2]) if len(sys.argv) > 2 else 10.0
@@ -86,7 +93,8 @@ print(json.dumps({"ok":climbed or top>=alt*0.7,"rel_alt":round(top,1),"arm_resul
 
 
 def main():
-    r = subprocess.run(["docker", "exec", "-i", f"{POD}-companion", "python3", "-", FC, str(ALT)],
+    comp = aliases.resolve_container(POD, "companion")
+    r = subprocess.run(["docker", "exec", "-i", comp, "python3", "-", FC, str(ALT)],
                        input=PROBE, capture_output=True, text=True, timeout=160)
     d = {}
     for ln in reversed(r.stdout.splitlines()):

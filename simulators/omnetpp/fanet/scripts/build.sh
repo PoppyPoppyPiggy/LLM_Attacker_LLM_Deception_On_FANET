@@ -3,11 +3,21 @@
 # The model has NO custom C++ (NED + ini only), so there is nothing to compile; INET's
 # prebuilt libINET.so is loaded at run time. This script just verifies the toolchain.
 set -eo pipefail
-OMNETPP_DIR="${OMNETPP_DIR:-/home/user/omnetpp-6.0.3}"
-INET_DIR="${INET_DIR:-/home/user/inet4.5}"
+# A-22 (T). No default path: discovery is OMNETPP_ROOT -> PATH -> config/toolchain.yaml,
+# implemented once in src/honeydrone/environment.py. The former default
+# (/home/user/omnetpp-6.0.3) belonged to a host that no longer exists and turned "not
+# installed here" into "No such file or directory" on every run.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/toolchain.sh"
+if [ "$OMNETPP_STATE" != "FOUND" ]; then
+  echo "RESULT=TOOLCHAIN_MISSING"
+  echo "detail=$OMNETPP_DETAIL"
+  exit 1
+fi
+OMNETPP_DIR="$OMNETPP_ROOT"
+INET_DIR="$INET_ROOT"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-source "$OMNETPP_DIR/setenv" -q
+[ -f "$OMNETPP_DIR/setenv" ] && . "$OMNETPP_DIR/setenv" -q
 command -v opp_run >/dev/null || { echo "opp_run not found (OMNeT++ toolchain)"; exit 1; }
 [ -f "$INET_DIR/src/libINET.so" ] || { echo "libINET.so not found at $INET_DIR/src"; exit 1; }
 echo "OMNeT++: $(cat "$OMNETPP_DIR/Version")"

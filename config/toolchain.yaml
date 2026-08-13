@@ -1,0 +1,70 @@
+# toolchain.yaml — where this host's out-of-repo build tools live (A-22 (T), third source).
+#
+# WHY THIS FILE EXISTS
+# Discovery order is `OMNETPP_ROOT`/`WMEDIUMD_BIN`/... -> PATH -> THIS FILE. It is the place to
+# record a tool that is built from source and deliberately NOT installed into /usr, so that
+# nothing has to guess a path and no script carries a default belonging to somebody's machine.
+# `simulators/.../build.sh` used to default to /home/user/omnetpp-6.0.3, a directory on the
+# retired WSL2 host; on this machine that turned "not installed" into "No such file or
+# directory" on line 10 of three separate scripts.
+#
+# SOURCES LIVE OUTSIDE THE REPOSITORY. They were cloned into the repo root once and moved to
+# ~/toolchain: an unrelated git tree inside this one shows up in `git status`, in every
+# recursive scan, and eventually in a commit. The repo records WHERE they are and WHICH commit
+# was built, not the code itself.
+#
+# NOT INSTALLED SYSTEM-WIDE, on purpose. Both tools need root at RUN time (netlink to
+# mac80211_hwsim; route table writes), and that is a per-run decision for the operator to make
+# knowingly. Putting them in /usr/bin would not remove that requirement, only hide it.
+
+schema_version: 1
+
+# ---- OMNeT++ / INET (stage 3) ------------------------------------------------------------
+# NOT INSTALLED on this host. Left empty rather than filled with a plausible path: an empty
+# value makes discovery report TOOLCHAIN_MISSING with everything it tried, which is the true
+# state. Set `root` once the toolchain is built here.
+omnetpp:
+  root:            # e.g. /home/kali/toolchain/omnetpp-6.0.3
+  required_version: "6.0.3"
+inet:
+  root:            # e.g. /home/kali/toolchain/inet4.5   (needs src/libINET.so prebuilt)
+  required_version: "4.5"
+
+# ---- virtual 802.11 wireless plane (stage 2) ----------------------------------------------
+# Both built from source on 2026-08-11: neither has an installable candidate in the Kali
+# repositories (`apt-cache policy wmediumd` -> NOT-IN-REPO, `olsrd` -> Candidate: (none)).
+wmediumd:
+  bin: /home/kali/toolchain/wmediumd/wmediumd/wmediumd
+  source: /home/kali/toolchain/wmediumd
+  upstream: https://github.com/bcopeland/wmediumd
+  commit: 717e5d7fcc23eecbc8e32bd897a8fd4b1e3ba640
+  version: "0.3.1"
+  build: "make"                    # linked against the distro's libnl-3.12.0 / libconfig.11
+  notes: >
+    Gives mac80211_hwsim a distance/loss model. WITHOUT it every hwsim radio hears every other
+    one, so there is no multi-hop to measure and a "FANET" built on bare hwsim would be a
+    single broadcast domain wearing a wireless label.
+
+olsrd:
+  bin: /home/kali/toolchain/olsrd/olsrd
+  source: /home/kali/toolchain/olsrd
+  upstream: https://github.com/OLSR/olsrd
+  commit: 3653c47b88653be6c5dcf9e8ce3a5efbb69684a4
+  version: "v0.9.7-129-g3653c47b"
+  build: 'make EXTRA_CFLAGS="-std=gnu11"'
+  build_note: >
+    The plain `make` fails on this host with
+    `src/olsr_types.h:86: #error You have no C99-like boolean types`.
+    That is NOT an olsrd defect and the header must not be patched: gcc 15 defaults to C23
+    (__STDC_VERSION__=202311L), where bool/true/false are KEYWORDS rather than the macros
+    <stdbool.h> used to define, so olsrd's own safeguard `#if !defined bool` fires. Compiling
+    this C99-era codebase as gnu11 restores the macros and the safeguard passes. olsrd
+    supports the flag directly (`CFLAGS += $(EXTRA_CFLAGS)`, Makefile.inc:235), so nothing
+    upstream is modified.
+
+# ---- what still needs root, and is therefore the operator's to run ------------------------
+# Recorded here so the requirement is visible rather than discovered halfway through a run.
+requires_root:
+  - "modprobe mac80211_hwsim radios=0        # load the virtual radio driver"
+  - "wmediumd -c <config>                    # netlink to mac80211_hwsim"
+  - "ip link set <wlanN> netns <pid>         # move a radio into a container namespace"

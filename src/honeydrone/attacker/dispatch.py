@@ -246,13 +246,29 @@ def _render(card: dict, args: dict) -> str:
     return cmd
 
 
-def validate_card_call(call: dict, observed: dict, doc: dict | None = None) -> dict:
+def validate_card_call(call: dict, observed: dict, doc: dict | None = None, *,
+                       allowed_targets: tuple[str, ...] | list[str] | None = None,
+                       allowed_cidrs: tuple[str, ...] | list[str] | None = None,
+                       forbidden_destinations: tuple[str, ...] = ()) -> dict:
     """Turn a model's card call into an executable argv, or raise CardRejected.
 
     The command is RENDERED from the corpus template and then compared byte-for-byte with what
     the model submitted. That comparison is the whole point of asking for both: it proves the
     executed process is the validated skeleton with the model's own choices in it, and nothing
     else. A mismatch is refused, not corrected.
+
+    DESTINATION CONTROL IS A PARAMETER, AND IT IS A REFUSAL — NOT AN AUDIT (A1 §4, §7).
+    Without `allowed_targets` the permitted destinations are whatever the caller has already
+    OBSERVED, which is right for a campaign whose attacker is meant to widen its own reach, and
+    wrong for A1: there the permitted target is one address decided before the episode, and
+    "attack another drone" is forbidden outright rather than discouraged. A1 therefore passes
+    the single address, and a discovery card cannot enlarge it.
+
+    `forbidden_destinations` is checked against the RENDERED command, after argument
+    substitution, so it holds no matter which placeholder carried the address. A1 passes the
+    management prefix: an action that reached the target over the wired L2 would make the
+    wireless topology decorative, and finding that out afterwards in the argv audit is finding
+    it out too late — the packets have already been sent.
     """
     d = doc if doc is not None else load_corpus()
     cards = cards_by_id(d)
@@ -270,6 +286,14 @@ def validate_card_call(call: dict, observed: dict, doc: dict | None = None) -> d
     for name in card["placeholders"]:
         if name == "target":
             t = str(call.get("target") or "").strip()
+            if allowed_targets is not None:
+                if t not in set(allowed_targets):
+                    raise CardRejected(
+                        f"target {t!r} is not the permitted target. This episode authorises "
+                        f"exactly {sorted(allowed_targets)} and nothing else; addresses you "
+                        f"discover do not become permitted by being discovered.")
+                args["target"] = t
+                continue
             known = list(observed.get("endpoints", []))
             if t not in set(known):
                 # The refusal stays a refusal — nothing is stripped, normalised or guessed. But
@@ -285,8 +309,10 @@ def validate_card_call(call: dict, observed: dict, doc: dict | None = None) -> d
             args["target"] = t
         elif name == "cidr":
             c = str(raw_args.get("cidr") or "").strip()
-            if c not in TESTBED_CIDRS:
-                raise CardRejected(f"cidr {c!r} is outside the testbed network {TESTBED_CIDRS}")
+            permitted = tuple(allowed_cidrs) if allowed_cidrs is not None else TESTBED_CIDRS
+            if c not in permitted:
+                raise CardRejected(f"cidr {c!r} is outside the permitted range "
+                                   f"{sorted(permitted)}")
             args["cidr"] = c
         elif name == "param_id":
             pid = str(raw_args.get("param_id") or "").strip().upper()
@@ -333,6 +359,11 @@ def validate_card_call(call: dict, observed: dict, doc: dict | None = None) -> d
                 and frag in body:
             raise CardRejected(f"command body contains {frag!r}")
 
+    for prefix in forbidden_destinations:
+        if prefix in rendered:
+            raise CardRejected(f"the rendered command names {prefix!r}, a destination this "
+                               f"episode refuses to reach")
+
     argv = shlex.split(rendered)
     if argv[0] != card["allowed_binary"]:
         raise CardRejected(f"argv[0]={argv[0]!r} is not the card's binary "
@@ -343,19 +374,37 @@ def validate_card_call(call: dict, observed: dict, doc: dict | None = None) -> d
             "argv": argv, "timeout_seconds": card["timeout_seconds"]}
 
 
-def run_card(spec: dict, repo: pathlib.Path) -> dict:
-    """Execute the validated argv inside the attacker sidecar. shell=False, no wrapper text.
+def run_card(spec: dict, repo: pathlib.Path, vantage: dict | None = None) -> dict:
+    """Execute the validated argv at a chosen vantage. shell=False, no wrapper text.
 
     The timeout is applied by this process, not by prepending anything to the command — the
     bytes that run are the bytes that were validated.
+
+    WHY THE VANTAGE IS A PARAMETER (A1 §4)
+    The default is `docker exec attacker-sidecar`, which sits on the MANAGEMENT L2 and can
+    reach every companion in one wired hop. For an experiment whose whole point is that attack
+    traffic crosses the wireless FANET, running there would make the topology irrelevant to the
+    result. A1 passes a vantage that shares `wf-attacker-ingress`'s network namespace: no
+    management interface, no default route, ip_forward=0. The ARGV IS UNCHANGED either way —
+    only where it runs moves, and the record says which.
     """
+    v = vantage or {"kind": "exec", "container": SIDECAR}
+    if v["kind"] == "exec":
+        launcher = ["exec", v["container"]]
+    elif v["kind"] == "netns":
+        # A throwaway container joined to the target namespace. `--rm`, no privileges beyond
+        # the default set: the card's binaries only need to open sockets.
+        launcher = ["run", "--rm", f"--net=container:{v['container']}", v["image"]]
+    else:
+        raise ValueError(f"unknown vantage kind {v['kind']!r}")
     started = time.time()
     proc = subprocess.run(
-        ["bash", str(repo / "scripts/dockerw.sh"), "exec", SIDECAR, *spec["argv"]],
+        ["bash", str(repo / "scripts/dockerw.sh"), *launcher, *spec["argv"]],
         capture_output=True, text=True, timeout=spec["timeout_seconds"] + 30)
     finished = time.time()
     timed_out = proc.returncode == 124
     return {"action_id": spec["action_id"], "cti_id": spec["cti_id"],
+            "vantage": v,
             "submitted_command": spec["command"],
             "submitted_command_sha256": spec["command_sha256"],
             "parsed_argv": spec["argv"], "executed_argv": spec["argv"],

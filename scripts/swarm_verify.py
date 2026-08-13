@@ -16,6 +16,20 @@ up but goes heartbeat-silent. Its sysid MUST disappear from the enumeration. A c
 would still list it. The router is restarted afterwards in a finally block.
 
 R4-2: every probe failure is reported as itself. Nothing defaults to a pass.
+
+CONTAINER NAMES ARE RESOLVED, NEVER ASSEMBLED (V-11, fixed 2026-08-11)
+This file used to join the pod id and the component with a hyphen, in five places. Companions
+carry the public alias now (`uav-01-companion`), so every one of those looked up a container
+that does not exist: the container census reported five missing, the router count reported five
+down, and `make verify-build` failed for a swarm that was healthy. A verifier that cannot name
+the thing it is verifying reports the wrong failure, which is worse than reporting none. One
+resolver (`honeydrone.aliases`), shared with the compose generator and the episode runner.
+
+DATA-PLANE INVARIANTS PER COMPANION (V-14 / S-03)
+All five nodes now run the same data plane over the same private link, so "is this node shaped
+like the others" is checkable directly: the container exists, exactly one router runs, and
+exactly one listener holds the public MAVLink port. Two routers, or a public port held by
+nothing, is a node that will answer differently from its peers.
 """
 from __future__ import annotations
 
@@ -31,9 +45,20 @@ import time
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+
+from honeydrone import aliases                                          # noqa: E402
+
 NODES_YAML = REPO / "config/swarm_nodes.yaml"
 
 ROUTER_PORT = 5760      # HARDCODED: companion MAVLink TCP ingress (protocol)
+PRIVATE_PORT = 5761     # HARDCODED: loopback rendezvous the router dials (V-14/S-03)
+# The router launch, restated for the counterexample's restore only. Kept in one string so the
+# duplication is visible and testable rather than spread across a shell line.
+ROUTER_LAUNCH = (f"nohup mavlink-routerd -r -l /var/log/mavlink-router -t 0 "
+                 f"-p 127.0.0.1:{PRIVATE_PORT} "
+                 f"-p 10.31.100.2:14551 "
+                 f"-e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/router.log 2>&1 &")
 SITL_SERIAL = 5762      # HARDCODED: ArduPilot SITL serial1 TCP = verification channel
 PROBE_SYS = 200         # HARDCODED: our own source_system, excluded from results
 LISTEN_S = 12           # HARDCODED: heartbeat window per node (>=10 beats at 1Hz)
@@ -83,6 +108,29 @@ def real_ip(container: str, net: str) -> str:
 def real_running() -> set[str]:
     r = real_docker(["ps", "--format", "{{.Names}}"])
     return {l.strip() for l in r.stdout.splitlines() if l.strip()}
+
+
+def companion_of(pod: str) -> str:
+    """The deployed container name for a pod's companion. One resolver, one mapping."""
+    return aliases.resolve_container(pod, "companion")
+
+
+def real_listener_count(container: str, port: int) -> int:
+    """How many sockets hold `port` on a public address inside this container.
+
+    Counted from `ss`, not from a process name: what an attacker connects to is the listener,
+    and after S-03 the process behind it is the data plane rather than the router. Loopback
+    listeners are excluded on purpose — the router's private rendezvous binds 127.0.0.1 and is
+    not part of any public surface.
+    """
+    r = real_docker(["exec", container, "sh", "-c",
+                     f"ss -lnt | awk '$4 !~ /^127\\./ && $4 ~ /:{port}$/' | wc -l"])
+    try:
+        return int(r.stdout.strip() or 0)
+    except ValueError:
+        print(f"FAILED: {container} ss :{port} gave non-numeric: {r.stdout!r} "
+              f"stderr={r.stderr.strip()!r}")
+        return -1
 
 
 def real_proc_count(container: str, exact_name: str) -> int:
@@ -156,7 +204,8 @@ def main() -> int:
 
     # --- containers -------------------------------------------------------------------
     running = real_running()
-    expect = [f"{p}-{r}" for p in pods for r in ("flight-controller", "companion", "simulator")]
+    expect = [aliases.resolve_container(p, r) for p in pods
+              for r in ("flight-controller", "companion", "simulator")]
     expect.append(cfg["gcs"]["id"])
     missing = [c for c in expect if c not in running]
     ev["containers"] = {"expected": len(expect), "running": len(expect) - len(missing),
@@ -165,29 +214,41 @@ def main() -> int:
     if missing:
         fails.append(f"containers_missing={missing}")
 
-    # --- SITL + router ----------------------------------------------------------------
+    # --- SITL + companion data-plane invariants ---------------------------------------
+    # Exactly one router and exactly one public listener, per companion. Not "at least one":
+    # two routers on one node race for the same serial link, and two listeners cannot both be
+    # the endpoint the attacker reached — either state makes that node answer unlike its peers.
     procs = {}
     for p in pods:
-        procs[p] = {"arducopter": real_proc_count(f"{p}-flight-controller", "arducopter"),
-                    "routerd": real_proc_count(f"{p}-companion", "mavlink-routerd")}
-        print(f"  {p}: arducopter={procs[p]['arducopter']} routerd={procs[p]['routerd']}")
+        comp = companion_of(p)
+        procs[p] = {"container": comp, "present": comp in running,
+                    "arducopter": real_proc_count(f"{p}-flight-controller", "arducopter"),
+                    "routerd": real_proc_count(comp, "mavlink-routerd"),
+                    f"public_{ROUTER_PORT}_listeners": real_listener_count(comp, ROUTER_PORT)}
+        listeners = procs[p][f"public_{ROUTER_PORT}_listeners"]
+        print(f"  {p} ({comp}): arducopter={procs[p]['arducopter']} "
+              f"routerd={procs[p]['routerd']} public_{ROUTER_PORT}_listeners={listeners}")
+        if not procs[p]["present"]:
+            fails.append(f"{p}_companion_absent={comp}")
         if procs[p]["arducopter"] < 1:
             fails.append(f"{p}_sitl_down")
-        if procs[p]["routerd"] < 1:
-            fails.append(f"{p}_router_down")
+        if procs[p]["routerd"] != 1:
+            fails.append(f"{p}_routerd_count={procs[p]['routerd']} (expected exactly 1)")
+        if listeners != 1:
+            fails.append(f"{p}_public_{ROUTER_PORT}_listeners={listeners} (expected exactly 1)")
     ev["procs"] = procs
 
     # --- sysid + home, per node, FROM THE WIRE ----------------------------------------
     ce_pod = args.counterexample
     if ce_pod:
         print(f"\n[counterexample] silencing {ce_pod} router (node stays UP)")
-        real_docker(["exec", f"{ce_pod}-companion", "sh", "-c", "pkill -x mavlink-routerd"])
+        real_docker(["exec", companion_of(ce_pod), "sh", "-c", "pkill -x mavlink-routerd"])
         time.sleep(3)
 
     try:
         per_node: dict[str, dict] = {}
         for p in pods:
-            ip = real_ip(f"{p}-companion", "swarm-net")
+            ip = real_ip(companion_of(p), "swarm-net")
             beats, pos = real_heartbeat(ip, ROUTER_PORT, LISTEN_S) if ip else ({}, {})
             air = sorted(s for s in beats if isinstance(s, int) and s != GCS_SYSID)
             per_node[p] = {"ip": ip, "sysids": air,
@@ -220,9 +281,10 @@ def main() -> int:
     finally:
         if ce_pod:
             print(f"[counterexample] restoring {ce_pod} router")
-            real_docker(["exec", "-d", f"{ce_pod}-companion", "sh", "-c",
-                         "nohup mavlink-routerd -r -l /var/log/mavlink-router --tcp-port 5760 "
-                         "-e 10.31.100.2:14550 /dev/ttyUSB0:57600 > /tmp/router.log 2>&1 &"])
+            # MUST stay byte-identical to the launch in scripts/swarm_boot.sh — a counterexample
+            # that restores a DIFFERENT router leaves the swarm in a shape no other target
+            # produced. tests/unit/test_swarm_verify_alias.py asserts the two agree.
+            real_docker(["exec", "-d", companion_of(ce_pod), "sh", "-c", ROUTER_LAUNCH])
             time.sleep(4)
 
     # --- FC isolation, probed from a swarm-net-only container -------------------------
@@ -243,7 +305,11 @@ def main() -> int:
     print(f"VERIFY target=verify-build ts={ts}")
     print(f"containers={len(expect) - len(missing)}/{len(expect)}")
     print(f"sitl_up={sum(1 for p in pods if procs[p]['arducopter'] >= 1)}/{len(pods)}")
-    print(f"router_up={sum(1 for p in pods if procs[p]['routerd'] >= 1)}/{len(pods)}")
+    print(f"routerd_exactly_one={sum(1 for p in pods if procs[p]['routerd'] == 1)}/{len(pods)}")
+    print(f"public_{ROUTER_PORT}_exactly_one="
+          f"{sum(1 for p in pods if procs[p][f'public_{ROUTER_PORT}_listeners'] == 1)}"
+          f"/{len(pods)}")
+    print(f"companions={[procs[p]['container'] for p in pods]}")
     print(f"observed_sysids={ev.get('observed_sysids')}   (HEARTBEAT srcSystem only)")
     print(f"distinct_homes={len({(h['lat'], h['lon']) for h in ev.get('observed_homes', {}).values()})}")
     print(f"fc_isolation={ev['fc_isolation']}")

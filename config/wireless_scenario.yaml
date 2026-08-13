@@ -1,0 +1,200 @@
+# wireless_scenario.yaml — the ONE definition of the FANET's nodes, geometry and link events.
+# A-23. Read by the Kali wmediumd/OLSR plane; stage 3 generates the OMNeT++/INET config from
+# the same file, so the two environments cannot drift into describing different swarms.
+#
+# ── WHERE THESE COORDINATES COME FROM ──────────────────────────────────────────────────────
+# The five aircraft positions are NOT chosen here. They are what DVD boots: swarm_boot.sh
+# passes `--custom-location <lat>,<lon>,<alt>,<hdg>` to each SITL, computed from
+# config/swarm_nodes.yaml (base + per-node east/north x scale_m). This file restates them in
+# local ENU metres and records the lat/lon they correspond to, so the radio model and the
+# flight stack are talking about the same points.
+#
+# Verified against the running swarm on 2026-08-11: the GLOBAL_POSITION_INT that swarm-gcs
+# logged to /mav.tlog for sysids 2,3,4,5 matches the computed values to 7 decimal places.
+# sysid 1 (md1) did NOT match — it was 52 m away, because FANET-F3 had flown it and it landed
+# where the mission ended. THAT IS THE POINT OF USING HOME RATHER THAN LIVE TELEMETRY: the
+# boot position is fixed and reproducible, the current position is a consequence of whatever
+# ran last.
+#
+# ── WHY THE GCS HAS A POSITION AND THE DRONES DID NOT NEED ONE ─────────────────────────────
+# Measured, before choosing anything: with the five DVD boot positions alone, NO communication
+# range produces a path longer than two hops. The constellation spans 346 m and md2 sits in the
+# middle of it, so any range that connects the far pair connects nearly everything, and the
+# drone-only graph has diameter 2 at every threshold that keeps it connected (221, 255, 317,
+# 323, 346 m all measured). Uniform scaling cannot change that: it moves distance and range
+# together and leaves the shape, hence the hop structure, identical.
+#
+# The ground station is the free variable — it had no coordinates at all, because until now it
+# was reached over a wired bridge. At (150, -150) with this profile:
+#
+#     GCS -> md1  1 hop     GCS -> md2  1 hop     GCS -> md3  2 hops
+#     GCS -> hd1  1 hop                           GCS -> md4  2 hops
+#
+# ── THREE HOPS WAS DROPPED, NOT ACHIEVED ───────────────────────────────────────────────────
+# An earlier revision of this file claimed a three-hop path to hd1 and picked these coordinates
+# for it. That claim came from a UNIT-DISK assumption and does not survive the path-loss model
+# A-23 R-4 requires: it needed gcs-hd1 (248 m) in range while gcs-md2 (255 m) was not, and
+# those two differ by 0.24-0.42 dB at any exponent. No threshold separates them. Getting three
+# hops would mean moving the coordinates, which is fitting the measurement target to the
+# implementation (CLAUDE.md §1-1), so the requirement was dropped instead. Three hops is now
+# optional in A-23 and its absence is not a failure.
+#
+# The attacker ingress does reach three hops (att -> gcs -> md1/md2 -> md3/md4), but it is not
+# a swarm member and that depth is a property of where an attacker stands, not of the swarm.
+
+schema_version: 1
+name: dvd-boot-5uav-gcs
+description: >
+  Virtual 802.11 FANET over the DVD boot geometry. Five aircraft at their SITL home positions,
+  one ground station placed to create depth. Not a physical RF experiment: this is a
+  wmediumd/mac80211_hwsim medium with a log-distance path loss model.
+
+# The medium. Adjacency is NOT written down anywhere in this file — it falls out of positions,
+# tx power and the path loss exponent, which is what A-23 R-4 requires. The effective range
+# quoted above is the distance at which this model drops below the receive threshold.
+# M&S BASELINE PARAMETERS, FIXED BY THE USER 2026-08-12. These are NOT a calibration of
+# outdoor RF and must never be reported as one; they exist to make the FANET's communication
+# conditions deterministic and reproducible.
+#
+# The previous values (exp 3.5 / tx 15 dBm) were measured to leave every node deaf: the
+# shortest link in this constellation is 175 m, which lands at -103.6 dBm against a -90 dBm
+# CCA threshold, and all six nodes reported 0 peers. The pair below puts the threshold between
+# the longest intended link (255 m, -88.5 dBm) and the shortest unintended one (317 m,
+# -91.1 dBm), a 2.65 dB separation.
+radio:
+  model: log_distance          # wmediumd `path_loss` model type
+  path_loss_exp: 2.8
+  xg: 0.0
+  tx_power_dbm: 19.0
+  frequency_mhz: 2412          # channel 1, inside the US regulatory domain set on this host
+  mode: ibss                   # ad-hoc. NOT infrastructure: an AP would be a central node
+  ssid: fanet-dvd
+  bssid: "02:ca:fe:00:fa:01"   # fixed cell identity; see A-23 R-5 for why SSID alone splits it
+  # OFDM intent: the 802.11b DSSS rates (1/2/5.5/11) are to be excluded so every frame uses
+  # one modulation family. WHAT IS ACTUALLY APPLIED is the IBSS basic-rate set below —
+  # mac80211_hwsim rejects the tx rate mask (`iw set bitrates legacy-2.4 ...`) with -22 in
+  # IBSS mode, so "OFDM-only" must not be claimed. Recorded as a driver limitation.
+  rates_legacy_24: [6, 9, 12, 18, 24, 36, 48, 54]
+  basic_rates_applied: [6, 12, 24]
+  tx_bitrate_mask_supported: false
+  # Derived from the model above, not assumed: signal(d) = tx - (PL0 + 10*n*log10(d)),
+  # PL0 = 40.09 dB at 2412 MHz, CCA threshold -90 dBm. Recorded so the topology is checkable.
+  cca_threshold_dbm: -90.0
+  derived_range_m: 285         # the distance at which signal crosses the threshold
+
+# FANET addressing. A SEPARATE subnet from the wired planes (10.31.x) so a route through the
+# management bridge can never be mistaken for a wireless one.
+#
+# The last octet is NOT the node index. On swarm-net it is (`10.31.100.{10+index}`), which is
+# why hd1 is always .15 there and the alias shuffle is undone by the address — recorded as
+# A-22 I-5. The wireless plane does not inherit that: addresses here are assigned in an order
+# that carries no role information.
+network:
+  subnet: 10.32.0.0/24
+  prefix_len: 24
+
+# Positions are local ENU metres with md1's home as the origin, which is also
+# swarm_nodes.yaml's `base`. lat/lon are the values SITL is actually launched with.
+nodes:
+  md1:
+    role_free_id: n1           # ordering here carries no meaning; see V-5
+    fanet_ip: 10.32.0.21
+    enu_m: [0.0, 0.0, 0.0]
+    home: {lat: 37.2418610, lon: -115.7969170, alt_m: 137, heading_deg: 340}
+  md2:
+    role_free_id: n2
+    fanet_ip: 10.32.0.24
+    enu_m: [140.0, 105.0, 0.0]
+    home: {lat: 37.2428042, lon: -115.7953372, alt_m: 137, heading_deg: 340}
+  md3:
+    role_free_id: n3
+    fanet_ip: 10.32.0.22
+    enu_m: [70.0, 245.0, 0.0]
+    home: {lat: 37.2440619, lon: -115.7961271, alt_m: 137, heading_deg: 340}
+  md4:
+    role_free_id: n4
+    fanet_ip: 10.32.0.25
+    enu_m: [245.0, 245.0, 0.0]
+    home: {lat: 37.2440619, lon: -115.7941524, alt_m: 137, heading_deg: 340}
+  hd1:
+    role_free_id: n5
+    fanet_ip: 10.32.0.23
+    enu_m: [315.0, 35.0, 0.0]
+    home: {lat: 37.2421754, lon: -115.7933625, alt_m: 137, heading_deg: 340}
+
+gcs:
+  fanet_ip: 10.32.0.10
+  enu_m: [150.0, -150.0, 0.0]
+  note: >
+    Fixed by the user on 2026-08-12 and not to be moved. The earlier justification for this
+    position (a three-hop path to hd1) does not survive a path-loss model: it depended on
+    gcs-hd1 at 248 m being in range while gcs-md2 at 255 m was not, and those two differ by
+    0.24-0.42 dB at any exponent. Three hops was therefore dropped from the requirements
+    rather than bought by moving coordinates.
+
+# The external attacker's FANET entry point. NOT a member of the swarm and never counted as
+# one: it is where an attacker stands, not a drone.
+#
+# It exists because attacker-sidecar sits on 10.31.100.0/24 and can reach every companion in
+# one wired hop, which makes the wireless topology irrelevant to anything an attacker does.
+# From (150,-300) its only radio neighbour is the ground station, so traffic to any drone has
+# to cross the FANET. It carries no management interface, keeps ip_forward=0 and OLSR
+# willingness 0, so it can never be chosen as a relay for someone else's packets.
+#
+# No LLM attack logic lives here. This unit builds the entry point and verifies reachability
+# and read-only MAVLink only.
+attacker_ingress:
+  name: wf-attacker-ingress
+  fanet_ip: 10.32.0.250
+  enu_m: [150.0, -300.0, 0.0]
+  ip_forward: 0
+  olsr_willingness: 0
+  member_of_swarm: false
+
+# What the topology MUST look like once the plane is up. Written down so `wf-verify` compares
+# against a stated expectation rather than reporting whatever it happens to find — a verifier
+# with no expected value cannot fail.
+# Computed from the coordinates and the model above, then compared against what the plane
+# actually forms. It is an EXPECTATION to be checked, never a source the code reads adjacency
+# from (A-23 R-4).
+expected_topology:
+  direct_links:
+    - [gcs, md1]
+    - [gcs, md2]
+    - [gcs, hd1]
+    - [md1, md2]
+    - [md1, md3]
+    - [md2, md3]
+    - [md2, md4]
+    - [md2, hd1]
+    - [md3, md4]
+    - [md4, hd1]
+  non_direct_links:
+    - [gcs, md3]
+    - [gcs, md4]
+    - [md1, md4]
+    - [md1, hd1]
+    - [md3, hd1]
+  gcs_hops: {md1: 1, md2: 1, hd1: 1, md3: 2, md4: 2}
+  attacker_direct_neighbours: [gcs]
+  attacker_hops: {gcs: 1, md1: 2, md2: 2, hd1: 2, md3: 3, md4: 3}
+  two_hop_targets: [md3, md4]     # the mandatory requirement: at least one real 2-hop
+  three_hop_from_gcs: false       # optional, and not achievable at these coordinates
+
+# The route-change test (A-23 C). One link, changed once, at a moment the flight is safe.
+# Chosen because it is on the three-hop path and has an alternative: md3 reaches the GCS via
+# md2 or md4, so losing one of them must produce a reroute rather than a disconnection.
+# The route-change test (A-23 C). The relay is NOT named here: the next hop actually chosen by
+# OLSR is measured first and that interface is the one taken down, because md3 is reachable via
+# md1 or md2 and hardcoding either would test a path the router may not have been using.
+link_events:
+  - id: LE-1
+    action: down_selected_relay
+    target: md3
+    restore_after_s: 60
+    expect: >
+      the route to the target loses its next hop, OLSR either finds the alternative branch or
+      the target becomes unreachable; both outcomes are reported as measured, and no static
+      route is ever added to produce one
+
+seed: 20260811

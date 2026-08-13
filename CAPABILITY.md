@@ -147,6 +147,34 @@
 `DESIGN.md` §7 의 서술은 Stage 4 만 떼어 기술해 Stage 3 이륙 단계가 빠져 있다.
 **DESIGN.md 는 사용자만 수정한다 — 임의로 고치지 않았다.** §9 미해결 결정으로 보고.
 
+**FANET-F3 실측 (2026-08-11, `make fanet-f3`) — P-06 의 "미션 미진행·수평 0 m" 는 철회된다.**
+
+사용자가 비행 시퀀스(mission upload → arm → takeoff → AUTO → **mission start** → 진행 →
+위치 변화 → LAND → disarm)를 지시했고, 그 지시가 위 §9 미해결 결정을 해소했다.
+P-06 이 빠졌다고 지목한 두 가지를 **둘 다** 갖춘 뒤 측정했다:
+`scripts/mission_load.py` 는 seq 0 을 `NAV_TAKEOFF` 로 만들고, F3 가 `MAV_CMD_MISSION_START`
+를 보낸다. 채널은 FC backplane :5763 (공격 경로 아님).
+
+| 항목 | 상태 | 증거 (11 비행 × 2 런) |
+|---|---|---|
+| arm | **가능** | 5/5 노드, HEARTBEAT `SAFETY_ARMED` |
+| 목표고도 도달 | **가능** | alt 20 m 런: 20.07~20.09 m · alt 10 m 런: 13.98~14.59 m |
+| AUTO 전환 (무장·공중) | **가능** | HEARTBEAT `custom_mode=3` 관측 |
+| `MISSION_START` | **가능** | `COMMAND_ACK result=0` |
+| **미션 시퀀스 진행** | **가능** | `MISSION_CURRENT seq > 0` — P-06 의 `seq=0` 고정이 재현되지 않음 |
+| **수평 이동** | **가능 — 36.4~41.6 m** | P-06 의 `0.0 m` / `0.1 m` 와 직접 대비. 원점은 미션 시작 시점 위치로 재설정해 이륙 상승분을 이동으로 세지 않음 |
+| 비행 중 HEARTBEAT 유지 | **가능** | 최대 공백 1.0~1.01 s (기준 3 s) |
+| LAND | **가능** | `rel_alt ≤ 1 m` 복귀 |
+| disarm | **가능** | 전 노드 `armed=False`. force-disarm 미사용 (CLAUDE.md §6) |
+| **5 pod 동시 비행 (P-07)** | **가능** | concurrent 단계 5/5 PASS. 순차 5/5 통과 후에만 실행되도록 게이트 |
+
+EVIDENCE=`logs/fanet-f3-20260811T193101.json` (alt 20 m) ·
+`logs/fanet-f3-20260811T195551.json` (alt 10 m)
+
+⚠️ **이 측정은 테스트베드 상태를 바꾼다.** 미션이 적재되고 기체가 미션 종료 지점에 착륙하므로
+노드 위치가 매 실행마다 이동한다(비행당 약 37~42 m). `mission_load.py` 는 **현재 위치**를
+원점으로 미션을 만들므로 반복 실행은 군집 기하를 누적 이동시킨다. 홈 좌표는 불변.
+
 ---
 
 ## 3. 네트워크
@@ -178,6 +206,47 @@
 > mavlink-routerd 를 2개 띄우던 구성의 전제다. Kali 는 1개다(실측 `routerd=1` × 5, 그 외
 > containers=16 / sitl=up / armed=false / STABILIZE 전부 정상). 판정 기준이 구 토폴로지에
 >묶여 있는 것이지 환경이 나쁜 게 아니다.
+
+**FANET-F2 실측 (2026-08-11, `make fanet-f2`)** — 경로별 판정. 판정은 전부 **디코드된
+MAVLink 프레임**이며 ping 은 근거로 쓰지 않는다.
+
+| 경로 | 상태 | 증거 |
+|---|---|---|
+| GCS → FC (UDP 14550 → 라우터 → serial) | **가능** | 양끝 확인: GCS 네임스페이스 송신 88 프레임(sysid 255) → FC serial1 도착 11~13 |
+| FC → GCS | **가능** | GCS 네임스페이스 캡처, 노드당 heartbeat 17 + 텔레메트리 ~1975, sysid 1:1 |
+| companion → 자기 FC (backplane :5762) | **가능** | `PARAM_REQUEST_READ`/`PARAM_VALUE` 5/5, pcap req/rsp 1/1, RTT 11.7~94.7 ms |
+| GCS vantage → 드론 ingress :5760 | **가능** | 5/5, RTT 5.8~101.2 ms |
+| 공격자 → 드론 ingress :5760 | **가능** | 5/5 (V-05 프로브 위임), pcap req/rsp 1/1, RTT 5.3~101.0 ms |
+| **드론 경유 전달 (드론↔드론)** | **`NOT_IMPLEMENTED`** | 아래 |
+
+**드론 경유 전달이 없다는 것의 근거 (세 갈래, 전부 실측):**
+1. **companion↔companion MAVLink 프레임 0건.** 5 개 companion **각각의** swarm 링크에서
+   동시 캡처 — 어느 쪽에서도 다른 companion 주소와 주고받은 프레임이 없다.
+2. **이웃을 경유하는 IP 경로 없음.** 공격자 vantage → 타 pod FC backplane 4개 전부 timeout.
+3. 라우터 설정상 peer 엔드포인트가 없다 — `-e 10.31.100.2:14550` (GCS) 하나뿐. 즉 star.
+
+⚠️ **거짓 양성 하나를 잡았다 (판정 방법의 문제).** 초기 구현은 "그 노드 ingress 에 다른
+기체 sysid 가 들리는가"로 판정해 **없는 릴레이를 있다고 보고**했다. md1 ingress 에는 sysid 2
+프레임이 실재하지만 출처가 이웃이 아니다 — `mavlink-routerd -r` 의 **BinLog(dataflash-over-
+MAVLink) 엔드포인트**가 로그 블록을 자기 정체로 ACK 하는 것이고, 그 프레임은 **FC(:5762)에도
+GCS 에도 없으며** 로컬 라우터에서 loopback 으로 데이터 평면에 올라온다. **어떤 정체가 링크에서
+들린다는 것은 그것이 어디서 왔는지의 증거가 아니다.** 판정을 위 1·2 로 옮겼다.
+
+**OMNeT++ (2026-08-11, `make fanet-omnet`)**
+
+| 항목 | 상태 | 증거 |
+|---|---|---|
+| 모델 정의 | **존재** | `simulators/omnetpp/fanet` — 7 노드(GCS·MD1~4·HD1·ATT), AODV, UnitDisk 250 m, StationaryMobility. 링크는 좌표에서 유도: GCS↔{MD3,MD4}, MD1↔{ATT,MD2} … **실제 멀티홉 그래프** |
+| 이 호스트에서 실행 | **불가** | `OMNETPP_DIR=/home/user/omnetpp-6.0.3` 부재(WSL2 경로), INET 부재, `opp_run` 부재, `scripts/build.sh` rc=1. `make omnet-info` 자신도 "STATIC ONLY — no opp_run here" |
+| PDR·경로변경·링크단절·복구 | `NOT_MEASURED` | 실행이 없으므로 수치 없음. **지어내지 않는다** |
+| DVD 패킷 경로와의 결합 | **`NOT_IMPLEMENTED`** | `emulation.ini` 에 결합 설계는 있다(`T3-EMU-MD1`, `ExtLowerEthernetInterface`, MD1+GCS 한 쌍만). 그러나 그 설정이 의존하는 `fanet_emu_wire.sh` 가 **트리 어디에도 없고**, 형제 스크립트 `fanet_emu_*.sh` 4 개는 전부 `archive/` 로 격리됐으며, 호스트에 `femu-*` veth 0 개 |
+
+⇒ **"공격 패킷이 OMNeT++ 경로를 통과했다"고 주장할 수 없다.** 이 호스트가 지지하는 문장은
+"FANET 토폴로지·라우팅 모델이 OMNeT++/INET 소스로 **정의되어 있고, 실행되지 않았다**" 뿐이다.
+DVD 측 실측 토폴로지는 **단일 L2 + GCS star (1홉)** 이고, OMNeT 모델의 멀티홉 그래프와
+주소·sysid 공간(10.20.0.x / sysid 11~14·99)이 서로 다르다 — 두 개의 별개 대상이다.
+
+---
 
 | 항목 | 상태 `[WSL2]` | 재현 명령 | 증거 |
 |---|---|---|---|
@@ -237,7 +306,19 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
 | SITL 리셋 | NOT_MEASURED | | |
 | 5노드 동시 기동 | NOT_MEASURED | | |
 | 검증 채널(공격 경로와 분리) | NOT_MEASURED | | |
-| swarm-gcs MAVProxy 정상 동작 | NOT_MEASURED | docker exec swarm-gcs ps -eo args | 프로세스 존재: python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550. 단 자식 python 다수 defunct(좀비). FC 텔레메트리 실제 수신·처리 여부는 미측정 |
+| ~~swarm-gcs MAVProxy 정상 동작 NOT_MEASURED~~ | **측정됨 (2026-08-11)** | `make fanet-f1` | 아래 표 |
+
+**GCS 실측 (2026-08-11, `make fanet-f1`)** — 캡처는 swarm-gcs **네임스페이스 안**에서 수행.
+
+| 항목 | 상태 | 증거 |
+|---|---|---|
+| FC 텔레메트리 수신 | **가능** | 12 초 창에서 5 노드 전부 `heartbeat=17`, **비-heartbeat 텔레메트리 1974~1975 프레임**, sysid 1~5 각 소스 IP 와 1:1. 좀비 자식과 무관하게 실제로 처리 중 |
+| GCS → 기체 하향 | **가능** | GCS 네임스페이스에서 sysid 255 프레임 송신 관측 → **FC serial1(:5762)에 sysid 255 HEARTBEAT 도착**(노드당 11~13/12 초). 양끝에서 확인 |
+| mode·armed 조회 | **가능** | 5/5 |
+| 명령 왕복 | **가능** | `MAV_CMD_REQUEST_MESSAGE` → `COMMAND_ACK result=0` + `AUTOPILOT_VERSION` 수신, 5/5 |
+| 미션 readback | **가능** | 5/5 (item 단위 walk) |
+| **MAVProxy 를 명령으로 구동** | **불가 — 구조적** | `swarm-gcs` 가 `OpenStdin=false Tty=false` 로 생성됐고 MAVProxy 는 `expect … interact` 아래에서 돈다. 붙일 stdin 이 없어 비대화식 명령 주입 경로가 **존재하지 않는다**. 위 통제 항목은 전부 **swarm-gcs 안에서 띄운 별도 MAVLink 클라이언트**의 결과이며 MAVProxy 가 한 일이 아니다 |
+| **hd1 미션 count 불일치** | **관측됨** | GCS vantage(:5760 경유) `MISSION_COUNT=9` vs 기체 backplane `8`. 기만 평면이 :5760 의 **모든** 클라이언트에 적용되므로 GCS 도 대상이 된다. 게다가 count=9 인데 실제로 서빙된 item 은 8 개 — 기만 내부의 불일치. **이번 단위에서 수정하지 않음** |
 
 ---
 
@@ -248,6 +329,7 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
 
 | 날짜 | 항목 | 이전 판정 | 실제 | 오진 원인 |
 |---|---|---|---|---|
+| 2026-08-11 | 미션 실행·수평 이동 (P-06 2차) | `MISSION_CURRENT seq=0` 고정 / 수평 0.1 m — 미션 진행 불가 | **seq > 0 진행, 수평 36.4~41.6 m** (`make fanet-f3`, 11 비행 × 2 런) | 오진은 아니다 — 그 구성에서는 사실이었다. 두 조건이 빠져 있었을 뿐이고 P-06 자신이 그것을 지목했다: seq 0 `NAV_TAKEOFF` 부재와 `MAV_CMD_MISSION_START` 부재. 둘을 채우자 같은 기체·같은 채널에서 진행한다. **"플랫폼이 못 한다"로 읽히던 문장이 "우리가 두 가지를 안 보냈다"였다** |
 | 2026-08-07 | 이륙 (P-06) | 0.0 m — 이륙 불가 | **2.8 m 이륙 성립** (upstream `arm-and-takeoff.py` rc=0) | 측정 방법이 틀렸다. MAVLink 시퀀스를 자체 재구현해 `arm`↔`AUTO` 순서 어디서도 진입하지 못했고, 그것을 기체 능력의 한계로 오판했다. upstream 이 `stages/` 스크립트로 이미 구현해 둔 것을 확인하지 않고 다시 짠 것이 원인(R1) |
 | 2026-08-04 | 노드 간 MAVLink / GCS | swarm-gcs idle·MAVProxy 없음·loopback만·노드 간 전달 0 (pod별 고립) | star forward(companion→GCS:14550) 존재; MAVProxy 실행중(자식 defunct); peer-forward만 부재 | md1 라우터 conf 일부 출력만 보고 성급히 결론(부분 관측) |
 | 2026-08-05 | A2-lite 실 IP 2홉 | 불가 — 플랫폼 제약(도커 브리지 격리) | internal:true 도커망이면 2홉 성립(버리는 컨테이너 격자 combo3/4 PASS, combo1/2 FAIL; sysctl 시점 무관) | 세그를 `--internal` 로 안 만든 것을 플랫폼 한계로 오판. 확인 없이 "불가"로 단정 |

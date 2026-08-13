@@ -6,8 +6,18 @@
 # traces + manifest, (4) validate M1 acceptance. ArduPilot is the trajectory authority;
 # this is OFFLINE trace-replay (no co-simulation, nothing fed back to the flight controller).
 set -eo pipefail
-OMNETPP_DIR="${OMNETPP_DIR:-/home/user/omnetpp-6.0.3}"
-INET_DIR="${INET_DIR:-/home/user/inet4.5}"
+# A-22 (T). No default path: discovery is OMNETPP_ROOT -> PATH -> config/toolchain.yaml,
+# implemented once in src/honeydrone/environment.py. The former default
+# (/home/user/omnetpp-6.0.3) belonged to a host that no longer exists and turned "not
+# installed here" into "No such file or directory" on every run.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/toolchain.sh"
+if [ "$OMNETPP_STATE" != "FOUND" ]; then
+  echo "RESULT=TOOLCHAIN_MISSING"
+  echo "detail=$OMNETPP_DETAIL"
+  exit 1
+fi
+OMNETPP_DIR="$OMNETPP_ROOT"
+INET_DIR="$INET_ROOT"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 TRACE="${1:?usage: run_m1.sh <recorded_trajectory.jsonl> [MOVING_NODE] [COMM_RANGE] [SIM_TIME_LIMIT]}"
@@ -24,7 +34,7 @@ python3 "$HERE/scripts/dvd_trace_to_mobility.py" "$TRACE" "$NODE" \
 BONN="$HERE/generated/$(echo "$NODE" | tr '[:upper:]' '[:lower:]')_mobility.bonnmotion"
 [ -s "$BONN" ] || { echo "no BonnMotion produced: $BONN" >&2; exit 3; }
 
-source "$OMNETPP_DIR/setenv" -q
+[ -f "$OMNETPP_DIR/setenv" ] && . "$OMNETPP_DIR/setenv" -q
 OUTBASE="$ROOT/artifacts/simulations/omnetpp"
 mkdir -p "$OUTBASE"
 cd "$HERE"   # so the ini's relative traceFile (generated/...) resolves
