@@ -71,7 +71,7 @@ def main() -> int:
                          "management contract (seconds)")
     ap.add_argument("--hub-interval", type=float, default=hr.DEFAULT_INTERVAL_S)
     ap.add_argument("--skip-teardown", action="store_true",
-                    help="observe and judge without running `make wf-down` (diagnosis only)")
+                    help="observe and judge without running `make fanet-down` (diagnosis only)")
     args = ap.parse_args()
     ep = args.episode_id
     if not (a1.LEDGER_ROOT / ep).exists():

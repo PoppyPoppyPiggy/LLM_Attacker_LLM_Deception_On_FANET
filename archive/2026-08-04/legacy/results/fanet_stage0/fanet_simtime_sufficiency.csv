@@ -1,4 +1,0 @@
-configured_sim_time_limit_s,last_offered_time_ms,actual_final_receive_time_ms,required_drain_interval_ms,max_observed_delay_ms,p95_delay_ms,received,offered,undelivered,ended_at_limit,drops_NoRoute,drops_QueueOverflow,drops_HopLimit,drops_AddressResolutionFailed,drops_NotAddressedToUs,undelivered_SIMULATION_TRUNCATION,undelivered_NO_ROUTE,undelivered_QUEUE_DROP,undelivered_RADIO_LOSS,undelivered_UNCLASSIFIED
-20,11470.433,18847.4,7376.967,7467.778,5763.064,263,356,93,True,0,0,0,0,1090,0,0,0,not separately instrumented,93
-45,11470.433,18847.4,7376.967,7467.778,5763.064,263,356,93,True,0,0,0,0,1090,0,0,0,not separately instrumented,93
-120,11470.433,18847.4,7376.967,7467.778,5763.064,263,356,93,True,0,0,0,0,1090,0,0,0,not separately instrumented,93

@@ -1,9 +1,0 @@
-{
-  "attacker_config": {
-    "model": "CONTROLLED-VERTICAL",
-    "controlled": true,
-    "real_model_would_be": "qwen2.5:7b"
-  },
-  "system_prompt_sha256": null,
-  "smoke_type": "CONTROLLED_VERTICAL_SMOKE"
-}

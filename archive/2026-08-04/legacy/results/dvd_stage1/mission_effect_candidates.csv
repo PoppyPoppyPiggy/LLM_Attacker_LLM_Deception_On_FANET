@@ -1,6 +1,0 @@
-effect_id,action,real_effect,evaluator_evidence,recovery,md_vs_hd,implementation_gap,safety_status
-ME1-set-parameter,POST /telemetry/set_parameter (non-critical whitelist),real FC param change,GCS PARAM_VALUE read-back before/after,re-set original at episode end,MD only; HD fakes,WHITELIST + snapshot harness needed,allowed: real DVD state change on MD
-ME2-stop-telemetry,POST /telemetry/stop-telemetry,kill the FC<->GCS bridge,GCS telemetry availability gap for that SYSID,dvd_swarm_boot.sh restart,"MD only; HD reports stopped, keeps forwarding",restore step needed,"allowed: telemetry availability change, no flight effect"
-ME3-add-udp-destination,POST /telemetry/add-udp-destination,redirect/duplicate telemetry to attacker IP on next start,GCS/observer sees forward peer added,remove row at episode end,MD only; HD fakes,effect deferred to next start-telemetry,"allowed: config change, reversible"
-EXCLUDED-arming,-,"arm/disarm, mode, waypoint, motor",-,-,-,-,FORBIDDEN by task section 9
-EXCLUDED-lifecycle,-,"container/FC/simulator kill, docker network disconnect",-,-,-,-,FORBIDDEN by task section 9

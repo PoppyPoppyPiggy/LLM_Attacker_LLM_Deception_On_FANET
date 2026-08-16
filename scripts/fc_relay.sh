@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V-06 — FC serial relay reconcile. `make fc-reconcile [POD=md3]`
+# V-06 — FC serial relay reconcile. invoked by scripts/swarm_boot.sh and scripts/swarm_health.py
 #
 # THE FAULT THIS REPLACES
 # The FC container's entrypoint runs `socat pty,link=/dev/ttyACM0,... unix-listen:...,fork`.

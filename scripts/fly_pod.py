@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make fly backend — robust single-pod takeoff (EKF-ready wait + arm-retry + takeoff-retry).
+"""KEEP-DORMANT (no caller in the current path) — robust single-pod takeoff (EKF-ready wait + arm-retry + takeoff-retry).
 
 Diagnosis (STEP 1-1/1-2): sim clock is realtime (ratio ~1.0) and params are normal, but a naive
 single arm+takeoff leaves motors at idle (PWM 1000, throttle 0). The proven pattern (used by the

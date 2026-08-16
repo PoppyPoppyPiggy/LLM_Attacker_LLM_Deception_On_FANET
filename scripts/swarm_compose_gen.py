@@ -56,7 +56,7 @@ def load_digests() -> dict[str, str]:
     """repo -> 'repo@sha256:...'. Missing pin is fatal: falling back to :latest would
     silently reintroduce the drift this file exists to prevent (R4-2)."""
     if not DIGESTS.exists():
-        raise SystemExit(f"FAILED: {DIGESTS} missing. Run `make upstream-pull` then `make image-pin`.")
+        raise SystemExit(f"FAILED: {DIGESTS} missing. dvd/IMAGE_DIGESTS.txt is tracked; restore it from git.")
     found: dict[str, str] = {}
     for line in DIGESTS.read_text().splitlines():
         line = line.strip()

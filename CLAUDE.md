@@ -11,7 +11,7 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 
 상세는 **`docs/RESEARCH_CONTRACT.md`** — 사용자 승인 연구 정본이며 agent 는 수정할 수 없다.
 현재 코드 구조는 `docs/IMPLEMENTATION_SPEC.md`, 실행·복구는 `docs/RUNBOOK.md`.
-`DESIGN.md` 는 historical 이며 더 이상 정본이 아니다.
+기능별 명세는 `docs/specs/` 에 있다.
 
 ## 1. 절대 금지 (위반 시 작업 무효)
 
@@ -20,12 +20,16 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
    스캐폴딩으로 결과를 만들어내지 마라. 어려우면 **대화로 보고하고 멈춘다.**
 2. **근거 없는 알고리즘 금지.**
    새 알고리즘·지표·판정 기준을 만들 때는 `REFERENCES.md` 의 선행연구를 인용하거나,
-   `ALGORITHMS.md` 에 **우리 설계임을 명시**하고 근거를 적어야 한다.
+   `docs/specs/` 에 **우리 설계임을 명시**하고 근거를 적어야 한다.
    둘 다 없이 코드를 짜지 마라.
-3. **코드보다 알고리즘이 먼저.**
-   새 기능은 `ALGORITHMS.md` 에 의사코드와 검증 방법을 먼저 쓰고,
+3. **코드보다 명세가 먼저.**
+   새 기능은 `docs/specs/<ID>-<이름>.md` 에 의사코드와 검증 방법을 먼저 쓰고,
    사용자 승인 후 구현한다. 코드는 그 명세의 구현이어야 한다.
-4. **`git rm` 금지.** 제거는 `git mv` 로 `archive/` 격리.
+4. **삭제는 `git rm`, 히스토리 파괴는 금지.** (2026-08-16 개정)
+   이전 규칙은 `git mv` 로 `archive/` 격리였다. 폐기한다 — `archive/` 를 네 번
+   만들었고, 그때마다 죽은 코드가 추적 상태로 남아 `_selfcheck` 와 문서가 그것을
+   살아있는 것으로 계속 세었다. 원본 보존은 커밋 히스토리와 `origin` 의 브랜치들이
+   이미 한다. **`--force` push, `filter-branch`, `reflog expire` 는 금지한다.**
 5. **FC 컨테이너 `docker restart`/recreate 금지.** SITL이 죽는다.
 6. **force-disarm 금지.** LAND 또는 boot 스크립트 사용.
 7. **문서 추가 생성 금지.** 루트 md는 정해진 것만. 보고는 대화로.
@@ -52,15 +56,16 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 | `docs/RESEARCH_CONTRACT.md` | **연구 정본** | 사용자만 |
 | `docs/IMPLEMENTATION_SPEC.md` | 현재 코드 구조 | 코드 변경 시 |
 | `docs/RUNBOOK.md` | 실행·복구 절차 | 절차 변경 시 |
-| `DESIGN.md` | historical (정본 아님) | 변경하지 않음 |
+| `docs/specs/<ID>-*.md` | 기능 명세 (구현 전 승인) | 승인 후 |
 | `CODE_RULES.md` | 코드 규약 | 사용자만 |
 | `REFERENCES.md` | 근거 문헌 | 사용자 승인 후 추가 |
-| `ALGORITHMS.md` | historical (정본 아님) | 변경하지 않음 |
-| `CAPABILITY.md` | DVD 가능/불가 매트릭스 | 측정 결과로만 갱신 |
-| `MILESTONES.md` | historical (정본 아님) | 변경하지 않음 |
+| `README.md` | 진입 안내 | 구조 변경 시 |
 | `STATUS.md` | 현재 상태 | 실측 근거와 함께 갱신 |
-| `INVENTORY.md` | historical (정본 아님) | 변경하지 않음 |
-| `VALIDITY.md` | 타당성 기준·현황 | 사용자 제공 |
+
+2026-08-16 에 `DESIGN.md` `ALGORITHMS.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md`
+`VALIDITY.md` `INVENTORY_TEMPLATE.md` 를 제거했다. 전부 자기 자신을 historical 이라
+선언한 채 정본 3종과 같은 사실을 다르게 적고 있었고, 코드(`wf_baseline.py` 의 해시 목록,
+`_selfcheck` 의 예외 목록)가 그것들을 권위로 인용하고 있었다. 내용은 git 히스토리에 있다.
 
 ## 4. 명령
 
@@ -72,9 +77,13 @@ make status              현재 상태
 make hygiene             위생 검증
 make restore RUN_ID=<id> 테스트베드 원복
 make audit-suspicious    의심 코드 스캔
-make _selfcheck          Makefile 도달 불가 스크립트 탐지
+make _selfcheck          Makefile 도달 불가 스크립트 탐지 (테스트 참조는 도달로 치지 않는다)
 make capture-start/stop  pcap 캡처
+make parity-check COND=  S-02 HD/MD 구별 가능성 (현재 FAIL 이 정상)
 ```
+
+**새 스크립트를 만들면 같은 커밋에서 Makefile 진입점을 준다.** 타깃 없는 스크립트는
+`_selfcheck` 를 통과하더라도 죽은 코드다.
 
 ## 5. 보고 형식
 
@@ -99,4 +108,5 @@ RESULT=PASS|FAIL
 
 ## 7. 미해결 결정
 
-`DESIGN.md` §9 참조. **임의로 확정하지 마라.** 확정 전 해당 마일스톤 착수 금지.
+`docs/RESEARCH_CONTRACT.md` §13 "아직 구현하지 않은 논문 핵심" 참조.
+**임의로 확정하지 마라.** 확정 전 해당 실험(E3/E4/E5) 착수 금지.

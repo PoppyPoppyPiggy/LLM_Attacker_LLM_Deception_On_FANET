@@ -1,4 +1,0 @@
-case,aoi_s,explanation
-A control: delay 100ms < interval 1000ms,0.4,"positive, as expected"
-B defect: delay 3000ms > interval 1000ms,-2.5,"NEGATIVE — last_update is set to the RECEIVE time, so the next send at t < last_update makes (prev_t - last_update) negative and the trapezoid area subtracts"
-C observed in the retired pilot metrics,17,"count of NEGATIVE aoi_s_* cells; examples: R-N0-D0-S11:aoi_s_neighbor_status=-0.063, R-N0-D0-S23:aoi_s_neighbor_status=-0.516, R-N1-D0-S07:aoi_s_neighbor_status=-0.395, R-N1-D0-S11:aoi_s_heartbeat=-0.086, R-N1-D0-S11:aoi_s_position_summary=-0.069, R-N1-D0-S11:aoi_s_neighbor_status=-0.66"

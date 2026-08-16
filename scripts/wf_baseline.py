@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FANET baseline closure — re-verify under a fresh run id and seal the result. `make wf-baseline`
+"""FANET baseline closure — re-verify under a fresh run id and seal the result. `make fanet-baseline RUN_ID=`
 
 WHAT THIS IS FOR
 Everything F, G and H proved was proved across many attempts, some of which overwrote earlier
@@ -47,7 +47,10 @@ CORE_FILES = [
     "scripts/gcs_trusted_hub.py", "scripts/gcs_link.py", "scripts/tlog_segment.py",
     "scripts/fanet_inventory.py", "scripts/fanet_paths.py", "scripts/fanet_flight.py",
     "scripts/fanet_contract.py", "scripts/mavpcap.py", "src/honeydrone/environment.py",
-    "src/honeydrone/aliases.py", "ALGORITHMS.md",
+    # `ALGORITHMS.md` used to be hashed here. It was retired on 2026-08-16 as historical, and
+    # the specification a baseline is actually reproducible against is the approved contract,
+    # so that is what this pins now.
+    "src/honeydrone/aliases.py", "docs/RESEARCH_CONTRACT.md",
 ]
 
 

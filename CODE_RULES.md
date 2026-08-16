@@ -20,7 +20,7 @@
 
 - 모든 실행 가능한 동작은 **Makefile 타깃을 통해서만** 호출된다
 - **Makefile에서 도달할 수 없는 스크립트는 존재해서는 안 된다**
-- 임시 검증 스크립트도 예외 없다. `make diag-*` 로 등록하고,
+- 임시 검증 스크립트도 예외 없다. Makefile 타깃으로 등록하고,
   용도가 끝나면 **같은 세션에서** 격리한다
 - 검증: `make _selfcheck` 가 도달 불가 스크립트를 0건으로 보고해야 한다
 
@@ -85,8 +85,15 @@ TAKEOFF_ALT = 10.0   # HARDCODED: 실험 설정값, config로 이동 예정
 
 ## R6. 문서 개수 고정
 
-루트에 아래 6개만 존재한다:
-`DESIGN.md` `CODE_RULES.md` `ACTION_SPACE.md` `STATUS.md` `MILESTONES.md` `INVENTORY.md`
+루트에 아래 5개만 존재한다:
+`CLAUDE.md` `README.md` `CODE_RULES.md` `REFERENCES.md` `STATUS.md`
+
+정본 3종은 `docs/` 에 있다: `RESEARCH_CONTRACT.md` · `IMPLEMENTATION_SPEC.md` · `RUNBOOK.md`.
+기능 명세는 `docs/specs/<ID>-<이름>.md` 로 쓴다.
+
+2026-08-16 에 `DESIGN.md` `ALGORITHMS.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md`
+`VALIDITY.md` 를 제거했다. 여섯 개 모두 스스로 historical 이라고 선언한 채, 정본 3종과
+같은 사실을 다르게 적고 있었다.
 
 - **세션 요약·핸드오프·중간 보고서 md를 만들지 마라.** 보고는 대화로 한다
 - 실행 결과는 md가 아니라 `logs/` 와 `results/*.csv|jsonl` 로 남긴다
@@ -108,7 +115,7 @@ TAKEOFF_ALT = 10.0   # HARDCODED: 실험 설정값, config로 이동 예정
 - 환경 조작은 **Makefile 타깃으로만**. 일회성 docker 명령 금지
 - **FC 컨테이너 `docker restart`/recreate 금지** (SITL이 죽는다)
 - **force-disarm 금지**
-- 종료 시 위생 복구: `make reset` + `make hygiene`
+- 종료 시 위생 복구: `make restore RUN_ID=<id>` + `make hygiene`
 
 ## R10. 논문 주장 추적성 ★
 
@@ -116,20 +123,23 @@ TAKEOFF_ALT = 10.0   # HARDCODED: 실험 설정값, config로 이동 예정
 
 모든 측정·판정 코드는 어떤 주장을 뒷받침하는지 추적 가능해야 한다.
 - 새 지표·판정 기준·알고리즘은 `REFERENCES.md` 인용 또는
-  `ALGORITHMS.md` 에 "우리 설계 — <이유>" 명시가 있어야 한다
+  `docs/specs/` 에 "우리 설계 — <이유>" 명시가 있어야 한다
 - 둘 다 없이 짜지 마라
 - 구현이 어려워서 측정 대상을 바꾸는 것은 **위반**이다.
   어려우면 대화로 보고하고 멈춘다
 - 판정을 자기보고(응답 성공 코드 등)로 대체하지 마라.
   검증은 공격 경로와 분리된 채널에서 한다
 
-## R11. 알고리즘 선행 ★
+## R11. 명세 선행 ★
 
-새 기능은 `ALGORITHMS.md` 에 명세를 먼저 쓰고 **승인 후** 구현한다.
+새 기능은 `docs/specs/<ID>-<이름>.md` 에 명세를 먼저 쓰고 **승인 후** 구현한다.
 
 - 명세 없이 구현한 코드는 폐기 대상이다
 - 명세의 `검증 방법` 은 사용자가 실행 가능한 명령이어야 한다
 - 명세의 `반례` 를 만족시키면 실제로 FAIL 이 나와야 한다
+- **실행 진입점(Makefile 타깃)을 명세에 적어라.** 타깃 없는 코드는 죽는다:
+  2026-08-16 에 제거한 ~2,000 줄 중 대부분이 타깃 없이 태어난 것이었고,
+  `make _selfcheck` 는 테스트가 참조한다는 이유로 그것들을 살아있다고 셌다
 - 코드와 명세가 다르면 **코드가 틀린 것이다**
 
 
@@ -144,6 +154,7 @@ TAKEOFF_ALT = 10.0   # HARDCODED: 실험 설정값, config로 이동 예정
 - [ ] 예외를 삼키는 곳이 없는가
 - [ ] `# HARDCODED:` 없는 매직 넘버가 없는가
 - [ ] 루트 md가 정해진 목록뿐인가
-- [ ] 새 알고리즘에 ALGORITHMS.md 명세가 있고 APPROVED 인가
+- [ ] 새 기능에 docs/specs/ 명세가 있고 APPROVED 인가
+- [ ] 새 스크립트에 Makefile 진입점이 있는가 (`make _selfcheck` PASS)
 - [ ] 명세의 근거가 REFERENCES 인용 또는 "우리 설계" 명시인가
 - [ ] 측정 대상을 구현 편의로 바꾸지 않았는가

@@ -25,11 +25,13 @@ SUBMAKE := $(MAKE)
         a1 a1-closure attacker-unit audit-suspicious build capture-image \
         capture-start capture-status capture-stop compile fanet-baseline fanet-bootstrap \
         fanet-check fanet-cleanup fanet-contract fanet-down fanet-evidence-verify fanet-f1 \
-        fanet-f2 fanet-f3 fanet-preflight fanet-radio-map fanet-recover fanet-report \
+        fanet-f2 fanet-f3 fanet-failover fanet-preflight fanet-radio-map fanet-recover \
+        fanet-report \
         fanet-status fanet-tlog fanet-up fanet-verdicts flight-check guard-pod \
-        help honeydrone-unit hygiene llm-check metrics restore \
+        help honeydrone-unit hygiene llm-check metrics parity-attest parity-check \
+        restore \
         status swarm-all swarm-boot swarm-down swarm-health swarm-up \
-        test venv verify-build wireless-image
+        test tlog-sample venv verify-build wireless-image
 
 help:
 	@echo ""
@@ -48,6 +50,7 @@ help:
 	@echo "  make honeydrone-unit CONDITION=C3    D1: attacker + defender in one episode (live)"
 	@echo "                       [DRY_RUN=1]     ...gates only, no episode, no state change"
 	@echo "  make metrics         RUN=<episode>   offline reduction of a recorded episode -> JSON"
+	@echo "  make parity-check    COND=C3        S-02: is HD distinguishable from an MD? (expected FAIL)"
 	@echo ""
 	@echo "  make restore         RUN_ID=<id>     put the testbed back (endpoints, hub, plane)"
 	@echo ""
@@ -124,24 +127,15 @@ llm-check: venv | _logdir
 	@$(PYV) scripts/llm_endpoint_check.py --mode $(or $(MODE),layers) 2>&1 \
 	  | tee $(LOGDIR)/llm-check-$(or $(MODE),layers)-$(TS).log; exit $${PIPESTATUS[0]}
 
-# ============================================================================================
-# One-click: build -> boot -> gates -> every condition -> report.
+# `campaign` and its CONDS/SECS/RUN/SEED knobs were documented here for weeks and the target
+# never existed — `make campaign` has always been "No rule to make target". Removed 2026-08-16
+# rather than implemented: the repeated-episode orchestrator that would own those knobs is
+# docs/RESEARCH_CONTRACT.md §13 work that has not been approved, and a Makefile that documents
+# a target it does not have is how `make -n campaign` came to kill hd1's router once already.
 #
-# Everything below used to be a sequence of hand-typed `docker exec` lines, which is exactly
-# what CLAUDE.md §4 forbids and also how the hd1 stack ended up half-configured more than once
-# (a router left on 5760 while the interceptor could not bind it, and an episode that then
-# measured the wrong path). The sequence is written down here instead, so a campaign is
-# reproducible and a mistake in it is a diff rather than a memory.
-#
-#   make campaign                 build + boot + gates + C0..C3 + probes + report
-#   make campaign SECS=600        the paper episode length
-#   make campaign CONDS="C1 C3"   a subset
-#   make campaign RUN=experiment  writes PAPER data — see the warning in `campaign` below
-# ============================================================================================
-CONDS ?= C0 C1 C2 C3
-SECS  ?= 180
-RUN   ?= smoke
-SEED  ?= 20260810
+# `RUN` survives as `make metrics RUN=<episode-id>`, which is a different meaning and is
+# declared at that target.
+
 # V-14(S-03). The companion-private rendezvous the router dials out to. Loopback only, on
 # every node — see scripts/swarm_boot.sh and src/honeydrone/defender/upstream.py.
 ROUTER_ALT := 5761
@@ -393,32 +387,85 @@ audit-suspicious: | _logdir
 	 echo "EVIDENCE=$(LOGDIR)/audit-suspicious-$(TS).log"; \
 	 echo "RESULT=PASS"
 
-# List scripts/ files not referenced from Makefile/src/config/dvd/tests/scripts.
-# G0-4 reads "0 unreachable OUTSIDE the documented exemption list". Exemptions (kept on purpose,
-# NOT accidental orphans — mirror INVENTORY.md §2-1):
-#   scripts/audit_probes/**                 audit-probe toolbox (ORPHAN-tool, not a pipeline; wire in M1)
-#   scripts/fly_pod.py                       KEEP-DORMANT (vertical takeoff; no M0-M8 caller)
-#   scripts/diag_thrust.py                   KEEP-DORMANT (vertical climb diag)
-#   scripts/credential_ladder_experiment.py  RETIRED 2026-08-09 -> archive/2026-08-09-retired/scripts/
+# List scripts/ files no RUNTIME path reaches.
+#
+# `tests` USED TO BE IN THE SEARCH SET, AND THAT IS WHY THIS TARGET PASSED FOR WEEKS OVER
+# ~2,000 LINES OF DEAD CODE. A script whose only mention is a unit test importing it is not
+# reachable — it is dead code with a test holding it up, and on 2026-08-16 that described
+# parity_attest.py, parity_probe.py, g52_indistinguishability.py, demo.py and
+# event_ledger_migrate.py, none of which had a Makefile target. Tests are now excluded from
+# both greps, so writing a test for an orphan can no longer make it look wired.
+#
+# Exemptions (kept on purpose, NOT accidental orphans):
+#   scripts/fly_pod.py      KEEP-DORMANT (vertical takeoff; no caller in the current path)
+#   scripts/diag_thrust.py  KEEP-DORMANT (vertical climb diagnostic)
 _selfcheck:
 	@echo "VERIFY target=_selfcheck ts=$$(date -Iseconds)"; \
 	 n=0; \
 	 for f in $$(find scripts -type f \( -name '*.py' -o -name '*.sh' \) | sort); do \
 	   case "$$f" in \
-	     scripts/audit_probes/*) continue;; \
 	     scripts/fly_pod.py|scripts/diag_thrust.py) continue;; \
 	   esac; \
 	   b=$$(basename $$f); m=$$(basename $$f .py); \
-	   if grep -RqF "$$b" Makefile src config dvd tests pyproject.toml scripts \
+	   if grep -RqF "$$b" Makefile src config dvd ops pyproject.toml scripts \
 	        --exclude="$$b" 2>/dev/null; then continue; fi; \
 	   if grep -RqE "^[[:space:]]*(import $$m([[:space:]]|$$)|from $$m import)" \
-	        scripts src tests --include='*.py' --exclude="$$b" 2>/dev/null; then continue; fi; \
+	        scripts src ops --include='*.py' --exclude="$$b" 2>/dev/null; then continue; fi; \
 	   echo "UNREACHABLE=$$f"; n=$$((n+1)); \
 	 done; \
 	 echo "unreachable_outside_exemption=$$n"; \
-	 echo "EXEMPT=scripts/audit_probes/** fly_pod.py diag_thrust.py"; \
-	 echo "EVIDENCE=grep -RqF <basename>, then 'import <module>' over Makefile src config dvd tests scripts"; \
+	 echo "EXEMPT=fly_pod.py diag_thrust.py"; \
+	 echo "EVIDENCE=grep -RqF <basename>, then 'import <module>', over Makefile src config dvd ops scripts — tests DELIBERATELY excluded"; \
 	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi
+
+# The link-event test the scenario declares (config/wireless_scenario.yaml `link_events: LE-1`):
+# take the relay OLSR is ACTUALLY using down, and measure whether the route reconverges or the
+# target goes unreachable. Both outcomes are reported as measured and no static route is ever
+# added to manufacture one. This is the evidence behind "route disruption" in the contract's
+# §8.1 network metrics.
+#
+# Like `parity-check`, this had no rule for its whole life and was kept "reachable" only by its
+# filename appearing in wf_baseline.py's hash list.
+fanet-failover: venv _fanet-run-id | _logdir
+	@WF_RUN_ID=$(RUN_ID) WF_STAGE=60-failover $(PYV) scripts/wf_failover.py \
+	  $(if $(BASELINE),--baseline $(BASELINE),) $(if $(OUTAGE),--outage $(OUTAGE),) \
+	  $(if $(RECOVER),--recover $(RECOVER),) 2>&1 \
+	  | tee $(LOGDIR)/fanet-failover-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Per-sysid telemetry RATE out of /mav.tlog, sampled by byte offset. Never copies or truncates
+# the 1.7 GB artifact — see the module docstring for why offsets and not totals. Distinct from
+# `fanet-tlog`, which answers continuity and preservation rather than rate.
+tlog-sample: venv | _logdir
+	@$(PYV) scripts/tlog_segment.py $(if $(SECS),--seconds $(SECS),) \
+	  $(if $(LABEL),--label $(LABEL),) 2>&1 \
+	  | tee $(LOGDIR)/tlog-sample-$(TS).log; exit $${PIPESTATUS[0]}
+
+# S-02 — is the honeydrone distinguishable from a mission drone on the attacker's own surface?
+#
+# THIS TARGET WAS MISSING FOR THE WHOLE LIFE OF THE CODE BEHIND IT. `parity_attest.py` has
+# documented `make parity-check` in its own docstring since the day it was written, and the
+# rule was never there, so the only way to run the S-02 verifier was to remember its argv.
+# The cleanup on 2026-08-16 nearly deleted all three files as orphans for exactly that reason.
+#
+# It is EXPECTED TO FAIL today, and that is the finding: write/verify latency, MISSION_COUNT
+# identity, :5761 and the absent distributions are known tells. A PASS here right now would be
+# the defect, not the result. Every axis is judged four times against a real mission drone
+# first; an axis whose rule calls a real drone an impostor reports VERIFIER_INVALID and
+# produces no honeydrone verdict at all.
+#
+#   make parity-check COND=C3 R=40           collect from the attacker vantage, then judge
+#   make parity-check COND=C3 CONTROLS=1     mission drones only — validate the rules themselves
+#   make parity-attest COND=C3 EV=<path>     re-judge preserved evidence under this judge version
+parity-check: venv | _logdir
+	@$(PYV) scripts/g52_indistinguishability.py --condition $(or $(COND),C3) \
+	  --repeats $(or $(R),40) $(if $(CONTROLS),--controls-only,) $(if $(ISSUE),--issue,) 2>&1 \
+	  | tee $(LOGDIR)/parity-check-$(or $(COND),C3)-$(TS).log; exit $${PIPESTATUS[0]}
+
+parity-attest: venv | _logdir
+	@test -n "$(EV)" || { echo "ERROR: EV=<raw parity evidence JSON> is required"; exit 2; }
+	@$(PYV) scripts/parity_attest.py --evidence $(EV) --condition $(or $(COND),C3) \
+	  $(if $(ISSUE),--issue,) 2>&1 \
+	  | tee $(LOGDIR)/parity-attest-$(TS).log; exit $${PIPESTATUS[0]}
 
 # Reproducible tcpdump image for A-03 pcap taps (Dockerfile-built, not docker-commit).
 capture-image:

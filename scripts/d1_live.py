@@ -406,7 +406,7 @@ def route_facts(plane: dict) -> dict:
 def defender_up(episode_seconds: float, condition: str) -> dict:
     """Start the data plane on hd1 with the D1 contract, via the path every node already uses.
 
-    Same script, same ports, same role argument as `make interceptor`; the condition is what
+    Same script, same ports, same role argument as scripts/swarm_boot.sh uses; the condition is what
     selects who chooses the exposure (C0 none, C1 fixed, C2 model, C3 model+RAG). The previous
     episode's events are ARCHIVED, never deleted; the policy snapshot IS removed, because a
     stale one would colour this episode.

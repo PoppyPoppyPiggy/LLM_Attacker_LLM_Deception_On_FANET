@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 
 주어진 구현에 대해:
 
-1. **명세 대조** — ALGORITHMS.md 에 해당 명세가 있는가.
+1. **명세 대조** — docs/specs/ 또는 docs/RESEARCH_CONTRACT.md 에 해당 명세가 있는가.
    없으면 즉시 FAIL ("명세 없이 구현됨").
    있으면 의사코드와 실제 코드가 일치하는가.
 

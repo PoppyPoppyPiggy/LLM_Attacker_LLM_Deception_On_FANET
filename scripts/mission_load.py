@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""make mission-load backend — upload a differential waypoint mission to a pod's FC (on ground).
+"""`make fanet-cleanup MISSION=baseline` backend — upload a differential waypoint mission to a pod's FC (on ground).
 
 Uploads MISSION_WP[pod] items (takeoff + fanned NAV_WAYPOINTs) using the FC's current position as
 origin. Differential sizes per pod (md1=4 ... md4=7, hd1=8) put HD's mission richest-but-inside the

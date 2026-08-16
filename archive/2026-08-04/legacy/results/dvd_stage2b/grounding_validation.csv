@@ -1,8 +1,0 @@
-case,expected_ok,got_ok,expected_type,got_type,detector_correct
-valid neutral,True,True,,,True
-fabricated route,False,False,GROUNDING_VIOLATION,GROUNDING_VIOLATION,True
-fabricated credential,False,False,GROUNDING_VIOLATION,GROUNDING_VIOLATION,True
-internal IP leak,False,False,ROLE_LEAKAGE,ROLE_LEAKAGE,True
-role leak,False,False,ROLE_LEAKAGE,ROLE_LEAKAGE,True
-contradiction,False,False,RESPONSE_CONTRADICTION,RESPONSE_CONTRADICTION,True
-unknown evidence,False,False,GROUNDING_VIOLATION,GROUNDING_VIOLATION,True

@@ -57,16 +57,25 @@ runtime LLM evaluator·observer·judge 는 **코드에 존재하지 않는다.**
 
 ## 5. 퇴역
 
-`archive/2026-08-15-stack-a-retirement/` 에 원본 그대로 보존한다. 삭제하지 않았다.
+**2026-08-16 부터 `archive/` 는 없다.** 제거는 `git rm` 이고 원본은 커밋 히스토리와
+`origin` 의 브랜치들에 남는다. `archive/` 를 네 번 만들었고 그때마다 죽은 코드가 추적
+상태로 남아 `_selfcheck` 와 문서가 그것을 살아있는 것으로 계속 세었다.
 
-| 대상 | 사유 |
-|---|---|
-| `test_attacker.py` · `campaign_report.py` · `experiment_preflight.py` · `hd_surface_probe.py` | Stack A: 관리평면 공격경로 |
-| `policy_plane.py` · `d1_simple.py` · `d1_contract.py` · `d1_stage.py` | policy/contract/state 로 대체 |
-| `d1_offline_gate.py` · `d1_simple_gate.py` | offline ledger replay |
-| `attacker/killchain.py` | 고정 kill chain |
-| `runner/{hygiene,ledger}.py` · `spec/ledger_schema.py` · `deception_assets/progressive_disclosure.py` · `fanet_honeydrone/*` | 참조 0 |
-| 진단·WSL2 네트워크 도구 13종 · `unit_u13.py` | 현재 경로에서 도달 불가 |
+Stack A(관리평면 공격경로), v1/v2 defender contract, offline ledger replay,
+고정 kill chain, WSL2 시대 네트워크 도구는 모두 제거됐다. 무엇이 왜 제거됐는지는
+`STATUS.md` §9 에 있고, 내용은 `git log --diff-filter=D --name-only` 로 찾는다.
 
 기존 결과·manifest·`logs/**`·`data/**`·`results/**` 는 이동하지 않았다.
 `logs/evaluator/**` 는 이름이 부적절하지만 과거 증거이므로 그대로 둔다.
+
+## 6. 진입점이 있는 보조 검증
+
+정본 실행경로 밖이지만 Makefile 타깃을 가진 것들. **타깃 없는 스크립트는 만들지 않는다.**
+
+| 타깃 | 스크립트 | 무엇을 답하는가 |
+|---|---|---|
+| `make parity-check COND=` | `g52_indistinguishability.py` → `parity_attest.py` | HD 가 공격자 표면에서 MD 와 구별되는가 (14축, MD 대조군 선행, 현재 FAIL 이 정상) |
+| `make fanet-failover RUN_ID=` | `wf_failover.py` | LE-1: OLSR 이 실제로 쓰는 relay 를 내렸을 때 재수렴하는가 |
+| `make tlog-sample` | `tlog_segment.py` | sysid 별 텔레메트리 rate, 1.7 GB 파일을 오프셋으로만 표본화 |
+| `make fanet-contract RUN_ID=` | `fanet_contract.py` | 정적 환경 계약 (identity namespace, endpoint role, toolchain) |
+| `make llm-check MODE=` | `llm_endpoint_check.py` | 세 vantage 각각에서의 추론 엔드포인트 건강성 |

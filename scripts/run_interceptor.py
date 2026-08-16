@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch the data plane inside a companion. `make interceptor POD=md1` / `make hd-stack COND=C3`
+"""Launch the data plane inside a companion. launched inside the companion by scripts/d1_live.py and scripts/swarm_boot.sh
 
 RUNS ON ALL FIVE NODES (V-14 / S-03)
 It used to run on hd1 alone, which meant "the honeydrone" and "the node with a proxy in front

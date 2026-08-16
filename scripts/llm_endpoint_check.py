@@ -500,7 +500,7 @@ def mode_warmup(keep_alive: str) -> tuple[bool, list[str]]:
     """V-12 / §8: the pre-T0 ritual the runner calls. Output is discarded by construction.
 
     A model's first inference after loading differs from every later one even with the seed
-    fixed (STATUS 2026-08-07). `make campaign` walks CONDS in order, so without this the cold
+    fixed (STATUS 2026-08-07). the D1 runner walks conditions in order, so without this the cold
     penalty always lands on the first condition — C0 by default, which is the baseline the
     absorption increment is measured against (VALIDITY V-4). The confound would be between
     conditions, not noise within one.

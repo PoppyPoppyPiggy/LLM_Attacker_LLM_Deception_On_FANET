@@ -1,1 +1,0 @@
-CONTROLLED_VERTICAL_SMOKE / SMOKE_NOT_DATA. UNIT-3A mechanism check; excluded from autonomous selection metrics and the main experiment.

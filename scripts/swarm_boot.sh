@@ -39,7 +39,7 @@ PRIVATE_TCP=5761            # HARDCODED: loopback-only rendezvous, companion-int
 # what it was — the surface that made hd1 findable in the first place (S-03) does not move.
 # Identical flag on all five nodes.
 GCS_CONTROL_TCP=14551       # HARDCODED: trusted GCS control endpoint (honeydrone.environment)
-BOOT_CONDITION="C0"         # HARDCODED: every node boots pass-through; `make hd-stack` moves hd1
+BOOT_CONDITION="C0"         # HARDCODED: every node boots pass-through; the condition is set by scripts/d1_live.py when it launches hd1
 SETTLE_S=18                 # HARDCODED: SITL needs ~15s to reach a steady EKF/GPS state
 FC_SERIAL="/dev/fcserial"   # HARDCODED: serial name WE own; must match scripts/fc_relay.sh LINK
 

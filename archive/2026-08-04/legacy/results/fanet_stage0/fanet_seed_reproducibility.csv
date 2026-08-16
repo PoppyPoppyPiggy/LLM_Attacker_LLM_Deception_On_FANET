@@ -1,5 +1,0 @@
-input_schedule_hash,config_hash,seed,run_number,result_hash,received,last_receive_ms,same_seed_byte_identical,different_seed_changes_result,seeded_modules,deterministic_components
-f6111a92c76971d8,7cb08c8d3c8bd2e1,7,1,a6d25229ac8caebe,263,18847.4,True,True,"AODV jitter (rng-0 default), mac rng-0=2, mobility rng-0=1","schedule, node positions, packet sizes, UnitDisk reachability, routing topology"
-f6111a92c76971d8,7cb08c8d3c8bd2e1,7,2,a6d25229ac8caebe,263,18847.4,True,True,"AODV jitter (rng-0 default), mac rng-0=2, mobility rng-0=1","schedule, node positions, packet sizes, UnitDisk reachability, routing topology"
-f6111a92c76971d8,7cb08c8d3c8bd2e1,11,1,9759c83e9f91e406,264,14647.1,True,True,"AODV jitter (rng-0 default), mac rng-0=2, mobility rng-0=1","schedule, node positions, packet sizes, UnitDisk reachability, routing topology"
-f6111a92c76971d8,7cb08c8d3c8bd2e1,23,1,f81c476d8a7ad8d8,265,16774.3,True,True,"AODV jitter (rng-0 default), mac rng-0=2, mobility rng-0=1","schedule, node positions, packet sizes, UnitDisk reachability, routing topology"
