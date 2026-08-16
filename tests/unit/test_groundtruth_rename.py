@@ -72,43 +72,30 @@ def test_3_only_the_pinned_file_imports_the_deprecated_name():
         f"the deprecated alias gained importers: {users}")
 
 
-# The 2026-08-14 baseline hashed `ALGORITHMS.md` as a core file. That document was retired on
-# 2026-08-16 (it declared itself historical while code cited it as authority), so the file the
-# manifest names no longer exists.
+# EVERY core file must be present and hash exactly. There is no exception list, deliberately.
 #
-# THE MANIFEST IS NOT EDITED TO AGREE. It is sealed evidence of the environment a baseline was
-# taken in, and rewriting it to match today's tree would destroy the only thing it is for. The
-# divergence is declared HERE, by name and with a reason, and it is asserted to be the ONLY one:
-# every other core file must still hash exactly, so this exception cannot quietly grow.
+# On 2026-08-16 the cleanup deleted `ALGORITHMS.md` as a historical document and this test was
+# briefly given a declared-retirement escape hatch so the suite would stay green. That was the
+# wrong instinct twice over. `ALGORITHMS.md` is not a document the baseline happens to mention,
+# it is one of the 22 artifacts `FANET_BASELINE_MANIFEST.json` HASHES, and `d1_live.precheck`
+# re-hashes all 22 and asserts the count — so deleting it did not weaken a test, it BLOCKED the
+# live experiment path (episode d1-C3-20260816T114953, `BLOCKED: FileNotFoundError`). The file
+# was restored byte-for-byte from git and the escape hatch removed with it.
 #
-# CONSEQUENCE, STATED PLAINLY: the baseline-20260814T000436 environment can no longer be
-# re-verified byte-for-byte. `scripts/wf_baseline.py` now pins docs/RESEARCH_CONTRACT.md in its
-# place, so the NEXT baseline is whole again.
-RETIRED_CORE_FILES = {
-    "ALGORITHMS.md": "retired 2026-08-16 as historical; superseded by docs/RESEARCH_CONTRACT.md",
-}
-
-
+# THE RULE THIS ENCODES: a file the baseline pins is evidence, not prose, whatever its
+# extension. Retiring one means taking a NEW baseline and re-pinning `d1_live.UPSTREAM` — a
+# decision about what the paper's results stand on, never a line added to a test to make red
+# go green.
 def test_3b_the_pinned_file_still_matches_the_baseline_manifest():
     bl = json.loads((ROOT / "FANET_BASELINE_MANIFEST.json").read_text())
     import hashlib
-    drifted, retired_seen = [], set()
-    for rel, want in bl["core_files"].items():
-        p = ROOT / rel
-        if not p.exists():
-            assert rel in RETIRED_CORE_FILES, (
-                f"baseline core file {rel} is gone and no retirement is declared for it")
-            retired_seen.add(rel)
-            continue
-        assert rel not in RETIRED_CORE_FILES, (
-            f"{rel} is declared retired but still exists; remove the declaration")
-        got = hashlib.sha256(p.read_bytes()).hexdigest()
-        if got != want:
-            drifted.append(rel)
+    missing = [rel for rel in bl["core_files"] if not (ROOT / rel).exists()]
+    assert not missing, (
+        f"baseline core files are gone: {missing}. d1_live.precheck re-hashes all "
+        f"{len(bl['core_files'])} of these and will refuse to start an episode.")
+    drifted = [rel for rel, want in bl["core_files"].items()
+               if hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != want]
     assert not drifted, f"baseline core files changed: {drifted}"
-    assert retired_seen == set(RETIRED_CORE_FILES), (
-        f"declared retirements not present in the manifest: "
-        f"{set(RETIRED_CORE_FILES) - retired_seen}")
 
 
 def test_3c_every_other_runtime_import_uses_the_new_name():

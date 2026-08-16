@@ -62,10 +62,16 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 | `README.md` | 진입 안내 | 구조 변경 시 |
 | `STATUS.md` | 현재 상태 | 실측 근거와 함께 갱신 |
 
-2026-08-16 에 `DESIGN.md` `ALGORITHMS.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md`
-`VALIDITY.md` `INVENTORY_TEMPLATE.md` 를 제거했다. 전부 자기 자신을 historical 이라
-선언한 채 정본 3종과 같은 사실을 다르게 적고 있었고, 코드(`wf_baseline.py` 의 해시 목록,
-`_selfcheck` 의 예외 목록)가 그것들을 권위로 인용하고 있었다. 내용은 git 히스토리에 있다.
+2026-08-16 에 `DESIGN.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md` `VALIDITY.md`
+`INVENTORY_TEMPLATE.md` 를 제거했다. 전부 자기 자신을 historical 이라 선언한 채 정본 3종과
+같은 사실을 다르게 적고 있었다. 내용은 git 히스토리에 있다.
+
+**`ALGORITHMS.md` 는 문서가 아니라 고정된 증거 아티팩트다.** 같은 날 함께 지웠다가
+되돌렸다 — `FANET_BASELINE_MANIFEST.json` 이 해시하는 core file 22개 중 하나이고
+`d1_live.precheck` 가 22개 전부를 재해시하고 개수까지 검사하므로, 삭제가 라이브
+에피소드를 통째로 차단했다(d1-C3-20260816T114953). **읽지도 고치지도 마라.** 내용이
+필요하면 정본 3종을 본다. 이걸 퇴역시키려면 새 베이스라인을 뜨고 `d1_live.UPSTREAM` 을
+다시 핀해야 하며, 그건 논문 결과가 무엇 위에 서는지를 바꾸는 결정이므로 사용자 승인이 필요하다.
 
 ## 4. 명령
 

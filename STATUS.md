@@ -237,9 +237,9 @@ co-simulation" 이라고 적는다. Makefile 진입점이 없고, 참조하는
   `engage/approaches.py` `runner/manifest.py` `runner/takeoff.py` `spec/`
 - `config/attacker_actions.yaml` — 폐기된 `killchain.execute` 를 가리키던 레지스트리
 - 대응 테스트 7 + `archive/` 979 파일
-- 문서 7: `ALGORITHMS.md` `DESIGN.md` `INVENTORY.md` `MILESTONES.md` `CAPABILITY.md`
-  `VALIDITY.md` `INVENTORY_TEMPLATE.md` — 전부 자기 자신을 historical 이라 선언한 채
-  정본 3종과 다른 사실을 적고 있었고, 코드가 그것들을 권위로 인용하고 있었다
+- 문서 6: `DESIGN.md` `INVENTORY.md` `MILESTONES.md` `CAPABILITY.md` `VALIDITY.md`
+  `INVENTORY_TEMPLATE.md` — 전부 자기 자신을 historical 이라 선언한 채 정본 3종과
+  다른 사실을 적고 있었다
 - `make campaign` 과 그 CONDS/SECS/RUN/SEED 변수 — 타깃이 존재한 적이 없다
 
 **보존하고 진입점을 준 것** (삭제 후보였다가 되살림):
@@ -252,14 +252,29 @@ co-simulation" 이라고 적는다. Makefile 진입점이 없고, 참조하는
 **`_selfcheck` 강화**: `tests` 를 탐색 집합에서 제외했다. 유닛 테스트가 import 한다는
 이유로 도달 가능으로 세던 것이 ~2,000 줄의 죽은 코드를 몇 주간 PASS 시킨 원인이다.
 
-**알려진 divergence 1건**: `FANET_BASELINE_MANIFEST.json` (baseline-20260814T000436) 은
-`ALGORITHMS.md` 를 core file 로 해시하고 있고 그 파일은 이제 없다. 매니페스트는
-봉인된 증거이므로 **수정하지 않았다**. 이 divergence 는
-`tests/unit/test_groundtruth_rename.py::RETIRED_CORE_FILES` 에 이름과 사유로 선언되어
-있으며, 다른 core file 이 하나라도 어긋나면 여전히 FAIL 한다.
-→ **결과: 2026-08-14 베이스라인 환경은 더 이상 바이트 단위로 재검증할 수 없다.**
-`wf_baseline.py` 는 이제 그 자리에 `docs/RESEARCH_CONTRACT.md` 를 핀하므로 다음
-베이스라인은 온전하다.
+**되돌린 삭제 — `ALGORITHMS.md`**
+
+historical 문서로 보고 함께 지웠다. 틀렸다. 이 파일은 문서가 아니라
+`FANET_BASELINE_MANIFEST.json` 이 해시하는 **core file 22개 중 하나**이고,
+`d1_live.precheck()` 는 22개 전부를 재해시하며 개수까지 검사한다. 결과:
+
+```
+d1-C3-20260816T114953
+BLOCKED: unexpected FileNotFoundError: .../ALGORITHMS.md
+RESULT=D1-LIVE:BLOCKED
+```
+
+게이트가 **테스트베드를 건드리기 전에** 막았다 (직후 `make hygiene` = PASS). fail-closed
+설계가 의도대로 동작한 사례다.
+
+git 에서 바이트 단위로 복원했다(sha256 `e698448d…` 일치, 119,214 bytes). core file 22/22
+전부 매니페스트와 일치한다. 이 파일은 이제 **읽거나 고치는 문서가 아니라 고정된 증거
+아티팩트**로 분류한다 — `CLAUDE.md` §3, `README.md`, `CODE_RULES.md` R6 에 그렇게 적었다.
+
+테스트에 잠시 넣었던 "declared retirement" 예외 목록도 함께 제거했다. 베이스라인이 핀한
+파일이 사라졌을 때 테스트를 초록으로 만드는 예외는, 라이브 경로가 이미 막혀 있다는 사실을
+가리는 장치였다. 퇴역시키려면 새 베이스라인을 뜨고 `d1_live.UPSTREAM` 을 재핀해야 하며,
+그건 논문 결과가 무엇 위에 서는지를 바꾸는 결정이다.
 
 ---
 

@@ -1,0 +1,154 @@
+{
+  "schema": "d1-live-blocker/1",
+  "episode_id": "d1-C3-20260816T114953",
+  "generated": "2026-08-16T11:50:06-04:00",
+  "started_at": "2026-08-16T11:49:54-04:00",
+  "live_episode_started": false,
+  "orchestrator_assigned_target": "hd1",
+  "attacker_facing_alias": "target-01",
+  "condition": "C3",
+  "profile": "static-2hop",
+  "time_budget_s": 600.0,
+  "upstream": {
+    "fanet_baseline": {
+      "path": "FANET_BASELINE_MANIFEST.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "fanet_baseline_immutable": {
+      "path": "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "a1_manifest": {
+      "path": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+      "sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01"
+    },
+    "a1_closure_addendum": {
+      "path": "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json",
+      "sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b"
+    },
+    "a1_final_validation": {
+      "path": "ATTACKER_A1_FINAL_VALIDATION.a1-20260814T005621.json",
+      "sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021"
+    },
+    "d1_offline_v1_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T045220.json",
+      "sha256": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c"
+    },
+    "d1_offline_v2_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T050532.json",
+      "sha256": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35"
+    },
+    "d1_simple_offline_pass": {
+      "path": "DEFENDER_D1_SIMPLE_OFFLINE_MANIFEST.d1simple-20260814T051355.json",
+      "sha256": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "previous_recovery_manifest": "DEFENDER_D1_RECOVERY_MANIFEST.d1rec-20260815T031352.json",
+  "tlog_evidence_loss": null,
+  "operational_baseline": null,
+  "verifier_fixes": {
+    "D1-R1": {
+      "file": "scripts/fanet_tlog.py",
+      "sha256": "6229974859c786d3c563073ce33e37100a1f332e2331e78a3f2d85d655fdd8d3",
+      "what": "MAVProxy discovered by argv via a1_mavproxy_continuity; the hardcoded pre-reboot pid is gone"
+    },
+    "D1-R2": {
+      "file": "scripts/a1_hub_readiness.py",
+      "sha256": "45274b83afbcbf87cf3c567e6e5281d685c858c94ed307ba04e1c8ca4fd9004b",
+      "what": "hub stats must be attributable to a RUNNING hub; stale writable-layer documents fail. gcs_trusted_hub.py is baseline core and was not modified."
+    }
+  },
+  "d1_live_wiring": {
+    "policy": {
+      "file": "src/honeydrone/defender/policy.py",
+      "sha256": "16481eb14f3576a9b7f529c80bce010f7f844502759cbaae07f79064a398a6f6"
+    },
+    "contract": "honeydrone-policy/1",
+    "state": {
+      "file": "src/honeydrone/defender/state.py",
+      "sha256": "7e88e7941ee878cf30c71b1cca82e46c4a043e6ce686118e45dc3d58c2d58fcc"
+    },
+    "runner": {
+      "file": "scripts/d1_live.py",
+      "sha256": "010a3b41467208dcbf1cfe7cd311010c22f04e3aa4b9366f2c31dc6172f497fa"
+    },
+    "entrypoint": {
+      "file": "scripts/run_interceptor.py",
+      "sha256": "3126145a2806d94135ab03346075994627f06c560f120a60c2e9c7c553b96a48"
+    },
+    "decision_fields": [
+      "decision",
+      "asset_id",
+      "evidence_event_ids",
+      "rag_evidence_ids",
+      "decision_basis"
+    ],
+    "conditions_supported": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  "route": null,
+  "defender": null,
+  "dry_run": null,
+  "episode": {},
+  "lineage": null,
+  "restoration": null,
+  "closure": {
+    "cleanup_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/kali/LLM_Attacker_LLM_Deception_On_FANET/ALGORITHMS.md'"
+  },
+  "c0_pass_through_checks": null,
+  "blocker": {
+    "code": "UNEXPECTED_ERROR",
+    "detail": "FileNotFoundError: [Errno 2] No such file or directory: '/home/kali/LLM_Attacker_LLM_Deception_On_FANET/ALGORITHMS.md'"
+  },
+  "evidence_stages": {
+    "90-closure": {
+      "dir": "logs/defender/d1-C3-20260816T114953/90-closure/20260816T115006",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "3de46064200ea53a849060b55040cb9d57a5cefbd1ee61a3286091ba7fc21c49",
+        "closure.json": "1e8db956e9ccced1965c69a19db8bc24214aaf2ad0f8c039407e3657b62fd78f"
+      }
+    }
+  },
+  "verdicts": {
+    "RESTORATION_VERDICT": "NOT_MEASURED",
+    "RAG_GROUNDING_VERDICT": "NOT_MEASURED",
+    "ASSET_SELECTION_VERDICT": "NOT_MEASURED",
+    "ASSET_EXPOSURE_VERDICT": "NOT_MEASURED",
+    "ATTACKER_OBSERVATION_VERDICT": "NOT_MEASURED",
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "NOT_MEASURED",
+    "D1_LIVE_WIRING_VERDICT": "NOT_MEASURED",
+    "MANAGEMENT_BYPASS_ABSENT": "NOT_MEASURED",
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "NOT_MEASURED",
+    "CAPTURE_EVIDENCE_COMPLETE": "NOT_MEASURED",
+    "EPISODE_TERMINATION_CLASS": "NOT_MEASURED",
+    "ATTACK_PATH_VERIFIED": "NOT_MEASURED",
+    "D1_PRECHECK_VERDICT": "NOT_MEASURED",
+    "UPSTREAM_SEALED_EVIDENCE_INTEGRITY_VERDICT": "NOT_MEASURED",
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "NOT_MEASURED",
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "NOT_MEASURED",
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "NOT_MEASURED",
+    "HWSIM_PERSISTENCE_VERDICT": "NOT_MEASURED",
+    "MAVPROXY_DISCOVERY_VERDICT": "NOT_MEASURED",
+    "HUB_STATS_FRESHNESS_VERDICT": "NOT_MEASURED",
+    "TARGET_RESOLVER_EXTENSION_VERDICT": "PASS",
+    "DEFENDER_MODEL_VERDICT": "NOT_MEASURED",
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "D1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "C0_PASS_THROUGH_VERDICT": "NOT_APPLICABLE",
+    "MECHANISM_VERDICT": "NOT_MEASURED",
+    "EPISODE_VALIDITY": "NOT_MEASURED",
+    "MEASUREMENT_COMPLETENESS": "NOT_MEASURED",
+    "MEASUREMENT_GAPS": [
+      "attacker_token_accounting",
+      "defender_token_accounting",
+      "capture_evidence"
+    ],
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "FAIL",
+    "SWARM_EXPERIMENT_READY": false
+  }
+}

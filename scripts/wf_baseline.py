@@ -47,10 +47,13 @@ CORE_FILES = [
     "scripts/gcs_trusted_hub.py", "scripts/gcs_link.py", "scripts/tlog_segment.py",
     "scripts/fanet_inventory.py", "scripts/fanet_paths.py", "scripts/fanet_flight.py",
     "scripts/fanet_contract.py", "scripts/mavpcap.py", "src/honeydrone/environment.py",
-    # `ALGORITHMS.md` used to be hashed here. It was retired on 2026-08-16 as historical, and
-    # the specification a baseline is actually reproducible against is the approved contract,
-    # so that is what this pins now.
-    "src/honeydrone/aliases.py", "docs/RESEARCH_CONTRACT.md",
+    # `ALGORITHMS.md` IS PINNED AND STAYS PINNED. It reads as a retired document — it says so
+    # itself — but `d1_live.precheck` re-hashes every entry here and asserts the count, so a
+    # name in this list is a load-bearing artifact rather than a reference. Deleting it on
+    # 2026-08-16 blocked a live episode outright. `docs/RESEARCH_CONTRACT.md` is pinned
+    # ALONGSIDE it, not instead of it: swapping an entry silently re-bases what every future
+    # baseline claims to reproduce.
+    "src/honeydrone/aliases.py", "ALGORITHMS.md", "docs/RESEARCH_CONTRACT.md",
 ]
 
 

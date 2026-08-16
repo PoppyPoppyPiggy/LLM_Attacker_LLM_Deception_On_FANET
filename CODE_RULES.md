@@ -91,9 +91,12 @@ TAKEOFF_ALT = 10.0   # HARDCODED: 실험 설정값, config로 이동 예정
 정본 3종은 `docs/` 에 있다: `RESEARCH_CONTRACT.md` · `IMPLEMENTATION_SPEC.md` · `RUNBOOK.md`.
 기능 명세는 `docs/specs/<ID>-<이름>.md` 로 쓴다.
 
-2026-08-16 에 `DESIGN.md` `ALGORITHMS.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md`
-`VALIDITY.md` 를 제거했다. 여섯 개 모두 스스로 historical 이라고 선언한 채, 정본 3종과
-같은 사실을 다르게 적고 있었다.
+2026-08-16 에 `DESIGN.md` `MILESTONES.md` `INVENTORY.md` `CAPABILITY.md` `VALIDITY.md` 를
+제거했다. 다섯 개 모두 스스로 historical 이라고 선언한 채, 정본 3종과 같은 사실을 다르게
+적고 있었다.
+
+`ALGORITHMS.md` 는 루트에 남지만 문서가 아니다 — FANET 베이스라인이 해시하는 core file
+이며, 읽거나 고치는 대상이 아니다.
 
 - **세션 요약·핸드오프·중간 보고서 md를 만들지 마라.** 보고는 대화로 한다
 - 실행 결과는 md가 아니라 `logs/` 와 `results/*.csv|jsonl` 로 남긴다

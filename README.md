@@ -21,9 +21,12 @@ FANET 은 `mac80211_hwsim` + `wmediumd` + `OLSR` 위의 실제 무선 평면이�
 | [`STATUS.md`](STATUS.md) | 현재 상태 — 실측 근거와 함께만 | 측정 후 |
 | [`docs/specs/`](docs/specs) | 기능별 명세 (S-01·S-01A·S-02·D-00) | 구현 전 |
 
-`ALGORITHMS.md` · `DESIGN.md` · `MILESTONES.md` · `INVENTORY.md` · `CAPABILITY.md` ·
-`VALIDITY.md` 는 2026-08-16 에 제거했다. 여섯 개 모두 자기 자신을 historical 이라
-선언한 채 정본과 다른 사실을 적고 있었다. 내용이 필요하면 git 히스토리에 그대로 있다.
+`DESIGN.md` · `MILESTONES.md` · `INVENTORY.md` · `CAPABILITY.md` · `VALIDITY.md` 는
+2026-08-16 에 제거했다. 다섯 개 모두 자기 자신을 historical 이라 선언한 채 정본과 다른
+사실을 적고 있었다. 내용이 필요하면 git 히스토리에 그대로 있다.
+
+`ALGORITHMS.md` 는 **문서가 아니라 FANET 베이스라인이 해시하는 증거 아티팩트다.**
+읽거나 고치지 마라 — `STATUS.md` §9 참조.
 
 ## 시작
 
