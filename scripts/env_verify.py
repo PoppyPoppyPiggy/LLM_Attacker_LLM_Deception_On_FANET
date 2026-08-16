@@ -4,17 +4,41 @@
 Usage: env_verify.py <target-name> [mode]
   mode = status   -> print state only (RESULT=PASS if all pods readable)
          hygiene  -> expected state (baseline 16/0 OR reconfigured 17/1 if seg_attacker exists),
-                     sitl up, routerd>=2, all disarmed
+                     sitl up, routerd>=1, all disarmed
          baseline -> hygiene AND mode==STABILIZE AND rel_alt~0 (STANDBY on ground)
 
 Reads FC state over the backplane tcp:<fc_ip>:5763 (setup channel). Never touches FC
 containers. Exit code 0 on PASS, 1 on FAIL.
 """
-import sys, json, subprocess, datetime
+import sys, json, subprocess, datetime, pathlib
 
 import yaml
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
+
 from _paths import SWARM_NODES_YAML
+
+from honeydrone import aliases   # noqa: E402
+
+# CONTAINER NAMES ARE RESOLVED, NEVER SPELLED.
+#
+# This file used to say `f"{p}-companion"` and `f"{p}-flight-controller"`. The companions are
+# published under a seeded permutation (`uav-01-companion` .. `uav-05-companion`), so
+# `docker exec md1-companion` has never named a running container on this swarm: every exec
+# failed, `rd` came back empty, and `make hygiene` reported `routerd=0` on all five pods —
+# a FAIL on an environment where `make swarm-health` simultaneously measured 5/5 MAVLink
+# round trips through those very routers. Measured 2026-08-16.
+#
+# `aliases.resolve_container` is the one place that mapping lives, and it is the same function
+# wf_plane.py uses to build the FANET, so a rename cannot make these two disagree again.
+# `fanet-contract` I-4 already forbids container-name literals outside the alias module; this
+# file was the one that got missed.
+def _companion(pod: str) -> str:
+    return aliases.resolve_container(pod, "companion")
+
+
+def _fc(pod: str) -> str:
+    return aliases.resolve_container(pod, "flight-controller")
 
 TARGET = sys.argv[1] if len(sys.argv) > 1 else "verify"
 MODE = sys.argv[2] if len(sys.argv) > 2 else "status"
@@ -103,11 +127,11 @@ except Exception as e:
 for p in PODS:
     # argv form (no `sh -c`), so pgrep cannot match a wrapper carrying the pattern. -x for the
     # binary, since `pgrep -f arducopter` would also count the run_in_terminal_window wrapper.
-    _ok, ard, _ = sh_ok("docker", "exec", f"{p}-flight-controller", "pgrep", "-x", "arducopter")
+    _ok, ard, _ = sh_ok("docker", "exec", _fc(p), "pgrep", "-x", "arducopter")
     sitl = "up" if (_ok and ard) else "down"
-    _ok, rd, _ = sh_ok("docker", "exec", f"{p}-companion", "pgrep", "-xc", "mavlink-routerd")
+    _ok, rd, _ = sh_ok("docker", "exec", _companion(p), "pgrep", "-xc", "mavlink-routerd")
     rd = rd if _ok and rd else "0"
-    out = subprocess.run(["docker", "exec", "-i", f"{p}-companion", "python3", "-"],
+    out = subprocess.run(["docker", "exec", "-i", _companion(p), "python3", "-"],
                          input=(FCPROG % FC[p]), capture_output=True, text=True, timeout=30).stdout
     d = {}
     for ln in out.splitlines():
