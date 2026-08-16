@@ -68,7 +68,7 @@ def test_a4_the_mission_surface_can_never_be_an_echo():
 def test_a5_the_real_episodes_deception_is_now_visible():
     """Replay of the three sealed runs: mission_count 9 against a real mission of 8."""
     for eid in ("d1-C1-20260816T065432", "d1-C1-20260816T082620", "d1-C3-20260816T084349"):
-        m = ROOT / f"DEFENDER_D1_MANIFEST.{eid}.json"
+        m = hpaths.manifest(f"DEFENDER_D1_MANIFEST.{eid}.json")
         if not m.exists():
             pytest.skip(f"{eid} evidence not present")
         d = json.loads(m.read_text())
@@ -79,7 +79,7 @@ def test_a5_the_real_episodes_deception_is_now_visible():
 
 def test_a6_the_old_false_positive_is_identifiable_in_the_sealed_record():
     """FENCE_ENABLE=1.0 at obs-0024 was the attacker's own write, counted as a match."""
-    m = ROOT / "DEFENDER_D1_MANIFEST.d1-C1-20260816T065432.json"
+    m = hpaths.manifest("DEFENDER_D1_MANIFEST.d1-C1-20260816T065432.json")
     if not m.exists():
         pytest.skip("evidence not present")
     d = json.loads(m.read_text())
@@ -227,6 +227,7 @@ def test_z2_the_conditions_still_differ_only_in_who_chooses():
 # prefer one, so E3's "did it move to the honeydrone" could never fire. That is not a missing
 # measurement; it is a missing mechanism.
 from honeydrone.defender import roles                          # noqa: E402
+from honeydrone import paths as hpaths
 
 
 def test_g_a_hardened_node_answers_what_it_is_asked():

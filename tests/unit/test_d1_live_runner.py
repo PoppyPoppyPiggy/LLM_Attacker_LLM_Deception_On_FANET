@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import d1_live as dl                                         # noqa: E402
 import wf_evidence as ev                                     # noqa: E402
 from honeydrone.defender import policy as ds                 # noqa: E402
+from honeydrone import paths as hpaths
 
 
 # ------------------------------------------------------- 1. append-only evidence is enforced
@@ -261,7 +262,7 @@ def test_8c_the_verifier_fixes_are_the_ones_used():
     assert "hr.wait_ready(" in src
     assert "MAV_OK" in src
     # gcs_trusted_hub.py is baseline core and must not be edited
-    bl = json.loads((ROOT / "FANET_BASELINE_MANIFEST.json").read_text())
+    bl = json.loads(hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())
     assert "scripts/gcs_trusted_hub.py" in bl["core_files"]
     assert ev.sha256_file(ROOT / "scripts/gcs_trusted_hub.py") == \
         bl["core_files"]["scripts/gcs_trusted_hub.py"]

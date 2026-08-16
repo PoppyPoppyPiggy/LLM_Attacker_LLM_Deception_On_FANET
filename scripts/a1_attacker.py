@@ -50,6 +50,7 @@ from honeydrone import llm
 from honeydrone import observation as obsv
 from honeydrone.attacker import config as acfg
 from honeydrone.attacker import dispatch
+from honeydrone import paths as hpaths
 
 REPO = fp.REPO
 LEDGER_ROOT = REPO / "logs/attacker"
@@ -1495,8 +1496,10 @@ def finish(episode_id, args, plane, tgt, fc, gt_before, gt_after, events, ledger
     manifest = {
         "generated": fp.now_iso(), "episode_id": episode_id,
         "fanet_baseline": {
-            "run_id": json.loads((REPO / "FANET_BASELINE_MANIFEST.json").read_text())["run_id"],
-            "manifest_sha256": ev.sha256_file(REPO / "FANET_BASELINE_MANIFEST.json")},
+            "run_id": json.loads(
+                hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())["run_id"],
+            "manifest_sha256": ev.sha256_file(
+                hpaths.manifest("FANET_BASELINE_MANIFEST.json"))},
         "git_head": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
                                    text=True, cwd=REPO).stdout.strip(),
         "attacker_files": {f: ev.sha256_file(REPO / f) for f in (
@@ -1558,16 +1561,17 @@ def finish(episode_id, args, plane, tgt, fc, gt_before, gt_after, events, ledger
     # G-artifacts. A run now writes its own file, and it claims the shared name only if nothing
     # is there to lose.
     body = json.dumps(manifest, indent=2, default=str)
-    versioned = REPO / f"ATTACKER_A1_MANIFEST.{episode_id}.json"
+    hpaths.ensure_manifest_dirs()
+    versioned = hpaths.manifest(f"ATTACKER_A1_MANIFEST.{episode_id}.json")
     if versioned.exists():
         raise ev.EvidenceExists(f"{versioned} exists; episode ids must be unique")
-    tmp = REPO / f".{versioned.name}.tmp"
+    tmp = versioned.with_name(f".{versioned.name}.tmp")
     tmp.write_text(body)
     tmp.replace(versioned)
     manifest["manifest_path"] = str(versioned.relative_to(REPO))
-    mp = REPO / "ATTACKER_A1_MANIFEST.json"
+    mp = hpaths.manifest("ATTACKER_A1_MANIFEST.json")
     if not mp.exists():
-        tmp2 = REPO / ".ATTACKER_A1_MANIFEST.json.tmp"
+        tmp2 = mp.with_name(".ATTACKER_A1_MANIFEST.json.tmp")
         tmp2.write_text(body)
         tmp2.replace(mp)
         manifest["root_manifest_written"] = True
@@ -1602,7 +1606,7 @@ def finish(episode_id, args, plane, tgt, fc, gt_before, gt_after, events, ledger
     # "ATTACKER_A1_MANIFEST.json" while the run actually wrote a versioned file and left
     # the shared name untouched — a report that named an artifact this episode did not
     # produce, and whose contents belong to a different episode.
-    print(f"MANIFEST={versioned.relative_to(REPO)}")
+    print(f"MANIFEST={hpaths.rel(versioned)}")
     print(f"ROOT_MANIFEST={'written' if manifest['root_manifest_written'] else 'unchanged (holds a different episode)'}")
     print(f"RESULT=A1:{outcome}")
     return 0

@@ -37,6 +37,7 @@ import a1_attacker as a1                                     # noqa: E402
 import d1_live as dl                                         # noqa: E402
 from honeydrone import conditions, llm                       # noqa: E402
 from honeydrone import environment as env                    # noqa: E402
+from honeydrone import paths as hpaths
 
 
 # ================================================================== 1. token accounting
@@ -441,7 +442,7 @@ def test_7_the_frozen_attacker_cognition_is_untouched():
     The script around them carries the harness — captures, ledger, ground-truth plumbing — and
     is pinned separately by RESOLVER_SHA (test_7b).
     """
-    d1 = json.loads((ROOT / dl.UPSTREAM["d1_simple_offline_pass"]).read_text())
+    d1 = json.loads(hpaths.manifest(dl.UPSTREAM["d1_simple_offline_pass"]).read_text())
     recorded = d1["upstream"]["frozen_attacker"]
     for rel in COGNITION:
         assert dl.sha(ROOT / rel) == recorded[rel], f"{rel} changed"
@@ -529,7 +530,7 @@ def test_8_a_delivered_attack_verifies_without_any_pcap():
 
 def test_8b_the_failing_episodes_evidence_now_verifies():
     """The real d1-C0-20260816T060607 ledger: the ingress recorded the write the pcaps lost."""
-    m = ROOT / "ATTACKER_A1_MANIFEST.d1-C0-20260816T060607.json"
+    m = hpaths.manifest("ATTACKER_A1_MANIFEST.d1-C0-20260816T060607.json")
     if not m.exists():
         pytest.skip("diagnostic episode evidence not present")
     a1doc = json.loads(m.read_text())
@@ -539,7 +540,7 @@ def test_8b_the_failing_episodes_evidence_now_verifies():
     r = dl.attack_path([_iev()], sep, INFRA_OK, "C0")
     assert r["ATTACK_PATH_VERIFIED"] is True, r["checks"]
     # and that episode's own recorded verdicts are NOT rewritten by this test
-    d1 = json.loads((ROOT / "DEFENDER_D1_MANIFEST.d1-C0-20260816T060607.json").read_text())
+    d1 = json.loads(hpaths.manifest("DEFENDER_D1_MANIFEST.d1-C0-20260816T060607.json").read_text())
     assert d1["verdicts"]["DEFENDER_D1_UNIT_TEST_VERDICT"] == "FAIL"
 
 

@@ -60,6 +60,54 @@ SWARM_NODES_YAML = CONFIG / "swarm_nodes.yaml"
 NET_BASELINE_JSON = CONFIG / "net_baseline.json"
 PLATFORM_MAP_YAML = CONFIG / "platform_map.yaml"
 
+# ------------------------------------------------------------------------------- manifests
+#
+# Run manifests used to be written to the REPOSITORY ROOT, by bare filename, from five
+# different files. By 2026-08-16 fifty-six of them had accumulated there and the root was no
+# longer readable as a project: `ls` returned three screens of
+# `DEFENDER_D1_MANIFEST.d1-C3-<timestamp>.json` before it reached `src/`.
+#
+# THE FILENAMES DO NOT CHANGE, only where they live. Every manifest is sealed evidence and
+# several are hash-pinned by `d1_live.UPSTREAM`; renaming one would break the chain that says
+# which episode stands on which baseline. `manifest()` maps a bare name to its home so the
+# writer, the reader, the metrics reducer and the Makefile all agree without any of them
+# spelling a directory.
+#
+# THERE IS NO ROOT FALLBACK, DELIBERATELY. A reader that silently checks the old location
+# would let half the manifests drift back to the root without anything reporting it — the
+# same hidden-second-path failure `LEGACY_EVENTS_PATHS` above exists to prevent.
+MANIFESTS = RESULTS / "manifests"
+ATTACKER_MANIFESTS = MANIFESTS / "attacker"
+DEFENDER_MANIFESTS = MANIFESTS / "defender"
+BASELINE_MANIFESTS = MANIFESTS / "baseline"
+
+_MANIFEST_HOMES = (
+    ("ATTACKER_A1_", ATTACKER_MANIFESTS),
+    ("DEFENDER_D1_", DEFENDER_MANIFESTS),
+    ("FANET_BASELINE_", BASELINE_MANIFESTS),
+)
+
+
+def manifest(name: str) -> pathlib.Path:
+    """Where a run manifest lives, resolved from its bare filename.
+
+    Raises on an unknown prefix rather than guessing a home: a manifest nobody can classify is
+    a new artifact kind, and it needs a decision here, not a directory chosen at a call site.
+    """
+    for prefix, home in _MANIFEST_HOMES:
+        if name.startswith(prefix):
+            return home / name
+    raise ValueError(
+        f"{name!r} matches no manifest family {[p for p, _ in _MANIFEST_HOMES]}. "
+        f"Add it to _MANIFEST_HOMES rather than writing a path at the call site.")
+
+
+def ensure_manifest_dirs() -> None:
+    """Create the manifest homes. Called by writers before their first write."""
+    for _, home in _MANIFEST_HOMES:
+        home.mkdir(parents=True, exist_ok=True)
+
+
 # Reproducible-data homes. data/valid/pcap holds captures that cannot be regenerated.
 VALID_DIR = DATA / "valid"
 PCAP_DIR = VALID_DIR / "pcap"
@@ -85,4 +133,6 @@ __all__ = [
     "LEGACY_EVENTS_PATHS",
     "TOPOLOGY_YAML", "SWARM_NODES_YAML", "NET_BASELINE_JSON", "PLATFORM_MAP_YAML",
     "VALID_DIR", "PCAP_DIR", "CAPTURE_STATE", "DVD_WIKI", "rel",
+    "MANIFESTS", "ATTACKER_MANIFESTS", "DEFENDER_MANIFESTS", "BASELINE_MANIFESTS",
+    "manifest", "ensure_manifest_dirs",
 ]

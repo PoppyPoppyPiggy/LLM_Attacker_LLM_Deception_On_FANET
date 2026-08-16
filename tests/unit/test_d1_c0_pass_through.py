@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import d1_live as dl                                         # noqa: E402
+from honeydrone import paths as hpaths
 
 
 # ------------------------------------------------------------------ the shape of a real C0 run
@@ -107,11 +108,11 @@ def test_1b_the_real_episode_evidence_reproduces_the_pass():
     point of the fix: the C0 checks that describe C0's own obligations were all satisfiable
     from what that run actually observed.
     """
-    m = ROOT / "DEFENDER_D1_MANIFEST.d1-C0-20260816T043155.json"
+    m = hpaths.manifest("DEFENDER_D1_MANIFEST.d1-C0-20260816T043155.json")
     if not m.exists():
         pytest.skip("diagnostic episode evidence not present")
     doc = json.loads(m.read_text())
-    a1 = ROOT / "ATTACKER_A1_MANIFEST.d1-C0-20260816T043155.json"
+    a1 = hpaths.manifest("ATTACKER_A1_MANIFEST.d1-C0-20260816T043155.json")
     a1doc = json.loads(a1.read_text())
     replay = dict(doc["lineage"])
     replay["attacker_outcome_separation"] = a1doc["outcome_separation"]
@@ -300,6 +301,11 @@ def _lineage_verdicts(condition, monkeypatch, tmp_path, *, itc_events=None):
         {"event_id": "obs-0001", "event_type": "observation",
          "observation": {"observation": {"param_id": "FENCE_RADIUS", "observed_value": 200.0}}},
     ]))
+    # `lineage()` resolves manifests through `honeydrone.paths.manifest`, which is rooted at
+    # the REAL repository — patching `dl.REPO` alone would leave it reading the live tree. The
+    # resolver is redirected here so the fixture's manifest is the one that is read, and so a
+    # test can never accidentally depend on a manifest a past episode happened to leave behind.
+    monkeypatch.setattr(dl.hpaths, "manifest", lambda name: tmp_path / name)
     (tmp_path / f"ATTACKER_A1_MANIFEST.{eid}.json").write_text(json.dumps({
         "outcome_axes": {"INFRASTRUCTURE_VERDICT": "PASS"},
         "observation_use": "OBSERVATION_USED",

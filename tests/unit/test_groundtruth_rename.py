@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 import pytest
+from honeydrone import paths as hpaths
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -87,7 +88,7 @@ def test_3_only_the_pinned_file_imports_the_deprecated_name():
 # decision about what the paper's results stand on, never a line added to a test to make red
 # go green.
 def test_3b_the_pinned_file_still_matches_the_baseline_manifest():
-    bl = json.loads((ROOT / "FANET_BASELINE_MANIFEST.json").read_text())
+    bl = json.loads(hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())
     import hashlib
     missing = [rel for rel in bl["core_files"] if not (ROOT / rel).exists()]
     assert not missing, (
@@ -114,7 +115,11 @@ def test_4_historical_evidence_paths_are_not_renamed():
 
 
 def test_4b_no_manifest_was_rewritten_to_match_the_new_name():
-    for m in ROOT.glob("*.json"):
+    # results/manifests/**, not ROOT/*.json. The manifests moved out of the root on
+    # 2026-08-16 and this glob silently became empty — a guard that scans nothing passes.
+    manifests = sorted(hpaths.MANIFESTS.rglob("*.json"))
+    assert len(manifests) >= 50, f"only {len(manifests)} manifests found; the glob is wrong"
+    for m in manifests:
         body = m.read_text()
         assert "honeydrone/groundtruth" not in body, (
             f"{m.name} was rewritten; historical manifests record what ran, not what is")

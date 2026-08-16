@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "src"))
 
 import d1_live as dl                                         # noqa: E402
+from honeydrone import paths as hpaths
 
 LIVE_KEYS = ("RAG_GROUNDING_VERDICT", "ASSET_SELECTION_VERDICT", "ASSET_EXPOSURE_VERDICT",
              "ATTACKER_OBSERVATION_VERDICT", "ATTACKER_FOLLOWTHROUGH_OUTCOME",
@@ -70,8 +71,13 @@ def _run_block(*, dry_only: bool, blocker=None, dry=None, verdicts=None, stages_
           # termination / validity / measurement); a dry run has none, which is the case
           # these tests drive
           "lin": None, "defender": None,
-          "name": "MANIFEST.json",          # only printed; the write itself is not in scope
-          "REPO": ROOT, "now": lambda: "t", "print": lambda *a, **k: None}
+          # only printed; the write itself is not in scope. A REAL family prefix, because
+          # the print resolves it through paths.manifest(), which refuses an
+          # unclassifiable name rather than guessing a home.
+          "name": "DEFENDER_D1_MANIFEST.verdict-block-test.json",
+          "REPO": ROOT, "now": lambda: "t", "print": lambda *a, **k: None,
+          # the block resolves the manifest home through paths.manifest now
+          "hpaths": hpaths}
     # The block lives inside main(), so it carries one indent level. Each `return` becomes an
     # assignment PLUS a raise: without the raise, a later `return` line would overwrite the
     # value the first one produced, and the dry-run branch would report the live exit code.

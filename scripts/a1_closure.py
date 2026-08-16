@@ -27,6 +27,7 @@ import subprocess
 import sys
 
 import a1_hub_readiness as hr
+from honeydrone import paths as hpaths
 import a1_mavproxy_continuity as mc
 import fanet_probe as fp
 import wf_evidence as ev
@@ -51,7 +52,7 @@ def latest(episode: str, stage: str) -> pathlib.Path | None:
 def baseline_core_files() -> dict:
     """§14-11. The FANET baseline's own hashes, recomputed. A1 may add attacker files; it may
     not move these, and the closure is where that is proved rather than promised."""
-    man = json.loads((REPO / "FANET_BASELINE_MANIFEST.json").read_text())
+    man = json.loads(hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())
     bad = {}
     for f, want in man["core_files"].items():
         p = REPO / f
@@ -59,7 +60,7 @@ def baseline_core_files() -> dict:
         if got != want:
             bad[f] = {"expected": want, "observed": got}
     return {"run_id": man["run_id"], "files_checked": len(man["core_files"]),
-            "manifest_sha256": ev.sha256_file(REPO / "FANET_BASELINE_MANIFEST.json"),
+            "manifest_sha256": ev.sha256_file(hpaths.manifest("FANET_BASELINE_MANIFEST.json")),
             "mismatches": bad, "intact": not bad}
 
 
@@ -158,7 +159,7 @@ def main() -> int:
     # rather than as agreement.
     after = a1.host_state()
     baseline_contract = None
-    bl = REPO / "FANET_BASELINE_MANIFEST.json"
+    bl = hpaths.manifest("FANET_BASELINE_MANIFEST.json")
     if bl.exists():
         baseline_contract = (json.loads(bl.read_text()).get("final_state") or {}).get("tlog")
     continuity = mc.evaluate((before or {}).get("mavproxy_snapshot"),
@@ -216,7 +217,7 @@ def main() -> int:
     ev.write_json(d40, "closure.json", out)
     ev.seal(d40)
 
-    mp = REPO / "ATTACKER_A1_MANIFEST.json"
+    mp = hpaths.manifest("ATTACKER_A1_MANIFEST.json")
     if mp.exists():
         man = json.loads(mp.read_text())
         if man.get("episode_id") == ep:
@@ -224,7 +225,7 @@ def main() -> int:
                               "checks": checks, "CLOSURE_VERDICT": out["CLOSURE_VERDICT"],
                               "param_drift": drift, "leftovers": leftovers,
                               "baseline_core_files": core}
-            tmp = REPO / ".ATTACKER_A1_MANIFEST.json.tmp"
+            tmp = mp.with_name(".ATTACKER_A1_MANIFEST.json.tmp")
             tmp.write_text(json.dumps(man, indent=2, default=str))
             tmp.replace(mp)
             out["manifest_updated"] = True

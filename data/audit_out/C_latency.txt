@@ -1,6 +1,0 @@
-SECTION C.8 LATENCY PARAM_REQUEST_READ(SYSID_THISMAV) round-trip x15
-md1 (sysid1): median=49.75ms min=11.58 max=53.72
-  rtts_ms=[11.58,49.92,49.88,45.17,53.72,50.88,45.6,50.9,50.48,47.44,49.75,49.96,47.44,49.1,48.74]
-hd1 (sysid5): median=47.51ms min=11.36 max=52.31
-  rtts_ms=[11.36,45.09,47.53,46.69,47.51,46.06,45.05,52.31,46.34,48.31,51.59,44.57,50.36,50.48,48.52]
-Delta medians ~2.2ms, within noise -> NO_LEAK.

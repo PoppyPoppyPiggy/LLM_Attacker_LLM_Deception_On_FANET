@@ -58,6 +58,7 @@ from honeydrone import environment as env                    # noqa: E402
 from honeydrone.defender import catalog                      # noqa: E402
 from honeydrone.defender import contract as d1base           # noqa: E402
 from honeydrone.defender import policy as dpolicy            # noqa: E402
+from honeydrone import paths as hpaths                      # noqa: E402
 
 REPO = fp.REPO
 LEDGER_ROOT = REPO / "logs/defender"
@@ -77,6 +78,10 @@ ITC_SNAPSHOT = "/tmp/policy_snapshot.json"
 ITC_SCRIPT = "/repo/scripts/run_interceptor.py"
 
 # Upstream artefacts this episode is allowed to build on. Verified, never rewritten.
+#
+# BARE FILENAMES, resolved through `honeydrone.paths.manifest`. They lived at the repository
+# root until 2026-08-16; the names are unchanged because they are sealed evidence and the
+# chain that says which episode stands on which baseline is written in terms of them.
 UPSTREAM = {
     "fanet_baseline": "FANET_BASELINE_MANIFEST.json",
     "fanet_baseline_immutable": "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json",
@@ -101,8 +106,13 @@ SEALED_ROOTS = ("logs/wf/baseline-20260814T000436", "logs/attacker/a1-20260814T0
 # cti_corpus.json and dispatch.py are checked against the d1-simple offline record just below
 # (`ATTACKER_COGNITIVE_POLICY_FROZEN`), and none of them was touched. Episodes recorded before
 # this line changed keep referring to the previous hash and are not reinterpreted.
-RESOLVER_SHA_PREVIOUS = "41627c9b68fe319602388bdb594bc79f612ec3c060a34ce8c2ed9725ee168832"
-RESOLVER_SHA = "0912a4f58576fecc0608cf9eecbed3d9515a2315d49acc382798f341a28e2df9"
+RESOLVER_SHA_PREVIOUS = "0912a4f58576fecc0608cf9eecbed3d9515a2315d49acc382798f341a28e2df9"
+# RE-FROZEN 2026-08-16 (second time), for the manifest relocation ONLY: `finish()` now writes
+# through `honeydrone.paths.manifest` instead of assembling `REPO / "<NAME>.json"`, and the
+# baseline manifest it reads is resolved the same way. Filenames, contents and every decision
+# the attacker makes are untouched, and the three cognition files are pinned separately below
+# (`ATTACKER_COGNITIVE_POLICY_FROZEN`) — none of them was opened.
+RESOLVER_SHA = "3710ecfcffb6cdbab5478dafb461589f1d4069c5ce94c3d191b2f446e049fa1f"
 
 
 class Blocked(RuntimeError):
@@ -169,16 +179,16 @@ class Run:
 def precheck() -> dict:
     """Everything this episode stands on, re-hashed from disk. Nothing here is rewritten."""
     out = {"ts": now(), "upstream": {}, "sealed": {}, "frozen_attacker": {}}
-    for k, rel in UPSTREAM.items():
-        p = REPO / rel
+    for k, name in UPSTREAM.items():
+        p = hpaths.manifest(name)
         if not p.exists():
-            raise Blocked("UPSTREAM_ARTIFACT_MISSING", rel)
-        out["upstream"][k] = {"path": rel, "sha256": sha(p)}
+            raise Blocked("UPSTREAM_ARTIFACT_MISSING", name)
+        out["upstream"][k] = {"path": hpaths.rel(p), "sha256": sha(p)}
     if out["upstream"]["fanet_baseline"]["sha256"] != \
             out["upstream"]["fanet_baseline_immutable"]["sha256"]:
         raise Blocked("BASELINE_ROOT_AND_IMMUTABLE_COPY_DIFFER")
 
-    bl = json.loads((REPO / "FANET_BASELINE_MANIFEST.json").read_text())
+    bl = json.loads(hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())
     core = {p: {"manifest": h, "actual": sha(REPO / p)} for p, h in bl["core_files"].items()}
     bad = [p for p, v in core.items() if v["manifest"] != v["actual"]]
     out["baseline_core"] = {"total": len(core), "mismatched": bad, "files": core}
@@ -204,7 +214,7 @@ def precheck() -> dict:
               "src/honeydrone/attacker/dispatch.py": None}
     for p in frozen:
         frozen[p] = sha(REPO / p)
-    d1 = json.loads((REPO / UPSTREAM["d1_simple_offline_pass"]).read_text())
+    d1 = json.loads(hpaths.manifest(UPSTREAM["d1_simple_offline_pass"]).read_text())
     recorded = d1["upstream"]["frozen_attacker"]
     drift = {p: {"recorded": recorded[p], "actual": frozen[p]}
              for p in frozen if recorded.get(p) != frozen[p]}
@@ -996,7 +1006,7 @@ def lineage(episode_id: str, hd: str, condition: str) -> dict:
     # negatives, and records the verdict in its own manifest (§13). It is READ here, not
     # recomputed: two answers to "did the scientific flow appear on management" is one answer
     # too many.
-    am = REPO / f"ATTACKER_A1_MANIFEST.{episode_id}.json"
+    am = hpaths.manifest(f"ATTACKER_A1_MANIFEST.{episode_id}.json")
     mb = {"source": am.name if am.exists() else None}
     a1_outcome: dict = {}
     a1_obs_use = None
@@ -1244,7 +1254,7 @@ def closure_state(episode_id: str) -> dict:
                                 text=True).stdout.split()}
     out["hwsim_phys"] = len(phys)
 
-    bl = json.loads((REPO / "FANET_BASELINE_MANIFEST.json").read_text())
+    bl = json.loads(hpaths.manifest("FANET_BASELINE_MANIFEST.json").read_text())
     out["baseline_core_ok"] = sum(1 for p, h in bl["core_files"].items()
                                   if sha(REPO / p) == h)
     out["baseline_core_total"] = len(bl["core_files"])
@@ -1573,9 +1583,11 @@ def main() -> int:
         "live_episode_started": started_live,
         "orchestrator_assigned_target": TARGET, "attacker_facing_alias": ALIAS,
         "condition": a.condition, "profile": PROFILE, "time_budget_s": EPISODE_LIMIT_S,
-        "upstream": {k: {"path": v, "sha256": sha(REPO / v)} for k, v in UPSTREAM.items()},
+        "upstream": {k: {"path": hpaths.rel(hpaths.manifest(v)),
+                         "sha256": sha(hpaths.manifest(v))} for k, v in UPSTREAM.items()},
         "previous_recovery_manifest": next(
-            (str(p.name) for p in sorted(REPO.glob("DEFENDER_D1_RECOVERY_MANIFEST.*.json"))),
+            (str(p.name) for p in
+             sorted(hpaths.DEFENDER_MANIFESTS.glob("DEFENDER_D1_RECOVERY_MANIFEST.*.json"))),
             None),
         "tlog_evidence_loss": (base or {}).get("tlog"),
         "operational_baseline": base,
@@ -1608,10 +1620,11 @@ def main() -> int:
         "c0_pass_through_checks": c0_checks or None,
         "blocker": blocker, "evidence_stages": run.stages, "verdicts": verdicts,
     }
-    out = REPO / name
+    hpaths.ensure_manifest_dirs()
+    out = hpaths.manifest(name)
     if out.exists():
-        raise SystemExit(f"FAILED: {name} exists; episode ids must be unique")
-    tmp = REPO / f".{name}.tmp"
+        raise SystemExit(f"FAILED: {hpaths.rel(out)} exists; episode ids must be unique")
+    tmp = out.with_name(f".{name}.tmp")
     tmp.write_text(json.dumps(manifest, indent=2, default=str))
     tmp.replace(out)
 
@@ -1635,7 +1648,7 @@ def main() -> int:
         print(f"  {'ok  ' if v else 'FAIL'} c0-pass-through: {k}")
     if dry_only:
         print(f"  D1_DRY_RUN_VERDICT = {verdicts['D1_DRY_RUN_VERDICT']}")
-    print(f"MANIFEST={name}")
+    print(f"MANIFEST={hpaths.rel(hpaths.manifest(name))}")
     print(f"EVIDENCE={run.root.relative_to(REPO)}")
     if dry_only:
         print(f"RESULT=D1-DRY-RUN:{'PASS' if dry_pass else 'FAIL'}")

@@ -34,6 +34,8 @@ import sys
 import fanet_probe as fp
 import wf_evidence as ev
 
+from honeydrone import paths as hpaths
+
 REPO = fp.REPO
 MGMT_IPS = ["10.31.100.11", "10.31.100.12", "10.31.100.13", "10.31.100.14", "10.31.100.15"]
 
@@ -275,8 +277,9 @@ def main() -> int:
         "not_restored_note": "overwritten by the H-6 regression before evidence was made "
                              "append-only; not recoverable and not reconstructed",
     }
-    mpath = REPO / "FANET_BASELINE_MANIFEST.json"
-    tmp = REPO / ".FANET_BASELINE_MANIFEST.json.tmp"
+    hpaths.ensure_manifest_dirs()
+    mpath = hpaths.manifest("FANET_BASELINE_MANIFEST.json")
+    tmp = mpath.with_name(".FANET_BASELINE_MANIFEST.json.tmp")
     tmp.write_text(json.dumps(manifest, indent=2, default=str))
     tmp.replace(mpath)
 

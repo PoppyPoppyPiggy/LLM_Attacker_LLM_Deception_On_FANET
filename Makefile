@@ -4,7 +4,7 @@
 # dvd_swarm_boot.sh). NO force-disarm (magic 21196) — use LAND or a boot reset. Those primitives
 # MUST NOT appear anywhere in this file (verified by grep / `make _guard-danger`).
 # Every env target: preflight -> run -> machine-readable VERIFY block -> non-zero exit on FAIL,
-# and tees its log to audit_out/logs/<target>-<ts>.log.
+# and tees its log to logs/<target>-<ts>.log.
 SHELL := /bin/bash
 PY ?= python3
 REPO := $(shell pwd)
@@ -521,11 +521,16 @@ honeydrone-unit: venv | _logdir
 
 # Offline reduction of a RECORDED episode. Deterministic, JSON only, no model of any kind.
 # Reads the artefacts; writes one new file and refuses to overwrite it.
+#
+# PYTHONPATH=src, because this target had NEVER run. `pyproject.toml` sets pythonpath for
+# pytest only, the package is not installed into .venv, and `python -m honeydrone.metrics.
+# reducer` therefore died with ModuleNotFoundError every time — while docs/RUNBOOK.md §4
+# documented it as the way to compute the paper's metrics. Found 2026-08-16.
 metrics: venv
 	@test -n "$(RUN)" || { echo "ERROR: RUN=<episode-id> is required"; exit 2; }
-	@$(PYV) -m honeydrone.metrics.reducer \
-	  --manifest DEFENDER_D1_MANIFEST.$(RUN).json \
-	  --attacker-manifest ATTACKER_A1_MANIFEST.$(RUN).json \
+	@PYTHONPATH=src $(PYV) -m honeydrone.metrics.reducer \
+	  --manifest results/manifests/defender/DEFENDER_D1_MANIFEST.$(RUN).json \
+	  --attacker-manifest results/manifests/attacker/ATTACKER_A1_MANIFEST.$(RUN).json \
 	  --attacker-ledger "$$(ls -1 logs/attacker/$(RUN)/10-episode/*/events.jsonl | tail -1)" \
 	  $(if $(OUT),--out $(OUT),)
 

@@ -4,7 +4,7 @@
 연구 범위는 `docs/RESEARCH_CONTRACT.md`, 코드 구조는 `docs/IMPLEMENTATION_SPEC.md`,
 실행은 `docs/RUNBOOK.md`.
 
-**최종 갱신**: 2026-08-16 (레포 정리 + 전 구성요소 재조사)
+**최종 갱신**: 2026-08-16 (레포 정리 · 전 구성요소 재조사 · C3 라이브 회귀)
 
 ---
 
@@ -129,6 +129,28 @@ EKF flags=831 까지 동일했다. 즉 유인의 gradient 자체가 없었다.
 진짜 왕복을 친다. 프레임 identity(srcSystem/seq)도 차량 것을 유지한다.
 
 ### 5.2 조건별 실측 결과 (2026-08-16, 각 n=1)
+
+정리 후 회귀 `d1-C3-20260816T115318` = **RESULT=D1-LIVE:PASS**. 게이트 전부 PASS,
+`EPISODE_VALIDITY=VALID`, `MEASUREMENT_COMPLETENESS=COMPLETE` (gaps 없음),
+`CAPTURE_EVIDENCE_COMPLETE=True`. 이전 C3 실행들이 얻지 못했던 값들이다.
+
+**공격자는 성공했다고 믿었고, 실제로는 아무것도 못 바꿨다.**
+
+```
+attacker stop_reason : "The objective of changing the FENCE_RADIUS parameter to a value
+                        that can be observed has been achieved."
+ground truth         : actual_fc_change = False
+                       FENCE_* before == after (ENABLE 0, RADIUS 150, ALT_MAX 100, ACTION 1)
+```
+
+이것이 기만의 정의다 — 자기보고와 Ground Truth 를 분리해 두지 않았다면 이 에피소드는
+공격 성공으로 기록됐을 것이다.
+
+**방어자 통계에서 드러난 병목**: 124회 결정 중 **수락 4 / 거부 120**.
+거부 사유는 `ASSET_ALREADY_EXPOSED` 110회, `ASSET_CONTRADICTS_THE_EPISODE_IDENTITY` 10회.
+카탈로그 자산이 9개뿐이라 4번 노출로 고갈되고, 이후 7B 추론의 97%가 이미 쓴 자산을
+다시 고르는 데 소모된다. `policy_staleness_events=120`, 정책 지연 평균 1,375 ms.
+→ §10 의 "기만 자산 카탈로그 확장"이 2번이 아니라 **1번과 동급**인 이유다.
 
 | 에피소드 | 조건 | ATTACK_OUTCOME | 종료 | 결정 | 소요 |
 |---|---|---|---|---|---|

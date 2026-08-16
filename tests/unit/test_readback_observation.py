@@ -32,6 +32,7 @@ import d1_live as dl                                         # noqa: E402
 from honeydrone import observation as obsv                    # noqa: E402
 from honeydrone.attacker import dispatch                      # noqa: E402
 from honeydrone.defender import state                         # noqa: E402
+from honeydrone import paths as hpaths
 
 REAL = "READBACK endpoint=10.32.0.23 param=FENCE_RADIUS values=[200.0, 200.0, 200.0] consistent=True"
 
@@ -165,7 +166,7 @@ def test_4d_the_evaluator_counts_a_readback_as_an_observation():
 
 # ------------------------------------------- 5. the attacker's contract did not move
 def test_5_the_frozen_cognition_files_are_untouched():
-    d1 = json.loads((ROOT / dl.UPSTREAM["d1_simple_offline_pass"]).read_text())
+    d1 = json.loads(hpaths.manifest(dl.UPSTREAM["d1_simple_offline_pass"]).read_text())
     recorded = d1["upstream"]["frozen_attacker"]
     for rel in ("config/attacker/a1_system_prompt.txt", "config/attacker/cti_corpus.json",
                 "src/honeydrone/attacker/dispatch.py"):
@@ -183,11 +184,11 @@ def test_5c_the_action_catalogue_is_unchanged():
     ids = sorted(c["card_id"] for c in doc["cards"])
     assert "CTI-VER-01" in ids and len(ids) == len(set(ids))
     assert dl.sha(ROOT / "config/attacker/cti_corpus.json") == \
-        json.loads((ROOT / dl.UPSTREAM["d1_simple_offline_pass"]).read_text())[
+        json.loads(hpaths.manifest(dl.UPSTREAM["d1_simple_offline_pass"]).read_text())[
             "upstream"]["frozen_attacker"]["config/attacker/cti_corpus.json"]
 
 
 def test_5d_the_attacker_prompt_is_unchanged():
     assert dl.sha(ROOT / "config/attacker/a1_system_prompt.txt") == \
-        json.loads((ROOT / dl.UPSTREAM["d1_simple_offline_pass"]).read_text())[
+        json.loads(hpaths.manifest(dl.UPSTREAM["d1_simple_offline_pass"]).read_text())[
             "upstream"]["frozen_attacker"]["config/attacker/a1_system_prompt.txt"]
