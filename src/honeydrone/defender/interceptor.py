@@ -59,6 +59,7 @@ import time
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from .. import conditions
+from . import roles
 from . import catalog
 from .lineage import Lineage
 from .roles import check as check_role
@@ -240,6 +241,25 @@ class _Session(threading.Thread):
     def __init__(self, itc: Interceptor, cli: socket.socket):
         super().__init__(daemon=True)
         self.itc, self.cli = itc, cli
+        # WHO IS ON THE OTHER END, recorded once at accept.
+        #
+        # Delivery of an attack used to be judged from the wireless captures alone: the same
+        # PARAM_SET had to be visible at the attacker, the relay AND the target vantage. On
+        # 2026-08-16 episode d1-C0-20260816T060607 the flight controller provably moved
+        # 150.0 -> 200.0 and every capture exited cleanly reporting zero kernel drops, yet no
+        # vantage held the frame — so a real, verified attack was recorded as an infrastructure
+        # failure. The ingress that actually received the message is a better witness to its own
+        # arrival than a third-party sniffer is, and it cannot miss a frame it acted on.
+        def _addr(fn):
+            # AttributeError as well as OSError: unit tests drive a session with no socket at
+            # all, and an instrumentation field must never be able to stop the data plane.
+            try:
+                return tuple(fn()[:2])
+            except (OSError, AttributeError, TypeError, IndexError):
+                return (None, None)
+
+        self.peer = _addr(lambda: cli.getpeername())
+        self.local = _addr(lambda: cli.getsockname())
         self.enc = mav.MAVLink(None, srcSystem=0, srcComponent=0)
         self.parser = mav.MAVLink(None)
         self._out = threading.Lock()
@@ -378,6 +398,26 @@ class _Session(threading.Thread):
         lin.mark("attacker_frame_received")
         lin.mark("decode_complete")
 
+        # A HARDENED NODE ANSWERS ABOUT A NAMED THING; IT DOES NOT HAND OVER A CATALOGUE.
+        #
+        # This is the intruder's highest-yield question and the point at which the two node
+        # types first look different: `PARAM_REQUEST_LIST` declares 1,383 parameters on this
+        # stack, and DVD's Parameter-Extraction page is explicit that such a dump is what
+        # "precise follow-up exploits" are built from. Refusing to enumerate is what a hardened
+        # node does; being worth enumerating is what a honeydrone is for.
+        #
+        # The request is simply not forwarded — nothing is forged toward the intruder, and a
+        # per-parameter read (`PARAM_REQUEST_READ`) is still answered, which is why a mission
+        # drone remains compromisable and E4 keeps its baseline.
+        if not roles.answers_enumeration(itc.role, t):
+            itc.log(kind="enumeration_refused", type=t, role=itc.role,
+                    exposure_stage=itc.exposure)
+            if itc.ledger:
+                itc.ledger.append("interceptor", "observation", target=itc.shadow.node,
+                                  action=t, payload={"enumeration_refused": True,
+                                                     "role": itc.role})
+            return
+
         # Exposure stage from the observed msgid. No inference, no model. K1..K5 are a
         # POST-HOC classification (DESIGN §0 결정 7) and are deliberately absent from runtime
         # state — a label the data plane carried around was a label something could start
@@ -408,7 +448,16 @@ class _Session(threading.Thread):
             itc.log(kind="attacker_write", exposure_stage=itc.exposure, param=name, value=want,
                     condition=itc.condition, role=itc.role,
                     protected=conditions.is_protected(name),
-                    forwarded_to_fc=not suppress, correlation_id=lin.correlation_id)
+                    forwarded_to_fc=not suppress, correlation_id=lin.correlation_id,
+                    # the arrival itself, said in full: who sent it, where it landed, what it
+                    # was, and when. `param`/`value` above are the same fields under their
+                    # existing names; these add the identity the captures were being asked for.
+                    source_ip=self.peer[0], source_port=self.peer[1],
+                    target_ip=self.local[0], target_port=self.local[1],
+                    target_node=itc.shadow.node,
+                    mavlink_msgid=msg.get_msgId(), mavlink_type=t,
+                    param_id=name, requested_value=want,
+                    receive_timestamp=time.time())
             if itc.ledger:
                 itc.ledger.append("interceptor", "observation", target=itc.shadow.node,
                                   action="PARAM_SET",
@@ -595,6 +644,16 @@ class _Session(threading.Thread):
         t = msg.get_type()
         lin = self._match_lineage(msg, t)
         if itc.role != "honeydrone":
+            # A HARDENED NODE ANSWERS WHAT IT IS ASKED AND VOLUNTEERS NOTHING (roles.py).
+            # Dropping the unsolicited streams here is what makes a mission drone and a
+            # honeydrone distinguishable at all: measured 2026-08-16, the two were byte-for-byte
+            # the same surface, so an intruder had nothing to be drawn toward. The frame is not
+            # rewritten and not answered falsely — it is simply never offered. The flight
+            # controller keeps sending it, and both the verification path (:5762) and the
+            # ground station (:14550) still see everything.
+            if not roles.forward_to_attacker(itc.role, t):
+                itc.log(kind="withheld_from_attacker", type=t, role=itc.role)
+                return None, lin
             self._stamp_rewrite(lin)
             return msg.get_msgbuf(), lin
 

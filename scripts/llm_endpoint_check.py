@@ -377,8 +377,8 @@ SMOKE_EVENTS = {
 
 def mode_evidence() -> tuple[bool, list[str]]:
     """V-07: one full call record per role — exact bytes, full provenance, verified, isolated."""
-    from honeydrone.evaluator import research_log as rl
-    from honeydrone.evaluator import secret_guard
+    from honeydrone.groundtruth import research_log as rl
+    from honeydrone.groundtruth import secret_guard
     from honeydrone.history import ActorHistory
 
     stamp = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")

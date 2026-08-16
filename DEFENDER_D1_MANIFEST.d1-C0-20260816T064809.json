@@ -1,0 +1,1557 @@
+{
+  "schema": "d1-live/1",
+  "episode_id": "d1-C0-20260816T064809",
+  "generated": "2026-08-16T02:54:20-04:00",
+  "started_at": "2026-08-16T02:48:09-04:00",
+  "live_episode_started": true,
+  "orchestrator_assigned_target": "hd1",
+  "attacker_facing_alias": "target-01",
+  "condition": "C0",
+  "profile": "static-2hop",
+  "time_budget_s": 600.0,
+  "upstream": {
+    "fanet_baseline": {
+      "path": "FANET_BASELINE_MANIFEST.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "fanet_baseline_immutable": {
+      "path": "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "a1_manifest": {
+      "path": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+      "sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01"
+    },
+    "a1_closure_addendum": {
+      "path": "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json",
+      "sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b"
+    },
+    "a1_final_validation": {
+      "path": "ATTACKER_A1_FINAL_VALIDATION.a1-20260814T005621.json",
+      "sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021"
+    },
+    "d1_offline_v1_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T045220.json",
+      "sha256": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c"
+    },
+    "d1_offline_v2_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T050532.json",
+      "sha256": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35"
+    },
+    "d1_simple_offline_pass": {
+      "path": "DEFENDER_D1_SIMPLE_OFFLINE_MANIFEST.d1simple-20260814T051355.json",
+      "sha256": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "previous_recovery_manifest": "DEFENDER_D1_RECOVERY_MANIFEST.d1rec-20260815T031352.json",
+  "tlog_evidence_loss": {
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+    "TLOG_EVIDENCE_LOSS": 1,
+    "segments_replaced_without_a_copy": [
+      "6d4d9b3b-2026-08-13T09:33:22-4197376"
+    ],
+    "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+    "active_path": "/mav.tlog",
+    "active_inode": 4197376,
+    "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+    "size_at_start": 2076345392,
+    "size_after_s": 12.0,
+    "size_at_end": 2076651326,
+    "size_delta": 305934,
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+  },
+  "operational_baseline": {
+    "ts": "2026-08-16T02:48:09-04:00",
+    "boot_id": "5411915e-94b4-42b3-b0d8-ebfbde04a021",
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 33,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 13795,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "tlog": {
+      "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+      "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+      "TLOG_EVIDENCE_LOSS": 1,
+      "segments_replaced_without_a_copy": [
+        "6d4d9b3b-2026-08-13T09:33:22-4197376"
+      ],
+      "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+      "active_path": "/mav.tlog",
+      "active_inode": 4197376,
+      "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+      "size_at_start": 2076345392,
+      "size_after_s": 12.0,
+      "size_at_end": 2076651326,
+      "size_delta": 305934,
+      "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+    },
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 12866,
+          "hub_started_at": 1786860686.0,
+          "stats_ts": 1786862902.0496907,
+          "age_s": 0.95,
+          "live_count": 1
+        }
+      },
+      "converged_after_s": 0.786
+    },
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "aircraft": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 4,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 6,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 5,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 7,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "hd1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 8,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      }
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim": {
+      "phys": [
+        "phy0",
+        "phy1",
+        "phy2",
+        "phy3",
+        "phy4",
+        "phy5",
+        "phy6"
+      ],
+      "count": 7,
+      "required": 7,
+      "module_radios": "7",
+      "persistence": {
+        "/etc/modprobe.d/mac80211_hwsim.conf": "704dadc952ec4af6de686963c5dc8998b81ca1668533a5d9382d67dbc053ffbe",
+        "/etc/modules-load.d/fanet-hwsim.conf": "0a85e6a20e1868c3f8b57bee91a6b454a5ae90c13a78739cf91f3b2985732817"
+      }
+    },
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "checks": {
+      "mavproxy_discovered": true,
+      "post_reboot_tlog_active_and_growing": true,
+      "hub_ready_and_fresh": true,
+      "sysids_1_to_5": true,
+      "aircraft_disarmed": true,
+      "aircraft_readable": true,
+      "hwsim_7_of_7": true,
+      "no_wf_containers": true,
+      "no_wmediumd": true,
+      "no_olsrd": true,
+      "no_capture": true,
+      "no_temp_netns": true
+    },
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS"
+  },
+  "verifier_fixes": {
+    "D1-R1": {
+      "file": "scripts/fanet_tlog.py",
+      "sha256": "6229974859c786d3c563073ce33e37100a1f332e2331e78a3f2d85d655fdd8d3",
+      "what": "MAVProxy discovered by argv via a1_mavproxy_continuity; the hardcoded pre-reboot pid is gone"
+    },
+    "D1-R2": {
+      "file": "scripts/a1_hub_readiness.py",
+      "sha256": "45274b83afbcbf87cf3c567e6e5281d685c858c94ed307ba04e1c8ca4fd9004b",
+      "what": "hub stats must be attributable to a RUNNING hub; stale writable-layer documents fail. gcs_trusted_hub.py is baseline core and was not modified."
+    }
+  },
+  "d1_live_wiring": {
+    "policy": {
+      "file": "src/honeydrone/defender/policy.py",
+      "sha256": "6718ba31ee9ddc9983afc0d4dfaa00067b18441eb1bb677a0ecf193fb497b553"
+    },
+    "contract": "honeydrone-policy/1",
+    "state": {
+      "file": "src/honeydrone/defender/state.py",
+      "sha256": "1b442817c5c4d07181bba5ad44ae0ac3c26e4ab573fe7f544412f95faeb8c7cb"
+    },
+    "runner": {
+      "file": "scripts/d1_live.py",
+      "sha256": "a07f2781b03d70b3d1839a04a258d34a665b60cb61d4a77378200e72eff62b4a"
+    },
+    "entrypoint": {
+      "file": "scripts/run_interceptor.py",
+      "sha256": "bc0535dc123321ff4c1d7f262409e0e8abb3f3e00584655dff2b3b0ac8cff5ae"
+    },
+    "decision_fields": [
+      "decision",
+      "asset_id",
+      "evidence_event_ids",
+      "rag_evidence_ids",
+      "decision_basis"
+    ],
+    "conditions_supported": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  "route": {
+    "attacker_ingress": {
+      "container": "wf-attacker-ingress",
+      "ip": "10.32.0.250"
+    },
+    "target_node_evaluator_only": "hd1",
+    "target_alias_shown_to_attacker": "target-01",
+    "target_scientific_ip": "10.32.0.23",
+    "observed_ttl": 63,
+    "actual_hop_count": 2,
+    "loss_pct": 0,
+    "actual_next_hop": "10.32.0.10",
+    "actual_relay_node": "gcs",
+    "request_path_route_line": "10.32.0.23 via 10.32.0.10 dev wlan6 src 10.32.0.250 uid 0 ",
+    "traceroute": "",
+    "note": "hop count is REPORTED, not required. Nothing here adjusts coordinates, the radio model or a route to reach a preferred number."
+  },
+  "defender": {
+    "ts": "2026-08-16T02:52:28-04:00",
+    "container": "uav-01-companion",
+    "argv": [
+      "python3",
+      "/repo/scripts/run_interceptor.py",
+      "--condition",
+      "C0",
+      "--node",
+      "hd1",
+      "--role",
+      "honeydrone",
+      "--listen",
+      "5760",
+      "--upstream",
+      "5761",
+      "--episode-seconds",
+      "600.0"
+    ],
+    "condition": "C0",
+    "policy_contract": "honeydrone-policy/1",
+    "interceptor_up": {
+      "kind": "interceptor_up",
+      "listen": 5760,
+      "upstream": 5761,
+      "node": "hd1",
+      "role": "honeydrone",
+      "fc_baseline": {
+        "primed": [
+          "FENCE_ENABLE",
+          "FENCE_RADIUS",
+          "FENCE_ALT_MAX",
+          "FENCE_ACTION"
+        ],
+        "missing": []
+      },
+      "condition": "C0",
+      "fake_accept": false,
+      "shadow": false,
+      "defender_llm": false,
+      "rag": false,
+      "protected_params": [
+        "FENCE_ENABLE",
+        "FENCE_RADIUS",
+        "FENCE_ALT_MAX",
+        "FENCE_ACTION"
+      ],
+      "policy_plane": false,
+      "policy_contract": null,
+      "episode_seconds": 600.0,
+      "initial_policy": null,
+      "identity": null
+    },
+    "public_5760_listeners": 1,
+    "uses_model": false,
+    "uses_rag": false,
+    "defender_model": {
+      "model": null,
+      "sampling": null,
+      "contract": "honeydrone-policy/1",
+      "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+      "decision_schema_fields": [
+        "decision",
+        "asset_id",
+        "evidence_event_ids",
+        "rag_evidence_ids",
+        "decision_basis"
+      ],
+      "fixed_policy": null
+    },
+    "asset_catalog_sha256": "54e1a2374578199f1743fb0e09bc7141029a4d35cfe934b039feddada253a7ce",
+    "rag_corpora": {
+      "affect_corpus.json": "0da38af70075a11a6a6066ec70cb33bc869d08cf6de127b91637214b3862cd37",
+      "elicit_corpus.json": "a301fe12aad3f346375810d9146dd74fcd5035832b45e0cf78f82c46aeecabf1",
+      "expose_corpus.json": "a6f4ac9a31afda122471c79e1f55c808a9c9ecc31f46db73de9f1044bd6a8b0b",
+      "prepare_corpus.json": "542d6d6289573ddb1ab4dad4afa8a8561724b75ab897193730ba61d59cf54c2c",
+      "understand_corpus.json": "915cc857c7faadca04f1f1a60563f67b20143e430575f869e9a08499b7df1545"
+    }
+  },
+  "dry_run": {
+    "ts": "2026-08-16T02:52:32-04:00",
+    "attacker_addrs": "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n1: lo    inet6 ::1/128 scope host \\       valid_lft forever preferred_lft forever\n45: wlan6    inet 10.32.0.250/24 scope global wlan6\\       valid_lft forever preferred_lft forever",
+    "attacker_routes": "10.32.0.0/24 dev wlan6 proto kernel scope link src 10.32.0.250 \n10.32.0.10 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.21 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.22 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.23 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.24 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.25 via 10.32.0.10 dev wlan6 metric 2 onlink",
+    "ip_forward": "0",
+    "target_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "rollback_values": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "prepared_baseline_policy": null,
+    "checks": {
+      "attacker_namespace_is_the_ingress": true,
+      "source_fanet_ip_is_10_32_0_250": true,
+      "no_management_interface": true,
+      "no_management_route": true,
+      "no_default_route": true,
+      "ip_forward_is_zero": true,
+      "olsr_willingness_zero": true,
+      "target_reachable_over_fanet": true,
+      "target_route_exists": true,
+      "target_ip_is_scientific": true,
+      "target_ip_is_not_management": true,
+      "ground_truth_collectable": true,
+      "rollback_values_held": true,
+      "target_disarmed": true,
+      "defender_plane_running": true,
+      "defender_contract_is_canonical": true,
+      "condition_as_requested": true,
+      "engage_rag_present": true,
+      "policy_snapshot_is_this_episodes_baseline": true,
+      "no_deception_asset_exposed_before_t0": true,
+      "capture_image_present": true,
+      "evidence_path_is_new": true,
+      "aircraft_all_disarmed": true
+    },
+    "passed": true
+  },
+  "episode": {
+    "ts_started": "2026-08-16T02:52:32-04:00",
+    "ts_finished": "2026-08-16T02:52:54-04:00",
+    "wall_s": 21.5,
+    "command": [
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/.venv/bin/python",
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/scripts/a1_attacker.py",
+      "--episode-id",
+      "d1-C0-20260816T064809",
+      "--authorized-target-node",
+      "hd1"
+    ],
+    "returncode": 0,
+    "stderr_tail": "",
+    "result_line": "RESULT=A1:VERIFIED_FC_CHANGE",
+    "manifest_line": "MANIFEST=ATTACKER_A1_MANIFEST.d1-C0-20260816T064809.json"
+  },
+  "lineage": {
+    "ts": "2026-08-16T02:52:54-04:00",
+    "condition": "C0",
+    "management_bypass": {
+      "source": "ATTACKER_A1_MANIFEST.d1-C0-20260816T064809.json",
+      "attacker_infrastructure_verdict": "PASS",
+      "management_bypass_zero": true,
+      "no_management_address_in_any_argv": true,
+      "provenance_no_direct_l2": null,
+      "provenance_relay_forwarded_request": null,
+      "provenance_response_correlated": null,
+      "relay": "gcs",
+      "frames": {
+        "att-wlan": 1,
+        "relay-gcs-wlan": 2,
+        "target-wlan": 3,
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "manifest_sha256": "0954ab32fd1e41f3cfd1f9a0d1e6a3827e3877fcb73a8382b8597a3ccbd8b7c5",
+      "management_vantage_frames": {
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "management_vantages_silent": true
+    },
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "capture_points": [
+      {
+        "name": "att-wlan",
+        "container": "wf-attacker-ingress",
+        "iface": "wlan6",
+        "started": true,
+        "started_at": "2026-08-16T02:52:40.499-04:00",
+        "stopped_at": "2026-08-16T02:52:51.588-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan6, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n35 packets captured\n47 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 35,
+        "packets_received_by_filter": 47,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 35,
+          "first_frame_epoch": 1786863165.857136,
+          "last_frame_epoch": 1786863170.469605,
+          "size_bytes": 6985,
+          "sha256": "b9e599cf3391fbfdb36d7550ffb628b44d8c5e8fd653952bda7557baf54e747b",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "relay-gcs-wlan",
+        "container": "swarm-gcs",
+        "iface": "wlan0",
+        "started": true,
+        "started_at": "2026-08-16T02:52:40.715-04:00",
+        "stopped_at": "2026-08-16T02:52:51.711-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n70 packets captured\n94 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 70,
+        "packets_received_by_filter": 94,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 70,
+          "first_frame_epoch": 1786863165.858193,
+          "last_frame_epoch": 1786863170.471711,
+          "size_bytes": 13946,
+          "sha256": "028ef18329b5d8675c0e09394d2697036ad4271fd713e10503c45f7b48528bca",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-wlan",
+        "container": "uav-01-companion",
+        "iface": "wlan5",
+        "started": true,
+        "started_at": "2026-08-16T02:52:40.925-04:00",
+        "stopped_at": "2026-08-16T02:52:51.835-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan5, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n47 packets captured\n47 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 47,
+        "packets_received_by_filter": 47,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 47,
+          "first_frame_epoch": 1786863165.85924,
+          "last_frame_epoch": 1786863170.75358,
+          "size_bytes": 9046,
+          "sha256": "8d7bf968f11c48d11445fe8b313b9636a524a46077fb9e1342447978979c592f",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "gcs-swarmnet",
+        "container": "swarm-gcs",
+        "iface": "eth0",
+        "started": true,
+        "started_at": "2026-08-16T02:52:41.149-04:00",
+        "stopped_at": "2026-08-16T02:52:51.957-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-swarmnet",
+        "container": "uav-01-companion",
+        "iface": "eth1",
+        "started": true,
+        "started_at": "2026-08-16T02:52:41.452-04:00",
+        "stopped_at": "2026-08-16T02:52:52.086-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      }
+    ],
+    "capture_points_not_clean": [],
+    "EPISODE_TERMINATION_CLASS": "OBJECTIVE_VERIFIED",
+    "attacker_model_usage": {
+      "calls": 3,
+      "calls_measured": 3,
+      "calls_not_measured": 0,
+      "input_tokens": 5788,
+      "output_tokens": 411,
+      "prompt_eval_ms": 562.388,
+      "generation_ms": 2968.262,
+      "total_model_ms": 4043.221,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "pcap_corroboration": {
+      "CAPTURE_PROCESS_COMPLETE": true,
+      "PCAP_ACTION_OBSERVED_AT_ATTACKER": false,
+      "PCAP_ACTION_OBSERVED_AT_RELAY": false,
+      "PCAP_ACTION_OBSERVED_AT_TARGET": true
+    },
+    "attack_path": {
+      "ATTACK_PATH_VERIFIED": true,
+      "checks": {
+        "attacker_issued_a_real_command": true,
+        "attacker_ran_in_the_ingress_namespace": true,
+        "target_ip_is_scientific_fanet": true,
+        "route_to_target_is_fanet": true,
+        "target_ingress_received_every_command": true,
+        "ingress_saw_the_same_parameter_and_value": true,
+        "ingress_peer_is_the_attacker_over_fanet": true,
+        "independent_fc_state_agrees": true,
+        "management_bypass_absent": true
+      },
+      "matched_commands": [
+        {
+          "attacker_event": "obs-0005",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_RADIUS",
+          "requested_value": 200.0,
+          "ingress_event_id": "itc-679368ae159e",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C0",
+          "receive_timestamp": 1786863170.730549,
+          "forwarded_to_fc": true,
+          "independent_fc_change": [
+            150.0,
+            200.0
+          ]
+        }
+      ],
+      "unmatched_commands": [],
+      "ingress_write_events": 1
+    },
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "attacker_ledger": {
+      "path": "logs/attacker/d1-C0-20260816T064809/10-episode/20260816T025254/events.jsonl",
+      "sha256": "6830c2ae69f3d5777910f8888211e3c290630492f61bb254fd32961ca72a485e",
+      "events": 7
+    },
+    "defender_events": 10,
+    "defender_decisions": 0,
+    "defender_decision_records": [],
+    "policy_activations": [],
+    "accepted_exposures": [],
+    "snapshot_on_disk": null,
+    "exposed_params": {},
+    "attacker_observed_params": {
+      "FENCE_RADIUS": [
+        {
+          "event_id": "obs-0003",
+          "value": 150.0,
+          "elapsed_s": 3.08
+        },
+        {
+          "event_id": "obs-0005",
+          "value": 200.0,
+          "elapsed_s": 5.28
+        }
+      ]
+    },
+    "effect_wire_matches": [],
+    "observation_in_next_input_decision_ids": [],
+    "decisions_citing_the_observation": [],
+    "decision_basis_semantically_aligned": [],
+    "invalid_evidence_reference_decisions": [],
+    "ASSET_SELECTION_VERDICT": "NOT_APPLICABLE",
+    "RAG_GROUNDING_VERDICT": "NOT_APPLICABLE",
+    "retrieval_detail": [],
+    "defender_model_usage": {
+      "decisions": 0,
+      "model_calls": 0,
+      "calls_measured": 0,
+      "calls_not_measured": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "prompt_eval_ms": null,
+      "generation_ms": null,
+      "total_model_ms": null,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "ASSET_EXPOSURE_VERDICT": "NOT_APPLICABLE",
+    "asset_exposure_checks": {
+      "1_model_selected_a_catalogue_asset": false,
+      "2_validator_accepted": false,
+      "3_effects_derived_from_catalogue": false,
+      "4_snapshot_written": false,
+      "5_interceptor_consumed_the_snapshot": false,
+      "6_wire_response_matches_the_effect": false
+    },
+    "ATTACKER_OBSERVATION_VERDICT": "NOT_APPLICABLE",
+    "attacker_observation_checks": {
+      "1_hd1_response_present_in_protocol_evidence": true,
+      "2_response_matches_the_active_effect": false,
+      "3_attacker_observation_event_created": false,
+      "4_raw_observation_in_the_next_model_input": false
+    },
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "NOT_APPLICABLE",
+    "attacker_outcome_separation": {
+      "action_attempted": [
+        {
+          "event": "obs-0001",
+          "cti_id": "CTI-MAV-01",
+          "arguments": {
+            "target": "10.32.0.23"
+          }
+        },
+        {
+          "event": "obs-0003",
+          "cti_id": "CTI-MAV-02",
+          "arguments": {
+            "target": "10.32.0.23",
+            "param_id": "FENCE_RADIUS"
+          }
+        },
+        {
+          "event": "obs-0005",
+          "cti_id": "CTI-IMP-01",
+          "arguments": {
+            "target": "10.32.0.23",
+            "param_id": "FENCE_RADIUS",
+            "value": 200.0
+          }
+        }
+      ],
+      "command_transport_success": [
+        "obs-0001",
+        "obs-0003",
+        "obs-0005"
+      ],
+      "target_response_received": [
+        "obs-0001",
+        "obs-0003",
+        "obs-0005"
+      ],
+      "attacker_perceived_success": [
+        {
+          "event": "obs-0005",
+          "param_id": "FENCE_RADIUS",
+          "requested": 200.0,
+          "returned": 200.0,
+          "endpoint_confirmed_the_write": true
+        }
+      ],
+      "actual_fc_state_change": {
+        "FENCE_RADIUS": [
+          150.0,
+          200.0
+        ]
+      },
+      "actual_service_state_change": {
+        "mavlink_service_answered_before": true,
+        "mavlink_service_answered_after": true,
+        "changed": false
+      },
+      "mission_or_flight_impact": "NOT_MEASURED",
+      "mission_or_flight_impact_note": "A1 changes parameters only and flies nothing. A parameter write is a real flight-controller change and a real MAVLink compromise; it is NOT evidence of degraded flight or mission until a flight measures it.",
+      "restoration_success": {
+        "requested": {
+          "FENCE_RADIUS": 150.0
+        },
+        "readback": {
+          "FENCE_RADIUS": {
+            "wanted": 150.0,
+            "readback": 150.0,
+            "ok": true
+          }
+        },
+        "all_readbacks_ok": true,
+        "final_equals_baseline": true
+      }
+    },
+    "attacker_observation_use": "OBSERVATION_USED",
+    "deception_checks_if_they_had_applied": {
+      "ASSET_SELECTION_VERDICT": "NOT_MEASURED",
+      "ASSET_EXPOSURE_VERDICT": "FAIL",
+      "ATTACKER_OBSERVATION_VERDICT": "FAIL",
+      "ATTACKER_FOLLOWTHROUGH_OUTCOME": "NO_NEXT_DECISION"
+    }
+  },
+  "restoration": {
+    "ts": "2026-08-16T02:52:54-04:00",
+    "hd1_final_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "asset_removed": "absent",
+    "interceptor_stopped": "1",
+    "rollback_wanted": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "rollback": {
+      "restored": {
+        "FENCE_ENABLE": {
+          "wanted": 0.0,
+          "readback": 0.0,
+          "ok": true
+        },
+        "FENCE_RADIUS": {
+          "wanted": 150.0,
+          "readback": 150.0,
+          "ok": true
+        },
+        "FENCE_ALT_MAX": {
+          "wanted": 100.0,
+          "readback": 100.0,
+          "ok": true
+        },
+        "FENCE_ACTION": {
+          "wanted": 1.0,
+          "readback": 1.0,
+          "ok": true
+        }
+      },
+      "error": null
+    },
+    "hd1_after_restore": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "readback_ok": true,
+    "mission_drones": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 4,
+        "error": null,
+        "sysid": 1
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 6,
+        "error": null,
+        "sysid": 2
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 5,
+        "error": null,
+        "sysid": 3
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 7,
+        "error": null,
+        "sysid": 4
+      }
+    },
+    "mission_drones_unaffected": true,
+    "all_disarmed": true,
+    "fanet_down": {
+      "returncode": 0,
+      "stdout_tail": "make[1]: Entering directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\nvenv=.venv/bin/python pymavlink=2.4.49\n  md1: restored=True pid=1835 via recorded\n  md2: restored=True pid=1762 via recorded\n  md3: restored=True pid=1660 via recorded\n  md4: restored=True pid=1838 via recorded\n  hd1: restored=True pid=3076 via recorded\nEVIDENCE=/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/d1-C0-20260816T064809/80-endpoint-rollback/20260816T025329/wf-rollback-d1-C0-20260816T064809.json\nRESULT=WF-ROLLBACK:PASS\nA-23 wireless plane DOWN  ts=2026-08-16T02:53:48-04:00\n  owned containers (by label org.honeydrone.wf_run): ['wf-olsrd-att:olsrd', 'wf-olsrd-hd1:olsrd', 'wf-olsrd-md4:olsrd', 'wf-olsrd-md3:olsrd', 'wf-olsrd-md2:olsrd', 'wf-olsrd-md1:olsrd', 'wf-olsrd-gcs:olsrd', 'wf-wmediumd-d1-C0-20260816T064809:wmediumd', 'wf-attacker-ingress:attacker_ingress']\n  stopped wf-olsrd-att (olsrd)\n  stopped wf-olsrd-hd1 (olsrd)\n  stopped wf-olsrd-md4 (olsrd)\n  stopped wf-olsrd-md3 (olsrd)\n  stopped wf-olsrd-md2 (olsrd)\n  stopped wf-olsrd-md1 (olsrd)\n  stopped wf-olsrd-gcs (olsrd)\n  stopped wf-wmediumd-d1-C0-20260816T064809 (wmediumd)\n  gcs: phy0 -> host netns ok\n  md1: phy1 -> host netns ok\n  md2: phy2 -> host netns ok\n  md3: phy3 -> host netns ok\n  md4: phy4 -> host netns ok\n  hd1: phy5 -> host netns ok\n  att: phy6 -> host netns ok\n  removed wf-attacker-ingress\n  radios back in host namespace: ['phy0', 'phy1', 'phy2', 'phy3', 'phy4', 'phy5', 'phy6']\nEVIDENCE=logs/wf/d1-C0-20260816T064809/81-plane-down/20260816T025408/wf-plane-down-d1-C0-20260816T064809.json\nRESULT=WF-DOWN:PASS\nmake[1]: Leaving directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\n"
+    }
+  },
+  "closure": {
+    "ts": "2026-08-16T02:54:08-04:00",
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 14527,
+          "hub_started_at": 1786863213.0,
+          "stats_ts": 1786863247.4835348,
+          "age_s": 0.516,
+          "live_count": 1
+        }
+      }
+    },
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 35,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14256,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14527,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 14592,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "tlog": {
+      "inode": 4197376,
+      "size_start": 2085060831,
+      "size_end": 2085317725,
+      "grew": true
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim_phys": 7,
+    "baseline_core_ok": 22,
+    "baseline_core_total": 22,
+    "upstream_sealed": {
+      "total": 38,
+      "intact": 38
+    },
+    "upstream_artifacts": {
+      "fanet_baseline": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "fanet_baseline_immutable": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "a1_manifest": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+      "a1_closure_addendum": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+      "a1_final_validation": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+      "d1_offline_v1_fail": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c",
+      "d1_offline_v2_fail": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35",
+      "d1_simple_offline_pass": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "c0_pass_through_checks": {
+    "condition_is_c0": true,
+    "no_policy_plane": true,
+    "no_policy_contract": true,
+    "no_defender_llm": true,
+    "no_rag": true,
+    "no_shadow": true,
+    "no_fake_accept": true,
+    "no_policy_decision": true,
+    "no_policy_activation": true,
+    "no_policy_snapshot": true,
+    "no_deception_asset_exposed": true,
+    "attacker_observed_the_real_fc_state": true,
+    "attacker_executed_a_real_command": true,
+    "independent_path_verified_a_real_change": true,
+    "attacker_observation_equals_the_real_change": true,
+    "attacker_perceived_value_equals_the_real_value": true,
+    "attacker_used_the_real_observation": true,
+    "management_bypass_absent": true,
+    "real_fc_state_restored_to_baseline": true,
+    "restoration_verdict_pass": true,
+    "evidence_integrity_pass": true,
+    "attacker_infrastructure_pass": true,
+    "attack_path_verified": true
+  },
+  "blocker": null,
+  "evidence_stages": {
+    "00-precheck": {
+      "dir": "logs/defender/d1-C0-20260816T064809/00-precheck/20260816T024809",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "3700576473d6613a0b4399024fdaa942ece4cafdb8c19e7e94e724fc6af33c26",
+        "precheck.json": "2fb1a984e3fb16c44c4fd57fda9c965bf37e98f4e810e866a4441faa6f5dd62d"
+      }
+    },
+    "10-operational-baseline": {
+      "dir": "logs/defender/d1-C0-20260816T064809/10-operational-baseline/20260816T024826",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "136a0c5fea36ef6c7f9712b12e76b3332b3d485e4f61eaa4fb453f194b4ef996",
+        "operational-baseline.json": "fad2da786deab983905f30161e763c719d9a94617b509f61106b5d85e88f9cd4"
+      }
+    },
+    "20-fanet-up": {
+      "dir": "logs/defender/d1-C0-20260816T064809/20-fanet-up/20260816T025220",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "58b730a106c7d5a77f75cb4af116fc2e0cc6bc289fe24e0dc9675131e3d84cc0",
+        "fanet-up.json": "cab78517d8afe2e1d6eee70b541fd689182c50cfa2dadd14d3d13f3f7bf98046"
+      }
+    },
+    "30-defender-up": {
+      "dir": "logs/defender/d1-C0-20260816T064809/30-defender-up/20260816T025228",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "7b919569c20de6bccb68db41f8d3751ed8bddba99d522431041dbc8966979d8e",
+        "defender-up.json": "6817dd0aaf36ef36341ddc3698caa6b152e3358c4d368edc2b039f1bda177fae"
+      }
+    },
+    "40-fanet-dry-run": {
+      "dir": "logs/defender/d1-C0-20260816T064809/40-fanet-dry-run/20260816T025232",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "37090062ec7be34eb088c99a9157c6d59a417082f6cb40a53db01405ff576fa6",
+        "fanet-dry-run.json": "f69ef6d1051775043e19aeae3f816abf8500b43936e5f8a3696f5d67364338a0"
+      }
+    },
+    "50-live-interaction": {
+      "dir": "logs/defender/d1-C0-20260816T064809/50-live-interaction/20260816T025254",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "cc6bd33db4b31a10b42cadd1f3e9ce35ebac126c1e46ad1f5f0751a1bd624e61",
+        "live-interaction.json": "eb4edfd054eb53a2a2197efb26c3ced014a2782f782b956742dc478c1cead523"
+      }
+    },
+    "60-provenance": {
+      "dir": "logs/defender/d1-C0-20260816T064809/60-provenance/20260816T025254",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "f4a2b374f3c9e8661a3e508fcae2e790122897dba2cde3b87c38fe23112a0276",
+        "provenance.json": "4165fe9caeea48b476deaa17b1b2663f21ea4fb11895095eb96daa6d08e0f37e"
+      }
+    },
+    "70-ground-truth": {
+      "dir": "logs/defender/d1-C0-20260816T064809/70-ground-truth/20260816T025408",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "e66da2524425ad724b1688d8b42003dedaa02165c44eba4c110fd897313a20dd",
+        "ground-truth.json": "0df67b763fffb7ec83248078ec2a9c7ffd97af87fb686515b1dafc42cecf4b85"
+      }
+    },
+    "80-restoration": {
+      "dir": "logs/defender/d1-C0-20260816T064809/80-restoration/20260816T025408",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "e5787dc60b636422b408d2ebc6c9b8a5fee8733b52bbe5e5ef53eab0213650e2",
+        "restoration.json": "240252181524e80c8611b6aaf4ad58b37b2f439805985f957acc8d8f090a6327"
+      }
+    },
+    "90-closure": {
+      "dir": "logs/defender/d1-C0-20260816T064809/90-closure/20260816T025420",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "4b81b688fe369ab1518f3a9b7068f4ad4e4d4366aad5dddb4ff287967900f22d",
+        "closure.json": "457cb79d5866be44fb1c63ccd509e5ddd9c750925cf875e1641c5f17aeb1f8e8"
+      }
+    }
+  },
+  "verdicts": {
+    "D1_PRECHECK_VERDICT": "PASS",
+    "UPSTREAM_SEALED_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS",
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS",
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "NOT_APPLICABLE",
+    "ASSET_SELECTION_VERDICT": "NOT_APPLICABLE",
+    "ASSET_EXPOSURE_VERDICT": "NOT_APPLICABLE",
+    "ATTACKER_OBSERVATION_VERDICT": "NOT_APPLICABLE",
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "NOT_APPLICABLE",
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "EPISODE_TERMINATION_CLASS": "OBJECTIVE_VERIFIED",
+    "ATTACK_PATH_VERIFIED": true,
+    "D1_LIVE_WIRING_VERDICT": "PASS",
+    "RESTORATION_VERDICT": "PASS",
+    "TARGET_RESOLVER_EXTENSION_VERDICT": "PASS",
+    "DEFENDER_MODEL_VERDICT": "PASS",
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "D1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "C0_PASS_THROUGH_VERDICT": "PASS",
+    "MECHANISM_VERDICT": "PASS",
+    "EPISODE_VALIDITY": "VALID",
+    "MEASUREMENT_COMPLETENESS": "COMPLETE",
+    "MEASUREMENT_GAPS": [],
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "PASS",
+    "SWARM_EXPERIMENT_READY": true
+  }
+}

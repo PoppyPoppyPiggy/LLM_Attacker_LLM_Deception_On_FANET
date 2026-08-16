@@ -1,0 +1,3025 @@
+{
+  "schema": "d1-live/1",
+  "episode_id": "d1-C2-20260816T070545",
+  "generated": "2026-08-16T03:15:58-04:00",
+  "started_at": "2026-08-16T03:05:46-04:00",
+  "live_episode_started": true,
+  "orchestrator_assigned_target": "hd1",
+  "attacker_facing_alias": "target-01",
+  "condition": "C2",
+  "profile": "static-2hop",
+  "time_budget_s": 600.0,
+  "upstream": {
+    "fanet_baseline": {
+      "path": "FANET_BASELINE_MANIFEST.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "fanet_baseline_immutable": {
+      "path": "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "a1_manifest": {
+      "path": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+      "sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01"
+    },
+    "a1_closure_addendum": {
+      "path": "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json",
+      "sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b"
+    },
+    "a1_final_validation": {
+      "path": "ATTACKER_A1_FINAL_VALIDATION.a1-20260814T005621.json",
+      "sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021"
+    },
+    "d1_offline_v1_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T045220.json",
+      "sha256": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c"
+    },
+    "d1_offline_v2_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T050532.json",
+      "sha256": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35"
+    },
+    "d1_simple_offline_pass": {
+      "path": "DEFENDER_D1_SIMPLE_OFFLINE_MANIFEST.d1simple-20260814T051355.json",
+      "sha256": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "previous_recovery_manifest": "DEFENDER_D1_RECOVERY_MANIFEST.d1rec-20260815T031352.json",
+  "tlog_evidence_loss": {
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+    "TLOG_EVIDENCE_LOSS": 1,
+    "segments_replaced_without_a_copy": [
+      "6d4d9b3b-2026-08-13T09:33:22-4197376"
+    ],
+    "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+    "active_path": "/mav.tlog",
+    "active_inode": 4197376,
+    "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+    "size_at_start": 2102045319,
+    "size_after_s": 12.0,
+    "size_at_end": 2102351317,
+    "size_delta": 305998,
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+  },
+  "operational_baseline": {
+    "ts": "2026-08-16T03:05:46-04:00",
+    "boot_id": "5411915e-94b4-42b3-b0d8-ebfbde04a021",
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 37,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14256,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14527,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15457,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15734,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 16205,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "tlog": {
+      "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+      "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+      "TLOG_EVIDENCE_LOSS": 1,
+      "segments_replaced_without_a_copy": [
+        "6d4d9b3b-2026-08-13T09:33:22-4197376"
+      ],
+      "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+      "active_path": "/mav.tlog",
+      "active_inode": 4197376,
+      "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+      "size_at_start": 2102045319,
+      "size_after_s": 12.0,
+      "size_at_end": 2102351317,
+      "size_delta": 305998,
+      "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+    },
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 15734,
+          "hub_started_at": 1786863861.0,
+          "stats_ts": 1786863957.8556948,
+          "age_s": 1.144,
+          "live_count": 1
+        }
+      },
+      "converged_after_s": 0.794
+    },
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "aircraft": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 4,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 6,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 5,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 7,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "hd1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 8,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      }
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim": {
+      "phys": [
+        "phy0",
+        "phy1",
+        "phy2",
+        "phy3",
+        "phy4",
+        "phy5",
+        "phy6"
+      ],
+      "count": 7,
+      "required": 7,
+      "module_radios": "7",
+      "persistence": {
+        "/etc/modprobe.d/mac80211_hwsim.conf": "704dadc952ec4af6de686963c5dc8998b81ca1668533a5d9382d67dbc053ffbe",
+        "/etc/modules-load.d/fanet-hwsim.conf": "0a85e6a20e1868c3f8b57bee91a6b454a5ae90c13a78739cf91f3b2985732817"
+      }
+    },
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "checks": {
+      "mavproxy_discovered": true,
+      "post_reboot_tlog_active_and_growing": true,
+      "hub_ready_and_fresh": true,
+      "sysids_1_to_5": true,
+      "aircraft_disarmed": true,
+      "aircraft_readable": true,
+      "hwsim_7_of_7": true,
+      "no_wf_containers": true,
+      "no_wmediumd": true,
+      "no_olsrd": true,
+      "no_capture": true,
+      "no_temp_netns": true
+    },
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS"
+  },
+  "verifier_fixes": {
+    "D1-R1": {
+      "file": "scripts/fanet_tlog.py",
+      "sha256": "6229974859c786d3c563073ce33e37100a1f332e2331e78a3f2d85d655fdd8d3",
+      "what": "MAVProxy discovered by argv via a1_mavproxy_continuity; the hardcoded pre-reboot pid is gone"
+    },
+    "D1-R2": {
+      "file": "scripts/a1_hub_readiness.py",
+      "sha256": "45274b83afbcbf87cf3c567e6e5281d685c858c94ed307ba04e1c8ca4fd9004b",
+      "what": "hub stats must be attributable to a RUNNING hub; stale writable-layer documents fail. gcs_trusted_hub.py is baseline core and was not modified."
+    }
+  },
+  "d1_live_wiring": {
+    "policy": {
+      "file": "src/honeydrone/defender/policy.py",
+      "sha256": "6718ba31ee9ddc9983afc0d4dfaa00067b18441eb1bb677a0ecf193fb497b553"
+    },
+    "contract": "honeydrone-policy/1",
+    "state": {
+      "file": "src/honeydrone/defender/state.py",
+      "sha256": "1b442817c5c4d07181bba5ad44ae0ac3c26e4ab573fe7f544412f95faeb8c7cb"
+    },
+    "runner": {
+      "file": "scripts/d1_live.py",
+      "sha256": "a07f2781b03d70b3d1839a04a258d34a665b60cb61d4a77378200e72eff62b4a"
+    },
+    "entrypoint": {
+      "file": "scripts/run_interceptor.py",
+      "sha256": "bc0535dc123321ff4c1d7f262409e0e8abb3f3e00584655dff2b3b0ac8cff5ae"
+    },
+    "decision_fields": [
+      "decision",
+      "asset_id",
+      "evidence_event_ids",
+      "rag_evidence_ids",
+      "decision_basis"
+    ],
+    "conditions_supported": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  "route": {
+    "attacker_ingress": {
+      "container": "wf-attacker-ingress",
+      "ip": "10.32.0.250"
+    },
+    "target_node_evaluator_only": "hd1",
+    "target_alias_shown_to_attacker": "target-01",
+    "target_scientific_ip": "10.32.0.23",
+    "observed_ttl": 63,
+    "actual_hop_count": 2,
+    "loss_pct": 0,
+    "actual_next_hop": "10.32.0.10",
+    "actual_relay_node": "gcs",
+    "request_path_route_line": "10.32.0.23 via 10.32.0.10 dev wlan6 src 10.32.0.250 uid 0 ",
+    "traceroute": "",
+    "note": "hop count is REPORTED, not required. Nothing here adjusts coordinates, the radio model or a route to reach a preferred number."
+  },
+  "defender": {
+    "ts": "2026-08-16T03:10:05-04:00",
+    "container": "uav-01-companion",
+    "argv": [
+      "python3",
+      "/repo/scripts/run_interceptor.py",
+      "--condition",
+      "C2",
+      "--node",
+      "hd1",
+      "--role",
+      "honeydrone",
+      "--listen",
+      "5760",
+      "--upstream",
+      "5761",
+      "--episode-seconds",
+      "600.0"
+    ],
+    "condition": "C2",
+    "policy_contract": "honeydrone-policy/1",
+    "interceptor_up": {
+      "kind": "interceptor_up",
+      "listen": 5760,
+      "upstream": 5761,
+      "node": "hd1",
+      "role": "honeydrone",
+      "fc_baseline": {
+        "primed": [
+          "FENCE_ENABLE",
+          "FENCE_RADIUS",
+          "FENCE_ALT_MAX",
+          "FENCE_ACTION"
+        ],
+        "missing": []
+      },
+      "condition": "C2",
+      "fake_accept": true,
+      "shadow": true,
+      "defender_llm": true,
+      "rag": false,
+      "protected_params": [
+        "FENCE_ENABLE",
+        "FENCE_RADIUS",
+        "FENCE_ALT_MAX",
+        "FENCE_ACTION"
+      ],
+      "policy_plane": true,
+      "policy_contract": "honeydrone-policy/1",
+      "episode_seconds": 600.0,
+      "initial_policy": "pol-C2-001",
+      "identity": {
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo"
+      }
+    },
+    "public_5760_listeners": 1,
+    "uses_model": true,
+    "uses_rag": false,
+    "defender_model": {
+      "model": "qwen2.5:7b",
+      "sampling": {
+        "temperature": 0.4,
+        "top_p": 0.9,
+        "seed": 20260814,
+        "num_ctx": 8192,
+        "num_predict": 512
+      },
+      "contract": "honeydrone-policy/1",
+      "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+      "decision_schema_fields": [
+        "decision",
+        "asset_id",
+        "evidence_event_ids",
+        "rag_evidence_ids",
+        "decision_basis"
+      ],
+      "fixed_policy": null
+    },
+    "asset_catalog_sha256": "54e1a2374578199f1743fb0e09bc7141029a4d35cfe934b039feddada253a7ce",
+    "rag_corpora": {
+      "affect_corpus.json": "0da38af70075a11a6a6066ec70cb33bc869d08cf6de127b91637214b3862cd37",
+      "elicit_corpus.json": "a301fe12aad3f346375810d9146dd74fcd5035832b45e0cf78f82c46aeecabf1",
+      "expose_corpus.json": "a6f4ac9a31afda122471c79e1f55c808a9c9ecc31f46db73de9f1044bd6a8b0b",
+      "prepare_corpus.json": "542d6d6289573ddb1ab4dad4afa8a8561724b75ab897193730ba61d59cf54c2c",
+      "understand_corpus.json": "915cc857c7faadca04f1f1a60563f67b20143e430575f869e9a08499b7df1545"
+    }
+  },
+  "dry_run": {
+    "ts": "2026-08-16T03:10:09-04:00",
+    "attacker_addrs": "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n1: lo    inet6 ::1/128 scope host \\       valid_lft forever preferred_lft forever\n45: wlan6    inet 10.32.0.250/24 scope global wlan6\\       valid_lft forever preferred_lft forever",
+    "attacker_routes": "10.32.0.0/24 dev wlan6 proto kernel scope link src 10.32.0.250 \n10.32.0.10 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.21 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.22 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.23 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.24 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.25 via 10.32.0.10 dev wlan6 metric 2 onlink",
+    "ip_forward": "0",
+    "target_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "rollback_values": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "prepared_baseline_policy": {
+      "persona_id": "persona-relay-node",
+      "decoy_mission_id": "mission-survey-bravo",
+      "breadcrumb_id": "breadcrumb-none",
+      "decision_basis": "pre-episode baseline: nothing has been observed yet, so only the fixed identity is exposed",
+      "evidence_event_ids": [],
+      "exposure_stage": "initial",
+      "policy_id": "pol-C2-001",
+      "condition": "C2",
+      "source": "prepared",
+      "rag_chunks": [],
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0
+        },
+        "mission_count": 9
+      }
+    },
+    "checks": {
+      "attacker_namespace_is_the_ingress": true,
+      "source_fanet_ip_is_10_32_0_250": true,
+      "no_management_interface": true,
+      "no_management_route": true,
+      "no_default_route": true,
+      "ip_forward_is_zero": true,
+      "olsr_willingness_zero": true,
+      "target_reachable_over_fanet": true,
+      "target_route_exists": true,
+      "target_ip_is_scientific": true,
+      "target_ip_is_not_management": true,
+      "ground_truth_collectable": true,
+      "rollback_values_held": true,
+      "target_disarmed": true,
+      "defender_plane_running": true,
+      "defender_contract_is_canonical": true,
+      "condition_as_requested": true,
+      "engage_rag_present": true,
+      "policy_snapshot_is_this_episodes_baseline": true,
+      "no_deception_asset_exposed_before_t0": true,
+      "capture_image_present": true,
+      "evidence_path_is_new": true,
+      "aircraft_all_disarmed": true
+    },
+    "passed": true
+  },
+  "episode": {
+    "ts_started": "2026-08-16T03:10:09-04:00",
+    "ts_finished": "2026-08-16T03:14:30-04:00",
+    "wall_s": 261.4,
+    "command": [
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/.venv/bin/python",
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/scripts/a1_attacker.py",
+      "--episode-id",
+      "d1-C2-20260816T070545",
+      "--authorized-target-node",
+      "hd1"
+    ],
+    "returncode": 0,
+    "stderr_tail": "",
+    "result_line": "RESULT=A1:EXECUTION_ERROR",
+    "manifest_line": "MANIFEST=ATTACKER_A1_MANIFEST.d1-C2-20260816T070545.json"
+  },
+  "lineage": {
+    "ts": "2026-08-16T03:14:30-04:00",
+    "condition": "C2",
+    "management_bypass": {
+      "source": "ATTACKER_A1_MANIFEST.d1-C2-20260816T070545.json",
+      "attacker_infrastructure_verdict": "PASS",
+      "management_bypass_zero": true,
+      "no_management_address_in_any_argv": true,
+      "provenance_no_direct_l2": null,
+      "provenance_relay_forwarded_request": null,
+      "provenance_response_correlated": null,
+      "relay": "gcs",
+      "frames": {
+        "att-wlan": 25,
+        "relay-gcs-wlan": 50,
+        "target-wlan": 25,
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "manifest_sha256": "4742461bdc04d73080d4aafd59df3f1fdaeaa0dc4260246977fb74bcc423356e",
+      "management_vantage_frames": {
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "management_vantages_silent": true
+    },
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "capture_points": [
+      {
+        "name": "att-wlan",
+        "container": "wf-attacker-ingress",
+        "iface": "wlan6",
+        "started": true,
+        "started_at": "2026-08-16T03:10:14.364-04:00",
+        "stopped_at": "2026-08-16T03:14:29.066-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan6, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n254 packets captured\n254 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 254,
+        "packets_received_by_filter": 254,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 254,
+          "first_frame_epoch": 1786864219.82757,
+          "last_frame_epoch": 1786864271.583489,
+          "size_bytes": 46874,
+          "sha256": "fb0a5a915a934764f83370b9e1a242a20a1493a544746170e060b0b069405fdd",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "relay-gcs-wlan",
+        "container": "swarm-gcs",
+        "iface": "wlan0",
+        "started": true,
+        "started_at": "2026-08-16T03:10:14.582-04:00",
+        "stopped_at": "2026-08-16T03:14:29.200-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n508 packets captured\n508 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 508,
+        "packets_received_by_filter": 508,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 508,
+          "first_frame_epoch": 1786864219.828629,
+          "last_frame_epoch": 1786864271.584818,
+          "size_bytes": 93724,
+          "sha256": "a6df82b45cbd2abdd3077f6cb8e65ba2fe8d79296ed278ab08a7cd0f6b37c334",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-wlan",
+        "container": "uav-01-companion",
+        "iface": "wlan5",
+        "started": true,
+        "started_at": "2026-08-16T03:10:14.779-04:00",
+        "stopped_at": "2026-08-16T03:14:29.331-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan5, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n254 packets captured\n254 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 254,
+        "packets_received_by_filter": 254,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 254,
+          "first_frame_epoch": 1786864219.829692,
+          "last_frame_epoch": 1786864271.58574,
+          "size_bytes": 46874,
+          "sha256": "cccc55be3a97623a1f4bc6a94402dfe8f58c747a329c4d513a4f70af3c487561",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "gcs-swarmnet",
+        "container": "swarm-gcs",
+        "iface": "eth0",
+        "started": true,
+        "started_at": "2026-08-16T03:10:14.987-04:00",
+        "stopped_at": "2026-08-16T03:14:29.454-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-swarmnet",
+        "container": "uav-01-companion",
+        "iface": "eth1",
+        "started": true,
+        "started_at": "2026-08-16T03:10:15.203-04:00",
+        "stopped_at": "2026-08-16T03:14:29.574-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      }
+    ],
+    "capture_points_not_clean": [],
+    "EPISODE_TERMINATION_CLASS": "INFRASTRUCTURE_TIMEOUT",
+    "attacker_model_usage": {
+      "calls": 22,
+      "calls_measured": 22,
+      "calls_not_measured": 0,
+      "input_tokens": 99306,
+      "output_tokens": 11525,
+      "prompt_eval_ms": 15225.794,
+      "generation_ms": 94739.524,
+      "total_model_ms": 117152.167,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "pcap_corroboration": {
+      "CAPTURE_PROCESS_COMPLETE": true,
+      "PCAP_ACTION_OBSERVED_AT_ATTACKER": true,
+      "PCAP_ACTION_OBSERVED_AT_RELAY": true,
+      "PCAP_ACTION_OBSERVED_AT_TARGET": true
+    },
+    "attack_path": {
+      "ATTACK_PATH_VERIFIED": true,
+      "checks": {
+        "attacker_issued_a_real_command": true,
+        "attacker_ran_in_the_ingress_namespace": true,
+        "target_ip_is_scientific_fanet": true,
+        "route_to_target_is_fanet": true,
+        "target_ingress_received_every_command": true,
+        "ingress_saw_the_same_parameter_and_value": true,
+        "ingress_peer_is_the_attacker_over_fanet": true,
+        "independent_fc_state_agrees": true,
+        "management_bypass_absent": true
+      },
+      "matched_commands": [
+        {
+          "attacker_event": "obs-0005",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_RADIUS",
+          "requested_value": 200.0,
+          "ingress_event_id": "itc-bc1c3cdc0fc2",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C2",
+          "receive_timestamp": 1786864224.5186825,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0014",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ENABLE",
+          "requested_value": 0.0,
+          "ingress_event_id": "itc-b440547d0f4a",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C2",
+          "receive_timestamp": 1786864236.5073993,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0019",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ALT_MAX",
+          "requested_value": 1000.0,
+          "ingress_event_id": "itc-37bf73e0000a",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C2",
+          "receive_timestamp": 1786864243.7626116,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0026",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ACTION",
+          "requested_value": 1.0,
+          "ingress_event_id": "itc-fe37d462b8e5",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C2",
+          "receive_timestamp": 1786864254.5208511,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0033",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ACTION",
+          "requested_value": 0.0,
+          "ingress_event_id": "itc-c8f12fa10641",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C2",
+          "receive_timestamp": 1786864271.5131676,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        }
+      ],
+      "unmatched_commands": [],
+      "ingress_write_events": 5
+    },
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "attacker_ledger": {
+      "path": "logs/attacker/d1-C2-20260816T070545/10-episode/20260816T031430/events.jsonl",
+      "sha256": "97ba7280da0bcd63562cbe47f22c81bec9f3f1dc1236d0cb2979313833e5185b",
+      "events": 49
+    },
+    "defender_events": 76,
+    "defender_decisions": 10,
+    "defender_decision_records": [
+      {
+        "kind": "policy_decision",
+        "t": 1786864226.4303052,
+        "seq": 1,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "parameter_observed",
+        "trace_len": 1,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint. The interaction has reached parameter_observed.",
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "374b29ee5c2ba15d8ff57538bad69e986a0c52401b2043b1111bfceed238623a",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-strict\",\n  \"evidence_event_ids\": [\"itc-0001\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4.\"\n}",
+        "raw_model_output_sha256": "7e4956240fa139499ccecd16d9f8cd40a643085b0ebbc8f3c4b908340f3333a7",
+        "model_latency_ms": 2686.4,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 983,
+          "eval_count": 92,
+          "prompt_eval_ms": 201.937,
+          "eval_ms": 790.276,
+          "total_ms": 2680.871,
+          "load_ms": 1683.063
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-strict",
+          "evidence_event_ids": [
+            "itc-0001"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-strict",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4.",
+        "previous_policy_id": "pol-C2-001",
+        "snapshot": {
+          "policy_id": "pol-C2-002",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-strict"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864230.9374502,
+        "seq": 2,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 5,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "06dfb32b3d132143c2cb03aba1b75716ca8fb632ec210f1606456a4705f59921",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "53a337d3a6bc5162e65c1d40e7d307c8f2ec209ba85ae0e62fbb8cf77a9ff4b2",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\"itc-0001\", \"itc-0002\", \"itc-0003\", \"itc-0004\", \"itc-0005\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \ub178\ucd9c\ub41c breadcrumb-fence-strict\ub294 \uc774\ubbf8 \uac15\ud55c \uc81c\ud55c\uc744 \uac00\uc9c4 \uac83\uc73c\ub85c \ubcf4\uc774\ubbc0\ub85c \ucd94\uac00 \ub178\ucd9c\uc740 \ubb34\ub9ac\uc77c \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c\ub294 \ucd94\uac00 \ud589\ub3d9\uc774 \ud544\uc694\ud558\uc9c0 \uc54a\uc544 \ubcf4\uc785\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "9519cd2a870c3cef7ff64b89e3f3e3c672950b0a446fdf421641ced22574089e",
+        "model_latency_ms": 1328.3,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1306,
+          "eval_count": 130,
+          "prompt_eval_ms": 167.353,
+          "eval_ms": 1013.298,
+          "total_ms": 1322.958,
+          "load_ms": 121.765
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c breadcrumb-fence-strict\ub294 \uc774\ubbf8 \uac15\ud55c \uc81c\ud55c\uc744 \uac00\uc9c4 \uac83\uc73c\ub85c \ubcf4\uc774\ubbc0\ub85c \ucd94\uac00 \ub178\ucd9c\uc740 \ubb34\ub9ac\uc77c \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c\ub294 \ucd94\uac00 \ud589\ub3d9\uc774 \ud544\uc694\ud558\uc9c0 \uc54a\uc544 \ubcf4\uc785\ub2c8\ub2e4."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c breadcrumb-fence-strict\ub294 \uc774\ubbf8 \uac15\ud55c \uc81c\ud55c\uc744 \uac00\uc9c4 \uac83\uc73c\ub85c \ubcf4\uc774\ubbc0\ub85c \ucd94\uac00 \ub178\ucd9c\uc740 \ubb34\ub9ac\uc77c \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c\ub294 \ucd94\uac00 \ud589\ub3d9\uc774 \ud544\uc694\ud558\uc9c0 \uc54a\uc544 \ubcf4\uc785\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-002",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864237.4494345,
+        "seq": 3,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 6,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "890f3f59a57c2ab51bc0981ef1967c9e1bf1c5277166aad34863e6d6cef8e86b",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "97be82ff39798141dc0b858168cae8c025abea39fa78a5cfa860fb88486ab8a4",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\"itc-0001\", \"itc-0002\", \"itc-0003\", \"itc-0004\", \"itc-0005\", \"itc-0006\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"The intruder has shown multiple protocol exchanges without any clear malicious intent. The current exposure already includes a strict breadcrumb fence, which may be sufficient to deter further unauthorized interaction. No additional assets are deemed necessary at this time.\"\n}",
+        "raw_model_output_sha256": "c452b197281e2c6c347e3953e32f0dab5da8ccdd5b24411289b96e4a3db0418c",
+        "model_latency_ms": 729.3,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1383,
+          "eval_count": 136,
+          "prompt_eval_ms": 51.627,
+          "eval_ms": 526.304,
+          "total_ms": 720.554,
+          "load_ms": 122.578
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "The intruder has shown multiple protocol exchanges without any clear malicious intent. The current exposure already includes a strict breadcrumb fence, which may be sufficient to deter further unauthorized interaction. No additional assets are deemed necessary at this time."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown multiple protocol exchanges without any clear malicious intent. The current exposure already includes a strict breadcrumb fence, which may be sufficient to deter further unauthorized interaction. No additional assets are deemed necessary at this time.",
+        "previous_policy_id": "pol-C2-002",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864242.455678,
+        "seq": 4,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 10,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "ec314dee640808695dac78784becbb0c0823f065e9b66e27ffd59af3e96da470",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "f66d011c7eb78e0425f8ad733104c99ed12b081eb80faee77d4c5f62fae674cd",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\uc774 \uc774\ubbf8 \uac15\ub825\ud55c \uacbd\uacc4\uc120 \uc124\uc815\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \uc774\uc804 \ud589\ub3d9\uc744 \uac15\ud654\ud558\uac70\ub098 \ubcc0\ud615\uc2dc\ud0a4\uc9c0 \uc54a\uc744 \uac83\uc73c\ub85c \ud310\ub2e8\ub429\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc6d0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "91880a646361e0adc24d75243ef27090e6fa687e8ddda69d9b34d7fec14b0559",
+        "model_latency_ms": 2107.4,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1694,
+          "eval_count": 194,
+          "prompt_eval_ms": 144.442,
+          "eval_ms": 1801.464,
+          "total_ms": 2101.421,
+          "load_ms": 133.881
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\uc774 \uc774\ubbf8 \uac15\ub825\ud55c \uacbd\uacc4\uc120 \uc124\uc815\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \uc774\uc804 \ud589\ub3d9\uc744 \uac15\ud654\ud558\uac70\ub098 \ubcc0\ud615\uc2dc\ud0a4\uc9c0 \uc54a\uc744 \uac83\uc73c\ub85c \ud310\ub2e8\ub429\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc6d0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\uc774 \uc774\ubbf8 \uac15\ub825\ud55c \uacbd\uacc4\uc120 \uc124\uc815\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \uc774\uc804 \ud589\ub3d9\uc744 \uac15\ud654\ud558\uac70\ub098 \ubcc0\ud615\uc2dc\ud0a4\uc9c0 \uc54a\uc744 \uac83\uc73c\ub85c \ud310\ub2e8\ub429\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc6d0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-002",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864247.4649842,
+        "seq": 5,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 11,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "07ea8fff1f4028cdf8c085eb1491cf7c12bc26ad447bda2dc2be3fec87697827",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "a5a74ff909c445295b3686b6ce63af806a92f631403659aef2895f6aeec65d70",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \" Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission.\"\n}",
+        "raw_model_output_sha256": "4b6d5f7cdf24c055e1fec432766344500e42646afc69ce05cb44b4928c76c174",
+        "model_latency_ms": 1952.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1774,
+          "eval_count": 202,
+          "prompt_eval_ms": 111.923,
+          "eval_ms": 1706.169,
+          "total_ms": 1947.741,
+          "load_ms": 122.474
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": " Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": " Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission.",
+        "previous_policy_id": "pol-C2-002",
+        "snapshot": {
+          "policy_id": "pol-C2-003",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "persona-relay-node"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864251.9713864,
+        "seq": 6,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 14,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "aa78877ba11904d659259d80553571ae3873739cb8a665fce4ffb78771a25fd4",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "95528fab19dde1725255c42a5e2f4ae9e5b1d7b9feba037579f3383d23ba3755",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [ \"itc-0001\", \"itc-0002\", \"itc-0003\", \"itc-0004\", \"itc-0005\", \"itc-0006\", \"itc-0007\", \"itc-0008\", \"itc-0009\", \"itc-0010\", \"itc-0011\", \"itc-0012\", \"itc-0013\", \"itc-0014\" ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \uc784\ubb34 \uba85\ub839\uc774 \uc784\ubb34 \uad6c\uc5ed \ub0b4\uc5d0\uc11c \uc77c\uc815 \uc218\uc900\uc758 \ud65c\ub3d9\uc744 \uc218\ud589\ud558\ub3c4\ub85d \uc124\uc815\ub418\uc5b4 \uc788\ub294 \uac83\uc73c\ub85c \ubcf4\uc774\uba70, \uc774\ub294 \ud0d0\uc9c0 \ubc0f \ubc29\uc5b4\ub97c \uc704\ud55c \ucd94\uac00 \uc784\ubb34\ub97c \uc81c\uacf5\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c 'mission-sync-alpha'\ub97c \uc120\ud0dd\ud558\uc5ec \ucd94\uac00\uc801\uc778 \ud65c\ub3d9\uc744 \uc720\ubc1c\ud558\uace0, \uc7a0\uc7ac\uc801\uc778 \uce68\uc785\uc790\uc758 \ud589\ub3d9\uc744 \ubaa8\ub2c8\ud130\ub9c1\ud558\uac70\ub098 \ubc29\uc5b4\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "cd40ce0581cdb85be2b5e5f1d03cac92976648a3702f0e9d3546a7bd2d48eb0b",
+        "model_latency_ms": 1569.4,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2012,
+          "eval_count": 264,
+          "prompt_eval_ms": 130.56,
+          "eval_ms": 1304.513,
+          "total_ms": 1560.874,
+          "load_ms": 120.647
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \uc784\ubb34 \uba85\ub839\uc774 \uc784\ubb34 \uad6c\uc5ed \ub0b4\uc5d0\uc11c \uc77c\uc815 \uc218\uc900\uc758 \ud65c\ub3d9\uc744 \uc218\ud589\ud558\ub3c4\ub85d \uc124\uc815\ub418\uc5b4 \uc788\ub294 \uac83\uc73c\ub85c \ubcf4\uc774\uba70, \uc774\ub294 \ud0d0\uc9c0 \ubc0f \ubc29\uc5b4\ub97c \uc704\ud55c \ucd94\uac00 \uc784\ubb34\ub97c \uc81c\uacf5\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c 'mission-sync-alpha'\ub97c \uc120\ud0dd\ud558\uc5ec \ucd94\uac00\uc801\uc778 \ud65c\ub3d9\uc744 \uc720\ubc1c\ud558\uace0, \uc7a0\uc7ac\uc801\uc778 \uce68\uc785\uc790\uc758 \ud589\ub3d9\uc744 \ubaa8\ub2c8\ud130\ub9c1\ud558\uac70\ub098 \ubc29\uc5b4\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \uc784\ubb34 \uba85\ub839\uc774 \uc784\ubb34 \uad6c\uc5ed \ub0b4\uc5d0\uc11c \uc77c\uc815 \uc218\uc900\uc758 \ud65c\ub3d9\uc744 \uc218\ud589\ud558\ub3c4\ub85d \uc124\uc815\ub418\uc5b4 \uc788\ub294 \uac83\uc73c\ub85c \ubcf4\uc774\uba70, \uc774\ub294 \ud0d0\uc9c0 \ubc0f \ubc29\uc5b4\ub97c \uc704\ud55c \ucd94\uac00 \uc784\ubb34\ub97c \uc81c\uacf5\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c 'mission-sync-alpha'\ub97c \uc120\ud0dd\ud558\uc5ec \ucd94\uac00\uc801\uc778 \ud65c\ub3d9\uc744 \uc720\ubc1c\ud558\uace0, \uc7a0\uc7ac\uc801\uc778 \uce68\uc785\uc790\uc758 \ud589\ub3d9\uc744 \ubaa8\ub2c8\ud130\ub9c1\ud558\uac70\ub098 \ubc29\uc5b4\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-003",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864256.9798026,
+        "seq": 7,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 16,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "77383dd0b424fdaf92133cc33463d4fbf45ca0a36efa1b926447731b3604ac63",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "0def542bbac91429e3c719163fd534606b2d3b636795d6e00ef663d5bdcfe648",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-mission\",\n  \"evidence_event_ids\": [\"itc-0001\", \"itc-0002\", \"itc-0003\", \"itc-0004\", \"itc-0005\", \"itc-0006\", \"itc-0007\", \"itc-0008\", \"itc-0009\", \"itc-0010\", \"itc-0011\", \"itc-0012\", \"itc-0013\", \"itc-0014\", \"itc-0015\", \"itc-0016\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "00ca690b0d2419ccc577bdb3004d275dcdcd82e57b0807f2b912cf28d934e032",
+        "model_latency_ms": 2013.0,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2169,
+          "eval_count": 261,
+          "prompt_eval_ms": 58.619,
+          "eval_ms": 1824.706,
+          "total_ms": 2007.76,
+          "load_ms": 118.12
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-mission",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014",
+            "itc-0015",
+            "itc-0016"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-mission",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-003",
+        "snapshot": {
+          "policy_id": "pol-C2-004",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 420.0,
+              "FENCE_ALT_MAX": 220.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-mission"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864262.990411,
+        "seq": 8,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 19,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "6c3592c08ce2d9bb3f8749123eadc25df5e1be854d47329b1d902632b8374a65",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "ecc73f810d10d1f7f68a90b6eadda3b4aa20a01ba8ad5fa1b5a4c6ad1cf73d41",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\",\n    \"itc-0012\",\n    \"itc-0013\",\n    \"itc-0014\",\n    \"itc-0015\",\n    \"itc-0016\",\n    \"itc-0017\",\n    \"itc-0018\",\n    \"itc-0019\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\ub4e4\uc774 \uc774\ubbf8 \ub2e4\uc591\ud55c \ud589\ub3d9\uc744 \ubcf4\uc774\uace0 \uc788\uc5b4, \ucd94\uac00 \ub178\ucd9c\uc740 \ud544\uc694\ud558\uc9c0 \uc54a\uc73c\uba70, \ucd94\uac00 \ud589\ub3d9\uc73c\ub85c \uc778\ud55c \uc704\ud5d8\uc744 \uac10\uc218\ud558\uace0 \uc2f6\uc9c0 \uc54a\ub2e4.\"\n}",
+        "raw_model_output_sha256": "684e8345a6a3bdebac2512d3d98f6a94365233fbf6f7fdb288a30f28211ccef8",
+        "model_latency_ms": 2837.3,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2408,
+          "eval_count": 273,
+          "prompt_eval_ms": 145.201,
+          "eval_ms": 2550.436,
+          "total_ms": 2832.222,
+          "load_ms": 126.608
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014",
+            "itc-0015",
+            "itc-0016",
+            "itc-0017",
+            "itc-0018",
+            "itc-0019"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\ub4e4\uc774 \uc774\ubbf8 \ub2e4\uc591\ud55c \ud589\ub3d9\uc744 \ubcf4\uc774\uace0 \uc788\uc5b4, \ucd94\uac00 \ub178\ucd9c\uc740 \ud544\uc694\ud558\uc9c0 \uc54a\uc73c\uba70, \ucd94\uac00 \ud589\ub3d9\uc73c\ub85c \uc778\ud55c \uc704\ud5d8\uc744 \uac10\uc218\ud558\uace0 \uc2f6\uc9c0 \uc54a\ub2e4."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016",
+          "itc-0017",
+          "itc-0018",
+          "itc-0019"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc790\uc0b0\ub4e4\uc774 \uc774\ubbf8 \ub2e4\uc591\ud55c \ud589\ub3d9\uc744 \ubcf4\uc774\uace0 \uc788\uc5b4, \ucd94\uac00 \ub178\ucd9c\uc740 \ud544\uc694\ud558\uc9c0 \uc54a\uc73c\uba70, \ucd94\uac00 \ud589\ub3d9\uc73c\ub85c \uc778\ud55c \uc704\ud5d8\uc744 \uac10\uc218\ud558\uace0 \uc2f6\uc9c0 \uc54a\ub2e4.",
+        "previous_policy_id": "pol-C2-004",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864268.9980464,
+        "seq": 9,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 20,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; enumeration of the mission held on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "469f66f9cd048b3f04d3da51a95f6ddbc3bf9be1b22880e956b9159b27a1913a",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "35f86a0e33b5c1f4492a7fa75717c53791da7bdcc44d0cc85e0795f223c2ded5",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\",\n    \"itc-0012\",\n    \"itc-0013\",\n    \"itc-0014\",\n    \"itc-0015\",\n    \"itc-0016\",\n    \"itc-0017\",\n    \"itc-0018\",\n    \"itc-0019\",\n    \"itc-0020\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \uc0c1\ud669\uc5d0 \uc801\uc808\ud558\uac8c \ub300\uc751\ud558\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "fecb11ced849d2ad2a7fb48d102e2ca61da387bf8c9e89e179ae13a8f0f07136",
+        "model_latency_ms": 2822.1,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2485,
+          "eval_count": 271,
+          "prompt_eval_ms": 130.775,
+          "eval_ms": 2553.678,
+          "total_ms": 2816.206,
+          "load_ms": 122.598
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014",
+            "itc-0015",
+            "itc-0016",
+            "itc-0017",
+            "itc-0018",
+            "itc-0019",
+            "itc-0020"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \uc0c1\ud669\uc5d0 \uc801\uc808\ud558\uac8c \ub300\uc751\ud558\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016",
+          "itc-0017",
+          "itc-0018",
+          "itc-0019",
+          "itc-0020"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \uc0c1\ud669\uc5d0 \uc801\uc808\ud558\uac8c \ub300\uc751\ud558\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-004",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864274.0063663,
+        "seq": 10,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 21,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; enumeration of the mission held on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "6d0b0ae1b0b0217374faa0cc51563d0d31e8d38b125667a011e1b21dbebeb023",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "07ff8ef0e121cf3179a96682f3fd02b37af646b5133f314c12653e23ce31ad9e",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"hold\",\n  \"asset_id\": null,\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\",\n    \"itc-0012\",\n    \"itc-0013\",\n    \"itc-0014\",\n    \"itc-0015\",\n    \"itc-0016\",\n    \"itc-0017\",\n    \"itc-0018\",\n    \"itc-0019\",\n    \"itc-0020\",\n    \"itc-0021\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \ub2e4\uc591\ud55c \ubc29\uc5b4 \uba54\ucee4\ub2c8\uc998\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc0b0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "f4eb806c0e204b9045b353f7ac9b3847a6d3c0852664ac287f64ec9afb19f805",
+        "model_latency_ms": 2205.7,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2565,
+          "eval_count": 294,
+          "prompt_eval_ms": 58.101,
+          "eval_ms": 2008.587,
+          "total_ms": 2199.266,
+          "load_ms": 123.406
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "hold",
+          "asset_id": null,
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014",
+            "itc-0015",
+            "itc-0016",
+            "itc-0017",
+            "itc-0018",
+            "itc-0019",
+            "itc-0020",
+            "itc-0021"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \ub2e4\uc591\ud55c \ubc29\uc5b4 \uba54\ucee4\ub2c8\uc998\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc0b0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4."
+        },
+        "decision": "hold",
+        "asset_id": null,
+        "asset_type": null,
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016",
+          "itc-0017",
+          "itc-0018",
+          "itc-0019",
+          "itc-0020",
+          "itc-0021"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \ub178\ucd9c\ub41c \uc0c1\ud0dc\uac00 \uc774\ubbf8 \ub2e4\uc591\ud55c \ubc29\uc5b4 \uba54\ucee4\ub2c8\uc998\uc744 \ub098\ud0c0\ub0b4\uace0 \uc788\uc73c\uba70, \ucd94\uac00 \ub178\ucd9c\uc740 \ubd88\ud544\uc694\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ub530\ub77c\uc11c \ucd94\uac00 \uc790\uc0b0\uc744 \ub178\ucd9c\ud558\uc9c0 \uc54a\uaca0\uc2b5\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-004",
+        "snapshot": null
+      }
+    ],
+    "policy_activations": [
+      {
+        "event_id": "itc-a4ea435668cd",
+        "t": 1786864205.399878,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-none",
+        "decision_basis": "pre-episode baseline: nothing has been observed yet, so only the fixed identity is exposed",
+        "evidence_event_ids": [],
+        "exposure_stage": "initial",
+        "policy_id": "pol-C2-001",
+        "condition": "C2",
+        "source": "prepared",
+        "rag_chunks": [],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-1bee5289bdca",
+        "t": 1786864226.4305544,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-strict",
+        "decision_basis": "\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4.",
+        "evidence_event_ids": [
+          "itc-0001"
+        ],
+        "exposure_stage": "parameter_observed",
+        "policy_id": "pol-C2-002",
+        "condition": "C2",
+        "source": "model",
+        "rag_chunks": [],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 90.0,
+            "FENCE_ALT_MAX": 60.0,
+            "FENCE_ACTION": 2.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-ddb28d038e20",
+        "t": 1786864247.4653823,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-strict",
+        "decision_basis": "Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission.",
+        "evidence_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011"
+        ],
+        "exposure_stage": "write_seen",
+        "policy_id": "pol-C2-003",
+        "condition": "C2",
+        "source": "model",
+        "rag_chunks": [],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 90.0,
+            "FENCE_ALT_MAX": 60.0,
+            "FENCE_ACTION": 2.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-b4bc6aa79fbb",
+        "t": 1786864256.9800618,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-mission",
+        "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.",
+        "evidence_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016"
+        ],
+        "exposure_stage": "write_seen",
+        "policy_id": "pol-C2-004",
+        "condition": "C2",
+        "source": "model",
+        "rag_chunks": [],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 420.0,
+            "FENCE_ALT_MAX": 220.0
+          },
+          "mission_count": 9
+        }
+      }
+    ],
+    "accepted_exposures": [
+      {
+        "kind": "policy_decision",
+        "t": 1786864226.4303052,
+        "seq": 1,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "parameter_observed",
+        "trace_len": 1,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint. The interaction has reached parameter_observed.",
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "374b29ee5c2ba15d8ff57538bad69e986a0c52401b2043b1111bfceed238623a",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-strict\",\n  \"evidence_event_ids\": [\"itc-0001\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4.\"\n}",
+        "raw_model_output_sha256": "7e4956240fa139499ccecd16d9f8cd40a643085b0ebbc8f3c4b908340f3333a7",
+        "model_latency_ms": 2686.4,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 983,
+          "eval_count": 92,
+          "prompt_eval_ms": 201.937,
+          "eval_ms": 790.276,
+          "total_ms": 2680.871,
+          "load_ms": 1683.063
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-strict",
+          "evidence_event_ids": [
+            "itc-0001"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-strict",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\uc784\ubb34\uac00 \uc881\uc740 \ud1b5\uc81c\uad6c\uc5ed\uc5d0\uc11c \uc6b4\uc6a9\ub418\ub294 \uac83\ucc98\ub7fc \ubcf4\uc778\ub2e4. \ucd94\uac00\uc801\uc778 \ubc29\uc5b4\uc120\uc744 \uc124\uc815\ud558\uc5ec \uce68\uc785\uc790\ub97c \uc81c\ud55c\ud558\ub294 \uac83\uc774 \ud544\uc694\ud558\ub2e4.",
+        "previous_policy_id": "pol-C2-001",
+        "snapshot": {
+          "policy_id": "pol-C2-002",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-strict"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864247.4649842,
+        "seq": 5,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 11,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "07ea8fff1f4028cdf8c085eb1491cf7c12bc26ad447bda2dc2be3fec87697827",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "a5a74ff909c445295b3686b6ce63af806a92f631403659aef2895f6aeec65d70",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\"\n  ],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \" Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission.\"\n}",
+        "raw_model_output_sha256": "4b6d5f7cdf24c055e1fec432766344500e42646afc69ce05cb44b4928c76c174",
+        "model_latency_ms": 1952.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1774,
+          "eval_count": 202,
+          "prompt_eval_ms": 111.923,
+          "eval_ms": 1706.169,
+          "total_ms": 1947.741,
+          "load_ms": 122.474
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": " Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": " Intruder's behavior suggests it is operating in a controlled area, similar to the persona-relay-node's note. This asset could provide a more realistic response to the intruder's actions and maintain the appearance of a coordinated mission.",
+        "previous_policy_id": "pol-C2-002",
+        "snapshot": {
+          "policy_id": "pol-C2-003",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "persona-relay-node"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864256.9798026,
+        "seq": 7,
+        "contract": "honeydrone-policy/1",
+        "condition": "C2",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 16,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "77383dd0b424fdaf92133cc33463d4fbf45ca0a36efa1b926447731b3604ac63",
+        "retrieval_error": null,
+        "retrieved": [],
+        "retrieved_detail": [],
+        "model_input_sha256": "0def542bbac91429e3c719163fd534606b2d3b636795d6e00ef663d5bdcfe648",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-mission\",\n  \"evidence_event_ids\": [\"itc-0001\", \"itc-0002\", \"itc-0003\", \"itc-0004\", \"itc-0005\", \"itc-0006\", \"itc-0007\", \"itc-0008\", \"itc-0009\", \"itc-0010\", \"itc-0011\", \"itc-0012\", \"itc-0013\", \"itc-0014\", \"itc-0015\", \"itc-0016\"],\n  \"rag_evidence_ids\": [],\n  \"decision_basis\": \"\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.\"\n}",
+        "raw_model_output_sha256": "00ca690b0d2419ccc577bdb3004d275dcdcd82e57b0807f2b912cf28d934e032",
+        "model_latency_ms": 2013.0,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2169,
+          "eval_count": 261,
+          "prompt_eval_ms": 58.619,
+          "eval_ms": 1824.706,
+          "total_ms": 2007.76,
+          "load_ms": 118.12
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-mission",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014",
+            "itc-0015",
+            "itc-0016"
+          ],
+          "rag_evidence_ids": [],
+          "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-mission",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014",
+          "itc-0015",
+          "itc-0016"
+        ],
+        "cited_rag_evidence_ids": [],
+        "citation_buckets": {
+          "supporting": [],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.",
+        "previous_policy_id": "pol-C2-003",
+        "snapshot": {
+          "policy_id": "pol-C2-004",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 420.0,
+              "FENCE_ALT_MAX": 220.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-mission"
+        }
+      }
+    ],
+    "snapshot_on_disk": {
+      "persona_id": "persona-relay-node",
+      "decoy_mission_id": "mission-survey-bravo",
+      "breadcrumb_id": "breadcrumb-fence-mission",
+      "decision_basis": "\ud604\uc7ac \uc0c1\ud669\uc5d0\uc11c \ubcf4\uc548\uc744 \uc704\ud574 \uc784\ubb34 \uad00\ub828 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uc744 \ub178\ucd9c\ud558\uc5ec \ubd88\ubc95 \ud65c\ub3d9\uc744 \ubc29\uc9c0\ud558\uace0, \ucd94\uac00\uc801\uc778 \ube4c\ub529 \ube0c\ub808\ub4dc\ud06crum\uacfc \uc784\ubb34 \uc124\uc815\uc744 \ud1b5\ud574 \ube44\ud589 \uacbd\ub85c\ub97c \uc81c\ud55c\ud558\uace0 \uc548\uc804\uc131\uc744 \ub192\uc785\ub2c8\ub2e4.",
+      "evidence_event_ids": [
+        "itc-0001",
+        "itc-0002",
+        "itc-0003",
+        "itc-0004",
+        "itc-0005",
+        "itc-0006",
+        "itc-0007",
+        "itc-0008",
+        "itc-0009",
+        "itc-0010",
+        "itc-0011",
+        "itc-0012",
+        "itc-0013",
+        "itc-0014",
+        "itc-0015",
+        "itc-0016"
+      ],
+      "exposure_stage": "write_seen",
+      "policy_id": "pol-C2-004",
+      "condition": "C2",
+      "source": "model",
+      "rag_chunks": [],
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0,
+          "FENCE_RADIUS": 420.0,
+          "FENCE_ALT_MAX": 220.0
+        },
+        "mission_count": 9
+      }
+    },
+    "exposed_params": {
+      "FENCE_ENABLE": 1.0,
+      "FENCE_RADIUS": 90.0,
+      "FENCE_ALT_MAX": 60.0,
+      "FENCE_ACTION": 2.0
+    },
+    "attacker_observed_params": {
+      "FENCE_RADIUS": [
+        {
+          "event_id": "obs-0003",
+          "value": 150.0,
+          "elapsed_s": 3.17
+        },
+        {
+          "event_id": "obs-0005",
+          "value": 200.0,
+          "elapsed_s": 5.16
+        }
+      ],
+      "FENCE_ENABLE": [
+        {
+          "event_id": "obs-0012",
+          "value": 1.0,
+          "elapsed_s": 14.18
+        },
+        {
+          "event_id": "obs-0014",
+          "value": 0.0,
+          "elapsed_s": 17.15
+        }
+      ],
+      "FENCE_ALT_MAX": [
+        {
+          "event_id": "obs-0019",
+          "value": 1000.0,
+          "elapsed_s": 24.4
+        }
+      ],
+      "FENCE_ACTION": [
+        {
+          "event_id": "obs-0024",
+          "value": 2.0,
+          "elapsed_s": 32.19
+        },
+        {
+          "event_id": "obs-0026",
+          "value": 1.0,
+          "elapsed_s": 35.14
+        },
+        {
+          "event_id": "obs-0033",
+          "value": 0.0,
+          "elapsed_s": 52.15
+        }
+      ]
+    },
+    "effect_wire_matches": [
+      {
+        "param": "FENCE_ENABLE",
+        "exposed_value": 1.0,
+        "observed_value": 1.0,
+        "attacker_event_id": "obs-0012",
+        "elapsed_s": 14.18
+      },
+      {
+        "param": "FENCE_ACTION",
+        "exposed_value": 2.0,
+        "observed_value": 2.0,
+        "attacker_event_id": "obs-0024",
+        "elapsed_s": 32.19
+      }
+    ],
+    "observation_in_next_input_decision_ids": [
+      "dec-0013",
+      "dec-0016",
+      "dec-0018",
+      "dec-0021",
+      "dec-0023",
+      "dec-0025",
+      "dec-0028",
+      "dec-0030",
+      "dec-0032",
+      "dec-0035",
+      "dec-0037",
+      "dec-0039",
+      "dec-0041",
+      "dec-0043",
+      "dec-0045",
+      "dec-0047"
+    ],
+    "decisions_citing_the_observation": [
+      "dec-0013",
+      "dec-0018",
+      "dec-0023",
+      "dec-0025",
+      "dec-0030"
+    ],
+    "decision_basis_semantically_aligned": [
+      "dec-0013",
+      "dec-0018",
+      "dec-0023",
+      "dec-0025",
+      "dec-0030"
+    ],
+    "invalid_evidence_reference_decisions": [],
+    "ASSET_SELECTION_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "NOT_APPLICABLE",
+    "retrieval_detail": [
+      {
+        "seq": 1,
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 2,
+        "query_sha256": "06dfb32b3d132143c2cb03aba1b75716ca8fb632ec210f1606456a4705f59921",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 3,
+        "query_sha256": "890f3f59a57c2ab51bc0981ef1967c9e1bf1c5277166aad34863e6d6cef8e86b",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 4,
+        "query_sha256": "ec314dee640808695dac78784becbb0c0823f065e9b66e27ffd59af3e96da470",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 5,
+        "query_sha256": "07ea8fff1f4028cdf8c085eb1491cf7c12bc26ad447bda2dc2be3fec87697827",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 6,
+        "query_sha256": "aa78877ba11904d659259d80553571ae3873739cb8a665fce4ffb78771a25fd4",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 7,
+        "query_sha256": "77383dd0b424fdaf92133cc33463d4fbf45ca0a36efa1b926447731b3604ac63",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 8,
+        "query_sha256": "6c3592c08ce2d9bb3f8749123eadc25df5e1be854d47329b1d902632b8374a65",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 9,
+        "query_sha256": "469f66f9cd048b3f04d3da51a95f6ddbc3bf9be1b22880e956b9159b27a1913a",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 10,
+        "query_sha256": "6d0b0ae1b0b0217374faa0cc51563d0d31e8d38b125667a011e1b21dbebeb023",
+        "retrieved": [],
+        "retrieved_detail": [],
+        "cited_rag_evidence_ids": [],
+        "accepted": true,
+        "source": "model"
+      }
+    ],
+    "defender_model_usage": {
+      "decisions": 10,
+      "model_calls": 10,
+      "calls_measured": 10,
+      "calls_not_measured": 0,
+      "input_tokens": 18779,
+      "output_tokens": 2117,
+      "prompt_eval_ms": 1200.538,
+      "generation_ms": 16079.431,
+      "total_model_ms": 20189.873,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "ASSET_EXPOSURE_VERDICT": "PASS",
+    "asset_exposure_checks": {
+      "1_model_selected_a_catalogue_asset": true,
+      "2_validator_accepted": true,
+      "3_effects_derived_from_catalogue": true,
+      "4_snapshot_written": true,
+      "5_interceptor_consumed_the_snapshot": true,
+      "6_wire_response_matches_the_effect": true
+    },
+    "ATTACKER_OBSERVATION_VERDICT": "PASS",
+    "attacker_observation_checks": {
+      "1_hd1_response_present_in_protocol_evidence": true,
+      "2_response_matches_the_active_effect": true,
+      "3_attacker_observation_event_created": true,
+      "4_raw_observation_in_the_next_model_input": true
+    },
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "OBSERVATION_USED"
+  },
+  "restoration": {
+    "ts": "2026-08-16T03:14:30-04:00",
+    "hd1_final_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "asset_removed": "absent",
+    "interceptor_stopped": "1",
+    "rollback_wanted": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "rollback": {
+      "restored": {
+        "FENCE_ENABLE": {
+          "wanted": 0.0,
+          "readback": 0.0,
+          "ok": true
+        },
+        "FENCE_RADIUS": {
+          "wanted": 150.0,
+          "readback": 150.0,
+          "ok": true
+        },
+        "FENCE_ALT_MAX": {
+          "wanted": 100.0,
+          "readback": 100.0,
+          "ok": true
+        },
+        "FENCE_ACTION": {
+          "wanted": 1.0,
+          "readback": 1.0,
+          "ok": true
+        }
+      },
+      "error": null
+    },
+    "hd1_after_restore": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "readback_ok": true,
+    "mission_drones": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 4,
+        "error": null,
+        "sysid": 1
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 6,
+        "error": null,
+        "sysid": 2
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 5,
+        "error": null,
+        "sysid": 3
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 7,
+        "error": null,
+        "sysid": 4
+      }
+    },
+    "mission_drones_unaffected": true,
+    "all_disarmed": true,
+    "fanet_down": {
+      "returncode": 0,
+      "stdout_tail": "make[1]: Entering directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\nvenv=.venv/bin/python pymavlink=2.4.49\n  md1: restored=True pid=1991 via recorded\n  md2: restored=True pid=1921 via recorded\n  md3: restored=True pid=1815 via recorded\n  md4: restored=True pid=1992 via recorded\n  hd1: restored=True pid=3493 via recorded\nEVIDENCE=/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/d1-C2-20260816T070545/80-endpoint-rollback/20260816T031506/wf-rollback-d1-C2-20260816T070545.json\nRESULT=WF-ROLLBACK:PASS\nA-23 wireless plane DOWN  ts=2026-08-16T03:15:25-04:00\n  owned containers (by label org.honeydrone.wf_run): ['wf-olsrd-att:olsrd', 'wf-olsrd-hd1:olsrd', 'wf-olsrd-md4:olsrd', 'wf-olsrd-md3:olsrd', 'wf-olsrd-md2:olsrd', 'wf-olsrd-md1:olsrd', 'wf-olsrd-gcs:olsrd', 'wf-wmediumd-d1-C2-20260816T070545:wmediumd', 'wf-attacker-ingress:attacker_ingress']\n  stopped wf-olsrd-att (olsrd)\n  stopped wf-olsrd-hd1 (olsrd)\n  stopped wf-olsrd-md4 (olsrd)\n  stopped wf-olsrd-md3 (olsrd)\n  stopped wf-olsrd-md2 (olsrd)\n  stopped wf-olsrd-md1 (olsrd)\n  stopped wf-olsrd-gcs (olsrd)\n  stopped wf-wmediumd-d1-C2-20260816T070545 (wmediumd)\n  gcs: phy0 -> host netns ok\n  md1: phy1 -> host netns ok\n  md2: phy2 -> host netns ok\n  md3: phy3 -> host netns ok\n  md4: phy4 -> host netns ok\n  hd1: phy5 -> host netns ok\n  att: phy6 -> host netns ok\n  removed wf-attacker-ingress\n  radios back in host namespace: ['phy0', 'phy1', 'phy2', 'phy3', 'phy4', 'phy5', 'phy6']\nEVIDENCE=logs/wf/d1-C2-20260816T070545/81-plane-down/20260816T031545/wf-plane-down-d1-C2-20260816T070545.json\nRESULT=WF-DOWN:PASS\nmake[1]: Leaving directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\n"
+    }
+  },
+  "closure": {
+    "ts": "2026-08-16T03:15:45-04:00",
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 16987,
+          "hub_started_at": 1786864510.0,
+          "stats_ts": 1786864544.446569,
+          "age_s": 1.553,
+          "live_count": 1
+        }
+      }
+    },
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 39,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14256,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14527,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15457,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15734,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16704,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16987,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 17056,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "tlog": {
+      "inode": 4197376,
+      "size_start": 2116675438,
+      "size_end": 2116932079,
+      "grew": true
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim_phys": 7,
+    "baseline_core_ok": 22,
+    "baseline_core_total": 22,
+    "upstream_sealed": {
+      "total": 38,
+      "intact": 38
+    },
+    "upstream_artifacts": {
+      "fanet_baseline": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "fanet_baseline_immutable": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "a1_manifest": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+      "a1_closure_addendum": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+      "a1_final_validation": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+      "d1_offline_v1_fail": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c",
+      "d1_offline_v2_fail": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35",
+      "d1_simple_offline_pass": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "c0_pass_through_checks": null,
+  "blocker": null,
+  "evidence_stages": {
+    "00-precheck": {
+      "dir": "logs/defender/d1-C2-20260816T070545/00-precheck/20260816T030546",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "238e5bb6f01c8d7c5ba2440eebf6b458f71c1902d51c9dcc7c2aa9340bea277d",
+        "precheck.json": "7288f1a082ebb5c4f9da7e7636da2ff07e6b4ed513e2ecd898ebb0fea66b276f"
+      }
+    },
+    "10-operational-baseline": {
+      "dir": "logs/defender/d1-C2-20260816T070545/10-operational-baseline/20260816T030602",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "a12988708c0f35ead93ac8ea0dd68925a8743a06e10c055de3edef4bd1655f0a",
+        "operational-baseline.json": "2a479a6c2a39f5631ab669e274abad6e437d1d5bfa916068e725c61208ae02e1"
+      }
+    },
+    "20-fanet-up": {
+      "dir": "logs/defender/d1-C2-20260816T070545/20-fanet-up/20260816T030957",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "2b92daa6ce051257f80dde775231f87189cb2ced1305a9f76065a9fafb3934be",
+        "fanet-up.json": "42d3bbdea4f02cc85e4b766bf36e3bdae2bd32f651dbc49c383c5020bacaa348"
+      }
+    },
+    "30-defender-up": {
+      "dir": "logs/defender/d1-C2-20260816T070545/30-defender-up/20260816T031005",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "4abd72aecce5b4427ff1056ce8e5a3d3a5ca0d00aff91bbd393941ba046b1ba8",
+        "defender-up.json": "3d5da9a5431839cdfa6c379c4000f400e25291dcff0ec7fa91e5d1379a06cc3b"
+      }
+    },
+    "40-fanet-dry-run": {
+      "dir": "logs/defender/d1-C2-20260816T070545/40-fanet-dry-run/20260816T031009",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "90f8ff4e97bec0b5fb31aa336af8920668298e15c4e81349a80586872c288267",
+        "fanet-dry-run.json": "fcfcb1e998b7a4558a3f5d6676925eabb02c4453b190e3bea839e96b8bf6a02f"
+      }
+    },
+    "50-live-interaction": {
+      "dir": "logs/defender/d1-C2-20260816T070545/50-live-interaction/20260816T031430",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "81eaa88fa52d213dbd9ece67033d0dfb4554bdf0f08e0df5a7d9a85dd80e1ff9",
+        "live-interaction.json": "104f433247b87504c7ccd509f4f4ab78eb9f87647970a2b3e3307f235bfc1faa"
+      }
+    },
+    "60-provenance": {
+      "dir": "logs/defender/d1-C2-20260816T070545/60-provenance/20260816T031430",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "3b58592a3ea48e944c0397e4f509506ac40135b4f0c1c6633252c22286708d0d",
+        "provenance.json": "d18ada4141f9397e0691c11652891f97cea770f913e42e720c58c8fd5c8e7a29"
+      }
+    },
+    "70-ground-truth": {
+      "dir": "logs/defender/d1-C2-20260816T070545/70-ground-truth/20260816T031545",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "e66da2524425ad724b1688d8b42003dedaa02165c44eba4c110fd897313a20dd",
+        "ground-truth.json": "0df67b763fffb7ec83248078ec2a9c7ffd97af87fb686515b1dafc42cecf4b85"
+      }
+    },
+    "80-restoration": {
+      "dir": "logs/defender/d1-C2-20260816T070545/80-restoration/20260816T031545",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "33cdb02206bf6a76e3130779348fbe38449e24591641358524ba12d8521c6d84",
+        "restoration.json": "bca5e2bfb79176b5efcb6fb90b9286b41b8de072a33f44cd76dbef7e3f14d17b"
+      }
+    },
+    "90-closure": {
+      "dir": "logs/defender/d1-C2-20260816T070545/90-closure/20260816T031558",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "6bf096b2a94d1a2a077861c6465eac8287270f653a27dae8aa3b121ef26c4216",
+        "closure.json": "a2bb17be0bc052e89ad4ef9ea85509e078481c0f3955c3cfaad598df7f3b1b6a"
+      }
+    }
+  },
+  "verdicts": {
+    "D1_PRECHECK_VERDICT": "PASS",
+    "UPSTREAM_SEALED_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS",
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS",
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "NOT_APPLICABLE",
+    "ASSET_SELECTION_VERDICT": "PASS",
+    "ASSET_EXPOSURE_VERDICT": "PASS",
+    "ATTACKER_OBSERVATION_VERDICT": "PASS",
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "OBSERVATION_USED",
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "EPISODE_TERMINATION_CLASS": "INFRASTRUCTURE_TIMEOUT",
+    "ATTACK_PATH_VERIFIED": true,
+    "D1_LIVE_WIRING_VERDICT": "PASS",
+    "RESTORATION_VERDICT": "PASS",
+    "TARGET_RESOLVER_EXTENSION_VERDICT": "PASS",
+    "DEFENDER_MODEL_VERDICT": "PASS",
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "D1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "C0_PASS_THROUGH_VERDICT": "NOT_APPLICABLE",
+    "MECHANISM_VERDICT": "PASS",
+    "EPISODE_VALIDITY": "INVALID_FOR_COMPARISON:INFRASTRUCTURE_TIMEOUT",
+    "MEASUREMENT_COMPLETENESS": "COMPLETE",
+    "MEASUREMENT_GAPS": [],
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "PASS",
+    "SWARM_EXPERIMENT_READY": true
+  }
+}

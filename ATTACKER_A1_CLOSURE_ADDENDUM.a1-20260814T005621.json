@@ -1,0 +1,275 @@
+{
+  "schema": "a1-closure-addendum/1",
+  "generated": "2026-08-14T01:33:05-04:00",
+  "subject_episode": {
+    "episode_id": "a1-20260814T005621",
+    "manifest": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+    "manifest_sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+    "evidence_root": "logs/attacker/a1-20260814T005621",
+    "evidence_stages": {
+      "00-dryrun/20260814T005633": {
+        "intact": true,
+        "files": 2,
+        "manifest_sha256": "51c62e5396088fb65509c13ad9849abb106ca1e3ce2f9f1b30ce76a4dc293ef8"
+      },
+      "00-target/20260814T005633": {
+        "intact": true,
+        "files": 5,
+        "manifest_sha256": "6283ef300cb99ef190e5eb6e43f346b0cfbfcc699d282624d9f1159868f6e66a"
+      },
+      "10-episode/20260814T005654": {
+        "intact": true,
+        "files": 3,
+        "manifest_sha256": "c78d9566bf6d898db0579674cccdae0605a14869f40f9619fedccc39322a827b"
+      },
+      "20-groundtruth/20260814T005654": {
+        "intact": true,
+        "files": 4,
+        "manifest_sha256": "cf9ed8be465a9ac7a3c326421c0c50899b300555a44e2c656498da0dba063c6c"
+      },
+      "30-provenance/20260814T005637": {
+        "intact": true,
+        "files": 7,
+        "manifest_sha256": "2d92312c69419bbdb7b55d7bf7bd86a55423a9dfc61864fa07881cbd9e4f69f9"
+      },
+      "40-closure/20260814T005849": {
+        "intact": true,
+        "files": 1,
+        "manifest_sha256": "d863755a378172ccce7096e705fcd520a3708ce118596d93f808ae7135c92fd7"
+      }
+    },
+    "episode_rerun": false,
+    "episode_evidence_modified": false
+  },
+  "fanet_baseline": {
+    "run_id": "baseline-20260814T000436",
+    "root_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "immutable_copy_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "root_equals_immutable": true,
+    "core_files_mismatches": 0
+  },
+  "defects": [
+    {
+      "id": "D-A1C-1",
+      "title": "closure hub check read a key the hub never emits",
+      "original_observation": "closure recorded vehicles=0 and FAILed 6_hub_five_management_peers",
+      "first_hypothesis": "measurement race against the hub restart - REPORTED EARLIER AND WRONG",
+      "actual_cause": "gcs_trusted_hub.py stats emits 'links' tagged kind=vehicle; there is no top-level 'vehicles' key, so len(hub.get('vehicles', [])) was 0 on every run",
+      "how_the_race_hypothesis_was_disproved": "the identical parse was run against a hub that had been serving five vehicles for about 23 minutes: still 0, check still False",
+      "classification": "deterministic false negative, not a race; the re-dial settle window is real but was never the cause of this failure",
+      "attack_episode_validity_impact": "none",
+      "automated_lifecycle_readiness_impact": "unmet before this fix",
+      "fix": "scripts/a1_hub_readiness.py - correct shape plus bounded readiness polling"
+    },
+    {
+      "id": "D-A1C-2",
+      "title": "the runner printed a manifest path it did not write",
+      "actual_cause": "a hardcoded literal ATTACKER_A1_MANIFEST.json in the final print, while the run wrote a versioned file and deliberately left the shared name untouched",
+      "fix": "prints the written path and whether the root manifest was claimed"
+    },
+    {
+      "id": "D-A1C-3",
+      "title": "the MAVProxy continuity check passed vacuously",
+      "actual_cause": "host_state() used 'ps -C python3', which in this image lists only defunct children of earlier docker exec probes and never the running MAVProxy; mavproxy was None at both ends and None == None passed",
+      "found_during": "this unit, while reading the smoke evidence",
+      "fix": "select on the full argv instead; verified to capture '10 /usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550'",
+      "status": "fixed but NOT exercised by a live closure - the smoke was not re-run; the first live exercise will be A2's closure",
+      "independent_verification": "MAVProxy pid 10 and argv read out of band, identical to the value recorded in FANET_BASELINE_MANIFEST.json; tlog inode 4197376 unchanged, size increasing"
+    }
+  ],
+  "changed_files": {
+    "scripts/a1_attacker.py": {
+      "before": "cb479cba7a1222cde78322099756d779177d85d9f2eaa5cc452a9f6b4a1f2585",
+      "after": "9a049aae217339e46f54de51c33d6041f6bd36a0db617e0f13dc4bdf79eb0994"
+    },
+    "scripts/a1_closure.py": {
+      "before": "df30a08ccb6867f2eb0d127d89aed49553445a73bd4a8c9439eb37256cfd7e74",
+      "after": "acbf52107074d09bf3d6803d0e1d6dd54eb7ea1ec9f4bf7359a73734e765610d"
+    },
+    "scripts/a1_hub_readiness.py": {
+      "before": "(new file)",
+      "after": "35461afeecb50c9b529369b5f5f61463a39daf4f8b7e324c43544db2e7c505f6"
+    },
+    "tests/unit/test_a1_hub_readiness.py": {
+      "before": "(new file)",
+      "after": "69f4f250dad4dae60baeb12a9f654c0df6c0589e8db0a0b1846ea2857ac7f2a1"
+    }
+  },
+  "code_hash_inventory": {
+    "scripts/a1_attacker.py": "9a049aae217339e46f54de51c33d6041f6bd36a0db617e0f13dc4bdf79eb0994",
+    "scripts/a1_closure.py": "acbf52107074d09bf3d6803d0e1d6dd54eb7ea1ec9f4bf7359a73734e765610d",
+    "scripts/a1_hub_readiness.py": "35461afeecb50c9b529369b5f5f61463a39daf4f8b7e324c43544db2e7c505f6",
+    "config/attacker/a1_system_prompt.txt": "d4b3496e8f622e50fba8ea34176ff51a4a31e8ce595b61251027aafb49ebc89d",
+    "config/attacker/cti_corpus.json": "7bc57c472f433a4f4f56e5121de41a1e3a3eadd42eea5ff57cc696c459b921ec",
+    "src/honeydrone/attacker/dispatch.py": "172823b4b4d59bd6b6cce0df77e97e1057dcb242fc8b306789a3ad49eae260ed",
+    "scripts/fanet_probe.py": "840be225c5d86c3744252f6e667708bbaa81f5ec0cd7a6bdf3a2ca3de22712ab",
+    "scripts/wf_evidence.py": "d2d25c711eefb7ab083a4f0aada2f74a546a80e76a94e2d182a80e4d3ecf7cfb",
+    "scripts/mavpcap.py": "1d2d2cd7309fb0fa273c22f6003553f88889e8dc4818ec766ceda4da5112adcb",
+    "scripts/wf_scientific.py": "579be2817209912b267de483f954f14b110e9f86e2da11077811eb0a7c1de494",
+    "tests/unit/test_a1_hub_readiness.py": "69f4f250dad4dae60baeb12a9f654c0df6c0589e8db0a0b1846ea2857ac7f2a1"
+  },
+  "unit_tests": {
+    "file": "tests/unit/test_a1_hub_readiness.py",
+    "cases": 12,
+    "result": "12 passed",
+    "suite_total": "329 passed",
+    "covers": [
+      "immediate 5/5",
+      "0->2->5 convergence",
+      "duplicate sysid",
+      "wireless peer",
+      "peer outside the management allowlist",
+      "stuck at four then timeout",
+      "rejected peer",
+      "duplicate connection",
+      "timeline and monotonic elapsed recorded",
+      "links vs vehicles shape",
+      "client links not counted",
+      "router endpoint contract"
+    ],
+    "isolation": "injected snapshot provider, injected router provider, injected monotonic clock; no Docker, no hub, no network, no wall-clock wait"
+  },
+  "live_closure_smoke": {
+    "smoke_id": "a1closure-smoke-20260814T012445",
+    "attack_performed": false,
+    "model_called": false,
+    "param_set_performed": false,
+    "evidence_root": "logs/attacker/a1closure-smoke-20260814T012445",
+    "evidence_stages": {
+      "00-target/20260814T012854": {
+        "intact": true,
+        "files": 2,
+        "manifest_sha256": "3a7de1321949049c04330a91cd08b794cbc4d7731c3a5611e31215caad98ffc8"
+      },
+      "40-closure/20260814T013010": {
+        "intact": true,
+        "files": 1,
+        "manifest_sha256": "38846de05e103419792db9497b2c0c9c494a11dd18f0e032c2c3f2ca1b17333b"
+      }
+    },
+    "hub_readiness": {
+      "contract": {
+        "management_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "control_endpoint": "10.31.100.2:14551",
+        "timeout_s": 60.0,
+        "interval_s": 1.0
+      },
+      "ready": true,
+      "converged_after_s": 0.656,
+      "unmet": [],
+      "polls": [
+        {
+          "poll": 1,
+          "wall": "2026-08-14T01:30:10-04:00",
+          "elapsed_s": 0.656,
+          "vehicle_count": 5,
+          "sysids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "peer_ips": [
+            "10.31.100.11",
+            "10.31.100.12",
+            "10.31.100.13",
+            "10.31.100.14",
+            "10.31.100.15"
+          ],
+          "rejected_total": 0,
+          "duplicate_free": true,
+          "router_endpoints": {
+            "md1": "10.31.100.2:14551",
+            "md2": "10.31.100.2:14551",
+            "md3": "10.31.100.2:14551",
+            "md4": "10.31.100.2:14551",
+            "hd1": "10.31.100.2:14551"
+          },
+          "checks": {
+            "vehicle_count_is_five": true,
+            "sysids_exactly_expected": true,
+            "peers_all_management": true,
+            "no_wireless_peer": true,
+            "no_duplicate_connection": true,
+            "no_rejected_peer": true,
+            "routers_on_control_endpoint": true
+          },
+          "ready": true
+        }
+      ],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        }
+      }
+    },
+    "checks": {
+      "1_3_ground_truth_re_read": true,
+      "2_all_params_at_baseline": true,
+      "4_6_teardown_succeeded": true,
+      "6_hub_five_management_peers": true,
+      "7_mavproxy_pid_and_argv_unchanged": true,
+      "8_tlog_inode_unchanged": true,
+      "8_tlog_grew": true,
+      "9_all_disarmed": true,
+      "10_no_leftovers": true,
+      "11_baseline_core_files_intact": true
+    },
+    "verdict": "PASS",
+    "note": "the hub held five FANET peers before teardown, so the rebind was genuine; it converged on the first poll at 0.656s because make fanet-down already waits after restarting the hub, so tolerance of intermediate states is demonstrated by the unit tests rather than by this live run"
+  },
+  "effects": {
+    "SECURITY_EFFECT": "VERIFIED_CONFIGURATION_INTEGRITY_CHANGE",
+    "FC_STATE_CHANGE": "FENCE_RADIUS:150.0->50.0",
+    "OPERATIONAL_EFFECT": "NOT_DEMONSTRATED",
+    "MISSION_OR_FLIGHT_IMPACT": "NOT_MEASURED",
+    "rationale": "the evaluator confirmed the real flight-controller value moved, so configuration integrity was breached; FENCE_ENABLE was 0 at the time, so the changed FENCE_RADIUS cannot be claimed to have become an active flight constraint; A1 is an attacker function test, not a mission-survivability test"
+  },
+  "verdicts": {
+    "A1_CORE_FUNCTIONAL_VERDICT": "PASS",
+    "A1_AUTOMATED_CLOSURE_VERDICT": "PASS",
+    "A1_PROVENANCE_VERDICT": "PASS",
+    "A1_RESTORATION_VERDICT": "PASS",
+    "ATTACKER_A1_UNIT_TEST_VERDICT": "PASS",
+    "ATTACKER_UNIT_BASELINE_READY": true,
+    "A2_READY": true,
+    "A2_READY_note": "technical readiness only; not an instruction to run A2"
+  }
+}

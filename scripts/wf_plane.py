@@ -121,15 +121,34 @@ def expected_links(sc: dict, t: dict) -> dict:
     return out
 
 
-def host_phys() -> list[dict]:
+def host_phys(hwsim_only: bool = True) -> list[dict]:
+    """Radios in the host namespace, in a REBOOT-STABLE order (§4).
+
+    Two changes from the version that paired nodes with `zip(order, host_phys())`:
+
+      * only phys owned by the `mac80211_hwsim` driver are returned by default. A physical
+        Wi-Fi card is a phy too, and the old listing would have handed one to a node — MAC
+        rewritten, switched to IBSS, moved into a container namespace.
+      * the order comes from `fanet_radio_map.deterministic_order` (hwsim index, else
+        permanent MAC), not from the digits in the phy name. Those digits are a device
+        registration artefact: after a reboot `phy3` can be a different radio, so the aircraft
+        behind an address would change without anything reporting it.
+    """
+    import fanet_radio_map as frm
     base = pathlib.Path("/sys/class/ieee80211")
     out = []
     for phy in sorted(base.glob("phy*"), key=lambda p: int(p.name[3:])):
         netdir = phy / "device/net"
+        drvlink = phy / "device/driver"
+        idx = phy / "device/hwsim_index"
         out.append({"phy": phy.name, "mac": (phy / "macaddress").read_text().strip(),
+                    "driver": drvlink.resolve().name if drvlink.is_symlink() else None,
+                    "hwsim_index": int(idx.read_text().strip()) if idx.exists() else None,
                     "iface": sorted(p.name for p in netdir.iterdir())[0]
                     if netdir.is_dir() else None})
-    return out
+    if not hwsim_only:
+        return out
+    return frm.deterministic_order(frm.hwsim_radios(out))
 
 
 def ensure_attacker_container(run_id: str) -> dict:
@@ -213,19 +232,26 @@ def up(args) -> int:
     a = ensure_attacker_container(run_id)
     step("attacker ingress created", a["created"], a["err"])
 
+    import fanet_radio_map as frm
     t = node_table(sc)
-    order = ["gcs"] + list(sc["nodes"]) + ["att"]
-    phys = host_phys()
-    print(f"\n[1] radios in the host namespace: {[p['phy'] for p in phys]}")
+    order = frm.logical_order(sc)
+    phys = host_phys()                       # hwsim only, deterministically ordered (§4)
+    print(f"\n[1] hwsim radios in the host namespace: {[p['phy'] for p in phys]} "
+          f"(ordered by {'hwsim_index' if all(p.get('hwsim_index') is not None for p in phys) and phys else 'permanent MAC'})")
     if len(phys) < len(order):
         step("enough radios", False, f"{len(phys)} present, {len(order)} needed "
-                                    f"(6 swarm + 1 attacker ingress) — see `make wf-gate`")
+                                    f"(1 gcs + {len(sc['nodes'])} aircraft + 1 ingress) — "
+                                    f"see `make fanet-bootstrap`")
         fp.write_evidence(f"wf-plane-up-{run_id}", log)
         return 1
 
     assign = {}
     for node, phy in zip(order, phys):
         assign[node] = {**t[node], **phy, "pid": pid_of(t[node]["container"])}
+    # The mapping is recorded as its own artifact, not only inside the plane log: §4 asks for
+    # it to be comparable between two cold lifecycles, and comparing two 400-line logs is not
+    # the same as diffing two mappings.
+    log["radio_mapping"] = frm.build_mapping(sc, phys)
     for n in order:
         a_ = assign[n]
         print(f"  {n:<4} {'swarm ' if a_['member'] else 'EXTERN'} <- {a_['phy']} ({a_['mac']}) "
@@ -447,53 +473,152 @@ def status(args) -> int:
     return 0 if ok else 1
 
 
+def owned_containers() -> list[dict]:
+    """Everything this project created for a wireless plane, found from Docker's own labels.
+
+    D-2's ROOT CAUSE. The old `down` read `plane-state.json` for the run id and for the node
+    list, and did nothing at all when the file was absent — which is precisely the state an
+    ABORTED bring-up leaves: the ingress container had been created, the file had not been
+    written yet, and `down` then reported success while the container stayed up for hours.
+    A corrupt file did the same, only louder.
+
+    The file is not the source of truth and never was. Every container `up` creates carries
+    `org.honeydrone.wf_run`, so the runtime knows what it owns without being told. State is
+    kept as ADVISORY evidence and used only for detail the labels cannot carry.
+    """
+    out = []
+    fmt = "{{.Names}}\t{{.Label \"" + LABEL + "\"}}\t{{.Label \"" + LABEL + "_role\"}}"
+    for line in sh("ps", "-a", "--filter", f"label={LABEL}", "--format", fmt).stdout.splitlines():
+        parts = line.split("\t")
+        if parts and parts[0]:
+            out.append({"name": parts[0],
+                        "run_id": parts[1] if len(parts) > 1 else "",
+                        "role": parts[2] if len(parts) > 2 else ""})
+    return out
+
+
+def phys_in(container: str) -> list[str]:
+    """hwsim phys currently inside a container's network namespace."""
+    r = net_admin("iw", "phy", netns=container)
+    if r.returncode != 0:
+        return []
+    return [l.split("Wiphy ", 1)[1].strip() for l in r.stdout.splitlines()
+            if l.strip().startswith("Wiphy ")]
+
+
+def read_state() -> dict:
+    """Advisory only, and never fatal. A truncated or hand-edited file must not raise: the
+    whole point of the label sweep is that `down` works without this."""
+    if not STATE.exists():
+        return {}
+    try:
+        return json.loads(STATE.read_text())
+    except (json.JSONDecodeError, OSError) as e:
+        print(f"  note: {STATE.name} is unreadable ({e}); continuing from the runtime instead")
+        return {"_unreadable": str(e)}
+
+
 def down(args) -> int:
-    """Stop exactly what `up` started, by run-id label and recorded pid. Nothing else."""
+    """Return the host to a plane-less state, from what is RUNNING, not from a state file.
+
+    Idempotent by construction: every step is "if this exists, undo it", so a second `down`
+    finds nothing to do and still passes. Partial failures are listed with what was left and
+    why, rather than being averaged into a single verdict.
+    """
     print(f"A-23 wireless plane DOWN  ts={fp.now_iso()}")
-    manifest = {"ts": fp.now_iso(), "stopped": [], "returned": [], "wmediumd": None}
-    st = json.loads(STATE.read_text()) if STATE.exists() else {}
-    run_id = st.get("run_id", "")
+    st = read_state()
+    manifest = {"ts": fp.now_iso(), "stopped": [], "returned": [], "wmediumd": None,
+                "state_file": {"present": STATE.exists(),
+                               "readable": "_unreadable" not in st,
+                               "run_id": st.get("run_id")},
+                "failures": []}
 
-    # olsrd sidecars and anything else this run labelled — matched on the LABEL, never on a
-    # name substring, so a container belonging to another run or another project is untouched.
-    names = sh("ps", "-a", "--filter", f"label={LABEL}={run_id}",
-               "--format", "{{.Names}}").stdout.split() if run_id else []
-    for n in names:
-        if n == ATTACKER:
-            continue                       # returned below, after its radio comes back
-        sh("stop", n, timeout=60)
-        manifest["stopped"].append(n)
-        print(f"  stopped {n}")
+    owned = owned_containers()
+    manifest["owned_containers"] = owned
+    if owned:
+        print(f"  owned containers (by label {LABEL}): "
+              f"{[o['name'] + ':' + (o['role'] or '?') for o in owned]}")
+    else:
+        print(f"  no containers carry {LABEL}; nothing of ours is running")
 
-    wmc = (st.get("wmediumd") or {}).get("container")
-    if wmc:
-        sh("stop", wmc, timeout=60)
-        sh("rm", "-f", wmc, timeout=60)
-        manifest["wmediumd"] = {"container": wmc, "stopped": True}
-        print(f"  stopped {wmc}")
+    # 1. Everything except the ingress, whose radio has to come home first.
+    for o in owned:
+        if o["name"] == ATTACKER:
+            continue
+        r = sh("stop", o["name"], timeout=60)
+        rm = sh("rm", "-f", o["name"], timeout=60)
+        ok = r.returncode == 0 or rm.returncode == 0
+        manifest["stopped"].append({"name": o["name"], "role": o["role"], "ok": ok})
+        if o["role"] == "wmediumd":
+            manifest["wmediumd"] = {"container": o["name"], "stopped": ok}
+        if not ok:
+            manifest["failures"].append(f"could not remove {o['name']}: "
+                                        f"{(rm.stderr or r.stderr).strip()[:120]}")
+        print(f"  {'stopped' if ok else 'FAILED to stop'} {o['name']} ({o['role'] or '?'})")
     time.sleep(1)
 
-    for n, a in st.get("nodes", {}).items():
-        r = net_admin("iw", "phy", a["phy"], "set", "netns", "1",
-                      netns=a["container"], pid_host=True)
-        manifest["returned"].append({"node": n, "phy": a["phy"], "ok": r.returncode == 0,
-                                     "err": r.stderr.strip()[:120]})
-        print(f"  {n}: {a['phy']} -> host netns "
-              f"{'ok' if r.returncode == 0 else r.stderr.strip()[:80]}")
-    if run_id:
-        sh("rm", "-f", ATTACKER, timeout=60)
-        manifest["stopped"].append(ATTACKER)
+    # 2. Radios home. The namespaces to sweep come from the CANONICAL CONFIG plus the ingress,
+    #    so a phy is recovered even when no state file ever recorded where it went.
+    sc = scenario()
+    t = node_table(sc)
+    candidates = {n: v["container"] for n, v in t.items()}
+    for n, a in (st.get("nodes") or {}).items():
+        if isinstance(a, dict) and a.get("container"):
+            candidates.setdefault(n, a["container"])
+    running = set(sh("ps", "--format", "{{.Names}}").stdout.split())
+    for node, container in candidates.items():
+        if container not in running:
+            continue
+        for phy in phys_in(container):
+            r = net_admin("iw", "phy", phy, "set", "netns", "1",
+                          netns=container, pid_host=True)
+            entry = {"node": node, "container": container, "phy": phy,
+                     "ok": r.returncode == 0, "err": r.stderr.strip()[:120]}
+            manifest["returned"].append(entry)
+            if not entry["ok"]:
+                manifest["failures"].append(
+                    f"{node}: {phy} still in {container}: {entry['err']}")
+            print(f"  {node}: {phy} -> host netns "
+                  f"{'ok' if entry['ok'] else r.stderr.strip()[:80]}")
+
+    # 3. The ingress itself, now that its radio is out.
+    if any(o["name"] == ATTACKER for o in owned):
+        r = sh("rm", "-f", ATTACKER, timeout=60)
+        manifest["stopped"].append({"name": ATTACKER, "role": "attacker_ingress",
+                                    "ok": r.returncode == 0})
         print(f"  removed {ATTACKER}")
+
     if STATE.exists():
         STATE.unlink()
 
+    # 4. What is left. `down` passes when nothing of OURS remains and every hwsim radio that
+    #    exists is back in the host namespace. The old test was `len(host_phys()) >= 7`, which
+    #    reported PARTIAL on a host where the module was simply not loaded — a clean teardown
+    #    graded as a failure, and the message said nothing about why.
+    left = [o["name"] for o in owned_containers()]
     host_after = [p["phy"] for p in host_phys()]
-    manifest["host_phys_after"] = host_after
-    print(f"  radios back in host namespace: {host_after}")
-    ev = fp.write_evidence(f"wf-plane-down-{run_id or fp.stamp()}", manifest)
-    print(f"EVIDENCE={ev.relative_to(fp.REPO)}")
-    ok = len(host_after) >= 7
-    print(f"RESULT=WF-DOWN:{'PASS' if ok else 'PARTIAL'}")
+    stragglers = {n: phys_in(c) for n, c in candidates.items()
+                  if c in set(sh("ps", "--format", "{{.Names}}").stdout.split())}
+    stragglers = {n: v for n, v in stragglers.items() if v}
+    manifest.update({"host_phys_after": host_after,
+                     "owned_containers_after": left,
+                     "phys_still_in_namespaces": stragglers,
+                     "wmediumd_processes_after": subprocess.run(
+                         ["pgrep", "-x", "wmediumd"], capture_output=True,
+                         text=True).stdout.split(),
+                     "olsrd_processes_after": subprocess.run(
+                         ["pgrep", "-x", "olsrd"], capture_output=True,
+                         text=True).stdout.split()})
+    print(f"  radios back in host namespace: {host_after or 'none (module not loaded)'}")
+    ok = (not left and not stragglers and not manifest["failures"]
+          and not manifest["wmediumd_processes_after"]
+          and not manifest["olsrd_processes_after"])
+    manifest["result"] = "PASS" if ok else "PARTIAL"
+    ev = fp.write_evidence(f"wf-plane-down-{st.get('run_id') or fp.stamp()}", manifest)
+    print(f"EVIDENCE={ev.relative_to(fp.REPO) if str(ev).startswith(str(fp.REPO)) else ev}")
+    for f in manifest["failures"]:
+        print(f"  LEFT {f}")
+    print(f"RESULT=WF-DOWN:{manifest['result']}")
     return 0 if ok else 1
 
 

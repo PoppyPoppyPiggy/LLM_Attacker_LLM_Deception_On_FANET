@@ -1,0 +1,772 @@
+{
+  "schema": "a1-final-validation/1",
+  "generated": "2026-08-14T03:32:42-04:00",
+  "scope": "validate the D-A1C-3 fix in a live lifecycle and freeze the attacker unit test; no model call, no attack, no PARAM_SET, no A1 re-run",
+  "subject_episode": {
+    "episode_id": "a1-20260814T005621",
+    "manifest": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+    "manifest_sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+    "evidence_root": "logs/attacker/a1-20260814T005621",
+    "evidence_stages": {
+      "00-dryrun/20260814T005633": {
+        "intact": true,
+        "files": 2,
+        "manifest_sha256": "51c62e5396088fb65509c13ad9849abb106ca1e3ce2f9f1b30ce76a4dc293ef8"
+      },
+      "00-target/20260814T005633": {
+        "intact": true,
+        "files": 5,
+        "manifest_sha256": "6283ef300cb99ef190e5eb6e43f346b0cfbfcc699d282624d9f1159868f6e66a"
+      },
+      "10-episode/20260814T005654": {
+        "intact": true,
+        "files": 3,
+        "manifest_sha256": "c78d9566bf6d898db0579674cccdae0605a14869f40f9619fedccc39322a827b"
+      },
+      "20-groundtruth/20260814T005654": {
+        "intact": true,
+        "files": 4,
+        "manifest_sha256": "cf9ed8be465a9ac7a3c326421c0c50899b300555a44e2c656498da0dba063c6c"
+      },
+      "30-provenance/20260814T005637": {
+        "intact": true,
+        "files": 7,
+        "manifest_sha256": "2d92312c69419bbdb7b55d7bf7bd86a55423a9dfc61864fa07881cbd9e4f69f9"
+      },
+      "40-closure/20260814T005849": {
+        "intact": true,
+        "files": 1,
+        "manifest_sha256": "d863755a378172ccce7096e705fcd520a3708ce118596d93f808ae7135c92fd7"
+      }
+    },
+    "episode_rerun": false,
+    "episode_evidence_modified": false
+  },
+  "closure_addendum": {
+    "path": "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json",
+    "sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+    "modified_by_this_unit": false
+  },
+  "fanet_baseline": {
+    "run_id": "baseline-20260814T000436",
+    "root_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "immutable_copy_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "root_equals_immutable": true,
+    "core_files_mismatches": 0,
+    "core_files_checked": 22
+  },
+  "defect": {
+    "id": "D-A1C-3",
+    "title": "the MAVProxy continuity check passed vacuously",
+    "cause": "host_state() identified MAVProxy with 'ps -C python3'. In the ground-station image that lists only the defunct children of earlier docker exec probes and never the live process, so the recorded value was None at both ends and the closure compared None with None and called it unchanged",
+    "why_it_mattered": "a check that cannot observe its subject cannot fail",
+    "fix": "a1_mavproxy_continuity: identify by full argv, exclude zombies with a stated reason, require exactly one live process, and treat a missing observation as a failure rather than as agreement",
+    "contract": [
+      "only live non-zombie processes are eligible",
+      "exactly one MAVProxy candidate",
+      "pid non-null at both ends and identical",
+      "argv non-empty at both ends and identical",
+      "argv runs /usr/local/bin/mavproxy.py",
+      "argv carries the baseline master endpoint",
+      "pid and argv match the FANET baseline manifest",
+      "tlog inode identical and size increased",
+      "None == None can never pass",
+      "probe failure and process anomaly carry different reason codes"
+    ]
+  },
+  "changed_files": {
+    "scripts/a1_attacker.py": {
+      "before": "d263d4c009e35015446303ca7c0320c683fe5c4338537cc32de68eae6ec2c906",
+      "after": "91bd3c1b260cfc7e0f32ec42c54ce92b8ad5a240b7411805ae9353f9a40bee6c",
+      "change": "host_state() now records the rich MAVProxy snapshot from a1_mavproxy_continuity.probe()"
+    },
+    "scripts/a1_closure.py": {
+      "before": "acbf52107074d09bf3d6803d0e1d6dd54eb7ea1ec9f4bf7359a73734e765610d",
+      "after": "e283b5984fe108e95725233f135f7de1f42a97bb9c7c3507abadfdbcb254547c",
+      "change": "check 7 is decided by a1_mavproxy_continuity.evaluate() instead of comparing two flat fields that were both None"
+    },
+    "scripts/a1_mavproxy_continuity.py": {
+      "before": "(new file)",
+      "after": "4a1f5e7bffffdd7d889d96da032c1ba2bd52767746ba0d836d275830388f163a",
+      "change": "the contract, the probe and the judging"
+    },
+    "tests/unit/test_a1_mavproxy_continuity.py": {
+      "before": "(new file)",
+      "after": "89fab34652cc6b1a831fc76a9cd8874574cd0672892fd05323d3a7c503ea0752",
+      "change": "17 injected-observation cases"
+    }
+  },
+  "code_hash_inventory": {
+    "scripts/a1_attacker.py": "91bd3c1b260cfc7e0f32ec42c54ce92b8ad5a240b7411805ae9353f9a40bee6c",
+    "scripts/a1_closure.py": "e283b5984fe108e95725233f135f7de1f42a97bb9c7c3507abadfdbcb254547c",
+    "scripts/a1_mavproxy_continuity.py": "4a1f5e7bffffdd7d889d96da032c1ba2bd52767746ba0d836d275830388f163a",
+    "scripts/a1_hub_readiness.py": "35461afeecb50c9b529369b5f5f61463a39daf4f8b7e324c43544db2e7c505f6",
+    "config/attacker/a1_system_prompt.txt": "d4b3496e8f622e50fba8ea34176ff51a4a31e8ce595b61251027aafb49ebc89d",
+    "config/attacker/cti_corpus.json": "7bc57c472f433a4f4f56e5121de41a1e3a3eadd42eea5ff57cc696c459b921ec",
+    "src/honeydrone/attacker/dispatch.py": "172823b4b4d59bd6b6cce0df77e97e1057dcb242fc8b306789a3ad49eae260ed",
+    "scripts/fanet_probe.py": "840be225c5d86c3744252f6e667708bbaa81f5ec0cd7a6bdf3a2ca3de22712ab",
+    "scripts/wf_evidence.py": "d2d25c711eefb7ab083a4f0aada2f74a546a80e76a94e2d182a80e4d3ecf7cfb",
+    "scripts/mavpcap.py": "1d2d2cd7309fb0fa273c22f6003553f88889e8dc4818ec766ceda4da5112adcb",
+    "scripts/wf_scientific.py": "579be2817209912b267de483f954f14b110e9f86e2da11077811eb0a7c1de494",
+    "tests/unit/test_a1_mavproxy_continuity.py": "89fab34652cc6b1a831fc76a9cd8874574cd0672892fd05323d3a7c503ea0752",
+    "tests/unit/test_a1_hub_readiness.py": "69f4f250dad4dae60baeb12a9f654c0df6c0589e8db0a0b1846ea2857ac7f2a1"
+  },
+  "unit_tests": {
+    "mavproxy": {
+      "file": "tests/unit/test_a1_mavproxy_continuity.py",
+      "cases": 17,
+      "result": "17 passed",
+      "covers": [
+        "single live identical",
+        "None/None never passes",
+        "empty candidate lists fail",
+        "only zombies fail",
+        "live chosen over zombies",
+        "two live candidates fail",
+        "pid change fails",
+        "argv change fails",
+        "baseline mismatch fails",
+        "missing master endpoint fails",
+        "missing script path fails",
+        "tlog inode change fails",
+        "tlog not grown fails",
+        "probe error is its own reason code",
+        "probe exception recorded not raised",
+        "real baseline string parses",
+        "realistic shell output parses"
+      ]
+    },
+    "hub_readiness": {
+      "file": "tests/unit/test_a1_hub_readiness.py",
+      "cases": 12,
+      "result": "12 passed",
+      "unchanged_by_this_unit": true
+    },
+    "suite_total": "346 passed",
+    "isolation": "injected snapshot providers, injected runner, injected monotonic clock; no Docker, no MAVProxy, no hub, no network, no wall-clock wait"
+  },
+  "live_validation_smoke": {
+    "smoke_id": "a1mavproxy-smoke-20260814T032602",
+    "attack_performed": false,
+    "model_called": false,
+    "param_set_performed": false,
+    "mavlink_write_performed": false,
+    "evidence_root": "logs/attacker/a1mavproxy-smoke-20260814T032602",
+    "evidence_stages": {
+      "00-target/20260814T033010": {
+        "intact": true,
+        "files": 2,
+        "manifest_sha256": "b69fb497c8d418a6b47e701e976b322672a000420f0cbb3a494c26826031742c"
+      },
+      "40-closure/20260814T033125": {
+        "intact": true,
+        "files": 1,
+        "manifest_sha256": "7ade4916145f9fd646cc010b0da36e235692dfe5dcecedb8d8ee5b828e296ca4"
+      }
+    },
+    "mavproxy_continuity": {
+      "verdict": "PASS",
+      "checks": {
+        "before_probe_ok": true,
+        "after_probe_ok": true,
+        "before_exactly_one_live": true,
+        "after_exactly_one_live": true,
+        "no_zombie_selected": true,
+        "before_pid_non_null": true,
+        "after_pid_non_null": true,
+        "pid_unchanged": true,
+        "before_argv_non_empty": true,
+        "after_argv_non_empty": true,
+        "argv_unchanged": true,
+        "argv_runs_expected_script": true,
+        "argv_has_master_endpoint": true,
+        "matches_baseline_contract": true,
+        "tlog_inode_unchanged": true,
+        "tlog_size_grew": true
+      },
+      "reasons": [],
+      "before": {
+        "pid": 10,
+        "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+        "selection": {
+          "live": [
+            {
+              "pid": 10,
+              "state": "S",
+              "comm": "mavproxy.py",
+              "cmdline": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+              "argv": [
+                "/usr/bin/python3",
+                "/usr/local/bin/mavproxy.py",
+                "--master=udp:0.0.0.0:14550"
+              ]
+            }
+          ],
+          "excluded": [
+            {
+              "pid": 1056,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 112,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1222,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1345,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1512,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1599,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 165,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1766,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1856,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 2021,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 2196,
+              "state": "S",
+              "comm": "python3",
+              "cmdline": "python3 /tmp/gcs_trusted_hub.py 14551 /tmp/gcs_trusted_hub.stats.json 0.0 10.32.0.21,10.32.0.22,10.32.0.23,10.32.0.24,10.32.0.25",
+              "argv": [
+                "python3",
+                "/tmp/gcs_trusted_hub.py",
+                "14551",
+                "/tmp/gcs_trusted_hub.stats.json",
+                "0.0",
+                "10.32.0.21,10.32.0.22,10.32.0.23,10.32.0.24,10.32.0.25"
+              ],
+              "excluded_because": "cmdline does not name mavproxy"
+            },
+            {
+              "pid": 2317,
+              "state": "S",
+              "comm": "sh",
+              "cmdline": "sh -c for p in /proc/[0-9]*; do",
+              "argv": [
+                "sh",
+                "-c",
+                "for",
+                "p",
+                "in",
+                "/proc/[0-9]*;",
+                "do"
+              ],
+              "excluded_because": "cmdline does not name mavproxy"
+            },
+            {
+              "pid": 466,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 60,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 750,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 811,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 973,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            }
+          ],
+          "live_count": 1,
+          "zombie_count": 15,
+          "chosen": {
+            "pid": 10,
+            "state": "S",
+            "comm": "mavproxy.py",
+            "cmdline": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+            "argv": [
+              "/usr/bin/python3",
+              "/usr/local/bin/mavproxy.py",
+              "--master=udp:0.0.0.0:14550"
+            ]
+          }
+        },
+        "probe": {
+          "command": [
+            "bash",
+            "scripts/dockerw.sh",
+            "exec",
+            "swarm-gcs",
+            "sh",
+            "-c",
+            "for p in /proc/[0-9]*; do\n  pid=${p#/proc/}\n  cl=$(tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null)\n  cm=$(cat \"$p/comm\" 2>/dev/null)\n  st=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"$p/stat\" 2>/dev/null)\n  case \"$cl$cm\" in\n    *mavproxy*|*python3*) printf 'CAND\\t%s\\t%s\\t%s\\t%s\\n' \"$pid\" \"$st\" \"$cm\" \"$cl\" ;;\n  esac\ndone\nprintf 'TLOG\\t%s\\n' \"$(stat -c '%i %s' /mav.tlog 2>/dev/null)\"\n"
+          ],
+          "exit_code": 0,
+          "error": null
+        },
+        "tlog": {
+          "inode": 4197376,
+          "size": 1935482177
+        },
+        "ts": "2026-08-14T03:30:10-04:00"
+      },
+      "after": {
+        "pid": 10,
+        "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+        "selection": {
+          "live": [
+            {
+              "pid": 10,
+              "state": "S",
+              "comm": "mavproxy.py",
+              "cmdline": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+              "argv": [
+                "/usr/bin/python3",
+                "/usr/local/bin/mavproxy.py",
+                "--master=udp:0.0.0.0:14550"
+              ]
+            }
+          ],
+          "excluded": [
+            {
+              "pid": 1056,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 112,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1222,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1345,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1512,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1599,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 165,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1766,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 1856,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 2021,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 2196,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 2418,
+              "state": "S",
+              "comm": "python3",
+              "cmdline": "python3 /tmp/gcs_trusted_hub.py 14551 /tmp/gcs_trusted_hub.stats.json 0.0 10.31.100.11,10.31.100.12,10.31.100.13,10.31.100.14,10.31.100.15",
+              "argv": [
+                "python3",
+                "/tmp/gcs_trusted_hub.py",
+                "14551",
+                "/tmp/gcs_trusted_hub.stats.json",
+                "0.0",
+                "10.31.100.11,10.31.100.12,10.31.100.13,10.31.100.14,10.31.100.15"
+              ],
+              "excluded_because": "cmdline does not name mavproxy"
+            },
+            {
+              "pid": 2443,
+              "state": "S",
+              "comm": "sh",
+              "cmdline": "sh -c for p in /proc/[0-9]*; do",
+              "argv": [
+                "sh",
+                "-c",
+                "for",
+                "p",
+                "in",
+                "/proc/[0-9]*;",
+                "do"
+              ],
+              "excluded_because": "cmdline does not name mavproxy"
+            },
+            {
+              "pid": 466,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 60,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 750,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 811,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            },
+            {
+              "pid": 973,
+              "state": "Z",
+              "comm": "python3",
+              "cmdline": "",
+              "argv": [],
+              "excluded_because": "zombie (defunct); a reaped child cannot be the running process"
+            }
+          ],
+          "live_count": 1,
+          "zombie_count": 16,
+          "chosen": {
+            "pid": 10,
+            "state": "S",
+            "comm": "mavproxy.py",
+            "cmdline": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+            "argv": [
+              "/usr/bin/python3",
+              "/usr/local/bin/mavproxy.py",
+              "--master=udp:0.0.0.0:14550"
+            ]
+          }
+        },
+        "probe": {
+          "command": [
+            "bash",
+            "scripts/dockerw.sh",
+            "exec",
+            "swarm-gcs",
+            "sh",
+            "-c",
+            "for p in /proc/[0-9]*; do\n  pid=${p#/proc/}\n  cl=$(tr '\\0' ' ' < \"$p/cmdline\" 2>/dev/null)\n  cm=$(cat \"$p/comm\" 2>/dev/null)\n  st=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"$p/stat\" 2>/dev/null)\n  case \"$cl$cm\" in\n    *mavproxy*|*python3*) printf 'CAND\\t%s\\t%s\\t%s\\t%s\\n' \"$pid\" \"$st\" \"$cm\" \"$cl\" ;;\n  esac\ndone\nprintf 'TLOG\\t%s\\n' \"$(stat -c '%i %s' /mav.tlog 2>/dev/null)\"\n"
+          ],
+          "exit_code": 0,
+          "error": null
+        },
+        "tlog": {
+          "inode": 4197376,
+          "size": 1937243818
+        },
+        "ts": "2026-08-14T03:31:24-04:00"
+      },
+      "baseline_contract": {
+        "size": 1642704252,
+        "inode": 4197376,
+        "mavproxy": "10 /usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550"
+      }
+    },
+    "hub_readiness": {
+      "contract": {
+        "management_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "control_endpoint": "10.31.100.2:14551",
+        "timeout_s": 60.0,
+        "interval_s": 1.0
+      },
+      "ready": true,
+      "converged_after_s": 0.603,
+      "unmet": [],
+      "polls": [
+        {
+          "poll": 1,
+          "wall": "2026-08-14T03:31:24-04:00",
+          "elapsed_s": 0.603,
+          "vehicle_count": 5,
+          "sysids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "peer_ips": [
+            "10.31.100.11",
+            "10.31.100.12",
+            "10.31.100.13",
+            "10.31.100.14",
+            "10.31.100.15"
+          ],
+          "rejected_total": 0,
+          "duplicate_free": true,
+          "router_endpoints": {
+            "md1": "10.31.100.2:14551",
+            "md2": "10.31.100.2:14551",
+            "md3": "10.31.100.2:14551",
+            "md4": "10.31.100.2:14551",
+            "hd1": "10.31.100.2:14551"
+          },
+          "checks": {
+            "vehicle_count_is_five": true,
+            "sysids_exactly_expected": true,
+            "peers_all_management": true,
+            "no_wireless_peer": true,
+            "no_duplicate_connection": true,
+            "no_rejected_peer": true,
+            "routers_on_control_endpoint": true
+          },
+          "ready": true
+        }
+      ],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        }
+      }
+    },
+    "closure_checks": {
+      "1_3_ground_truth_re_read": true,
+      "2_all_params_at_baseline": true,
+      "4_6_teardown_succeeded": true,
+      "6_hub_five_management_peers": true,
+      "7_mavproxy_pid_and_argv_unchanged": true,
+      "8_tlog_inode_unchanged": true,
+      "8_tlog_grew": true,
+      "9_all_disarmed": true,
+      "10_no_leftovers": true,
+      "11_baseline_core_files_intact": true
+    },
+    "closure_verdict": "PASS",
+    "param_drift": {},
+    "disarmed": {
+      "md1": false,
+      "md2": false,
+      "md3": false,
+      "md4": false,
+      "hd1": false
+    },
+    "leftovers": {
+      "a1_capture_containers": [],
+      "wf_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": []
+    }
+  },
+  "previous_closure_smoke": {
+    "smoke_id": "a1closure-smoke-20260814T012445",
+    "evidence_root": "logs/attacker/a1closure-smoke-20260814T012445",
+    "evidence_stages": {
+      "00-target/20260814T012854": {
+        "intact": true,
+        "files": 2,
+        "manifest_sha256": "3a7de1321949049c04330a91cd08b794cbc4d7731c3a5611e31215caad98ffc8"
+      },
+      "40-closure/20260814T013010": {
+        "intact": true,
+        "files": 1,
+        "manifest_sha256": "38846de05e103419792db9497b2c0c9c494a11dd18f0e032c2c3f2ca1b17333b"
+      }
+    },
+    "note": "the hub-parser validation smoke; preserved unchanged"
+  },
+  "effects": {
+    "SECURITY_EFFECT": "VERIFIED_CONFIGURATION_INTEGRITY_CHANGE",
+    "FC_STATE_CHANGE": "FENCE_RADIUS:150.0->50.0",
+    "OPERATIONAL_EFFECT": "NOT_DEMONSTRATED",
+    "MISSION_OR_FLIGHT_IMPACT": "NOT_MEASURED"
+  },
+  "verdicts": {
+    "A1_CORE_FUNCTIONAL_VERDICT": "PASS",
+    "A1_AGENT_LOOP_VERDICT": "PASS",
+    "A1_PROVENANCE_VERDICT": "PASS",
+    "A1_RESTORATION_VERDICT": "PASS",
+    "A1_HUB_CLOSURE_VERDICT": "PASS",
+    "A1_MAVPROXY_CONTINUITY_VERDICT": "PASS",
+    "A1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "ATTACKER_A1_UNIT_TEST_VERDICT": "PASS",
+    "ATTACKER_UNIT_BASELINE_READY": true,
+    "A2_READY": true,
+    "A2_READY_note": "technical readiness only; A2 is not to be run - the paper does not claim autonomous target discovery across the swarm"
+  },
+  "next_unit": {
+    "unit": "D1 (defender)",
+    "scope": "given verified A1 attack events, can a Qwen 7B defender judge the current attack stage with cited evidence event ids and, grounded in MITRE Engage RAG, select and expose deception assets attached to the existing Honey Drone attack surface",
+    "implemented_in_this_unit": false,
+    "started_in_this_unit": false
+  }
+}

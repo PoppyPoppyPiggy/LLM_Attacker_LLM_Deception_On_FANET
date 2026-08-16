@@ -1,0 +1,3 @@
+# FANET virtual radios, loaded at boot. Installed to /etc/modules-load.d/fanet-hwsim.conf.
+# The radio count comes from /etc/modprobe.d/mac80211_hwsim.conf, not from this file.
+mac80211_hwsim

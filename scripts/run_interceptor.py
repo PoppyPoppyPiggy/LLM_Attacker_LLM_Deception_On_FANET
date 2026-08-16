@@ -10,7 +10,7 @@ at all — a mission drone forwards every write in every condition.
 
 TWO PLANES, STARTED HERE, NEVER JOINED
 The interceptor answers on the request path and consults nothing but the role, the condition and
-the shadow. In C2/C3 a policy plane runs alongside it on the defender's 7B; it is handed
+the shadow. In C1/C2/C3 a policy plane runs alongside it (C2/C3 on the defender's 7B); it is handed
 observations and never asked a question the data plane waits for. If the model is slow, or
 wrong, or unreachable, the MAVLink path is unaffected — which is what makes the honeydrone's
 response latency the vehicle's own (DESIGN §0 결정 5, G5-2).
@@ -37,8 +37,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 from honeydrone import conditions                                    # noqa: E402
 from honeydrone.defender import catalog                              # noqa: E402
 from honeydrone.defender import roles                                # noqa: E402
+from honeydrone.defender import policy as dpolicy                    # noqa: E402
 from honeydrone.defender.interceptor import Interceptor              # noqa: E402
-from honeydrone.defender.policy_plane import PolicyPlane             # noqa: E402
+from honeydrone.defender.policy import PolicyPlane                   # noqa: E402
 from honeydrone.defender.shadow import ShadowState                   # noqa: E402
 
 
@@ -58,6 +59,9 @@ def main() -> int:
                     help="companion-local; the data plane reads it, never the plane")
     ap.add_argument("--events-out", default="/tmp/interceptor_events.jsonl",
                     help="companion-local sink; /repo is read-only in this container")
+    ap.add_argument("--episode-seconds", type=float, default=None,
+                    help="how long the defender is told remains, so its `seconds_remaining` "
+                         "is the episode's clock and not a guess")
     a = ap.parse_args()
 
     # A stale snapshot from a previous condition must not colour this one.
@@ -70,7 +74,9 @@ def main() -> int:
         # model, which is what makes C1 the control for "does the model's choice matter".
         plane = PolicyPlane(a.condition, a.node, corpus_dir=a.corpus, seed=a.seed,
                             snapshot_path=pathlib.Path(a.snapshot),
-                            identity_seed=a.identity_seed)
+                            identity_seed=a.identity_seed,
+                            deadline=(time.monotonic() + a.episode_seconds
+                                      if a.episode_seconds else None))
         # Synchronous, before anything is announced as ready: the first attacker request must
         # already meet the fixed identity, not the base surface.
         prepared = plane.prepare()
@@ -92,13 +98,65 @@ def main() -> int:
     emit({"kind": "interceptor_up", "listen": a.listen, "upstream": a.upstream,
           "node": a.node, "role": a.role, "fc_baseline": primed,
           **conditions.summary(a.condition), "policy_plane": bool(plane),
+          "policy_contract": dpolicy.CONTRACT if plane else None,
+          "episode_seconds": a.episode_seconds,
           "initial_policy": (prepared or {}).get("policy_id") if plane else None,
           "identity": {k: (prepared or {}).get(k) for k in
                        ("persona_id", "decoy_mission_id")} if plane else None})
-    seen = 0
+    seen, decided = 0, 0
     try:
         while True:
             time.sleep(0.5)
+            # D1 live lineage. Every defender turn is emitted WHOLE — accepted or refused —
+            # into the same append-only stream as the protocol events, so the evaluator can
+            # line a decision up against the frames that produced it and the frames that
+            # followed it without a second clock. Refusals are emitted too: "the model chose
+            # nothing" and "the model chose something that was refused" are different facts.
+            if plane is not None:
+                while decided < len(plane.decisions):
+                    rec = plane.decisions[decided]
+                    res = rec.get("result") or {}
+                    emit({"kind": "policy_decision", "t": time.time(), "seq": decided + 1,
+                          "contract": rec.get("contract"),
+                          "condition": rec.get("condition"), "source": rec.get("source"),
+                          "interaction_state": rec.get("interaction_state"),
+                          "trace_len": rec.get("trace_len"),
+                          "query": rec.get("query"),
+                          "query_sha256": rec.get("query_sha256"),
+                          "retrieval_error": rec.get("retrieval_error"),
+                          "retrieved": [h.get("rag_evidence_id")
+                                        for h in rec.get("retrieved", [])],
+                          # ADDITIVE, NOT A REPLACEMENT. `retrieved` keeps its list-of-ids
+                          # shape for every existing consumer; the ranking that PRODUCED that
+                          # order was computed in contract.retrieve() and then thrown away
+                          # here, so a C3 citation could be read back but the retrieval behind
+                          # it could not. Nothing below is recomputed — these are the fields
+                          # the retrieval already carries.
+                          "retrieved_detail": [
+                              {"record_id": h.get("rag_evidence_id"),
+                               "score": h.get("score"),
+                               "engage_goal": h.get("engage_goal"),
+                               "engage_approach": h.get("engage_approach"),
+                               "content_sha256": h.get("content_sha256")}
+                              for h in rec.get("retrieved", [])],
+                          "model_input_sha256": rec.get("model_input_sha256"),
+                          "system_prompt_sha256": rec.get("system_prompt_sha256"),
+                          "raw_model_output": rec.get("raw_model_output"),
+                          "raw_model_output_sha256": rec.get("raw_model_output_sha256"),
+                          "model_latency_ms": rec.get("model_latency_ms"),
+                          "model_usage": rec.get("model_usage"),
+                          "model_error": rec.get("model_error"),
+                          "parsed_decision": rec.get("parsed_decision"),
+                          "decision": res.get("decision"), "asset_id": res.get("asset_id"),
+                          "asset_type": res.get("asset_type"),
+                          "accepted": res.get("accepted"), "reasons": res.get("reasons"),
+                          "cited_event_ids": res.get("cited_event_ids"),
+                          "cited_rag_evidence_ids": res.get("cited_rag_evidence_ids"),
+                          "citation_buckets": res.get("citation_buckets"),
+                          "decision_basis": res.get("decision_basis"),
+                          "previous_policy_id": rec.get("previous_policy_id"),
+                          "snapshot": rec.get("snapshot")})
+                    decided += 1
             while seen < len(itc.events):
                 ev = itc.events[seen]
                 if plane:

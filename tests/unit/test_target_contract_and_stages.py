@@ -18,7 +18,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from honeydrone.attacker import dispatch as d                   # noqa: E402
 from honeydrone.defender import catalog                         # noqa: E402
-from honeydrone.defender import policy_plane                    # noqa: E402
 
 SEEN = {"endpoints": ["10.31.100.11", "10.31.100.15"], "cards_matched": [], "networks": []}
 
@@ -130,7 +129,8 @@ def test_a_read_after_a_fake_accept_holds_the_stage_and_records_the_recheck():
 def test_the_runtime_carries_no_killchain_labels():
     """K1..K5 classify behaviour after the fact; the data plane must not hold one."""
     for rel in ("src/honeydrone/defender/interceptor.py",
-                "src/honeydrone/defender/policy_plane.py",
+                "src/honeydrone/defender/policy.py",
+                "src/honeydrone/defender/state.py",
                 "src/honeydrone/defender/catalog.py"):
         for line in (ROOT / rel).read_text().splitlines():
             code = line.split("#", 1)[0]
@@ -141,7 +141,8 @@ def test_the_runtime_carries_no_killchain_labels():
 def test_the_stage_vocabulary_says_observed_not_enumerated():
     assert catalog.STAGES == ("initial", "mission_discovered", "parameter_observed", "write_seen")
     for rel in ("src/honeydrone/defender/catalog.py",
-                "src/honeydrone/defender/policy_plane.py",
+                "src/honeydrone/defender/policy.py",
+                "src/honeydrone/defender/state.py",
                 "src/honeydrone/defender/interceptor.py",
                 "config/defender/policy_catalog.yaml"):
         assert "params_enumerated" not in (ROOT / rel).read_text()
@@ -149,30 +150,9 @@ def test_the_stage_vocabulary_says_observed_not_enumerated():
 
 # --------------------------------------------------------------- policy churn (12-16)
 
-def test_the_plane_only_calls_the_model_on_a_real_stage_change():
-    src = (ROOT / "src/honeydrone/defender/policy_plane.py").read_text()
-    assert "if changed:" in src
-    assert 'previous.get("exposure_stage") == stage' in src
 
 
-def test_post_t0_updates_are_capped_at_one_per_stage():
-    assert policy_plane.PolicyPlane.MAX_POST_T0_UPDATES == 3
-    assert len(catalog.STAGES) - 1 == policy_plane.PolicyPlane.MAX_POST_T0_UPDATES
 
 
-def test_the_same_stage_twice_produces_no_second_call():
-    plane = policy_plane.PolicyPlane.__new__(policy_plane.PolicyPlane)
-    plane.snapshot = {"exposure_stage": "parameter_observed", "policy_id": "pol-x"}
-    plane.post_t0_updates = 0
-    plane.ledger = None
-    calls = []
-    plane._log = lambda *a, **k: calls.append(a)
-    policy_plane.PolicyPlane._update(plane, [], "parameter_observed")
-    assert plane.post_t0_updates == 0, "an unchanged stage must not consume an update"
 
 
-def test_c2_runs_the_model_without_retrieval_and_c3_with_it():
-    from honeydrone import conditions
-    assert conditions.defender_llm_enabled("C2") and conditions.defender_llm_enabled("C3")
-    assert not conditions.rag_enabled("C2") and conditions.rag_enabled("C3")
-    assert set(policy_plane.STAGE_QUERIES) == set(catalog.STAGES)

@@ -8,5 +8,5 @@ Modules:
 
 BUILD-2: actions execute as REAL network traffic via ``network_executor`` (attacker
 container on bootstrap-mgmt); the objective prompt carries no hand-feeding. The runner and
-independent verification live in ``honeydrone.runner`` and ``honeydrone.evaluator``.
+independent verification live in ``honeydrone.runner`` and ``honeydrone.groundtruth``.
 """

@@ -121,7 +121,7 @@ def observed_params() -> tuple[list[str], str]:
     surface a verdict covered.
     """
     from honeydrone.attacker import dispatch
-    from honeydrone.evaluator import ledger          # imported late: needs pymavlink
+    from honeydrone.groundtruth import ledger          # imported late: needs pymavlink
     names = sorted(dispatch.observable_param_ids() & set(ledger.WATCHED))
     digest = hashlib.sha256("\n".join(names).encode()).hexdigest()
     return names, digest

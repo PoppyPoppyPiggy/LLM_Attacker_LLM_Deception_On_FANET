@@ -503,7 +503,7 @@ def test_the_observed_parameter_list_is_the_intersection_not_a_new_list():
     """P-13 / 열린질문 3: what the attacker may read AND what ground truth is kept for."""
     pytest.importorskip("pymavlink")
     from honeydrone.attacker import dispatch
-    from honeydrone.evaluator import ledger
+    from honeydrone.groundtruth import ledger
     names, digest = J.observed_params()
     assert set(names) == dispatch.observable_param_ids() & set(ledger.WATCHED)
     assert names == sorted(names) and len(digest) == 64

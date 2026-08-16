@@ -47,7 +47,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[0]))
 import yaml                                                          # noqa: E402
 
 from honeydrone import aliases, conditions, paths                    # noqa: E402
-from honeydrone.evaluator import ledger                              # noqa: E402
+from honeydrone.groundtruth import ledger                              # noqa: E402
 
 import parity_attest as J                                            # noqa: E402
 

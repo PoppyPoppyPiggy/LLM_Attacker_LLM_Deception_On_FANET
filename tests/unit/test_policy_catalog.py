@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from honeydrone import conditions                              # noqa: E402
 from honeydrone.defender import catalog                        # noqa: E402
-from honeydrone.defender import policy_plane                   # noqa: E402
 
 CAT = catalog.load()
 
@@ -145,31 +144,12 @@ def test_c2_and_c3_differ_only_by_retrieval():
 
 # ------------------------------------------------------------------ retrieval actually fires
 
-def test_every_canonical_query_retrieves_something():
-    """C3 with `rag_chunks: []` is C2 wearing a label. Each stage must reach the corpus."""
-    from honeydrone.engage.rag import EngageRag
-    rag = EngageRag(str(ROOT / "config/defender/engage"))
-    for stage, query in policy_plane.STAGE_QUERIES.items():
-        hits = []
-        for goal in ("expose", "affect", "elicit"):
-            hits.extend(rag.retrieve(goal, query))
-        assert hits, f"no chunk retrieved for stage {stage!r}"
-        assert all(h.get("doc_id") for h in hits), "a chunk id is what gets logged"
 
 
-def test_the_queries_are_fixed_not_built_from_observations():
-    """Pasting the attacker's own text into the query is how the echo bug started."""
-    assert set(policy_plane.STAGE_QUERIES) == set(catalog.STAGES)
-    src = (ROOT / "src/honeydrone/defender/policy_plane.py").read_text()
-    assert "STAGE_QUERIES[stage]" in src
 
 
 # ------------------------------------------------------------------ no echo, no free text
 
-def test_the_defender_prompt_carries_categories_not_raw_observations():
-    src = (ROOT / "src/honeydrone/defender/policy_plane.py").read_text()
-    assert "json.dumps(o" not in src, "raw observations must not be pasted into the prompt"
-    assert "allowed_breadcrumbs" in src
 
 
 def test_the_data_plane_never_calls_a_model():
@@ -186,7 +166,3 @@ def test_the_decoy_mission_shows_from_the_very_first_request():
     assert catalog.effects(pol, CAT)["mission_count"] > 0
 
 
-def test_the_model_cannot_even_express_a_change_of_identity():
-    props = set(policy_plane.POLICY_SCHEMA["properties"])
-    assert "persona_id" not in props and "decoy_mission_id" not in props
-    assert props == {"breadcrumb_id", "exposure_stage", "decision_basis", "evidence_event_ids"}

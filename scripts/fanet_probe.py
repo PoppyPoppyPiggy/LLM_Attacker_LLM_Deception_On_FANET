@@ -186,6 +186,30 @@ def write_evidence(name: str, payload: dict) -> pathlib.Path:
     The write is atomic (temp file in the same directory, then os.replace), so a reader never
     sees a partial artifact and a crash leaves the previous state rather than a truncated file.
     """
+    run_id, stage = os.environ.get("WF_RUN_ID"), os.environ.get("WF_STAGE")
+    if run_id and stage:
+        # §6 append-only layout: logs/wf/<run_id>/<stage>/<attempt_id>/. The evidence root is
+        # chosen by the CALLER (the Makefile target that knows the run), not by each script, so
+        # F1/F2/F3 and the rest land in the run's tree without five copies of this decision.
+        # `wf_evidence` owns the refusal-on-existing, atomic write and SHA-256 manifest; only
+        # the choice of directory is made here.
+        import wf_evidence as _ev
+        d = _ev.ROOT / run_id / stage / _ev.attempt_id()
+        if d.exists() and any(d.iterdir()):
+            raise _ev.EvidenceExists(f"{d} already holds evidence; use a new attempt id")
+        d.mkdir(parents=True, exist_ok=True)
+        out = _ev.write_json(d, f"{name}.json", payload)
+        _ev.seal(d)
+        return out
+    if os.environ.get("WF_ALLOW_FLAT_EVIDENCE") != "1":
+        # FAIL CLOSED (§6). A flat `logs/<name>.json` has no manifest, no attempt id and no run
+        # it belongs to, and that is how F1/F2/F3 evidence ended up outside the append-only
+        # tree while the reports still cited it. Running a probe by hand is legitimate — it
+        # just has to say where the evidence goes.
+        raise RuntimeError(
+            f"refusing to write flat evidence for {name!r}: WF_RUN_ID and WF_STAGE are unset. "
+            f"Run this through its Makefile target, export both, or set "
+            f"WF_ALLOW_FLAT_EVIDENCE=1 to acknowledge that this output is throwaway.")
     LOGDIR.mkdir(exist_ok=True)
     p = LOGDIR / f"{name}.json"
     if p.exists():

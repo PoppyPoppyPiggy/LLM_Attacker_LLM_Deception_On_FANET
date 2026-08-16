@@ -95,7 +95,7 @@ def test_nothing_assembles_the_container_name_by_hand():
     # swarm_verify.py joined this list on 2026-08-11: it had assembled the name in five places
     # and reported a healthy swarm as five missing containers (S-03 A).
     for rel in ("scripts/swarm_health.py", "scripts/swarm_boot.sh", "scripts/swarm_verify.py",
-                "src/honeydrone/evaluator/verify.py"):
+                "src/honeydrone/groundtruth/verify.py"):
         text = (ROOT / rel).read_text()
         for line in text.splitlines():
             stripped = line.strip()

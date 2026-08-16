@@ -33,7 +33,7 @@ from _paths import LOGS, REPO, SWARM_NODES_YAML, rel
 
 sys.path.insert(0, str(REPO / "src"))
 from honeydrone import aliases
-from honeydrone.evaluator import ledger              # noqa: E402
+from honeydrone.groundtruth import ledger              # noqa: E402
 
 PARAM = "RTL_ALT"        # HARDCODED: the parameter this demo writes
 NEW = 3000.0             # HARDCODED: value written

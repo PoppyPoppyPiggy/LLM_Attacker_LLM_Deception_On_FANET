@@ -119,7 +119,7 @@ def generate_exact(base_url: str, model: str, prompt: str, *, system: str = "",
     import urllib.error
     import urllib.request
 
-    from honeydrone.evaluator import secret_guard
+    from honeydrone.groundtruth import secret_guard
 
     payload = {"model": model, "prompt": prompt, "stream": False,
                "options": options or {}, "keep_alive": keep_alive}
@@ -153,5 +153,41 @@ def generate_exact(base_url: str, model: str, prompt: str, *, system: str = "",
             "request_sha256": hashlib.sha256(body).hexdigest(),
             "response_sha256": hashlib.sha256(raw).hexdigest(),
             "envelope": envelope, "text": envelope.get("response", ""),
+            "usage": usage(envelope),
             "started_at": started, "ended_at": ended,
             "duration_ms": round((ended - started) * 1000, 1)}
+
+
+# ------------------------------------------------------------------------------ what it cost
+
+# Ollama reports these on every non-streaming /api/generate. Counts are tokens; durations are
+# NANOSECONDS. Nothing here is derived, estimated or tokenised locally: a field the server did
+# not send stays None, because a token count invented from string length is not a measurement.
+_USAGE_COUNTS = ("prompt_eval_count", "eval_count")
+_USAGE_NS = ("prompt_eval_duration", "eval_duration", "total_duration", "load_duration")
+
+
+def usage(envelope: dict | None) -> dict:
+    """The server's own accounting of one call, or nulls with the reason it is missing.
+
+    WHY THIS IS HERE AND NOT AT EACH CALL SITE. Both actors were keeping `duration_ms` — a
+    locally measured wall clock — and discarding the envelope, so E1's token metrics were
+    NOT_MEASURED while the numbers were sitting in a response body the adapter already
+    returned. Extracting them in two places would be two chances to disagree about units.
+    """
+    e = envelope or {}
+    out: dict = {"measured": False, "not_measured_reason": None}
+    for k in _USAGE_COUNTS:
+        v = e.get(k)
+        out[k] = int(v) if isinstance(v, (int, float)) else None
+    for k in _USAGE_NS:
+        v = e.get(k)
+        # ns -> ms at the boundary, so no consumer has to know the server's unit.
+        out[k.replace("duration", "ms")] = round(v / 1e6, 3) \
+            if isinstance(v, (int, float)) else None
+    out["measured"] = all(out[k] is not None for k in _USAGE_COUNTS)
+    if not out["measured"]:
+        out["not_measured_reason"] = (
+            "no response envelope" if not e else
+            "endpoint returned no token counts for this call")
+    return out

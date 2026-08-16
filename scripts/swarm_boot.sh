@@ -49,7 +49,7 @@ FC_SERIAL="/dev/fcserial"   # HARDCODED: serial name WE own; must match scripts/
 NODE_TABLE="$($PYV - "$@" <<'PY'
 import math, sys, yaml, pathlib
 sys.path.insert(0, "src")
-from honeydrone.evaluator import groundtruth        # single reader of evaluator_role
+from honeydrone.groundtruth import groundtruth        # single reader of evaluator_role
 cfg = yaml.safe_load(pathlib.Path("config/swarm_nodes.yaml").read_text())
 b, s = cfg["base"], cfg["scale_m"]
 roles = groundtruth.pod_roles()

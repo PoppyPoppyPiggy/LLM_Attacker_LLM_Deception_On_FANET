@@ -129,23 +129,29 @@ def test_the_condition_switch_kills_only_the_data_plane():
     `pkill -x python3` matched the companion's management UI (:3000) and RTSP (:554) as well,
     which would have turned the honeydrone into the node MISSING two contract ports.
     """
-    mk = (ROOT / "Makefile").read_text(encoding="utf-8")
-    block = mk.split("hd-stack: venv")[1].split("\n\n")[0]
-    assert "pkill -f /repo/scripts/run_interceptor.py" in block
+    # Retargeted from the retired `hd-stack` Makefile target to `d1_live.defender_up`, which
+    # is where the condition switch happens now (docs/RESEARCH_CONTRACT.md §4).
+    import inspect, sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import d1_live
+    block = inspect.getsource(d1_live.defender_up)
+    assert "ITC_SCRIPT" in block and '"pkill", "-f"' in block
     assert "pkill -x python3" not in block, "this also kills the :3000 and :554 services"
-    assert "pkill -x mavlink-routerd" not in block, "the router is not restarted per condition"
+    assert "mavlink-routerd" not in block, "the router is not restarted per condition"
     # Readiness must be counted, not merely observed to be non-zero.
-    assert 'grep -c ":5760 "' in block and '"$$n" = 1' in block
+    assert 'grep -c ":5760 "' in block and 'listeners != "1"' in block
 
 
 def test_the_condition_switch_preserves_the_previous_conditions_evidence():
     """P-12: deleting the interceptor log per condition destroyed the C1/C2 segment timings the
     S-03 review needed, leaving only C3. Archive it instead; the snapshot still goes."""
-    mk = (ROOT / "Makefile").read_text(encoding="utf-8")
-    block = mk.split("hd-stack: venv")[1].split("\n\n")[0]
-    assert "mv /tmp/interceptor_events.jsonl" in block
-    assert "rm -f /tmp/interceptor_events.jsonl" not in block
-    assert "rm -f /tmp/policy_snapshot.json" in block
+    import inspect, sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import d1_live
+    block = inspect.getsource(d1_live.defender_up)
+    assert "mv " in block and "ITC_EVENTS" in block
+    assert '"rm", "-f", ITC_EVENTS' not in block
+    assert '"rm", "-f", ITC_SNAPSHOT' in block
 
 
 def test_the_boot_script_starts_the_same_data_plane_on_every_node():

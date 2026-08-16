@@ -1,0 +1,102 @@
+{
+  "schema": "d1-recovery/1",
+  "recovery_id": "d1rec-20260815T031352",
+  "generated": "2026-08-15T03:21:42-04:00",
+  "live_episode_started": false,
+  "why_no_d1_manifest": "\u00a715 \u2014 a D1 success manifest is not written when live never started.",
+  "verdicts": {
+    "HOST_REBOOT_DETECTED": true,
+    "PRE_REBOOT_TO_POST_REBOOT_PROCESS_CONTINUITY": "NOT_APPLICABLE_HOST_REBOOT",
+    "D1_PRECHECK_VERDICT": "PASS",
+    "POST_REBOOT_MAVPROXY_CONTRACT_VERDICT": "PASS",
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS_WITH_EVIDENCE_LOSS",
+    "POST_REBOOT_FANET_BASELINE_VERDICT": "FAIL",
+    "POST_REBOOT_RECOVERY_VERDICT": "BLOCKED",
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "TARGET_RESOLVER_EXTENSION_VERDICT": "PASS",
+    "DEFENDER_MODEL_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "NOT_MEASURED",
+    "ASSET_SELECTION_VERDICT": "NOT_MEASURED",
+    "ASSET_EXPOSURE_VERDICT": "NOT_MEASURED",
+    "ATTACKER_OBSERVATION_VERDICT": "NOT_MEASURED",
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "NOT_MEASURED",
+    "MANAGEMENT_BYPASS_ABSENT": "NOT_MEASURED",
+    "RESTORATION_VERDICT": "NOT_MEASURED",
+    "D1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "FAIL",
+    "SWARM_EXPERIMENT_READY": false
+  },
+  "blocker": {
+    "primary": "BLOCKED_POST_REBOOT_DEPENDENCY_UNAVAILABLE",
+    "detail": "mac80211_hwsim is not loaded after the host reboot (0 of 7 required node radios). `make fanet-bootstrap` classified STATE=MODULE_ABSENT and refuses to load the module by design. /etc/modprobe.d/mac80211_hwsim.conf and /etc/modules-load.d/fanet-hwsim.conf \u2014 the persistence documented in ops/hwsim/README.md \u2014 were never installed, so nothing restored the radios at boot. Loading requires root and `sudo -n` is unavailable in this session.",
+    "operator_action": [
+      "sudo install -m 0644 -o root -g root ops/hwsim/mac80211_hwsim.conf /etc/modprobe.d/mac80211_hwsim.conf",
+      "sudo install -m 0644 -o root -g root ops/hwsim/fanet-hwsim.modules /etc/modules-load.d/fanet-hwsim.conf",
+      "sudo modprobe mac80211_hwsim radios=7"
+    ],
+    "downstream_blocker": "NO_D1_LIVE_EPISODE_RUNNER_EXISTS",
+    "downstream_detail": "Even with the radios restored, the \u00a79 live defence path cannot be run with existing components. src/honeydrone/defender/d1_simple.py (the \u00a79 5-field expose/hold contract) is imported ONLY by tests/unit/test_d1_simple_contract.py and scripts/d1_simple_gate.py, which replays a RECORDED A1 ledger offline and states 'nothing is placed on a drone here'. d1_simple.apply() returns catalog.effects() in memory and never calls catalog.write_snapshot(), so an accepted asset never reaches the interceptor. The only live snapshot producer is PolicyPlane (scripts/run_interceptor.py), whose schema is breadcrumb_id/exposure_stage/decision_basis/evidence_event_ids \u2014 it cannot emit decision, asset_id or rag_evidence_ids, and it is driven by STAGE_QUERIES keyed on a msgid-advanced stage, i.e. the stage-classification path \u00a79 forbids in live D1. Wiring d1_simple into the live loop is a NEW orchestration component, which \u00a75 forbids and CLAUDE.md \u00a71-3 requires be specified in ALGORITHMS.md and approved before implementation."
+  },
+  "evidence_stages": {
+    "00-post-reboot-recovery/20260815T032010": {
+      "dir": "logs/defender/d1rec-20260815T031352/00-post-reboot-recovery/20260815T032010",
+      "sealed": true,
+      "files": 1,
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "8e8c45136cae58f95f972d56a4f080cad3f35f361055324869bfa0a314c24219",
+        "recovery.json": "0dee49d85582a65043646bdef11c795139e15397216e7a8a59b117783358cf97"
+      }
+    },
+    "10-precheck/20260815T032047": {
+      "dir": "logs/defender/d1rec-20260815T031352/10-precheck/20260815T032047",
+      "sealed": true,
+      "files": 1,
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "92a9fc0a62c63f87355f145a0e3499dbd1906fcaa945d22a4b16619183d7b99e",
+        "precheck.json": "2ef1f702933ca5597e138e227bce1f38c786c982c91eb504c2776e1ec6c607a3"
+      }
+    },
+    "20-target-resolver/20260815T032105": {
+      "dir": "logs/defender/d1rec-20260815T031352/20-target-resolver/20260815T032105",
+      "sealed": true,
+      "files": 1,
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "26754655e6cb095aed29a72dac9499b5dd7891884bb7e2d8bbf89334bfff29ad",
+        "resolver.json": "cf287788df660f2074f64e6c7ac58dac01c2053e68f89e2c770a626ab5c0b343"
+      }
+    },
+    "30-model-warmup/20260815T032105": {
+      "dir": "logs/defender/d1rec-20260815T031352/30-model-warmup/20260815T032105",
+      "sealed": true,
+      "files": 1,
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "4b803d046279e7dd6e55e9fca376720539763cae461d566c93749d2b92f2722c",
+        "models.json": "e0099a90a4a5d9dd57176bf0f0bde7708681978388610ea13a8c43e8dcd9081e"
+      }
+    }
+  },
+  "upstream_artifacts_reverified": {
+    "FANET_BASELINE_MANIFEST.json": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "ATTACKER_A1_MANIFEST.a1-20260814T005621.json": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+    "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+    "ATTACKER_A1_FINAL_VALIDATION.a1-20260814T005621.json": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+    "DEFENDER_D1_SIMPLE_OFFLINE_MANIFEST.d1simple-20260814T051355.json": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a",
+    "scripts/a1_attacker.py": "41627c9b68fe319602388bdb594bc79f612ec3c060a34ce8c2ed9725ee168832"
+  },
+  "defects_observed_not_fixed": [
+    {
+      "file": "scripts/fanet_tlog.py",
+      "line": 58,
+      "detail": "current_segment() hardcodes `ps -p 10` (the PRE-reboot MAVProxy pid). Post-reboot MAVProxy is pid 9, so the segment record says 'mavproxy: NOT RUNNING' while the process is live. Verified live via a1_mavproxy_continuity.probe()."
+    },
+    {
+      "file": "scripts/gcs_trusted_hub.py",
+      "detail": "stats() cat's /tmp/gcs_trusted_hub.stats.json inside swarm-gcs. The container /tmp survives stop/start, so after the reboot it returned a 13-hour-old snapshot (ts=2026-08-14T14:29:06) showing 5 healthy vehicle links while NO hub process was running. Any caller that does not also check running() can read a false PASS."
+    }
+  ]
+}

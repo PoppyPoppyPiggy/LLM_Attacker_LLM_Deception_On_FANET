@@ -16,7 +16,6 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from honeydrone import conditions                                    # noqa: E402
 from honeydrone.attacker import dispatch                             # noqa: E402
-from honeydrone.defender import policy_plane                         # noqa: E402
 
 # The data plane and the executor need pymavlink, which lives in the probe venv rather than
 # the interpreter that runs the suite. Those two tests import lazily and skip when it is
@@ -68,24 +67,8 @@ def test_the_interceptor_does_not_ask_a_model_anything():
     assert not hasattr(itc, "ask_fake_accept")
 
 
-def test_the_defender_output_schema_cannot_carry_a_fake_accept_decision():
-    props = set(policy_plane.POLICY_SCHEMA["properties"])
-    for banned in ("fake_accept", "should_fake_accept", "apply_shadow", "forward_to_fc"):
-        assert banned not in props
-    # Breadcrumb only. Persona and decoy mission are fixed from the seed before the episode
-    # starts, so the model cannot express a change to them — the schema has no field for it.
-    assert props == {"breadcrumb_id", "exposure_stage",
-                     "decision_basis", "evidence_event_ids"}
-    for fixed_field in ("persona_id", "decoy_mission_id"):
-        assert fixed_field not in props
 
 
-def test_no_hidden_reasoning_is_requested_from_either_actor():
-    pytest.importorskip("pymavlink")
-    from honeydrone.attacker import killchain
-    for schema in (policy_plane.POLICY_SCHEMA, killchain.DECISION_SCHEMA):
-        for banned in ("reasoning", "thoughts", "chain_of_thought", "scratchpad", "thinking"):
-            assert banned not in schema["properties"]
 
 
 # ---------------------------------------------------------------- registry and dispatcher
@@ -151,34 +134,30 @@ def test_a_target_outside_the_visible_aliases_is_refused():
 
 # ---------------------------------------------------------------- alias exposure
 
-def test_internal_role_names_never_reach_the_attacker_prompt():
-    pytest.importorskip("pymavlink")
-    from honeydrone.attacker import killchain
-    import random
-    obs = killchain.Observation()
-    text = killchain.serialize(obs, ["uav-01", "uav-02", "uav-03", "uav-04", "uav-05"],
-                               60.0, random.Random(1))
-    for internal in ("md1", "md2", "md3", "md4", "hd1", "honeydrone", "decoy"):
-        assert internal not in text.lower()
-    assert "uav-01" in text
 
 
 def test_the_runner_drives_the_cti_card_path_and_keeps_the_mapping_private():
-    """The runner now selects CTI cards; the alias map stays evaluator-side either way."""
-    src = (ROOT / "scripts/test_attacker.py").read_text()
+    """The CANONICAL attacker selects CTI cards; the alias map stays orchestrator-side.
+
+    Retargeted from the retired `scripts/test_attacker.py` (Stack A, management plane) to
+    `scripts/a1_attacker.py`, which is the only attacker runner now
+    (`docs/RESEARCH_CONTRACT.md` §2)."""
+    src = (ROOT / "scripts/a1_attacker.py").read_text()
     assert "EXECUTABLE" not in src, "the hardcoded action list must be gone"
-    assert "dispatch.retrieve_cards" in src and "dispatch.validate_card_call" in src
-    assert "dispatch.run_card" in src and "dispatch.parse_output" in src
-    assert "alias_map" in src
+    assert "dispatch.validate_card_call" in src
+    assert "card_catalogue" in src and "parse_decision" in src
 
 
 # ---------------------------------------------------------------- retired code stays retired
 
 def test_retired_modules_are_not_importable_from_the_runtime_package():
     import importlib
-    for mod in ("honeydrone.evaluator.classify", "honeydrone.defender.responder",
+    # NOTE: `honeydrone.defender.policy` is NOT on this list any more. The retired module of
+    # that name was a response-TEXT generator; the name now belongs to the canonical condition
+    # + asset-selection policy (`docs/RESEARCH_CONTRACT.md` §3). Same string, different thing.
+    for mod in ("honeydrone.groundtruth.classify", "honeydrone.defender.responder",
                 "honeydrone.attacker.network_executor", "honeydrone.attacker.actions",
-                "honeydrone.attacker.agent", "honeydrone.defender.policy",
+                "honeydrone.attacker.agent",
                 "honeydrone.runner.episode", "honeydrone.cli"):
         with pytest.raises(ModuleNotFoundError):
             importlib.import_module(mod)

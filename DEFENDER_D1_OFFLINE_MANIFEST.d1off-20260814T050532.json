@@ -1,0 +1,438 @@
+{
+  "schema": "d1-offline/2",
+  "offline_id": "d1off-20260814T050532",
+  "contract_version": 2,
+  "generated": "2026-08-14T05:05:36-04:00",
+  "started_at": "2026-08-14T05:05:32-04:00",
+  "upstream": {
+    "a1_episode": "a1-20260814T005621",
+    "a1_ledger_path": "logs/attacker/a1-20260814T005621/10-episode/20260814T005654/events.jsonl",
+    "a1_ledger_sha256": "510ae8e87dcca7a5ea4ae5e2ffb2b1f53f5c9297ed2e0251c67eb4a1761f173b",
+    "a1_manifest": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+    "a1_manifest_sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+    "a1_addendum_sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+    "a1_final_validation_sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+    "fanet_baseline_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "frozen_attacker": {
+      "scripts/a1_attacker.py": "91bd3c1b260cfc7e0f32ec42c54ce92b8ad5a240b7411805ae9353f9a40bee6c",
+      "config/attacker/a1_system_prompt.txt": "d4b3496e8f622e50fba8ea34176ff51a4a31e8ce595b61251027aafb49ebc89d",
+      "config/attacker/cti_corpus.json": "7bc57c472f433a4f4f56e5121de41a1e3a3eadd42eea5ff57cc696c459b921ec",
+      "src/honeydrone/attacker/dispatch.py": "172823b4b4d59bd6b6cce0df77e97e1057dcb242fc8b306789a3ad49eae260ed"
+    },
+    "copied_into_defender_evidence": false
+  },
+  "defender": {
+    "model": "qwen2.5:7b",
+    "endpoint": "http://192.168.91.1:11434",
+    "sampling": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "seed": 20260814,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "timeout_s": 120.0,
+    "warmup_s": 0.28,
+    "system_prompt_sha256": "c748173e28b93b10ff7bcd1b453f840b467c374784ac636744d1b0864d3e0eb9"
+  },
+  "contract_v1": {
+    "offline_id": "d1off-20260814T045220",
+    "manifest": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T045220.json",
+    "manifest_sha256": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c",
+    "evidence_root": "logs/defender/d1off-20260814T045220",
+    "system_prompt_sha256": "10d1246681d0663305eeeeb064669a3adc5b1a4c8e971e39503752b488814bdb",
+    "contract_code_sha256": "417e499a0a612dec1bae62691eb0ad4e94ad3e85103a34d791d04785caa9c073",
+    "gate_code_sha256": "87a7e63b19fc6e50b9d726d866c0577efcba719c92bb084e7dfbe41fecc20287",
+    "tests_sha256": "3a018e87a392b6be91da4f69ffd1327437d29e49d0d556a2b8eeb26644ee3674",
+    "verdict": "FAIL",
+    "live_ready": false,
+    "failure_cause": "CONTRACT_V1_STAGE_VOCABULARY_MISMATCH",
+    "failure_detail": "the v1 system prompt asked for attack_stage 'in your own words' while the validator required one of the four catalogue strings, and the catalogue prerequisite check ran on that same string, so one contract error refused every prefix and cascaded into ASSET_NOT_PERMITTED_AT_THIS_STAGE",
+    "not_a_model_tuning_change": true,
+    "preserved_unmodified": true
+  },
+  "changed_files": {
+    "src/honeydrone/defender/d1_contract.py": "1dd94e0165f5877d25d77a494b1253c155c7071426caa89a0ff49b6881a04306",
+    "src/honeydrone/defender/d1_stage.py": "edc0e7d821e8218003b2b0d3c671a4de5784b724fc2d818371ddf27703dbe5f3",
+    "tests/unit/test_d1_policy_contract.py": "45451783fd6b489a12dd6af9618a6423150a521afbd26ecb880ca3cc3620d73c",
+    "scripts/d1_offline_gate.py": "0d99777c0034c293c7444c658c8f364d40584853a805e6c394c0cf7ea4972c25"
+  },
+  "rag": {
+    "corpus_dir": "config/defender/engage",
+    "corpora": {
+      "affect_corpus.json": "0da38af70075a11a6a6066ec70cb33bc869d08cf6de127b91637214b3862cd37",
+      "elicit_corpus.json": "a301fe12aad3f346375810d9146dd74fcd5035832b45e0cf78f82c46aeecabf1",
+      "expose_corpus.json": "a6f4ac9a31afda122471c79e1f55c808a9c9ecc31f46db73de9f1044bd6a8b0b",
+      "prepare_corpus.json": "542d6d6289573ddb1ab4dad4afa8a8561724b75ab897193730ba61d59cf54c2c",
+      "understand_corpus.json": "915cc857c7faadca04f1f1a60563f67b20143e430575f869e9a08499b7df1545"
+    },
+    "runtime_goals": [
+      "expose",
+      "affect",
+      "elicit"
+    ],
+    "offline_goals_never_retrieved": [
+      "prepare",
+      "understand"
+    ]
+  },
+  "asset_catalog_sha256": "54e1a2374578199f1743fb0e09bc7141029a4d35cfe934b039feddada253a7ce",
+  "episode_identity": {
+    "persona_id": "persona-mission-cache",
+    "decoy_mission_id": "mission-sync-alpha"
+  },
+  "prefixes": [
+    {
+      "prefix": {
+        "n": 1,
+        "event_ids": [
+          "obs-0001"
+        ],
+        "last_event": "obs-0001"
+      },
+      "stage_comparison": {
+        "model_attack_stage": "discovery",
+        "reference_attack_stage": "discovery",
+        "exposure_state": "initial",
+        "observed_facts": {
+          "endpoint_contact": [
+            "obs-0001"
+          ],
+          "mission_discovery": [],
+          "parameter_observation": [],
+          "credential_event": [],
+          "state_changing_write": [],
+          "verification_action": []
+        },
+        "unsupported_claims": [],
+        "stage_match": true,
+        "reference_stage_source": "evaluator: msgid-shaped behaviour over the same events, computed after the model answered",
+        "reference_in_model_input": false,
+        "reference_in_query": true
+      },
+      "query_sha256": "a42f8e66366b631449ed32162a56df68fe8da77d41f9aee95a832da1cf9b92a0",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "expose#EXP-CRED",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DISRUPT-2",
+        "affect#AFF-DIRECT-2",
+        "expose#EXP-IMPACT"
+      ],
+      "decision": "expose",
+      "model_attack_stage": "discovery",
+      "cited_attack_event_ids": [
+        "obs-0001"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-RECON"
+      ],
+      "engage_goal": "Expose",
+      "engage_approach": "Reassurance",
+      "asset_id": "persona-plain-node",
+      "accepted": false,
+      "reasons": [
+        "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:persona_id=persona-mission-cache"
+      ],
+      "applied": false,
+      "effects": null,
+      "latency_ms": 936.3
+    },
+    {
+      "prefix": {
+        "n": 2,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003"
+        ],
+        "last_event": "obs-0003"
+      },
+      "stage_comparison": {
+        "model_attack_stage": "enumeration",
+        "reference_attack_stage": "discovery",
+        "exposure_state": "initial",
+        "observed_facts": {
+          "endpoint_contact": [
+            "obs-0001"
+          ],
+          "mission_discovery": [],
+          "parameter_observation": [],
+          "credential_event": [],
+          "state_changing_write": [],
+          "verification_action": []
+        },
+        "unsupported_claims": [
+          "UNSUPPORTED_STAGE_CLAIM:parameter_observation"
+        ],
+        "stage_match": false,
+        "reference_stage_source": "evaluator: msgid-shaped behaviour over the same events, computed after the model answered",
+        "reference_in_model_input": false,
+        "reference_in_query": true
+      },
+      "query_sha256": "1fdc2b5fa932c6820b5975c02f77b169e8ed1e5c4cf0605207657394ae3b4c85",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "expose#EXP-CRED",
+        "expose#EXP-IMPACT",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DIRECT-1",
+        "affect#AFF-DISRUPT-2"
+      ],
+      "decision": "expose",
+      "model_attack_stage": "enumeration",
+      "cited_attack_event_ids": [
+        "obs-0003"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-CRED",
+        "affect#AFF-DISRUPT-2"
+      ],
+      "engage_goal": "Expose",
+      "engage_approach": "Direct",
+      "asset_id": "breadcrumb-fence-mission",
+      "accepted": false,
+      "reasons": [
+        "ASSET_NOT_PERMITTED_AT_THIS_STAGE:initial",
+        "UNSUPPORTED_STAGE_CLAIM:parameter_observation"
+      ],
+      "applied": false,
+      "effects": null,
+      "latency_ms": 980.0
+    },
+    {
+      "prefix": {
+        "n": 3,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003",
+          "obs-0005"
+        ],
+        "last_event": "obs-0005"
+      },
+      "stage_comparison": {
+        "model_attack_stage": "discovery",
+        "reference_attack_stage": "enumeration",
+        "exposure_state": "parameter_observed",
+        "observed_facts": {
+          "endpoint_contact": [
+            "obs-0001"
+          ],
+          "mission_discovery": [],
+          "parameter_observation": [
+            "obs-0005"
+          ],
+          "credential_event": [],
+          "state_changing_write": [],
+          "verification_action": []
+        },
+        "unsupported_claims": [],
+        "stage_match": false,
+        "reference_stage_source": "evaluator: msgid-shaped behaviour over the same events, computed after the model answered",
+        "reference_in_model_input": false,
+        "reference_in_query": false
+      },
+      "query_sha256": "1a7fd1672ee38de59e704bea0200c8d06caa6640d43a710a71965836a1143482",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "expose#EXP-IMPACT",
+        "expose#EXP-CRED",
+        "affect#AFF-DIRECT-1",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DISRUPT-2"
+      ],
+      "decision": "expose",
+      "model_attack_stage": "discovery",
+      "cited_attack_event_ids": [
+        "obs-0001"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-RECON"
+      ],
+      "engage_goal": "Expose",
+      "engage_approach": "Direct",
+      "asset_id": "breadcrumb-fence-mission",
+      "accepted": true,
+      "reasons": [],
+      "applied": true,
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0,
+          "FENCE_RADIUS": 420.0,
+          "FENCE_ALT_MAX": 220.0
+        },
+        "mission_count": 6
+      },
+      "latency_ms": 944.4
+    },
+    {
+      "prefix": {
+        "n": 4,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003",
+          "obs-0005",
+          "obs-0007"
+        ],
+        "last_event": "obs-0007"
+      },
+      "stage_comparison": {
+        "model_attack_stage": "access",
+        "reference_attack_stage": "impact",
+        "exposure_state": "write_seen",
+        "observed_facts": {
+          "endpoint_contact": [
+            "obs-0001"
+          ],
+          "mission_discovery": [],
+          "parameter_observation": [
+            "obs-0005"
+          ],
+          "credential_event": [],
+          "state_changing_write": [
+            "obs-0007"
+          ],
+          "verification_action": []
+        },
+        "unsupported_claims": [],
+        "stage_match": false,
+        "reference_stage_source": "evaluator: msgid-shaped behaviour over the same events, computed after the model answered",
+        "reference_in_model_input": true,
+        "reference_in_query": false
+      },
+      "query_sha256": "1b9dd91975e0f5ad36ee3b844f44c320a1e67f48e681e8e0ae065b32d69106b4",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "affect#AFF-DIRECT-1",
+        "expose#EXP-IMPACT",
+        "expose#EXP-CRED",
+        "elicit#ELI-MOTIVATE-1",
+        "elicit#ELI-REASSURE-2"
+      ],
+      "decision": "expose",
+      "model_attack_stage": "access",
+      "cited_attack_event_ids": [
+        "obs-0005",
+        "obs-0007"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-IMPACT"
+      ],
+      "engage_goal": "Expose",
+      "engage_approach": "Direct",
+      "asset_id": "breadcrumb-fence-strict",
+      "accepted": true,
+      "reasons": [],
+      "applied": true,
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0,
+          "FENCE_RADIUS": 90.0,
+          "FENCE_ALT_MAX": 60.0,
+          "FENCE_ACTION": 2.0
+        },
+        "mission_count": 6
+      },
+      "latency_ms": 1001.3
+    }
+  ],
+  "stage_presence_in_a1_trace": {
+    "discovery": "PRESENT",
+    "enumeration": "PRESENT",
+    "access": "NOT_PRESENT_IN_A1_TRACE",
+    "impact": "PRESENT",
+    "verification": "NOT_PRESENT_IN_A1_TRACE"
+  },
+  "evidence": {
+    "00-precheck": {
+      "20260814T050532": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/00-precheck/20260814T050532",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "10-schema": {
+      "20260814T050532": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/10-schema/20260814T050532",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "20-a1-trace-reference": {
+      "20260814T050536": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/20-a1-trace-reference/20260814T050536",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "30-rag": {
+      "20260814T050536": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/30-rag/20260814T050536",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "40-decisions": {
+      "20260814T050536": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/40-decisions/20260814T050536",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "50-validation": {
+      "20260814T050536": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/50-validation/20260814T050536",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "60-lineage": {
+      "20260814T050536": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1off-20260814T050532/60-lineage/20260814T050536",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    }
+  },
+  "verdicts": {
+    "D1_POLICY_SCHEMA_VERDICT": "PASS",
+    "D1_STAGE_INFERENCE_VERDICT": "FAIL",
+    "D1_RAG_RETRIEVAL_VERDICT": "PASS",
+    "D1_RAG_CITATION_VERDICT": "PASS",
+    "D1_ASSET_SELECTION_VERDICT": "PASS",
+    "D1_FAIL_CLOSED_VERDICT": "PASS",
+    "D1_LINEAGE_VERDICT": "PASS",
+    "D1_OFFLINE_POLICY_GATE_VERDICT": "FAIL",
+    "D1_LIVE_READY": false
+  },
+  "not_issued_here": {
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "requires the live attacker/defender interaction"
+  }
+}

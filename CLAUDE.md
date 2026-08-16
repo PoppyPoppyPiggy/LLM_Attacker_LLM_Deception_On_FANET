@@ -9,7 +9,9 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 공격자 LLM과 방어자 LLM(허니드론)이 **드론 군집 환경에서 MAVLink 프로토콜 계층으로 대결**한다.
 저사양 로컬 모델 + RAG로 기만이 성립하는가. 주장: **RAG(도메인 접지) > 모델 규모**.
 
-상세는 `DESIGN.md`. **DESIGN.md 가 유일한 설계 근거다.**
+상세는 **`docs/RESEARCH_CONTRACT.md`** — 사용자 승인 연구 정본이며 agent 는 수정할 수 없다.
+현재 코드 구조는 `docs/IMPLEMENTATION_SPEC.md`, 실행·복구는 `docs/RUNBOOK.md`.
+`DESIGN.md` 는 historical 이며 더 이상 정본이 아니다.
 
 ## 1. 절대 금지 (위반 시 작업 무효)
 
@@ -34,9 +36,9 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 ## 2. 매 세션 시작 시
 
 ```
-1. DESIGN.md · CODE_RULES.md · STATUS.md 를 읽는다
-2. MILESTONES.md 에서 현재 마일스톤과 게이트를 확인한다
-3. 지시된 마일스톤 밖의 작업을 하지 않는다
+1. docs/RESEARCH_CONTRACT.md · CODE_RULES.md · STATUS.md 를 읽는다
+2. docs/IMPLEMENTATION_SPEC.md 에서 현재 실행경로를 확인한다
+3. 지시된 범위 밖의 작업을 하지 않는다
 ```
 
 **이전 세션의 결론을 기억으로 인용하지 마라.** `STATUS.md` 에 실측 근거와 함께
@@ -47,14 +49,17 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 | 파일 | 성격 | 누가 고치나 |
 |---|---|---|
 | `CLAUDE.md` | 헌법 | 사용자만 |
-| `DESIGN.md` | 설계 고정 | 사용자만 |
+| `docs/RESEARCH_CONTRACT.md` | **연구 정본** | 사용자만 |
+| `docs/IMPLEMENTATION_SPEC.md` | 현재 코드 구조 | 코드 변경 시 |
+| `docs/RUNBOOK.md` | 실행·복구 절차 | 절차 변경 시 |
+| `DESIGN.md` | historical (정본 아님) | 변경하지 않음 |
 | `CODE_RULES.md` | 코드 규약 | 사용자만 |
 | `REFERENCES.md` | 근거 문헌 | 사용자 승인 후 추가 |
-| `ALGORITHMS.md` | 알고리즘 명세 | 구현 전 작성, 승인 필요 |
+| `ALGORITHMS.md` | historical (정본 아님) | 변경하지 않음 |
 | `CAPABILITY.md` | DVD 가능/불가 매트릭스 | 측정 결과로만 갱신 |
-| `MILESTONES.md` | 마일스톤·게이트 | 사용자만 |
+| `MILESTONES.md` | historical (정본 아님) | 변경하지 않음 |
 | `STATUS.md` | 현재 상태 | 실측 근거와 함께 갱신 |
-| `INVENTORY.md` | 코드 인벤토리 | 정리 시 갱신 |
+| `INVENTORY.md` | historical (정본 아님) | 변경하지 않음 |
 | `VALIDITY.md` | 타당성 기준·현황 | 사용자 제공 |
 
 ## 4. 명령
@@ -62,9 +67,10 @@ Claude Code는 매 세션 이 파일을 읽는다. **여기 적힌 것이 다른
 모든 환경 조작은 **Makefile 타깃으로만**. 일회성 docker/셸 명령 금지.
 
 ```
+make help                public 표면 전부 (docs/RUNBOOK.md)
 make status              현재 상태
 make hygiene             위생 검증
-make reset               baseline 복구
+make restore RUN_ID=<id> 테스트베드 원복
 make audit-suspicious    의심 코드 스캔
 make _selfcheck          Makefile 도달 불가 스크립트 탐지
 make capture-start/stop  pcap 캡처

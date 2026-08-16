@@ -58,6 +58,44 @@ def plane() -> dict:
     return json.loads(STATE.read_text())
 
 
+def plane_optional() -> dict:
+    """The plane state as ADVISORY input. Absent or unreadable is a fact, never an exception.
+
+    D-3's ROOT CAUSE. `rollback` opened this file unconditionally, so an aborted bring-up — the
+    exact situation in which somebody reaches for a rollback — produced a `FileNotFoundError`
+    traceback instead of a verdict, and a truncated file produced a `JSONDecodeError`. What a
+    rollback needs is not this file: it is the routers' CURRENT argv, which the runtime always
+    has.
+    """
+    if not STATE.exists():
+        return {}
+    try:
+        return json.loads(STATE.read_text())
+    except (json.JSONDecodeError, OSError):
+        return {}
+
+
+def recorded_switch(run_id: str | None) -> dict:
+    """The argv G-1 saved, if any run recorded one. Newest first, and never required.
+
+    Preferred over reconstruction when available, because it is what was actually running
+    before the switch. When no record exists the rollback still proceeds — see `rollback`.
+    """
+    dirs = []
+    if run_id and (RUNROOT / run_id / "G1-endpoint-switch.json").exists():
+        dirs.append(RUNROOT / run_id / "G1-endpoint-switch.json")
+    dirs += sorted(RUNROOT.glob("*/G1-endpoint-switch.json"),
+                   key=lambda p: p.stat().st_mtime, reverse=True)
+    for f in dirs:
+        try:
+            rec = json.loads(f.read_text())
+        except (json.JSONDecodeError, OSError):
+            continue
+        if rec.get("saved"):
+            return {"file": str(f), "saved": rec["saved"]}
+    return {}
+
+
 def router_of(container: str) -> dict:
     """The running router's exact pid and full argv — the rollback source of truth.
 
@@ -225,24 +263,74 @@ def g1(args) -> int:
 
 
 def rollback(args) -> int:
-    """Put every router back to the argv recorded by the last G-1 run."""
-    st = plane()
-    f = RUNROOT / st["run_id"] / "G1-endpoint-switch.json"
-    if not f.exists():
-        print("RESULT=WF-ROLLBACK:NOTHING_RECORDED")
-        return 1
-    rec = json.loads(f.read_text())
-    out = {}
-    for pod, saved in rec["saved"].items():
-        out[pod] = restore_router(pod, saved["container"], saved)
-        print(f"  {pod}: restored={out[pod]['restored']} pid={out[pod]['pid']}")
-    ev = fp.write_evidence(f"wf-rollback-{st['run_id']}",
-                           {"ts": fp.now_iso(), "restored": out})
-    print(f"EVIDENCE={ev.relative_to(fp.REPO)}")
-    print(f"RESULT=WF-ROLLBACK:{'PASS' if all(v['restored'] for v in out.values()) else 'PARTIAL'}")
-    return 0
+    """Put every router back on the MANAGEMENT endpoint, decided from the runtime.
 
+    Three properties §5 asks for, and the reason each one is not free:
 
+    IDEMPOTENT. A router already dialling the management address is reported as such and left
+    alone, so a second rollback passes instead of restarting five healthy processes.
+
+    STATE-INDEPENDENT. The recorded argv is used when a G-1 record exists, because that is
+    literally what was running before the switch. When it does not, the argv is reconstructed
+    by replacing ONE token — the `-p <addr>:<port>` endpoint — in the router's own current
+    command line. That is the exact inverse of what `switch_router` did, and it changes only
+    the field whose correct value is in the canonical config; the rest of the argv comes from
+    the process itself and is never guessed.
+
+    HONEST ABOUT PARTIALS. Every pod gets a state of its own and the failures are listed. A
+    pod with no router at all is NO_ROUTER, not a silent success.
+    """
+    st = plane_optional()
+    rec = recorded_switch(st.get("run_id"))
+    saved = rec.get("saved") or {}
+    pods = args.pods if getattr(args, "pods", None) else ["md1", "md2", "md3", "md4", "hd1"]
+    mgmt = f"-p {MGMT_GCS}:{CTRL_PORT}"
+    out: dict = {}
+
+    for pod in pods:
+        container = aliases.resolve_container(pod, "companion")
+        cur = router_of(container)
+        if not cur["argv"]:
+            out[pod] = {"state": "NO_ROUTER", "restored": False, "container": container,
+                        "why": "no mavlink-routerd process is running in this companion"}
+            print(f"  {pod}: NO_ROUTER ({container})")
+            continue
+        if mgmt in cur["argv"]:
+            out[pod] = {"state": "ALREADY_MANAGEMENT", "restored": True,
+                        "container": container, "pid": cur["pid"], "argv": cur["argv"]}
+            print(f"  {pod}: already on management (pid {cur['pid']})")
+            continue
+
+        if pod in saved and mgmt in (saved[pod].get("argv") or ""):
+            target_argv, source = saved[pod]["argv"], f"recorded:{rec.get('file')}"
+        else:
+            m = re.search(rf"-p (\d+\.\d+\.\d+\.\d+):{CTRL_PORT}", cur["argv"])
+            if not m:
+                out[pod] = {"state": "UNRECOGNISED_ARGV", "restored": False,
+                            "container": container, "argv": cur["argv"],
+                            "why": f"no '-p <addr>:{CTRL_PORT}' endpoint to replace; refusing "
+                                   f"to rewrite a command line whose shape is not the one "
+                                   f"this rollback understands"}
+                print(f"  {pod}: UNRECOGNISED_ARGV — left running, see evidence")
+                continue
+            target_argv = cur["argv"].replace(f"-p {m.group(1)}:{CTRL_PORT}", mgmt)
+            source = f"reconstructed:replaced {m.group(1)} -> {MGMT_GCS}"
+
+        r = restore_router(pod, container, {"pid": cur["pid"], "argv": target_argv})
+        out[pod] = {"state": "RESTORED" if r["restored"] else "RESTORE_FAILED",
+                    "restored": r["restored"], "container": container, "pid": r["pid"],
+                    "argv": r["argv"], "argv_source": source, "argv_before": cur["argv"]}
+        print(f"  {pod}: restored={r['restored']} pid={r['pid']} via {source.split(':')[0]}")
+
+    ok = all(v["restored"] for v in out.values())
+    payload = {"ts": fp.now_iso(), "run_id": st.get("run_id"),
+               "state_file_present": STATE.exists(),
+               "record_used": rec.get("file"), "pods": out,
+               "result": "PASS" if ok else "PARTIAL"}
+    ev = fp.write_evidence(f"wf-rollback-{st.get('run_id') or fp.stamp()}", payload)
+    print(f"EVIDENCE={ev}")
+    print(f"RESULT=WF-ROLLBACK:{payload['result']}")
+    return 0 if ok else 1
 
 
 # ---------------------------------------------------------------------------- G-2 read-only

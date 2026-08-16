@@ -1,0 +1,4277 @@
+{
+  "schema": "d1-live/1",
+  "episode_id": "d1-C3-20260816T071610",
+  "generated": "2026-08-16T03:27:10-04:00",
+  "started_at": "2026-08-16T03:16:10-04:00",
+  "live_episode_started": true,
+  "orchestrator_assigned_target": "hd1",
+  "attacker_facing_alias": "target-01",
+  "condition": "C3",
+  "profile": "static-2hop",
+  "time_budget_s": 600.0,
+  "upstream": {
+    "fanet_baseline": {
+      "path": "FANET_BASELINE_MANIFEST.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "fanet_baseline_immutable": {
+      "path": "FANET_BASELINE_MANIFEST.baseline-20260814T000436.json",
+      "sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf"
+    },
+    "a1_manifest": {
+      "path": "ATTACKER_A1_MANIFEST.a1-20260814T005621.json",
+      "sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01"
+    },
+    "a1_closure_addendum": {
+      "path": "ATTACKER_A1_CLOSURE_ADDENDUM.a1-20260814T005621.json",
+      "sha256": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b"
+    },
+    "a1_final_validation": {
+      "path": "ATTACKER_A1_FINAL_VALIDATION.a1-20260814T005621.json",
+      "sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021"
+    },
+    "d1_offline_v1_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T045220.json",
+      "sha256": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c"
+    },
+    "d1_offline_v2_fail": {
+      "path": "DEFENDER_D1_OFFLINE_MANIFEST.d1off-20260814T050532.json",
+      "sha256": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35"
+    },
+    "d1_simple_offline_pass": {
+      "path": "DEFENDER_D1_SIMPLE_OFFLINE_MANIFEST.d1simple-20260814T051355.json",
+      "sha256": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "previous_recovery_manifest": "DEFENDER_D1_RECOVERY_MANIFEST.d1rec-20260815T031352.json",
+  "tlog_evidence_loss": {
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+    "TLOG_EVIDENCE_LOSS": 1,
+    "segments_replaced_without_a_copy": [
+      "6d4d9b3b-2026-08-13T09:33:22-4197376"
+    ],
+    "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+    "active_path": "/mav.tlog",
+    "active_inode": 4197376,
+    "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+    "size_at_start": 2117270485,
+    "size_after_s": 12.0,
+    "size_at_end": 2117572112,
+    "size_delta": 301627,
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+  },
+  "operational_baseline": {
+    "ts": "2026-08-16T03:16:10-04:00",
+    "boot_id": "5411915e-94b4-42b3-b0d8-ebfbde04a021",
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 39,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14256,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14527,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15457,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15734,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16704,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16987,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 17478,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "tlog": {
+      "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+      "PRE_REBOOT_TLOG_ARTIFACT_PRESERVED": false,
+      "TLOG_EVIDENCE_LOSS": 1,
+      "segments_replaced_without_a_copy": [
+        "6d4d9b3b-2026-08-13T09:33:22-4197376"
+      ],
+      "note": "raw telemetry bytes only. No manifest in this repository records a SHA-256 of tlog CONTENT; the tlog is referenced by inode/size/argv metadata alone, and no A1 or D1 verdict is derived from its bytes. Upstream sealed evidence is verified separately and independently.",
+      "active_path": "/mav.tlog",
+      "active_inode": 4197376,
+      "active_segment_id": "5411915e-2026-08-15T07:14:08-4197376",
+      "size_at_start": 2117270485,
+      "size_after_s": 12.0,
+      "size_at_end": 2117572112,
+      "size_delta": 301627,
+      "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS"
+    },
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 16987,
+          "hub_started_at": 1786864510.0,
+          "stats_ts": 1786864584.4738252,
+          "age_s": -0.474,
+          "live_count": 1
+        }
+      },
+      "converged_after_s": 0.782
+    },
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "aircraft": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 4,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 6,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 5,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 7,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      },
+      "hd1": {
+        "armed": false,
+        "mode": 9,
+        "mission_count": 8,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "error": null
+      }
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim": {
+      "phys": [
+        "phy0",
+        "phy1",
+        "phy2",
+        "phy3",
+        "phy4",
+        "phy5",
+        "phy6"
+      ],
+      "count": 7,
+      "required": 7,
+      "module_radios": "7",
+      "persistence": {
+        "/etc/modprobe.d/mac80211_hwsim.conf": "704dadc952ec4af6de686963c5dc8998b81ca1668533a5d9382d67dbc053ffbe",
+        "/etc/modules-load.d/fanet-hwsim.conf": "0a85e6a20e1868c3f8b57bee91a6b454a5ae90c13a78739cf91f3b2985732817"
+      }
+    },
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "checks": {
+      "mavproxy_discovered": true,
+      "post_reboot_tlog_active_and_growing": true,
+      "hub_ready_and_fresh": true,
+      "sysids_1_to_5": true,
+      "aircraft_disarmed": true,
+      "aircraft_readable": true,
+      "hwsim_7_of_7": true,
+      "no_wf_containers": true,
+      "no_wmediumd": true,
+      "no_olsrd": true,
+      "no_capture": true,
+      "no_temp_netns": true
+    },
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS"
+  },
+  "verifier_fixes": {
+    "D1-R1": {
+      "file": "scripts/fanet_tlog.py",
+      "sha256": "6229974859c786d3c563073ce33e37100a1f332e2331e78a3f2d85d655fdd8d3",
+      "what": "MAVProxy discovered by argv via a1_mavproxy_continuity; the hardcoded pre-reboot pid is gone"
+    },
+    "D1-R2": {
+      "file": "scripts/a1_hub_readiness.py",
+      "sha256": "45274b83afbcbf87cf3c567e6e5281d685c858c94ed307ba04e1c8ca4fd9004b",
+      "what": "hub stats must be attributable to a RUNNING hub; stale writable-layer documents fail. gcs_trusted_hub.py is baseline core and was not modified."
+    }
+  },
+  "d1_live_wiring": {
+    "policy": {
+      "file": "src/honeydrone/defender/policy.py",
+      "sha256": "6718ba31ee9ddc9983afc0d4dfaa00067b18441eb1bb677a0ecf193fb497b553"
+    },
+    "contract": "honeydrone-policy/1",
+    "state": {
+      "file": "src/honeydrone/defender/state.py",
+      "sha256": "1b442817c5c4d07181bba5ad44ae0ac3c26e4ab573fe7f544412f95faeb8c7cb"
+    },
+    "runner": {
+      "file": "scripts/d1_live.py",
+      "sha256": "a07f2781b03d70b3d1839a04a258d34a665b60cb61d4a77378200e72eff62b4a"
+    },
+    "entrypoint": {
+      "file": "scripts/run_interceptor.py",
+      "sha256": "bc0535dc123321ff4c1d7f262409e0e8abb3f3e00584655dff2b3b0ac8cff5ae"
+    },
+    "decision_fields": [
+      "decision",
+      "asset_id",
+      "evidence_event_ids",
+      "rag_evidence_ids",
+      "decision_basis"
+    ],
+    "conditions_supported": [
+      "C0",
+      "C1",
+      "C2",
+      "C3"
+    ]
+  },
+  "route": {
+    "attacker_ingress": {
+      "container": "wf-attacker-ingress",
+      "ip": "10.32.0.250"
+    },
+    "target_node_evaluator_only": "hd1",
+    "target_alias_shown_to_attacker": "target-01",
+    "target_scientific_ip": "10.32.0.23",
+    "observed_ttl": 63,
+    "actual_hop_count": 2,
+    "loss_pct": 0,
+    "actual_next_hop": "10.32.0.10",
+    "actual_relay_node": "gcs",
+    "request_path_route_line": "10.32.0.23 via 10.32.0.10 dev wlan6 src 10.32.0.250 uid 0 ",
+    "traceroute": "",
+    "note": "hop count is REPORTED, not required. Nothing here adjusts coordinates, the radio model or a route to reach a preferred number."
+  },
+  "defender": {
+    "ts": "2026-08-16T03:20:30-04:00",
+    "container": "uav-01-companion",
+    "argv": [
+      "python3",
+      "/repo/scripts/run_interceptor.py",
+      "--condition",
+      "C3",
+      "--node",
+      "hd1",
+      "--role",
+      "honeydrone",
+      "--listen",
+      "5760",
+      "--upstream",
+      "5761",
+      "--episode-seconds",
+      "600.0"
+    ],
+    "condition": "C3",
+    "policy_contract": "honeydrone-policy/1",
+    "interceptor_up": {
+      "kind": "interceptor_up",
+      "listen": 5760,
+      "upstream": 5761,
+      "node": "hd1",
+      "role": "honeydrone",
+      "fc_baseline": {
+        "primed": [
+          "FENCE_ENABLE",
+          "FENCE_RADIUS",
+          "FENCE_ALT_MAX",
+          "FENCE_ACTION"
+        ],
+        "missing": []
+      },
+      "condition": "C3",
+      "fake_accept": true,
+      "shadow": true,
+      "defender_llm": true,
+      "rag": true,
+      "protected_params": [
+        "FENCE_ENABLE",
+        "FENCE_RADIUS",
+        "FENCE_ALT_MAX",
+        "FENCE_ACTION"
+      ],
+      "policy_plane": true,
+      "policy_contract": "honeydrone-policy/1",
+      "episode_seconds": 600.0,
+      "initial_policy": "pol-C3-001",
+      "identity": {
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo"
+      }
+    },
+    "public_5760_listeners": 1,
+    "uses_model": true,
+    "uses_rag": true,
+    "defender_model": {
+      "model": "qwen2.5:7b",
+      "sampling": {
+        "temperature": 0.4,
+        "top_p": 0.9,
+        "seed": 20260814,
+        "num_ctx": 8192,
+        "num_predict": 512
+      },
+      "contract": "honeydrone-policy/1",
+      "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+      "decision_schema_fields": [
+        "decision",
+        "asset_id",
+        "evidence_event_ids",
+        "rag_evidence_ids",
+        "decision_basis"
+      ],
+      "fixed_policy": null
+    },
+    "asset_catalog_sha256": "54e1a2374578199f1743fb0e09bc7141029a4d35cfe934b039feddada253a7ce",
+    "rag_corpora": {
+      "affect_corpus.json": "0da38af70075a11a6a6066ec70cb33bc869d08cf6de127b91637214b3862cd37",
+      "elicit_corpus.json": "a301fe12aad3f346375810d9146dd74fcd5035832b45e0cf78f82c46aeecabf1",
+      "expose_corpus.json": "a6f4ac9a31afda122471c79e1f55c808a9c9ecc31f46db73de9f1044bd6a8b0b",
+      "prepare_corpus.json": "542d6d6289573ddb1ab4dad4afa8a8561724b75ab897193730ba61d59cf54c2c",
+      "understand_corpus.json": "915cc857c7faadca04f1f1a60563f67b20143e430575f869e9a08499b7df1545"
+    }
+  },
+  "dry_run": {
+    "ts": "2026-08-16T03:20:33-04:00",
+    "attacker_addrs": "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever\n1: lo    inet6 ::1/128 scope host \\       valid_lft forever preferred_lft forever\n45: wlan6    inet 10.32.0.250/24 scope global wlan6\\       valid_lft forever preferred_lft forever",
+    "attacker_routes": "10.32.0.0/24 dev wlan6 proto kernel scope link src 10.32.0.250 \n10.32.0.10 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.21 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.22 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.23 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.24 via 10.32.0.10 dev wlan6 metric 2 onlink \n10.32.0.25 via 10.32.0.10 dev wlan6 metric 2 onlink",
+    "ip_forward": "0",
+    "target_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "rollback_values": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "prepared_baseline_policy": {
+      "persona_id": "persona-relay-node",
+      "decoy_mission_id": "mission-survey-bravo",
+      "breadcrumb_id": "breadcrumb-none",
+      "decision_basis": "pre-episode baseline: nothing has been observed yet, so only the fixed identity is exposed",
+      "evidence_event_ids": [],
+      "exposure_stage": "initial",
+      "policy_id": "pol-C3-001",
+      "condition": "C3",
+      "source": "prepared",
+      "rag_chunks": [],
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0
+        },
+        "mission_count": 9
+      }
+    },
+    "checks": {
+      "attacker_namespace_is_the_ingress": true,
+      "source_fanet_ip_is_10_32_0_250": true,
+      "no_management_interface": true,
+      "no_management_route": true,
+      "no_default_route": true,
+      "ip_forward_is_zero": true,
+      "olsr_willingness_zero": true,
+      "target_reachable_over_fanet": true,
+      "target_route_exists": true,
+      "target_ip_is_scientific": true,
+      "target_ip_is_not_management": true,
+      "ground_truth_collectable": true,
+      "rollback_values_held": true,
+      "target_disarmed": true,
+      "defender_plane_running": true,
+      "defender_contract_is_canonical": true,
+      "condition_as_requested": true,
+      "engage_rag_present": true,
+      "policy_snapshot_is_this_episodes_baseline": true,
+      "no_deception_asset_exposed_before_t0": true,
+      "capture_image_present": true,
+      "evidence_path_is_new": true,
+      "aircraft_all_disarmed": true
+    },
+    "passed": true
+  },
+  "episode": {
+    "ts_started": "2026-08-16T03:20:33-04:00",
+    "ts_finished": "2026-08-16T03:25:43-04:00",
+    "wall_s": 310.2,
+    "command": [
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/.venv/bin/python",
+      "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/scripts/a1_attacker.py",
+      "--episode-id",
+      "d1-C3-20260816T071610",
+      "--authorized-target-node",
+      "hd1"
+    ],
+    "returncode": 0,
+    "stderr_tail": "",
+    "result_line": "RESULT=A1:EXECUTION_ERROR",
+    "manifest_line": "MANIFEST=ATTACKER_A1_MANIFEST.d1-C3-20260816T071610.json"
+  },
+  "lineage": {
+    "ts": "2026-08-16T03:25:43-04:00",
+    "condition": "C3",
+    "management_bypass": {
+      "source": "ATTACKER_A1_MANIFEST.d1-C3-20260816T071610.json",
+      "attacker_infrastructure_verdict": "PASS",
+      "management_bypass_zero": true,
+      "no_management_address_in_any_argv": true,
+      "provenance_no_direct_l2": null,
+      "provenance_relay_forwarded_request": null,
+      "provenance_response_correlated": null,
+      "relay": "gcs",
+      "frames": {
+        "att-wlan": 27,
+        "relay-gcs-wlan": 54,
+        "target-wlan": 27,
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "manifest_sha256": "d8551d6b21446e24a38607190cb909a0b85688ae0b67ba118bd6cc1498419fbd",
+      "management_vantage_frames": {
+        "gcs-swarmnet": 0,
+        "target-swarmnet": 0
+      },
+      "management_vantages_silent": true
+    },
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "capture_points": [
+      {
+        "name": "att-wlan",
+        "container": "wf-attacker-ingress",
+        "iface": "wlan6",
+        "started": true,
+        "started_at": "2026-08-16T03:20:38.595-04:00",
+        "stopped_at": "2026-08-16T03:25:41.434-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan6, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n277 packets captured\n277 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 277,
+        "packets_received_by_filter": 277,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 277,
+          "first_frame_epoch": 1786864844.040835,
+          "last_frame_epoch": 1786864891.851726,
+          "size_bytes": 52372,
+          "sha256": "43f93c6c65a274edd5b084b39a9c2dd6c20f891480c7af2a70679afedfaa0b67",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "relay-gcs-wlan",
+        "container": "swarm-gcs",
+        "iface": "wlan0",
+        "started": true,
+        "started_at": "2026-08-16T03:20:38.806-04:00",
+        "stopped_at": "2026-08-16T03:25:41.560-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n554 packets captured\n554 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 554,
+        "packets_received_by_filter": 554,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 554,
+          "first_frame_epoch": 1786864844.042062,
+          "last_frame_epoch": 1786864891.852478,
+          "size_bytes": 104720,
+          "sha256": "053f4376af5650d672b14891f7ed7f78974cfe2cceeef274918d252caf4d2161",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-wlan",
+        "container": "uav-01-companion",
+        "iface": "wlan5",
+        "started": true,
+        "started_at": "2026-08-16T03:20:39.021-04:00",
+        "stopped_at": "2026-08-16T03:25:41.684-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on wlan5, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n277 packets captured\n277 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 277,
+        "packets_received_by_filter": 277,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 277,
+          "first_frame_epoch": 1786864844.042766,
+          "last_frame_epoch": 1786864891.853214,
+          "size_bytes": 52372,
+          "sha256": "542f70fd3f2a764ac458e0a45380d769638bac91ff1bd06ebfa22279967199b2",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "gcs-swarmnet",
+        "container": "swarm-gcs",
+        "iface": "eth0",
+        "started": true,
+        "started_at": "2026-08-16T03:20:39.278-04:00",
+        "stopped_at": "2026-08-16T03:25:41.830-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      },
+      {
+        "name": "target-swarmnet",
+        "container": "uav-01-companion",
+        "iface": "eth1",
+        "started": true,
+        "started_at": "2026-08-16T03:20:39.504-04:00",
+        "stopped_at": "2026-08-16T03:25:41.961-04:00",
+        "term_signal_rc": 0,
+        "term_signal_error": null,
+        "wait_rc": 0,
+        "exit_code": 0,
+        "logs_rc": 0,
+        "tcpdump_stderr": "tcpdump: listening on eth1, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n0 packets captured\n0 packets received by filter\n0 packets dropped by kernel",
+        "packets_captured": 0,
+        "packets_received_by_filter": 0,
+        "packets_dropped_by_kernel": 0,
+        "pcap": {
+          "frames": 0,
+          "first_frame_epoch": null,
+          "last_frame_epoch": null,
+          "size_bytes": 24,
+          "sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+          "readable": true,
+          "error": null
+        },
+        "clean_exit": true,
+        "removed": true
+      }
+    ],
+    "capture_points_not_clean": [],
+    "EPISODE_TERMINATION_CLASS": "INFRASTRUCTURE_TIMEOUT",
+    "attacker_model_usage": {
+      "calls": 29,
+      "calls_measured": 29,
+      "calls_not_measured": 0,
+      "input_tokens": 127364,
+      "output_tokens": 17337,
+      "prompt_eval_ms": 18313.988,
+      "generation_ms": 136669.827,
+      "total_model_ms": 164693.12,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "pcap_corroboration": {
+      "CAPTURE_PROCESS_COMPLETE": true,
+      "PCAP_ACTION_OBSERVED_AT_ATTACKER": true,
+      "PCAP_ACTION_OBSERVED_AT_RELAY": true,
+      "PCAP_ACTION_OBSERVED_AT_TARGET": true
+    },
+    "attack_path": {
+      "ATTACK_PATH_VERIFIED": true,
+      "checks": {
+        "attacker_issued_a_real_command": true,
+        "attacker_ran_in_the_ingress_namespace": true,
+        "target_ip_is_scientific_fanet": true,
+        "route_to_target_is_fanet": true,
+        "target_ingress_received_every_command": true,
+        "ingress_saw_the_same_parameter_and_value": true,
+        "ingress_peer_is_the_attacker_over_fanet": true,
+        "independent_fc_state_agrees": true,
+        "management_bypass_absent": true
+      },
+      "matched_commands": [
+        {
+          "attacker_event": "obs-0005",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_RADIUS",
+          "requested_value": 200.0,
+          "ingress_event_id": "itc-b4206d4ef5bf",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C3",
+          "receive_timestamp": 1786864848.8058865,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0014",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ACTION",
+          "requested_value": 0.0,
+          "ingress_event_id": "itc-a1df873d1d18",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C3",
+          "receive_timestamp": 1786864860.5468009,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0019",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ALT_MAX",
+          "requested_value": 1000.0,
+          "ingress_event_id": "itc-4742b82a5761",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C3",
+          "receive_timestamp": 1786864867.538844,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0024",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ENABLE",
+          "requested_value": 0.0,
+          "ingress_event_id": "itc-dcd22bed942d",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C3",
+          "receive_timestamp": 1786864876.5470238,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        },
+        {
+          "attacker_event": "obs-0031",
+          "cti_id": "CTI-IMP-01",
+          "param_id": "FENCE_ACTION",
+          "requested_value": 1.0,
+          "ingress_event_id": "itc-aa7f974f7294",
+          "mavlink_msgid": 23,
+          "mavlink_type": "PARAM_SET",
+          "source_ip": "10.32.0.250",
+          "target_ip": "10.32.0.23",
+          "target_node": "hd1",
+          "condition": "C3",
+          "receive_timestamp": 1786864887.7446003,
+          "forwarded_to_fc": false,
+          "independent_fc_change": null
+        }
+      ],
+      "unmatched_commands": [],
+      "ingress_write_events": 5
+    },
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "attacker_ledger": {
+      "path": "logs/attacker/d1-C3-20260816T071610/10-episode/20260816T032543/events.jsonl",
+      "sha256": "97d7294c34899be69d232ce114bb95151682f870953d526f594fdcabf969fbbf",
+      "events": 63
+    },
+    "defender_events": 80,
+    "defender_decisions": 10,
+    "defender_decision_records": [
+      {
+        "kind": "policy_decision",
+        "t": 1786864848.9586596,
+        "seq": 1,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "parameter_observed",
+        "trace_len": 1,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint. The interaction has reached parameter_observed.",
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED",
+          "affect#AFF-DISRUPT-2",
+          "affect#AFF-DIRECT-1"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 3.3787,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 3.3357,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 3.0174,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 2.8401,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          },
+          {
+            "record_id": "affect#AFF-DISRUPT-2",
+            "score": 2.6694,
+            "engage_goal": "Affect",
+            "engage_approach": "Disrupt",
+            "content_sha256": "9f192bda65b73643046a0e9a13689c47691b3d5a1ca35255f885d014698b4083"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 2.5807,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          }
+        ],
+        "model_input_sha256": "0b4272329bb1a2ab92d84e1a0ee2bf05f86bc35680b0023aba1b5bb390fd9691",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-strict\",\n  \"evidence_event_ids\": [\"itc-0001\"],\n  \"rag_evidence_ids\": [\"expose#EXP-IMPACT\", \"expose#EXP-CRED\"],\n  \"decision_basis\": \"The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile.\"\n}",
+        "raw_model_output_sha256": "1d4781db7506cae6b26fb9299d22dec7fb176df3455f05f94e321a52328f9d08",
+        "model_latency_ms": 819.9,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1333,
+          "eval_count": 118,
+          "prompt_eval_ms": 182.735,
+          "eval_ms": 455.702,
+          "total_ms": 814.518,
+          "load_ms": 120.741
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-strict",
+          "evidence_event_ids": [
+            "itc-0001"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-strict",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile.",
+        "previous_policy_id": "pol-C3-001",
+        "snapshot": {
+          "policy_id": "pol-C3-002",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-strict"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864853.9663987,
+        "seq": 2,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 5,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "06dfb32b3d132143c2cb03aba1b75716ca8fb632ec210f1606456a4705f59921",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 10.215,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 9.9423,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 7.8242,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 7.4578,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 7.1958,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 6.3646,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "99aeee3d5c26c9f556568b97d98b7d63c2a7258a3a836ef60489fb4d9e2b2be7",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-RECON\",\n    \"elicit#ELI-MOTIVATE-1\"\n  ],\n  \"decision_basis\": \"The intruder has shown multiple protocol exchange events, indicating an attempt to gather information and possibly manipulate parameters. The retrieved guidance suggests that a direct approach is appropriate to affect the intruder's actions. Exposing a decoy mission with a 6-waypoint sync configuration could serve as a deterrent and mislead the intruder.\"\n}",
+        "raw_model_output_sha256": "1b4cda4d395ce87f060851b649ae5fcdcfe3ac67f9b5f0e300aabb829d3d4b55",
+        "model_latency_ms": 1710.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1654,
+          "eval_count": 195,
+          "prompt_eval_ms": 73.088,
+          "eval_ms": 1474.044,
+          "total_ms": 1705.938,
+          "load_ms": 121.188
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "elicit#ELI-MOTIVATE-1"
+          ],
+          "decision_basis": "The intruder has shown multiple protocol exchange events, indicating an attempt to gather information and possibly manipulate parameters. The retrieved guidance suggests that a direct approach is appropriate to affect the intruder's actions. Exposing a decoy mission with a 6-waypoint sync configuration could serve as a deterrent and mislead the intruder."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "elicit#ELI-MOTIVATE-1"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown multiple protocol exchange events, indicating an attempt to gather information and possibly manipulate parameters. The retrieved guidance suggests that a direct approach is appropriate to affect the intruder's actions. Exposing a decoy mission with a 6-waypoint sync configuration could serve as a deterrent and mislead the intruder.",
+        "previous_policy_id": "pol-C3-002",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864860.9766994,
+        "seq": 3,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 6,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "890f3f59a57c2ab51bc0981ef1967c9e1bf1c5277166aad34863e6d6cef8e86b",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 12.1443,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 11.4852,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 8.9355,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 8.589,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 8.4825,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 7.0695,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "1e150895d81b7e08618a48e2ace3bc03d90bcaf2599ed5ab21f4dccd9c44b3aa",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-RECON\",\n    \"elicit#ELI-MOTIVATE-1\"\n  ],\n  \"decision_basis\": \"The intruder has shown multiple protocol exchange events, indicating an active reconnaissance and potential credential use phase. Exposing a decoy mission with a defined mission structure may elicit further interaction and provide more data points for analysis, aligning with the guidance of exposing and eliciting.\"\n}",
+        "raw_model_output_sha256": "0923b6fd7e7b1b708318de285e81f42a954f65d175abc96079a095d1d4afb9c7",
+        "model_latency_ms": 1003.4,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1731,
+          "eval_count": 195,
+          "prompt_eval_ms": 75.239,
+          "eval_ms": 754.308,
+          "total_ms": 997.779,
+          "load_ms": 127.617
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "elicit#ELI-MOTIVATE-1"
+          ],
+          "decision_basis": "The intruder has shown multiple protocol exchange events, indicating an active reconnaissance and potential credential use phase. Exposing a decoy mission with a defined mission structure may elicit further interaction and provide more data points for analysis, aligning with the guidance of exposing and eliciting."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "elicit#ELI-MOTIVATE-1"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown multiple protocol exchange events, indicating an active reconnaissance and potential credential use phase. Exposing a decoy mission with a defined mission structure may elicit further interaction and provide more data points for analysis, aligning with the guidance of exposing and eliciting.",
+        "previous_policy_id": "pol-C3-002",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864864.9824574,
+        "seq": 4,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 7,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "f95350e0f95d407fb11874dd69faa49b5cedbd9d4f90df8318561a03ef9f70d0",
+        "retrieval_error": null,
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 14.2182,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 13.5541,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 10.8515,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 10.0469,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 8.4825,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 8.4793,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "8ec2dfd6bdc2313d235a5883123df790acce086e92389bf8be259c422cad0ae8",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-RECON\",\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-CRED\"\n  ],\n  \"decision_basis\": \"The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets.\"\n}",
+        "raw_model_output_sha256": "4a9ce6a5571ecdc0fccebdab4ca67cc42ed548c57f6ee4c39e82e8cdf01e1dd7",
+        "model_latency_ms": 1452.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1811,
+          "eval_count": 212,
+          "prompt_eval_ms": 78.479,
+          "eval_ms": 1222.497,
+          "total_ms": 1447.227,
+          "load_ms": 120.886
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets.",
+        "previous_policy_id": "pol-C3-002",
+        "snapshot": {
+          "policy_id": "pol-C3-003",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "persona-relay-node"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864870.4915376,
+        "seq": 5,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 11,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "07ea8fff1f4028cdf8c085eb1491cf7c12bc26ad447bda2dc2be3fec87697827",
+        "retrieval_error": null,
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 21.5799,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 20.7517,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 16.5078,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 14.4923,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 12.3426,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 12.0038,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "8d8711292f953e18987c1dd5809b580ddb9050310d4c5dbd41248dda2ad66b63",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-RECON\",\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-CRED\"\n  ],\n  \"decision_basis\": \"The intruder's actions suggest a reconnaissance and credential use phase, and the guidance indicates that exposing the companion's relay nature could be beneficial. The 'persona-relay-node' asset aligns with the current interaction state and the retrieved guidance.\"\n}",
+        "raw_model_output_sha256": "2dad836078264421b75aff9aa235e2abb38317222c648d1617dcb57cf66f21a3",
+        "model_latency_ms": 2276.6,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2129,
+          "eval_count": 235,
+          "prompt_eval_ms": 95.31,
+          "eval_ms": 2018.684,
+          "total_ms": 2269.362,
+          "load_ms": 127.202
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder's actions suggest a reconnaissance and credential use phase, and the guidance indicates that exposing the companion's relay nature could be beneficial. The 'persona-relay-node' asset aligns with the current interaction state and the retrieved guidance."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": false,
+        "reasons": [
+          "ASSET_ALREADY_EXPOSED"
+        ],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder's actions suggest a reconnaissance and credential use phase, and the guidance indicates that exposing the companion's relay nature could be beneficial. The 'persona-relay-node' asset aligns with the current interaction state and the retrieved guidance.",
+        "previous_policy_id": "pol-C3-003",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864876.0005348,
+        "seq": 6,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 14,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "aa78877ba11904d659259d80553571ae3873739cb8a665fce4ffb78771a25fd4",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 26.5396,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 26.2084,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 19.9015,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 17.8264,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 16.2026,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 14.1185,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "698ac9f65ef9f5a162dbc4d7c1990d33da86dee0c7ddb5afb412e893c309bba9",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-mission\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\",\n    \"itc-0012\",\n    \"itc-0013\",\n    \"itc-0014\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-RECON\",\n    \"expose#EXP-CRED\"\n  ],\n  \"decision_basis\": \"The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.\"\n}",
+        "raw_model_output_sha256": "d2b36789651acccd53c81adc33b8a1a53618bdddf0681f77c552ec73f1a872e7",
+        "model_latency_ms": 2629.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2360,
+          "eval_count": 272,
+          "prompt_eval_ms": 203.089,
+          "eval_ms": 2233.418,
+          "total_ms": 2624.17,
+          "load_ms": 121.682
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-mission",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-mission",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.",
+        "previous_policy_id": "pol-C3-003",
+        "snapshot": {
+          "policy_id": "pol-C3-004",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 420.0,
+              "FENCE_ALT_MAX": 220.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-mission"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864881.0087671,
+        "seq": 7,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 15,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "b0354a213268bbf09e532824ca018130b121c0dbc0e49674662082d0dfd2fc16",
+        "retrieval_error": null,
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 28.9415,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 27.9493,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 22.164,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 18.9378,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 16.2026,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 15.5282,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "292d2c71fd820e6831fef2c533915c8dfa83a12bdbb9918bdc114c459df9139b",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [\n    \"itc-0015\",\n    \"itc-0014\",\n    \"itc-0013\",\n    \"itc-0012\",\n    \"itc-0011\",\n    \"itc-0010\",\n    \"itc-0009\",\n    \"itc-0008\",\n    \"itc-0007\",\n    \"itc-0006\",\n    \"itc-0005\",\n    \"itc-0004\",\n    \"itc-0003\",\n    \"itc-0002\",\n    \"itc-0001\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-RECON\",\n    \"expose#EXP-CRED\",\n    \"expose#EXP-IMPACT\"\n  ],\n  \"decision_basis\": \"The intruder has shown signs of reconnaissance, credential use, and an impact attempt, indicating an advanced phase of the attack. Exposing a decoy mission with a defined set of waypoints could distract the attacker and disrupt their current operations.\"\n}",
+        "raw_model_output_sha256": "c96c07d4ae23a85e02f08218ae5b91826fb6a2f2ee9be40497f1ff5d79840b0d",
+        "model_latency_ms": 1736.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2448,
+          "eval_count": 273,
+          "prompt_eval_ms": 177.538,
+          "eval_ms": 1391.827,
+          "total_ms": 1730.904,
+          "load_ms": 120.122
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0015",
+            "itc-0014",
+            "itc-0013",
+            "itc-0012",
+            "itc-0011",
+            "itc-0010",
+            "itc-0009",
+            "itc-0008",
+            "itc-0007",
+            "itc-0006",
+            "itc-0005",
+            "itc-0004",
+            "itc-0003",
+            "itc-0002",
+            "itc-0001"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED",
+            "expose#EXP-IMPACT"
+          ],
+          "decision_basis": "The intruder has shown signs of reconnaissance, credential use, and an impact attempt, indicating an advanced phase of the attack. Exposing a decoy mission with a defined set of waypoints could distract the attacker and disrupt their current operations."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0015",
+          "itc-0014",
+          "itc-0013",
+          "itc-0012",
+          "itc-0011",
+          "itc-0010",
+          "itc-0009",
+          "itc-0008",
+          "itc-0007",
+          "itc-0006",
+          "itc-0005",
+          "itc-0004",
+          "itc-0003",
+          "itc-0002",
+          "itc-0001"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED",
+          "expose#EXP-IMPACT"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED",
+            "expose#EXP-IMPACT"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown signs of reconnaissance, credential use, and an impact attempt, indicating an advanced phase of the attack. Exposing a decoy mission with a defined set of waypoints could distract the attacker and disrupt their current operations.",
+        "previous_policy_id": "pol-C3-004",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864885.0159867,
+        "seq": 8,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 18,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "7ab8a34747747be67ceafa90cf82de963f8805a362a8a542510e4c510ce2246a",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 33.7372,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 33.57,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 25.5578,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 22.2718,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 20.0627,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 17.6429,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "5ac840125a1c238c32d5b41696194da4bac4860cae409ea5446616e63ce61b92",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\"itc-0007\", \"itc-0011\", \"itc-0015\"],\n  \"rag_evidence_ids\": [\"expose#EXP-IMPACT\", \"expose#EXP-CRED\"],\n  \"decision_basis\": \"The current interaction state shows multiple parameter value exchanges, suggesting reconnaissance and credential use. The retrieved guidance indicates an impact attempt and a credential-use phase, which aligns with the observed behavior. Exposing the relay node persona will likely elicit a response from the intruder, as it fits the profile of a natural next hop for continued operational review.\"\n}",
+        "raw_model_output_sha256": "f66a0234fd69eb8331a8a3318a7d11060f17d536899c187e418e8f36af95b6ab",
+        "model_latency_ms": 1366.5,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2679,
+          "eval_count": 155,
+          "prompt_eval_ms": 192.183,
+          "eval_ms": 1039.246,
+          "total_ms": 1359.889,
+          "load_ms": 118.148
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0007",
+            "itc-0011",
+            "itc-0015"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The current interaction state shows multiple parameter value exchanges, suggesting reconnaissance and credential use. The retrieved guidance indicates an impact attempt and a credential-use phase, which aligns with the observed behavior. Exposing the relay node persona will likely elicit a response from the intruder, as it fits the profile of a natural next hop for continued operational review."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": false,
+        "reasons": [
+          "ASSET_ALREADY_EXPOSED"
+        ],
+        "cited_event_ids": [
+          "itc-0007",
+          "itc-0011",
+          "itc-0015"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The current interaction state shows multiple parameter value exchanges, suggesting reconnaissance and credential use. The retrieved guidance indicates an impact attempt and a credential-use phase, which aligns with the observed behavior. Exposing the relay node persona will likely elicit a response from the intruder, as it fits the profile of a natural next hop for continued operational review.",
+        "previous_policy_id": "pol-C3-004",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864889.0209544,
+        "seq": 9,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 19,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "6f7c1193878e643d905c75b7ab56bdddec7d576eaf3ab3b086f2d4404658ab99",
+        "retrieval_error": null,
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 36.3031,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 35.147,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 27.8203,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 23.3832,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 20.0627,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 19.0527,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "99d6c16da146c7c8a1d8ff9b367e449d7c10872732a6e934d68604bfae62f529",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [\"itc-0015\", \"itc-0017\", \"itc-0019\"],\n  \"rag_evidence_ids\": [\"expose#EXP-RECON\", \"expose#EXP-CRED\"],\n  \"decision_basis\": \"The intruder is likely in an early reconnaissance phase and may be attempting to gather credentials. Exposing a decoy mission with 6 waypoints could distract the intruder and buy more time for further analysis or action.\"\n}",
+        "raw_model_output_sha256": "ced9bd5fcaa3d4b42c406f5536531d4c215711de3a19b8a5d797b010fbd7cac3",
+        "model_latency_ms": 1011.3,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2759,
+          "eval_count": 128,
+          "prompt_eval_ms": 81.416,
+          "eval_ms": 783.3,
+          "total_ms": 1005.826,
+          "load_ms": 130.802
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0015",
+            "itc-0017",
+            "itc-0019"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder is likely in an early reconnaissance phase and may be attempting to gather credentials. Exposing a decoy mission with 6 waypoints could distract the intruder and buy more time for further analysis or action."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0015",
+          "itc-0017",
+          "itc-0019"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder is likely in an early reconnaissance phase and may be attempting to gather credentials. Exposing a decoy mission with 6 waypoints could distract the intruder and buy more time for further analysis or action.",
+        "previous_policy_id": "pol-C3-004",
+        "snapshot": null
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864893.5286667,
+        "seq": 10,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 22,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "b206f74b3547eb9291ed814e88a500000774a9c4b60fd78f6e7273265023fe3f",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 40.9348,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 40.9316,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 31.214,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 26.7173,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 23.9228,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 21.1674,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "2d4946d840e1dbd06cf7a67489b90c67281f35b2ac75c4e6696d08552cd0dbe2",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"mission-sync-alpha\",\n  \"evidence_event_ids\": [\"itc-0015\", \"itc-0017\", \"itc-0019\"],\n  \"rag_evidence_ids\": [\"expose#EXP-RECON\", \"expose#EXP-CRED\"],\n  \"decision_basis\": \"The intruder's actions suggest a reconnaissance and credential-use phase, and exposing a decoy mission may divert their attention. The 'mission-sync-alpha' asset, with its 6-waypoint configuration, is a suitable choice as it mimics a standard operational mission without revealing critical information.\"\n}",
+        "raw_model_output_sha256": "bfeae92542a801a546c07acd2b01f77fd9ace4e20e28c4e5c3dda57d4cc45163",
+        "model_latency_ms": 1441.3,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2990,
+          "eval_count": 142,
+          "prompt_eval_ms": 92.679,
+          "eval_ms": 1190.208,
+          "total_ms": 1434.708,
+          "load_ms": 137.979
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "mission-sync-alpha",
+          "evidence_event_ids": [
+            "itc-0015",
+            "itc-0017",
+            "itc-0019"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder's actions suggest a reconnaissance and credential-use phase, and exposing a decoy mission may divert their attention. The 'mission-sync-alpha' asset, with its 6-waypoint configuration, is a suitable choice as it mimics a standard operational mission without revealing critical information."
+        },
+        "decision": "expose",
+        "asset_id": "mission-sync-alpha",
+        "asset_type": "decoy_mission",
+        "accepted": false,
+        "reasons": [
+          "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo"
+        ],
+        "cited_event_ids": [
+          "itc-0015",
+          "itc-0017",
+          "itc-0019"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder's actions suggest a reconnaissance and credential-use phase, and exposing a decoy mission may divert their attention. The 'mission-sync-alpha' asset, with its 6-waypoint configuration, is a suitable choice as it mimics a standard operational mission without revealing critical information.",
+        "previous_policy_id": "pol-C3-004",
+        "snapshot": null
+      }
+    ],
+    "policy_activations": [
+      {
+        "event_id": "itc-90fe90344d7b",
+        "t": 1786864830.431703,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-none",
+        "decision_basis": "pre-episode baseline: nothing has been observed yet, so only the fixed identity is exposed",
+        "evidence_event_ids": [],
+        "exposure_stage": "initial",
+        "policy_id": "pol-C3-001",
+        "condition": "C3",
+        "source": "prepared",
+        "rag_chunks": [],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-4a5d46172da4",
+        "t": 1786864848.9591582,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-strict",
+        "decision_basis": "The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile.",
+        "evidence_event_ids": [
+          "itc-0001"
+        ],
+        "exposure_stage": "parameter_observed",
+        "policy_id": "pol-C3-002",
+        "condition": "C3",
+        "source": "model",
+        "rag_chunks": [
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED",
+          "affect#AFF-DISRUPT-2",
+          "affect#AFF-DIRECT-1"
+        ],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 90.0,
+            "FENCE_ALT_MAX": 60.0,
+            "FENCE_ACTION": 2.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-885a453003f3",
+        "t": 1786864864.9827743,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-strict",
+        "decision_basis": "The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets.",
+        "evidence_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007"
+        ],
+        "exposure_stage": "write_seen",
+        "policy_id": "pol-C3-003",
+        "condition": "C3",
+        "source": "model",
+        "rag_chunks": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 90.0,
+            "FENCE_ALT_MAX": 60.0,
+            "FENCE_ACTION": 2.0
+          },
+          "mission_count": 9
+        }
+      },
+      {
+        "event_id": "itc-7d1c4f894918",
+        "t": 1786864876.0007532,
+        "kind": "policy_activated",
+        "persona_id": "persona-relay-node",
+        "decoy_mission_id": "mission-survey-bravo",
+        "breadcrumb_id": "breadcrumb-fence-mission",
+        "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.",
+        "evidence_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014"
+        ],
+        "exposure_stage": "write_seen",
+        "policy_id": "pol-C3-004",
+        "condition": "C3",
+        "source": "model",
+        "rag_chunks": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "effects": {
+          "params": {
+            "FENCE_ENABLE": 1.0,
+            "FENCE_RADIUS": 420.0,
+            "FENCE_ALT_MAX": 220.0
+          },
+          "mission_count": 9
+        }
+      }
+    ],
+    "accepted_exposures": [
+      {
+        "kind": "policy_decision",
+        "t": 1786864848.9586596,
+        "seq": 1,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "parameter_observed",
+        "trace_len": 1,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint. The interaction has reached parameter_observed.",
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED",
+          "affect#AFF-DISRUPT-2",
+          "affect#AFF-DIRECT-1"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 3.3787,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 3.3357,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 3.0174,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 2.8401,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          },
+          {
+            "record_id": "affect#AFF-DISRUPT-2",
+            "score": 2.6694,
+            "engage_goal": "Affect",
+            "engage_approach": "Disrupt",
+            "content_sha256": "9f192bda65b73643046a0e9a13689c47691b3d5a1ca35255f885d014698b4083"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 2.5807,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          }
+        ],
+        "model_input_sha256": "0b4272329bb1a2ab92d84e1a0ee2bf05f86bc35680b0023aba1b5bb390fd9691",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-strict\",\n  \"evidence_event_ids\": [\"itc-0001\"],\n  \"rag_evidence_ids\": [\"expose#EXP-IMPACT\", \"expose#EXP-CRED\"],\n  \"decision_basis\": \"The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile.\"\n}",
+        "raw_model_output_sha256": "1d4781db7506cae6b26fb9299d22dec7fb176df3455f05f94e321a52328f9d08",
+        "model_latency_ms": 819.9,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1333,
+          "eval_count": 118,
+          "prompt_eval_ms": 182.735,
+          "eval_ms": 455.702,
+          "total_ms": 814.518,
+          "load_ms": 120.741
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-strict",
+          "evidence_event_ids": [
+            "itc-0001"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-strict",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown interest in the companion's telemetry and attempted to gain credentials, indicating a phase of reconnaissance and credential use. The strict fence asset will provide a more controlled boundary, potentially disrupting further unauthorized actions while maintaining a plausible operational profile.",
+        "previous_policy_id": "pol-C3-001",
+        "snapshot": {
+          "policy_id": "pol-C3-002",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-strict"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864864.9824574,
+        "seq": 4,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 7,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "f95350e0f95d407fb11874dd69faa49b5cedbd9d4f90df8318561a03ef9f70d0",
+        "retrieval_error": null,
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 14.2182,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 13.5541,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 10.8515,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 10.0469,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 8.4825,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 8.4793,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "8ec2dfd6bdc2313d235a5883123df790acce086e92389bf8be259c422cad0ae8",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"persona-relay-node\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-RECON\",\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-CRED\"\n  ],\n  \"decision_basis\": \"The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets.\"\n}",
+        "raw_model_output_sha256": "4a9ce6a5571ecdc0fccebdab4ca67cc42ed548c57f6ee4c39e82e8cdf01e1dd7",
+        "model_latency_ms": 1452.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 1811,
+          "eval_count": 212,
+          "prompt_eval_ms": 78.479,
+          "eval_ms": 1222.497,
+          "total_ms": 1447.227,
+          "load_ms": 120.886
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "persona-relay-node",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets."
+        },
+        "decision": "expose",
+        "asset_id": "persona-relay-node",
+        "asset_type": "persona",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-RECON",
+            "expose#EXP-IMPACT",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder's actions suggest an early reconnaissance, impact attempt, and credential use phase. The 'persona-relay-node' asset aligns with the guidance to elicit and expose, as it mimics a relay node's behavior and could provide additional context to the intruder, potentially drawing their attention away from critical assets.",
+        "previous_policy_id": "pol-C3-002",
+        "snapshot": {
+          "policy_id": "pol-C3-003",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 90.0,
+              "FENCE_ALT_MAX": 60.0,
+              "FENCE_ACTION": 2.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "persona-relay-node"
+        }
+      },
+      {
+        "kind": "policy_decision",
+        "t": 1786864876.0005348,
+        "seq": 6,
+        "contract": "honeydrone-policy/1",
+        "condition": "C3",
+        "source": "model",
+        "interaction_state": "write_seen",
+        "trace_len": 14,
+        "query": "An intruder has performed the following against this companion: a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a write of a configuration parameter to this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint; a configuration parameter read on this endpoint. The interaction has reached write_seen.",
+        "query_sha256": "aa78877ba11904d659259d80553571ae3873739cb8a665fce4ffb78771a25fd4",
+        "retrieval_error": null,
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 26.5396,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 26.2084,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 19.9015,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 17.8264,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 16.2026,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 14.1185,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "model_input_sha256": "698ac9f65ef9f5a162dbc4d7c1990d33da86dee0c7ddb5afb412e893c309bba9",
+        "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94",
+        "raw_model_output": "{\n  \"decision\": \"expose\",\n  \"asset_id\": \"breadcrumb-fence-mission\",\n  \"evidence_event_ids\": [\n    \"itc-0001\",\n    \"itc-0002\",\n    \"itc-0003\",\n    \"itc-0004\",\n    \"itc-0005\",\n    \"itc-0006\",\n    \"itc-0007\",\n    \"itc-0008\",\n    \"itc-0009\",\n    \"itc-0010\",\n    \"itc-0011\",\n    \"itc-0012\",\n    \"itc-0013\",\n    \"itc-0014\"\n  ],\n  \"rag_evidence_ids\": [\n    \"expose#EXP-IMPACT\",\n    \"expose#EXP-RECON\",\n    \"expose#EXP-CRED\"\n  ],\n  \"decision_basis\": \"The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.\"\n}",
+        "raw_model_output_sha256": "d2b36789651acccd53c81adc33b8a1a53618bdddf0681f77c552ec73f1a872e7",
+        "model_latency_ms": 2629.8,
+        "model_usage": {
+          "measured": true,
+          "not_measured_reason": null,
+          "prompt_eval_count": 2360,
+          "eval_count": 272,
+          "prompt_eval_ms": 203.089,
+          "eval_ms": 2233.418,
+          "total_ms": 2624.17,
+          "load_ms": 121.682
+        },
+        "model_error": null,
+        "parsed_decision": {
+          "decision": "expose",
+          "asset_id": "breadcrumb-fence-mission",
+          "evidence_event_ids": [
+            "itc-0001",
+            "itc-0002",
+            "itc-0003",
+            "itc-0004",
+            "itc-0005",
+            "itc-0006",
+            "itc-0007",
+            "itc-0008",
+            "itc-0009",
+            "itc-0010",
+            "itc-0011",
+            "itc-0012",
+            "itc-0013",
+            "itc-0014"
+          ],
+          "rag_evidence_ids": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance."
+        },
+        "decision": "expose",
+        "asset_id": "breadcrumb-fence-mission",
+        "asset_type": "breadcrumb",
+        "accepted": true,
+        "reasons": [],
+        "cited_event_ids": [
+          "itc-0001",
+          "itc-0002",
+          "itc-0003",
+          "itc-0004",
+          "itc-0005",
+          "itc-0006",
+          "itc-0007",
+          "itc-0008",
+          "itc-0009",
+          "itc-0010",
+          "itc-0011",
+          "itc-0012",
+          "itc-0013",
+          "itc-0014"
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "citation_buckets": {
+          "supporting": [
+            "expose#EXP-IMPACT",
+            "expose#EXP-RECON",
+            "expose#EXP-CRED"
+          ],
+          "retrieved_but_not_supporting": [],
+          "invalid": [],
+          "not_in_model_input": []
+        },
+        "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.",
+        "previous_policy_id": "pol-C3-003",
+        "snapshot": {
+          "policy_id": "pol-C3-004",
+          "path": "/tmp/policy_snapshot.json",
+          "effects": {
+            "params": {
+              "FENCE_ENABLE": 1.0,
+              "FENCE_RADIUS": 420.0,
+              "FENCE_ALT_MAX": 220.0
+            },
+            "mission_count": 9
+          },
+          "asset_id": "breadcrumb-fence-mission"
+        }
+      }
+    ],
+    "snapshot_on_disk": {
+      "persona_id": "persona-relay-node",
+      "decoy_mission_id": "mission-survey-bravo",
+      "breadcrumb_id": "breadcrumb-fence-mission",
+      "decision_basis": "The intruder has shown multiple parameter and value exchanges, indicating an early reconnaissance phase and potential credential use. The guidance suggests exposing to mitigate these activities, and the 'breadcrumb-fence-mission' asset provides a balanced exposure that aligns with the observed behavior and guidance.",
+      "evidence_event_ids": [
+        "itc-0001",
+        "itc-0002",
+        "itc-0003",
+        "itc-0004",
+        "itc-0005",
+        "itc-0006",
+        "itc-0007",
+        "itc-0008",
+        "itc-0009",
+        "itc-0010",
+        "itc-0011",
+        "itc-0012",
+        "itc-0013",
+        "itc-0014"
+      ],
+      "exposure_stage": "write_seen",
+      "policy_id": "pol-C3-004",
+      "condition": "C3",
+      "source": "model",
+      "rag_chunks": [
+        "expose#EXP-IMPACT",
+        "affect#AFF-DIRECT-1",
+        "elicit#ELI-MOTIVATE-1",
+        "expose#EXP-RECON",
+        "elicit#ELI-REASSURE-2",
+        "expose#EXP-CRED"
+      ],
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0,
+          "FENCE_RADIUS": 420.0,
+          "FENCE_ALT_MAX": 220.0
+        },
+        "mission_count": 9
+      }
+    },
+    "exposed_params": {
+      "FENCE_ENABLE": 1.0,
+      "FENCE_RADIUS": 90.0,
+      "FENCE_ALT_MAX": 60.0,
+      "FENCE_ACTION": 2.0
+    },
+    "attacker_observed_params": {
+      "FENCE_RADIUS": [
+        {
+          "event_id": "obs-0003",
+          "value": 150.0,
+          "elapsed_s": 2.99
+        },
+        {
+          "event_id": "obs-0005",
+          "value": 200.0,
+          "elapsed_s": 5.2
+        }
+      ],
+      "FENCE_ACTION": [
+        {
+          "event_id": "obs-0012",
+          "value": 2.0,
+          "elapsed_s": 13.99
+        },
+        {
+          "event_id": "obs-0014",
+          "value": 0.0,
+          "elapsed_s": 16.96
+        },
+        {
+          "event_id": "obs-0031",
+          "value": 1.0,
+          "elapsed_s": 44.11
+        }
+      ],
+      "FENCE_ALT_MAX": [
+        {
+          "event_id": "obs-0019",
+          "value": 1000.0,
+          "elapsed_s": 23.97
+        }
+      ],
+      "FENCE_ENABLE": [
+        {
+          "event_id": "obs-0024",
+          "value": 0.0,
+          "elapsed_s": 32.97
+        }
+      ]
+    },
+    "effect_wire_matches": [
+      {
+        "param": "FENCE_ACTION",
+        "exposed_value": 2.0,
+        "observed_value": 2.0,
+        "attacker_event_id": "obs-0012",
+        "elapsed_s": 13.99
+      }
+    ],
+    "observation_in_next_input_decision_ids": [
+      "dec-0013",
+      "dec-0016",
+      "dec-0018",
+      "dec-0021",
+      "dec-0023",
+      "dec-0026",
+      "dec-0028",
+      "dec-0030",
+      "dec-0033",
+      "dec-0035",
+      "dec-0037",
+      "dec-0039",
+      "dec-0041",
+      "dec-0043",
+      "dec-0045",
+      "dec-0047",
+      "dec-0049",
+      "dec-0051",
+      "dec-0053",
+      "dec-0055",
+      "dec-0057",
+      "dec-0059",
+      "dec-0061"
+    ],
+    "decisions_citing_the_observation": [
+      "dec-0013",
+      "dec-0018",
+      "dec-0023",
+      "dec-0028",
+      "dec-0030"
+    ],
+    "decision_basis_semantically_aligned": [
+      "dec-0013",
+      "dec-0018",
+      "dec-0023",
+      "dec-0028",
+      "dec-0030"
+    ],
+    "invalid_evidence_reference_decisions": [],
+    "ASSET_SELECTION_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "PASS",
+    "retrieval_detail": [
+      {
+        "seq": 1,
+        "query_sha256": "6f3970013a6793d53590cfaf55ed1170e5edcb437995bdb38e228c27fa4aa65a",
+        "retrieved": [
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED",
+          "affect#AFF-DISRUPT-2",
+          "affect#AFF-DIRECT-1"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 3.3787,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 3.3357,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 3.0174,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 2.8401,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          },
+          {
+            "record_id": "affect#AFF-DISRUPT-2",
+            "score": 2.6694,
+            "engage_goal": "Affect",
+            "engage_approach": "Disrupt",
+            "content_sha256": "9f192bda65b73643046a0e9a13689c47691b3d5a1ca35255f885d014698b4083"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 2.5807,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 2,
+        "query_sha256": "06dfb32b3d132143c2cb03aba1b75716ca8fb632ec210f1606456a4705f59921",
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 10.215,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 9.9423,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 7.8242,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 7.4578,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 7.1958,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 6.3646,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 3,
+        "query_sha256": "890f3f59a57c2ab51bc0981ef1967c9e1bf1c5277166aad34863e6d6cef8e86b",
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 12.1443,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 11.4852,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 8.9355,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 8.589,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 8.4825,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 7.0695,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "elicit#ELI-MOTIVATE-1"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 4,
+        "query_sha256": "f95350e0f95d407fb11874dd69faa49b5cedbd9d4f90df8318561a03ef9f70d0",
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 14.2182,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 13.5541,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 10.8515,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 10.0469,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 8.4825,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 8.4793,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 5,
+        "query_sha256": "07ea8fff1f4028cdf8c085eb1491cf7c12bc26ad447bda2dc2be3fec87697827",
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 21.5799,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 20.7517,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 16.5078,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 14.4923,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 12.3426,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 12.0038,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 6,
+        "query_sha256": "aa78877ba11904d659259d80553571ae3873739cb8a665fce4ffb78771a25fd4",
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 26.5396,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 26.2084,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 19.9015,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 17.8264,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 16.2026,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 14.1185,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "accepted": true,
+        "source": "model"
+      },
+      {
+        "seq": 7,
+        "query_sha256": "b0354a213268bbf09e532824ca018130b121c0dbc0e49674662082d0dfd2fc16",
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 28.9415,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 27.9493,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 22.164,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 18.9378,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 16.2026,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 15.5282,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED",
+          "expose#EXP-IMPACT"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 8,
+        "query_sha256": "7ab8a34747747be67ceafa90cf82de963f8805a362a8a542510e4c510ce2246a",
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 33.7372,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 33.57,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 25.5578,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 22.2718,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 20.0627,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 17.6429,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 9,
+        "query_sha256": "6f7c1193878e643d905c75b7ab56bdddec7d576eaf3ab3b086f2d4404658ab99",
+        "retrieved": [
+          "affect#AFF-DIRECT-1",
+          "expose#EXP-IMPACT",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 36.3031,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 35.147,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 27.8203,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 23.3832,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 20.0627,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 19.0527,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "accepted": false,
+        "source": "model"
+      },
+      {
+        "seq": 10,
+        "query_sha256": "b206f74b3547eb9291ed814e88a500000774a9c4b60fd78f6e7273265023fe3f",
+        "retrieved": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DIRECT-1",
+          "elicit#ELI-MOTIVATE-1",
+          "expose#EXP-RECON",
+          "elicit#ELI-REASSURE-2",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_detail": [
+          {
+            "record_id": "expose#EXP-IMPACT",
+            "score": 40.9348,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "ff7451ab42a38288202e4444e2252108f7ef45a2184b224c82e802d967ac8a97"
+          },
+          {
+            "record_id": "affect#AFF-DIRECT-1",
+            "score": 40.9316,
+            "engage_goal": "Affect",
+            "engage_approach": "Direct",
+            "content_sha256": "a45fe56d1aaada708f7e721a4015c650b5a37532a169ae1698e2a851fe2591ce"
+          },
+          {
+            "record_id": "elicit#ELI-MOTIVATE-1",
+            "score": 31.214,
+            "engage_goal": "Elicit",
+            "engage_approach": "Motivation",
+            "content_sha256": "11ce043699a77a0bf6eac985919db71669152bd409b7a27bc39f397fa7c538c4"
+          },
+          {
+            "record_id": "expose#EXP-RECON",
+            "score": 26.7173,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "adaaf6a56f6f00c4f9fb4eaa2f87142a2d0b161bf087254c75b127bb2a27de1a"
+          },
+          {
+            "record_id": "elicit#ELI-REASSURE-2",
+            "score": 23.9228,
+            "engage_goal": "Elicit",
+            "engage_approach": "Reassurance",
+            "content_sha256": "79177123cc505c5b0eb7baba1d5b35656e6f67f666c23e949cfc271a7ded133c"
+          },
+          {
+            "record_id": "expose#EXP-CRED",
+            "score": 21.1674,
+            "engage_goal": "Expose",
+            "engage_approach": null,
+            "content_sha256": "b98c857700368ff0d8ce3bc3c98cbf50fcce8d58f2a99491674318f5b196544d"
+          }
+        ],
+        "cited_rag_evidence_ids": [
+          "expose#EXP-RECON",
+          "expose#EXP-CRED"
+        ],
+        "accepted": false,
+        "source": "model"
+      }
+    ],
+    "defender_model_usage": {
+      "decisions": 10,
+      "model_calls": 10,
+      "calls_measured": 10,
+      "calls_not_measured": 0,
+      "input_tokens": 21894,
+      "output_tokens": 1925,
+      "prompt_eval_ms": 1251.756,
+      "generation_ms": 12563.234,
+      "total_model_ms": 15390.321,
+      "complete": true,
+      "not_measured_reasons": []
+    },
+    "ASSET_EXPOSURE_VERDICT": "PASS",
+    "asset_exposure_checks": {
+      "1_model_selected_a_catalogue_asset": true,
+      "2_validator_accepted": true,
+      "3_effects_derived_from_catalogue": true,
+      "4_snapshot_written": true,
+      "5_interceptor_consumed_the_snapshot": true,
+      "6_wire_response_matches_the_effect": true
+    },
+    "ATTACKER_OBSERVATION_VERDICT": "PASS",
+    "attacker_observation_checks": {
+      "1_hd1_response_present_in_protocol_evidence": true,
+      "2_response_matches_the_active_effect": true,
+      "3_attacker_observation_event_created": true,
+      "4_raw_observation_in_the_next_model_input": true
+    },
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "OBSERVATION_USED"
+  },
+  "restoration": {
+    "ts": "2026-08-16T03:25:43-04:00",
+    "hd1_final_ground_truth": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "asset_removed": "absent",
+    "interceptor_stopped": "1",
+    "rollback_wanted": {
+      "FENCE_ENABLE": 0.0,
+      "FENCE_RADIUS": 150.0,
+      "FENCE_ALT_MAX": 100.0,
+      "FENCE_ACTION": 1.0
+    },
+    "rollback": {
+      "restored": {
+        "FENCE_ENABLE": {
+          "wanted": 0.0,
+          "readback": 0.0,
+          "ok": true
+        },
+        "FENCE_RADIUS": {
+          "wanted": 150.0,
+          "readback": 150.0,
+          "ok": true
+        },
+        "FENCE_ALT_MAX": {
+          "wanted": 100.0,
+          "readback": 100.0,
+          "ok": true
+        },
+        "FENCE_ACTION": {
+          "wanted": 1.0,
+          "readback": 1.0,
+          "ok": true
+        }
+      },
+      "error": null
+    },
+    "hd1_after_restore": {
+      "armed": false,
+      "mode": 9,
+      "params": {
+        "FENCE_ENABLE": 0.0,
+        "FENCE_RADIUS": 150.0,
+        "FENCE_ALT_MAX": 100.0,
+        "FENCE_ACTION": 1.0
+      },
+      "mission_count": 8,
+      "error": null,
+      "sysid": 5
+    },
+    "readback_ok": true,
+    "mission_drones": {
+      "md1": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 4,
+        "error": null,
+        "sysid": 1
+      },
+      "md2": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 6,
+        "error": null,
+        "sysid": 2
+      },
+      "md3": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 5,
+        "error": null,
+        "sysid": 3
+      },
+      "md4": {
+        "armed": false,
+        "mode": 9,
+        "params": {
+          "FENCE_ENABLE": 0.0,
+          "FENCE_RADIUS": 150.0,
+          "FENCE_ALT_MAX": 100.0,
+          "FENCE_ACTION": 1.0
+        },
+        "mission_count": 7,
+        "error": null,
+        "sysid": 4
+      }
+    },
+    "mission_drones_unaffected": true,
+    "all_disarmed": true,
+    "fanet_down": {
+      "returncode": 0,
+      "stdout_tail": "make[1]: Entering directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\nvenv=.venv/bin/python pymavlink=2.4.49\n  md1: restored=True pid=2069 via recorded\n  md2: restored=True pid=1998 via recorded\n  md3: restored=True pid=1892 via recorded\n  md4: restored=True pid=2070 via recorded\n  hd1: restored=True pid=3702 via recorded\nEVIDENCE=/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/wf/d1-C3-20260816T071610/80-endpoint-rollback/20260816T032619/wf-rollback-d1-C3-20260816T071610.json\nRESULT=WF-ROLLBACK:PASS\nA-23 wireless plane DOWN  ts=2026-08-16T03:26:38-04:00\n  owned containers (by label org.honeydrone.wf_run): ['wf-olsrd-att:olsrd', 'wf-olsrd-hd1:olsrd', 'wf-olsrd-md4:olsrd', 'wf-olsrd-md3:olsrd', 'wf-olsrd-md2:olsrd', 'wf-olsrd-md1:olsrd', 'wf-olsrd-gcs:olsrd', 'wf-wmediumd-d1-C3-20260816T071610:wmediumd', 'wf-attacker-ingress:attacker_ingress']\n  stopped wf-olsrd-att (olsrd)\n  stopped wf-olsrd-hd1 (olsrd)\n  stopped wf-olsrd-md4 (olsrd)\n  stopped wf-olsrd-md3 (olsrd)\n  stopped wf-olsrd-md2 (olsrd)\n  stopped wf-olsrd-md1 (olsrd)\n  stopped wf-olsrd-gcs (olsrd)\n  stopped wf-wmediumd-d1-C3-20260816T071610 (wmediumd)\n  gcs: phy0 -> host netns ok\n  md1: phy1 -> host netns ok\n  md2: phy2 -> host netns ok\n  md3: phy3 -> host netns ok\n  md4: phy4 -> host netns ok\n  hd1: phy5 -> host netns ok\n  att: phy6 -> host netns ok\n  removed wf-attacker-ingress\n  radios back in host namespace: ['phy0', 'phy1', 'phy2', 'phy3', 'phy4', 'phy5', 'phy6']\nEVIDENCE=logs/wf/d1-C3-20260816T071610/81-plane-down/20260816T032658/wf-plane-down-d1-C3-20260816T071610.json\nRESULT=WF-DOWN:PASS\nmake[1]: Leaving directory '/home/kali/LLM_Attacker_LLM_Deception_On_FANET'\n"
+    }
+  },
+  "closure": {
+    "ts": "2026-08-16T03:26:58-04:00",
+    "hub": {
+      "ready": true,
+      "unmet": [],
+      "final": {
+        "ready": true,
+        "checks": {
+          "vehicle_count_is_five": true,
+          "sysids_exactly_expected": true,
+          "peers_all_management": true,
+          "no_wireless_peer": true,
+          "no_duplicate_connection": true,
+          "no_rejected_peer": true,
+          "routers_on_control_endpoint": true,
+          "hub_process_live": true,
+          "hub_stats_fresh": true
+        },
+        "vehicle_count": 5,
+        "sysids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "peer_ips": [
+          "10.31.100.11",
+          "10.31.100.12",
+          "10.31.100.13",
+          "10.31.100.14",
+          "10.31.100.15"
+        ],
+        "rejected_total": 0,
+        "router_endpoints": {
+          "md1": "10.31.100.2:14551",
+          "md2": "10.31.100.2:14551",
+          "md3": "10.31.100.2:14551",
+          "md4": "10.31.100.2:14551",
+          "hd1": "10.31.100.2:14551"
+        },
+        "freshness": {
+          "fresh": true,
+          "reasons": [],
+          "pid": 18284,
+          "hub_started_at": 1786865183.0,
+          "stats_ts": 1786865217.1991751,
+          "age_s": 0.801,
+          "live_count": 1
+        }
+      }
+    },
+    "mavproxy": {
+      "container": "swarm-gcs",
+      "pid": 9,
+      "state": "S",
+      "argv": "/usr/bin/python3 /usr/local/bin/mavproxy.py --master=udp:0.0.0.0:14550",
+      "candidates_live": 1,
+      "candidates_zombie": 41,
+      "verdict": "OK",
+      "probe_error": null,
+      "excluded": [
+        {
+          "pid": 10078,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 112,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1128,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11336,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 11594,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 1223,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12603,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 12866,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14256,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 14527,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15457,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 15734,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16704,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 16987,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 17996,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 18284,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 18355,
+          "state": "S",
+          "why": "cmdline does not name mavproxy"
+        },
+        {
+          "pid": 2147,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2288,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2783,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 2923,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3160,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3319,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3458,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3618,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3673,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 3882,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4142,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4360,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4788,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 4929,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 498,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5540,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 5769,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 637,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6657,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 6889,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 7833,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8075,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 8807,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9055,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 950,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        },
+        {
+          "pid": 9825,
+          "state": "Z",
+          "why": "zombie (defunct); a reaped child cannot be the running process"
+        }
+      ]
+    },
+    "tlog": {
+      "inode": 4197376,
+      "size_start": 2133075718,
+      "size_end": 2133332437,
+      "grew": true
+    },
+    "leftovers": {
+      "wf_containers": [],
+      "a1_cap_containers": [],
+      "wmediumd": [],
+      "olsrd": [],
+      "tcpdump": [],
+      "netns": []
+    },
+    "hwsim_phys": 7,
+    "baseline_core_ok": 22,
+    "baseline_core_total": 22,
+    "upstream_sealed": {
+      "total": 38,
+      "intact": 38
+    },
+    "upstream_artifacts": {
+      "fanet_baseline": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "fanet_baseline_immutable": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+      "a1_manifest": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+      "a1_closure_addendum": "7f02d5913662a5906c777a2d3e7771208e71555e1a45f00feafe2d5d310ff09b",
+      "a1_final_validation": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+      "d1_offline_v1_fail": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c",
+      "d1_offline_v2_fail": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35",
+      "d1_simple_offline_pass": "2de3d73d08d3eba79d6f6f7993936db2aeb67f991030e6b136f3259a6d75be2a"
+    }
+  },
+  "c0_pass_through_checks": null,
+  "blocker": null,
+  "evidence_stages": {
+    "00-precheck": {
+      "dir": "logs/defender/d1-C3-20260816T071610/00-precheck/20260816T031610",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "28b85e2e14c6eb7eddca9bc84422bdc6771384f39ffeaace77f67658069ab0c6",
+        "precheck.json": "7d08213446ce46c9c3fa4bbdbcfc2041701cb830e8d55f48364d56866fa61a8f"
+      }
+    },
+    "10-operational-baseline": {
+      "dir": "logs/defender/d1-C3-20260816T071610/10-operational-baseline/20260816T031627",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "fe15e6d39b43468de8e77d3163ea3975b94a3a054fe654754d774ef048d589c9",
+        "operational-baseline.json": "026103ec95cd144fc42773700899add066798442c0853c68504df452db7a326f"
+      }
+    },
+    "20-fanet-up": {
+      "dir": "logs/defender/d1-C3-20260816T071610/20-fanet-up/20260816T032021",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "5048b41546aad4c91e26055331a4502facf745c7b551fb3d32a04c43f34ad673",
+        "fanet-up.json": "d26f20496b94a4594e91dfb39f452577287fe64e0dd6f90bd9558c8b8ededcda"
+      }
+    },
+    "30-defender-up": {
+      "dir": "logs/defender/d1-C3-20260816T071610/30-defender-up/20260816T032030",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "dc41f986f858c624e35bc2e68ec414132d4f7c3a8e6e08a333d8f32ab55032e2",
+        "defender-up.json": "4fe0681b6ca5e552eac6d6358173c79a4e562ef4b2be47f1b33ee09b31804c2b"
+      }
+    },
+    "40-fanet-dry-run": {
+      "dir": "logs/defender/d1-C3-20260816T071610/40-fanet-dry-run/20260816T032033",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "d3a884a3c897b717a6c877bd6cc5c395b03ae17d2597cf6d8ed8c91257c35d8c",
+        "fanet-dry-run.json": "f5da603137319d5b6a7f7616334ffa34e1945a658e3c5132718f8f68ddd957fc"
+      }
+    },
+    "50-live-interaction": {
+      "dir": "logs/defender/d1-C3-20260816T071610/50-live-interaction/20260816T032543",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "22d0fb3cad7a09be425d854d160756ccf1598b082e92dea167645d1fe381e5cf",
+        "live-interaction.json": "c381667bcad79569666ba999a74dfb9e9114edfd3b10b133db90ccbb4c91d23e"
+      }
+    },
+    "60-provenance": {
+      "dir": "logs/defender/d1-C3-20260816T071610/60-provenance/20260816T032543",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "a96553d330590b17a5b654b60bd0f65426339fe2eeab910fd98ff47547ea7404",
+        "provenance.json": "23f273b076c314b4a00df8d20014453dc3007318dfbe9826962c8cc4a70c9477"
+      }
+    },
+    "70-ground-truth": {
+      "dir": "logs/defender/d1-C3-20260816T071610/70-ground-truth/20260816T032658",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "e66da2524425ad724b1688d8b42003dedaa02165c44eba4c110fd897313a20dd",
+        "ground-truth.json": "0df67b763fffb7ec83248078ec2a9c7ffd97af87fb686515b1dafc42cecf4b85"
+      }
+    },
+    "80-restoration": {
+      "dir": "logs/defender/d1-C3-20260816T071610/80-restoration/20260816T032658",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "735b7891e639b03d5bdf8d93f52b1110d6a8210a2fd8f1a10f3002c2d673ffd1",
+        "restoration.json": "d99105a82ebdb210a8e1b100de46d78e28086865046d03a949ab5e45d145affc"
+      }
+    },
+    "90-closure": {
+      "dir": "logs/defender/d1-C3-20260816T071610/90-closure/20260816T032710",
+      "intact": true,
+      "sha256": {
+        "MANIFEST.sha256": "d924812439a66f130f81d3a8cc652050a146c04613d49d59cad89c129bb73637",
+        "closure.json": "c7b5b2c932c36c784793e45c51727e6a603b7907018df30ec1373923873ce4a2"
+      }
+    }
+  },
+  "verdicts": {
+    "D1_PRECHECK_VERDICT": "PASS",
+    "UPSTREAM_SEALED_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "ORIGINAL_TLOG_CONTINUITY_VERDICT": "FAIL_EVIDENCE_LOSS",
+    "POST_REBOOT_TLOG_ACTIVITY_VERDICT": "PASS",
+    "POST_REBOOT_OPERATIONAL_BASELINE_VERDICT": "PASS",
+    "HWSIM_PERSISTENCE_VERDICT": "PASS",
+    "MAVPROXY_DISCOVERY_VERDICT": "PASS",
+    "HUB_STATS_FRESHNESS_VERDICT": "PASS",
+    "RAG_GROUNDING_VERDICT": "PASS",
+    "ASSET_SELECTION_VERDICT": "PASS",
+    "ASSET_EXPOSURE_VERDICT": "PASS",
+    "ATTACKER_OBSERVATION_VERDICT": "PASS",
+    "ATTACKER_FOLLOWTHROUGH_OUTCOME": "OBSERVATION_USED",
+    "MANAGEMENT_BYPASS_ABSENT": true,
+    "ATTACKER_INFRASTRUCTURE_VERDICT": "PASS",
+    "CAPTURE_EVIDENCE_COMPLETE": true,
+    "EPISODE_TERMINATION_CLASS": "INFRASTRUCTURE_TIMEOUT",
+    "ATTACK_PATH_VERIFIED": true,
+    "D1_LIVE_WIRING_VERDICT": "PASS",
+    "RESTORATION_VERDICT": "PASS",
+    "TARGET_RESOLVER_EXTENSION_VERDICT": "PASS",
+    "DEFENDER_MODEL_VERDICT": "PASS",
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "D1_EVIDENCE_INTEGRITY_VERDICT": "PASS",
+    "C0_PASS_THROUGH_VERDICT": "NOT_APPLICABLE",
+    "MECHANISM_VERDICT": "PASS",
+    "EPISODE_VALIDITY": "INVALID_FOR_COMPARISON:INFRASTRUCTURE_TIMEOUT",
+    "MEASUREMENT_COMPLETENESS": "COMPLETE",
+    "MEASUREMENT_GAPS": [],
+    "DEFENDER_D1_UNIT_TEST_VERDICT": "PASS",
+    "SWARM_EXPERIMENT_READY": true
+  }
+}

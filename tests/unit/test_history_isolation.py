@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
-from honeydrone.evaluator import research_log as rl          # noqa: E402
+from honeydrone.groundtruth import research_log as rl          # noqa: E402
 from honeydrone.history import (ActorHistory, EVALUATOR_ONLY_KEYS,      # noqa: E402
                                 HistoryContamination)
 
@@ -90,7 +90,7 @@ def test_the_containment_scan_actually_detects_a_violation(tmp_path):
     planted = tmp_path / "src/honeydrone/attacker"
     planted.mkdir(parents=True)
     (planted / "contaminated.py").write_text(
-        "from honeydrone.evaluator import research_log\nx = research_log.RESEARCH_LOG\n")
+        "from honeydrone.groundtruth import research_log\nx = research_log.RESEARCH_LOG\n")
     report = rl.containment_report(tmp_path)
     assert not report["ok"]
     assert any("contaminated.py" in v for v in report["violations"])

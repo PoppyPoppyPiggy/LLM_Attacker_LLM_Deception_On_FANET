@@ -1,59 +1,40 @@
-# FANET Honeydrone testbed
+# LLM Attacker vs LLM Deception on a FANET
 
-A research testbed for a **FANET-mediated** attacker ↔ Honeydrone interaction:
-an LLM attacker and a stateful Honeydrone exchange service requests and responses
-that actually traverse an OMNeT++/INET FANET, on top of a Damn-Vulnerable-Drone
-(DVD) UAV testbed, with off-board LLM inference via Ollama.
+공격자 LLM 과 방어자 LLM(허니드론)이 **드론 군집의 MAVLink 프로토콜 계층**에서 대결한다.
+저사양 로컬 모델 + RAG 로 기만이 성립하는가. 주장: **RAG(도메인 접지) > 모델 규모**.
 
-This repository was reset to a clean foundation on 2026-07-31 (prior research
-code was removed; an external safety backup exists outside the tree).
+테스트베드: GCS 1 + Mission Drone 4 + HoneyDrone 1, 각 노드는 FC + Companion.
+FANET 은 `mac80211_hwsim` + `wmediumd` + `OLSR` 위의 실제 무선 평면이고, 공격·기만
+트래픽은 그 위 MAVLink 경로를 실제로 통과한다.
 
-## Layout
-| Path | What |
-|---|---|
-| `simulators/omnetpp/fanet/` | Real OMNeT++/INET FANET project (7 nodes GCS/MD1–4/HD1/ATT, AODV, `10.20.0.0/24`) |
-| `upstream/Damn-Vulnerable-Drone/` | Pinned DVD submodule (`d757a31…`) |
-| `dvd/` | DVD runtime overlay / patches / compose |
-| `src/fanet_honeydrone/` | New Python skeleton (this rebuild) |
-| `tests/` | Skeleton tests |
-| `configs/` | `models.yaml` (Ollama), `system.yaml` (topology) |
-| `docs/spec/` | Foundation, terminology, FANET–DVD bridge design |
-| `docs/schemas/` | FANET trace schemas (used by the OMNeT scripts) |
+## 문서
 
-## Current status (updated 2026-08-01 — see `docs/spec/EXPERIMENT_FREEZE.md`)
-- **The original top-level skeletons still raise `NotImplementedError`**
-  (`attacker.py`, `honeydrone.py`, `dvd_adapter.py`, `fanet_bridge.py`, `runner.py`),
-  but the implemented work lives in `src/fanet_honeydrone/deception/` (attacker,
-  four defender conditions C0–C3, BM25 RAG, shadow state, validator, metrics) and its
-  runners under `scripts/deception/`. The lure FSM was intentionally retired in favour
-  of continuous interaction; the FANET↔DVD bridge is **not** implemented.
-- **Primary experiment = System A** (real-DVD closed loop); System B (in-process
-  benchmark oracle) and `component_eval` are secondary. See the freeze doc.
-- **OMNeT — RUNNABLE** (corrected): OMNeT++ 6.0.3 + INET 4.5 are installed/built; the
-  FANET project runs in Cmdenv. The FANET is used as an offline, one-way mission-traffic
-  analysis (feasibility), not as the attacker/DVD medium.
-- **DVD — Docker present**; companion containers are exercised only by System A pilots.
-- **Ollama — reachable**; `qwen2.5:14b` (attacker) and `qwen2.5:0.5b` (defender) are
-  **present locally** (Q4_K_M), plus `nomic-embed-text`. Inference is **off-board**.
+| 문서 | 성격 | 누가 고치나 |
+|---|---|---|
+| [`docs/RESEARCH_CONTRACT.md`](docs/RESEARCH_CONTRACT.md) | **연구 정본.** 시스템·공격자·방어자·조건·RQ·범위 | **사용자만** |
+| [`docs/IMPLEMENTATION_SPEC.md`](docs/IMPLEMENTATION_SPEC.md) | 현재 코드 구조 | 코드가 바뀌면 |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | 실행·복구 명령 | 절차가 바뀌면 |
+| [`CODE_RULES.md`](CODE_RULES.md) | 코드 규약 | 사용자만 |
+| [`REFERENCES.md`](REFERENCES.md) | 근거 문헌 | 사용자 승인 후 |
+| [`CLAUDE.md`](CLAUDE.md) | agent 작업 규칙 | 사용자만 |
 
-## The target invariant (FANET-mediated service interaction)
-A request is injected into the FANET → routed over the current topology →
-the DVD service runs **only if it is delivered** → the result is sent back over
-the FANET → the attacker observes it **only if the response is delivered**,
-otherwise a timeout. Request-loss ≠ response-loss ≠ service failure ≠ deception
-success. The reachability-gated shortcut ("check reachable, then call DVD
-directly") is **forbidden**. Feasibility and required OMNeT modules:
-`docs/spec/FANET_DVD_BRIDGE.md`.
+과거 상태·측정 기록은 `STATUS.md` 와 `CAPABILITY.md` 에 있다.
+`ALGORITHMS.md` · `DESIGN.md` · `MILESTONES.md` · `INVENTORY.md` 는 **historical** 이며
+현재 정본이 아니다.
 
-## Not implemented yet
-The **FANET↔DVD bridge** (`fanet_bridge.py`/`dvd_adapter.py`/`runner.py` still raise
-`NotImplementedError`), so the closed loop is not FANET-mediated; cyber→network coupling
-and mission/energy models are absent. The staged lure FSM was retired by design. Attacker
-decision policy, Honeydrone response, and RAG **are** implemented in
-`src/fanet_honeydrone/deception/`. Remaining bridge work is gated on selecting a bridge
-architecture and is optional (Units 10–11) — see `docs/spec/EXPERIMENT_FREEZE.md` and
-`docs/spec/FOUNDATION.md` §7.
+## 시작
 
-## Commands
-See the `Makefile` (`make test`, `make compile`, `make ollama-check`,
-`make omnet-info`, `make dvd-info`).
+```bash
+make help                       # public 표면 전부
+make status
+make fanet-bootstrap RUN_ID=<id>
+```
+
+실험 결과는 Markdown 으로 생성하지 않는다 — JSON · JSONL · manifest · pcap · tlog 뿐이다.
+
+## 지금 확보된 것
+
+`orchestrator-assigned single-HD mechanism test`. 방어자가 실제 공격자 행동과 Engage 근거로
+기존 기만 자산을 골라 실제 MAVLink surface 에 올렸고, 공격자가 2-hop FANET 에서 그것을
+관측해 다음 판단에 사용했다(N=1). 자율 표적선택 · C0~C3 live 비교 · 군집 임무 생존성은
+**아직 확보되지 않았다**(`RESEARCH_CONTRACT.md` §8).

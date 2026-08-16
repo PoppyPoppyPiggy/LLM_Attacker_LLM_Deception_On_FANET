@@ -39,7 +39,27 @@ import yaml
 TOOLCHAIN = fp.REPO / "config/toolchain.yaml"
 CAP_IMAGE = "honeydrone/capture:tcpdump"   # the image `make capture-image` builds
 WIRELESS_IMAGE = "honeydrone/wireless:iw"  # the image `make wireless-image` builds
-WIRELESS_NODES = 6                        # GCS + md1..md4 + hd1 (A-23 W)
+SCENARIO = fp.REPO / "config/wireless_scenario.yaml"
+
+
+def wireless_nodes() -> int:
+    """How many node radios the plane needs, READ from the scenario rather than restated.
+
+    This was the constant 6 (GCS + md1..md4 + hd1) and it went stale the day the attacker
+    ingress got its own radio: `wf_plane.py` builds its table as gcs + nodes + attacker_ingress
+    and needs SEVEN. The gate therefore told the operator `modprobe ... radios=6`, the operator
+    did exactly that, and the plane then refused to come up — a gate that hands out a command
+    which cannot satisfy it. Deriving the number from the same file the plane builds from is
+    what stops the two drifting again.
+
+    The count is NODE radios only. `mac80211_hwsim` also creates the global `hwsim0` monitor
+    netdev; it is not a phy and is never counted here.
+    """
+    sc = yaml.safe_load(SCENARIO.read_text(encoding="utf-8"))
+    return 1 + len(sc["nodes"]) + (1 if sc.get("attacker_ingress") else 0)
+
+
+WIRELESS_NODES = wireless_nodes()
 
 # Kernel modules the virtual radio plane is made of. `mac80211_hwsim` is the radio driver;
 # `cfg80211`/`mac80211` are the stack it plugs into and are pulled in as dependencies.

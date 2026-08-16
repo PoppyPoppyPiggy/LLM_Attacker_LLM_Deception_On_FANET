@@ -14,7 +14,7 @@ import time
 import pytest
 
 from honeydrone.deception_assets import value_signal
-from honeydrone.evaluator import groundtruth
+from honeydrone.groundtruth import groundtruth
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("HD_INTEGRATION") != "1", reason="real-DVD integration")

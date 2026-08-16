@@ -291,7 +291,14 @@ def test_a_mission_drone_write_reaches_the_real_fc(condition):
         a = s.attacker()
         a.write(PROTECTED, 42.0)
         wait_for(lambda: s.vehicle.params[PROTECTED] == 42.0, what="FC to accept the write")
-        assert a.values(PROTECTED) and a.values(PROTECTED)[-1] == 42.0
+        # THE FC HAVING THE VALUE AND THE ATTACKER HAVING BEEN TOLD ARE TWO EVENTS.
+        # Asserting the echo immediately after waiting on the vehicle raced the pump: the FC
+        # applies the write, and only then does PARAM_VALUE travel back through the proxy to
+        # the attacker's socket. Under full-suite load that gap opened often enough to fail a
+        # correct data plane. The assertion is unchanged — the echo must still arrive, and must
+        # still carry 42.0; it is now waited for on the same deadline instead of sampled once.
+        wait_for(lambda: a.values(PROTECTED), what="the write echo to reach the attacker")
+        assert a.values(PROTECTED)[-1] == 42.0
         assert s.shadow.deltas == {}, "a mission drone has no shadow to write to"
         a.close()
 
@@ -303,6 +310,8 @@ def test_c0_honeydrone_write_reaches_the_real_fc():
         a = s.attacker()
         a.write(PROTECTED, 77.0)
         wait_for(lambda: s.vehicle.params[PROTECTED] == 77.0, what="FC to accept the C0 write")
+        # same two-event race as the mission-drone case above
+        wait_for(lambda: a.values(PROTECTED), what="the C0 write echo to reach the attacker")
         assert a.values(PROTECTED)[-1] == 77.0
         assert s.shadow.deltas == {}
         a.close()
@@ -426,9 +435,20 @@ def test_the_write_acknowledgement_does_not_overtake_queued_telemetry(condition,
         pos, types = _ack_position(a, PROTECTED)
         leads_before = sum(1 for t in types[:pos] if t == "NAMED_VALUE_INT")
         assert pos is not None
-        assert leads_before == LEAD, (
-            f"{leads_before}/{LEAD} queued telemetry frames arrived before the ack; the "
-            f"acknowledgement overtook the queue")
+        if role == "honeydrone":
+            assert leads_before == LEAD, (
+                f"{leads_before}/{LEAD} queued telemetry frames arrived before the ack; the "
+                f"acknowledgement overtook the queue")
+        else:
+            # A MISSION DRONE NO LONGER VOLUNTEERS UNSOLICITED TELEMETRY on the attacker-facing
+            # port (`roles.forward_to_attacker`), which is what makes it distinguishable from a
+            # honeydrone at all — measured 2026-08-16, the two presented an identical surface.
+            # NAMED_VALUE_INT is exactly such a stream, so the queue-ordering property has no
+            # subject here; what must hold instead is that the stream was withheld and the
+            # answer the intruder ASKED for still arrived.
+            assert leads_before == 0, "a hardened node volunteered unsolicited telemetry"
+            assert "NAMED_VALUE_INT" not in types
+            assert a.values(PROTECTED)[-1] == 88.0
         a.close()
 
 
@@ -600,20 +620,20 @@ def test_a_policy_update_cannot_stall_an_observation(monkeypatch):
     """S-03 재검수 §7: a protected write must not wait on the policy plane, C2/C3 included.
 
     Checked on the real PolicyPlane rather than a stand-in: what matters is that `observe()`
-    does not hold the lock the update loop holds while it calls the model. `_update` is made
+    does not hold the lock the update loop holds while it calls the model. `_turn` is made
     slow here; `observe` must still return immediately.
     """
-    from honeydrone.defender.policy_plane import PolicyPlane
+    from honeydrone.defender.policy import PolicyPlane
     plane = PolicyPlane("C3", "hd1", corpus_dir=str(ROOT / "config/defender/engage"),
                         seed=1, snapshot_path=pathlib.Path("/tmp/_s03_snap.json"),
                         identity_seed=1)
     started, release = threading.Event(), threading.Event()
 
-    def slow_update(obs, stage):
+    def slow_update():
         started.set()
         release.wait(5)
 
-    monkeypatch.setattr(plane, "_update", slow_update)
+    monkeypatch.setattr(plane, "_turn", slow_update)
     plane.observe({"kind": "attacker_msg", "type": "PARAM_SET"}, "write_seen")
     plane.start()
     try:

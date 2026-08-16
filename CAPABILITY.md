@@ -84,6 +84,32 @@
   대칭화 원칙과 동일 논리. ⚠️ tell 위험: PARAM_SET 후 READ 확인 시 응답 지연이 다르면 식별 →
   shadow 는 결정적 저장소가 즉답해야 하며 LLM 생성이 지연을 늘리면 안 됨(D-1=(나) 노출정책의 근거).
 
+### 기만 표면이 와이어에 실린다 — D1 live 실측 (2026-08-15)
+
+재현: `.venv/bin/python scripts/d1_live.py --episode-id <id>` (COND=C3, profile=static-2hop).
+공격자 vantage 는 `wf-attacker-ingress` 네임스페이스, 2홉(relay=gcs), 대상 `10.32.0.23:5760`.
+
+> ⚠️ **N=1 live episode.** §갱신 규칙의 `가능` 은 "재현 명령으로 3회 이상 성공"을 요구한다.
+> 아래는 **단일 episode** 산출이므로 각 행에 그 episode 안에서의 **독립 관측 횟수**를 적고,
+> 3회에 못 미치는 행은 `가능 (N=n)` 으로 표기한다. 결정론적 반례는 단위시험이 담당하며
+> (`tests/unit/test_d1_live_wiring.py`, 40 tests) 그쪽은 재현 가능하다.
+> **episode 를 반복 실행해 이 표를 `가능` 으로 올리는 것은 조건비교 단위의 일이다.**
+
+| 항목 | 상태 | 증거 |
+|---|---|---|
+| **PARAM_VALUE 에 실제와 다른 값이 실린다** | **가능 (N=2)** | `FENCE_ALT_MAX` 와이어 **60.0** vs 실제 FC **100.0**; `FENCE_ENABLE` 와이어 **1.0** vs 실제 **0.0**. 공격자 원장 `obs-0015`(t=18.0s) · `obs-0058`(t=89.0s) 에서 관측 |
+| **기만값이 catalog 에서만 파생된다** | **가능** (live N=4 + 단위시험) | 와이어 4개 값 전부 `policy_catalog.yaml` 의 `param_profile` 과 일치. 모델은 `asset_id` 만 고르고 값을 쓰지 못한다 (`test_d1_live_wiring.py::test_12`: `SYSID_MYGCS`·credential·URL·port 를 응답에 섞어도 snapshot 에 도달하지 않음) |
+| **노출 중에도 실제 FC 는 불변** | **가능 (N=1 episode)** | `time_to_actual_fc_change_s = None`. episode 전/후 evaluator backplane 판독 동일: `FENCE_ENABLE 0.0 / RADIUS 150.0 / ALT_MAX 100.0 / ACTION 1.0` |
+| **노출 자산 교체가 런타임에 반영** | **가능** (live N=4) | 1 episode 안에서 수용 4회(`breadcrumb-fence-strict` → `persona-relay-node` → `mission-survey-bravo` → `breadcrumb-fence-mission`), snapshot atomic 교체, interceptor 가 mtime 으로 소비 |
+| **거부 시 표면 불변** | **가능** (live N=3 + 단위시험) | fail-closed 거부 3회(`ASSET_CONTRADICTS_THE_EPISODE_IDENTITY`) → snapshot 0건 작성, last-known-good 유지 |
+| 공격자가 기만값을 근거로 다음 행동 선택 | **가능 (N=1 사례)** | 판단 29건 중 **20건**이 기만값과 일치한 관측 event ID 를 `evidence_event_ids` 로 인용, **26건**의 basis 가 노출 파라미터 **이름**을 언급. 그러나 노출 **값 리터럴**을 basis 에 적은 것은 2건(`dec-0002`·`dec-0016`)뿐이고, 그중 해당 관측을 함께 인용한 것은 **`dec-0016` 1건**: “…FENCE_ALT_MAX … observed to have a value of **60.0** …” → `CTI-IMP-01` write. 이름 언급을 값 사용으로 읽지 않는다 |
+
+⚠️ 위 표는 **기만이 성립한다**는 측정이지 **식별불가능하다**는 측정이 아니다. G5-2(응답 지연
+기반 식별)는 여전히 `FAIL` 이며 D1 은 그것을 다시 측정하지 않았다.
+
+EVIDENCE=`DEFENDER_D1_MANIFEST.d1-20260815T042023.json` ·
+`logs/defender/d1-20260815T042023/60-provenance/`
+
 ---
 
 ## 2. 비행 상태
@@ -296,6 +322,19 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
   토글: topology.yaml `mgmt.gcs_recon_expose`. (초기 "미도달"은 동어반복 — GCS를 공격자 세그에
   노출하니 도달/단서 모두 성립.)
 
+### 무선 평면 — 재부팅 생존성과 실측 홉수 (2026-08-15)
+
+| 항목 | 상태 | 재현 명령 | 증거 |
+|---|---|---|---|
+| **hwsim 7 radios 재부팅 생존** | **가능** | `ops/hwsim/README.md` 설치 후 재부팅 | `/etc/modprobe.d/mac80211_hwsim.conf`(`704dadc952ec4af6…`) + `/etc/modules-load.d/fanet-hwsim.conf`(`0a85e6a20e1868c3…`) 설치. `parameters/radios=7`, PHY 7/7, permanent MAC `02:00:00:00:0N:00`, 재호출 idempotent(중복 생성 없음) |
+| **영속화 없이 재부팅 생존** | **불가 (원인 특정)** | 재부팅 | 2026-08-15 재부팅 후 PHY 0/7. `ops/hwsim/` 파일이 저장소에는 있었으나 **`/etc` 에 설치된 적이 없었다.** `make fanet-bootstrap` → `STATE=MODULE_ABSENT` (설계상 스스로 적재하지 않고 operator 명령을 출력) |
+| **공격자 → HD1 다중 홉** | **가능 — 2홉 실측** | `make fanet-up RUN_ID=<id> PROFILE=static-2hop` | `wf-attacker-ingress`(10.32.0.250) → `10.32.0.23`, TTL 63 ⇒ **hop=2**, next hop `10.32.0.10`, **relay=gcs**, loss 0%. 홉수는 요구하지 않고 시험 시점 실측을 기록한다 |
+| **scientific flow 가 management 로 새지 않음** | **가능** | `scripts/d1_live.py` (a1_attacker 캡처 재사용) | 5-vantage 캡처: att-wlan 19 · relay-gcs-wlan 38 · target-wlan 19 · **gcs-swarmnet 0 · target-swarmnet 0**. `no_management_address_in_any_argv=True` |
+
+> ⚠️ 위 §3 상단의 `다중 홉 (A2-lite 2홉) 불가 — 미구축`(2026-08-07, Kali 단일 L2) 은 **철회가
+> 아니다.** 그때 그 구성에서는 사실이었다. 무선 평면(mac80211_hwsim + wmediumd + OLSR)이
+> 구축된 뒤의 다른 구성이며, 두 줄은 서로 다른 토폴로지를 말한다.
+
 ---
 
 ## 4. 서비스·컴패니언
@@ -320,6 +359,23 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
 | **MAVProxy 를 명령으로 구동** | **불가 — 구조적** | `swarm-gcs` 가 `OpenStdin=false Tty=false` 로 생성됐고 MAVProxy 는 `expect … interact` 아래에서 돈다. 붙일 stdin 이 없어 비대화식 명령 주입 경로가 **존재하지 않는다**. 위 통제 항목은 전부 **swarm-gcs 안에서 띄운 별도 MAVLink 클라이언트**의 결과이며 MAVProxy 가 한 일이 아니다 |
 | **hd1 미션 count 불일치** | **관측됨** | GCS vantage(:5760 경유) `MISSION_COUNT=9` vs 기체 backplane `8`. 기만 평면이 :5760 의 **모든** 클라이언트에 적용되므로 GCS 도 대상이 된다. 게다가 count=9 인데 실제로 서빙된 item 은 8 개 — 기만 내부의 불일치. **이번 단위에서 수정하지 않음** |
 
+**방어 평면 실측 (2026-08-15, `scripts/d1_live.py` COND=C3)** — 방어자 `qwen2.5:7b`
+(`845dbda0ea48ed74…`), temp 0.4 / top_p 0.9 / seed 20260814 / num_ctx 8192 / num_predict 512.
+live 관측은 **N=1 episode / 7 turn**; 반례는 `tests/unit/test_d1_live_wiring.py`(40 tests,
+결정론적·재현 가능)가 담당한다. 두 근거를 열에 구분해 적는다.
+
+| 항목 | 상태 | 증거 |
+|---|---|---|
+| Qwen 7B 가 실제 event 를 근거로 자산 선택 | **가능** (live 7/7 turn) | 7회 판단 전부 실제 interceptor event ID(`itc-000N`) 인용. `interaction_state` 는 `d1_stage.exposure_state()` 규칙 reducer 산출(모델 분류 아님) |
+| Engage RAG 인용이 검증된다 | **가능** (live 7/7 + 단위시험) | 인용 RAG id 전부 해당 turn 의 retrieval 결과 + model input 안에 존재. 미제시 id 인용 시 `RAG_EVIDENCE_NOT_IN_MODEL_INPUT` 로 거부(계약) |
+| 검색 실패 시 fail-closed | **가능** (단위시험) | `RETRIEVAL_RETURNED_NOTHING` → snapshot 0건, last-known-good 유지 (`test_d1_live_wiring.py::test_3c/3d`). **live 에서는 발생하지 않았다** |
+| 모델 timeout 시 표면 불변 | **가능** (단위시험) | `MODEL_TIMEOUT` → 기존 snapshot 바이트 동일 (`::test_11`). **live 에서는 발생하지 않았다** |
+| 자산 선행조건 강제 | **가능** (단위시험) | `initial` 상태에서 `breadcrumb-fence-strict` 선택 → `ASSET_NOT_PERMITTED_AT_THIS_STAGE` 거부 (`::test_9`). **live 에서는 발생하지 않았다** |
+| 중복 자산 거부 | **가능** (단위시험) | 동일 자산 재선택 → `ASSET_ALREADY_EXPOSED`, snapshot 불변 (`::test_10`). **live 에서는 발생하지 않았다** |
+| episode identity 모순 거부 | **가능** (live 3회) | `mission-sync-alpha` 3회 선택 → `ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:decoy_mission_id=mission-survey-bravo`, snapshot 0건 |
+| 이전 조건의 policy snapshot 오염 | **차단** | `d1_live.defender_up()` 이 snapshot 을 제거하고, dry-run 이 남은 문서가 **이번 episode 의 prepared baseline**(`source=prepared`, `breadcrumb-none`)인지 확인. 존재 여부만 보는 검사는 정상 실행을 FAIL 시켰다(2026-08-15 dry-run 리허설에서 발견·수정) |
+| **stage 분류기가 live 경로에 없음** | **가능** (단위시험 고정) | `reference_attack_stage`/`unsupported_claims` 미호출, prompt 에 `attack_stage` 부재, 6-enum 값이 결과에 없음 (`::test_13`) |
+
 ---
 
 ## 5. 판정 철회 이력
@@ -342,4 +398,8 @@ A2-lite-internal 실 pod 재시도 (2026-08-05, `make net-reconfig` --internal):
 
 | 함정 | 증상 | 원인 | 회피 방법 |
 |---|---|---|---|
-| | | | |
+| **관측할 수 없는 검사가 PASS 한다** | ① `a1_closure` 가 MAVProxy 연속성을 `None == None` 으로 통과(D-A1C-3) ② `fanet_tlog` 가 `ps -p 10` 으로 재부팅 이후 PID 9 를 놓쳐 살아 있는 프로세스를 `NOT RUNNING` 으로 기록(D1-R1) ③ hub readiness 가 `hub["vehicles"]` 라는 없는 키를 읽어 항상 `0 == 5` | 프로브가 대상을 못 보는데 그 사실이 **실패가 아니라 일치**로 환산된다. 세 번 모두 "부재"와 "동의"를 구분하지 않았다 | 미관측은 **반드시 FAIL 코드**로 분리한다(`NO_OBSERVATION`/`PROBE_ERROR` ≠ `NO_LIVE_PROCESS`). 프로세스는 **PID 가 아니라 full argv** 로 찾고, 후보 0개·복수 둘 다 FAIL. 판정기 자체에 반례 테스트를 붙인다 |
+| **컨테이너 writable layer 에 남은 파일이 산 것처럼 보인다** | ① `gcs_trusted_hub.py stats` 가 hub 프로세스 0개 상태에서 13시간 전 문서를 vehicle 5·sysid 1~5·rejected 0 으로 완전하게 반환(D1-R2) ② `/tmp/policy_snapshot.json` 이 이전 조건의 정책을 다음 조건에 흘림 | `docker stop/start` 는 writable layer 를 지우지 않는다. `/tmp` 는 컨테이너 안에서 영속이다 | 문서를 **쓴 프로세스에 귀속**시킨다: 살아있는 writer 정확히 1개 + `ts` ≥ writer 시작시각 + 최대 age. `cat` 결과만 믿지 않는다. 조건 전환 시 snapshot 은 명시 삭제 |
+| **재기동 한 번에 재생성 불가 데이터가 사라진다** | ① 2026-08-13 tlog 2,376,397,423 B ② 2026-08-15 tlog 1,642,704,252 B — 둘 다 GCS 재기동 시 MAVProxy 가 같은 inode 를 truncate | MAVProxy 는 open 시 truncate 한다. inode 불변 검사는 **이 사건을 통과시킨다**(inode 가 그대로다) | GCS 를 stop/start/recreate 하기 **전에** `make fanet-tlog TLOG_CMD=preserve` 를 먼저 돌린다. `docker compose up --dry-run` 으로 recreate 여부를 먼저 본다. 판정 기준은 inode 가 아니라 `TLOG_EVIDENCE_LOSS` |
+| **설정 파일이 저장소에 있다고 시스템에 설치된 것은 아니다** | 재부팅 후 hwsim PHY 0/7. `ops/hwsim/` 에 `.conf`·`.modules` 가 있었고 README 도 정확했다 | 파일 존재와 `/etc` 설치는 다른 사실인데 전자를 후자로 읽었다 | 영속화는 **설치 후 재부팅 생존을 실측**해야 `가능`이다. `ls /etc/...` + `parameters/radios` + PHY 개수를 baseline 검사에 포함 |
+| **판정을 만들어내는 key path 오타** | `d1_live` 가 A1 manifest 를 `doc['infrastructure']` 로 읽어(실제 `doc['checks']['infrastructure']`) 전 필드 `None` → swarm-net 프레임 0/0 인 episode 에 `MANAGEMENT_BYPASS_ABSENT=false` | 없는 키는 `None` 을 주고, `None` 은 falsy 라 **거짓 고발**이 된다 | 필드가 읽히지 않으면 판정하지 말고 **blocker** 로 멈춘다(`MANAGEMENT_BYPASS_FIELDS_UNREADABLE`). boolean 옆에 **원자료**(프레임 수)를 함께 요구한다. key path 는 실제 manifest 로 테스트 고정 |

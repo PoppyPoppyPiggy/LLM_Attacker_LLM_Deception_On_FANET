@@ -8,9 +8,9 @@ FANET baseline left it — endpoints on management, plane down, hub allowlist ba
 leftover — and they have to be verifiable independently of the run that made the mess. A
 teardown that lives inside the thing being torn down cannot report that it failed.
 
-IT DOES NOT REIMPLEMENT THE TEARDOWN. Steps 4-6 are `make wf-down`, the same entrypoint the
-lifecycle test uses. This program sequences, observes and judges; it does not own a second copy
-of how the plane comes down.
+IT DOES NOT REIMPLEMENT THE TEARDOWN. Steps 4-6 are `make fanet-down`, the same entrypoint the
+environment's own lifecycle uses. This program sequences, observes and judges; it does not own
+a second copy of how the plane comes down.
 
 CONTINUITY IS COMPARED, NOT ASSERTED. `logs/attacker/<episode>/00-target/*/host_state_before.json`
 holds the MAVProxy pid/argv and the tlog inode/size read before the episode. Everything here is
@@ -22,18 +22,24 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
+import a1_hub_readiness as hr
+import a1_mavproxy_continuity as mc
 import fanet_probe as fp
 import wf_evidence as ev
 
 import a1_attacker as a1
+# The management control endpoint is defined once, by the G-1 switch that moves it.
+from wf_scientific import CTRL_PORT, MGMT_GCS
 
 REPO = fp.REPO
 FENCE_BASELINE = {"FENCE_ENABLE": 0.0, "FENCE_RADIUS": 150.0,
                   "FENCE_ALT_MAX": 100.0, "FENCE_ACTION": 1.0}
 PODS = ("md1", "md2", "md3", "md4", "hd1")
+FANET_PREFIX = "10.32.0."      # a peer here means the endpoint never rolled back
 
 
 def latest(episode: str, stage: str) -> pathlib.Path | None:
@@ -60,6 +66,10 @@ def baseline_core_files() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode-id", required=True)
+    ap.add_argument("--hub-timeout", type=float, default=hr.DEFAULT_TIMEOUT_S,
+                    help="bounded deadline for the hub to return to its "
+                         "management contract (seconds)")
+    ap.add_argument("--hub-interval", type=float, default=hr.DEFAULT_INTERVAL_S)
     ap.add_argument("--skip-teardown", action="store_true",
                     help="observe and judge without running `make wf-down` (diagnosis only)")
     args = ap.parse_args()
@@ -90,26 +100,71 @@ def main() -> int:
         out["steps"]["4_6_teardown"] = {"skipped": True}
         td_rc = None
     else:
-        r = subprocess.run(["make", "wf-down"], cwd=REPO, capture_output=True, text=True,
-                           timeout=900)
+        r = subprocess.run(["make", "fanet-down", f"RUN_ID={ep}"], cwd=REPO,
+                           capture_output=True, text=True, timeout=900)
         td_rc = r.returncode
         out["steps"]["4_6_teardown"] = {"returncode": td_rc,
                                         "stdout_tail": r.stdout[-4000:],
                                         "stderr_tail": r.stderr[-2000:]}
 
-    # ---- 6: hub on management, five vehicle peers -----------------------------------------
-    hub = json.loads(subprocess.run(
-        [str(REPO / ".venv/bin/python"), str(REPO / "scripts/gcs_trusted_hub.py"), "stats"],
-        capture_output=True, text=True, cwd=REPO).stdout.split("VERIFY")[0] or "{}")
-    peers = [v.get("peer", "") for v in hub.get("vehicles", [])]
-    out["steps"]["6_hub"] = {"vehicles": len(hub.get("vehicles", [])),
-                             "sysids": sorted(v.get("sysid") for v in hub.get("vehicles", [])),
-                             "peers": peers, "allowed_ips": hub.get("allowed_ips"),
-                             "rejected_total": hub.get("rejected_total")}
+    # ---- 6: hub back on its management contract, observed until it holds -------------------
+    #
+    # THE OLD CHECK READ A KEY THAT DOES NOT EXIST. `gcs_trusted_hub.py stats` reports `links`
+    # tagged `kind`; there is no top-level `vehicles`. `len(hub.get("vehicles", []))` was
+    # therefore 0 on every run, settled or not — verified against a hub that had been serving
+    # five aircraft for 23 minutes. The teardown was never broken; its verifier was.
+    #
+    # The re-dial delay is real as well, so the answer is now POLLED to a deadline instead of
+    # sampled once, and all seven conditions are judged on the same snapshot.
+    def hub_snapshot() -> dict:
+        raw = subprocess.run(
+            [str(REPO / ".venv/bin/python"), str(REPO / "scripts/gcs_trusted_hub.py"), "stats"],
+            capture_output=True, text=True, cwd=REPO).stdout.split("VERIFY")[0]
+        try:
+            return json.loads(raw or "{}")
+        except json.JSONDecodeError:
+            return {}
+
+    def router_endpoints() -> dict[str, str]:
+        found = {}
+        for pod in PODS:
+            c = subprocess.run(["bash", str(REPO / "scripts/dockerw.sh"), "resolve", pod,
+                                "companion"], capture_output=True, text=True).stdout.strip()
+            argv = subprocess.run(["bash", str(REPO / "scripts/dockerw.sh"), "exec", c,
+                                   "pgrep", "-ax", "mavlink-routerd"],
+                                  capture_output=True, text=True).stdout
+            m = re.search(rf"-p (\d+\.\d+\.\d+\.\d+:{CTRL_PORT})", argv)
+            if m:
+                found[pod] = m.group(1)
+        return found
+
+    mgmt_ips = sorted(filter(None, (fp.companion_ip(n) for n in PODS)))
+    ready = hr.wait_ready(hub_snapshot, router_endpoints, mgmt_ips,
+                          f"{MGMT_GCS}:{CTRL_PORT}", FANET_PREFIX,
+                          timeout_s=args.hub_timeout, interval_s=args.hub_interval)
+    out["steps"]["6_hub"] = {
+        "contract": {"management_ips": mgmt_ips,
+                     "control_endpoint": f"{MGMT_GCS}:{CTRL_PORT}",
+                     "timeout_s": args.hub_timeout, "interval_s": args.hub_interval},
+        "ready": ready["ready"], "converged_after_s": ready["elapsed_s"],
+        "unmet": ready["unmet"], "polls": ready["polls"], "final": ready["final"]}
 
     # ---- 7-8: MAVProxy and the telemetry log ----------------------------------------------
+    #
+    # D-A1C-3. This compared `before["mavproxy"]` with `after["mavproxy"]`, and both were None
+    # because the probe could not see the process at all — so the check passed on absence. The
+    # contract is now judged by `a1_mavproxy_continuity`, which requires a single LIVE process
+    # observed at both ends, refuses zombies, and treats a missing observation as a failure
+    # rather than as agreement.
     after = a1.host_state()
-    out["steps"]["7_8_host_state"] = {"before": before, "after": after}
+    baseline_contract = None
+    bl = REPO / "FANET_BASELINE_MANIFEST.json"
+    if bl.exists():
+        baseline_contract = (json.loads(bl.read_text()).get("final_state") or {}).get("tlog")
+    continuity = mc.evaluate((before or {}).get("mavproxy_snapshot"),
+                             after.get("mavproxy_snapshot"), baseline_contract)
+    out["steps"]["7_8_host_state"] = {"before": before, "after": after,
+                                      "mavproxy_continuity": continuity}
 
     # ---- 10: nothing left running ----------------------------------------------------------
     names = subprocess.run(["bash", str(REPO / "scripts/dockerw.sh"), "ps", "-a",
@@ -137,11 +192,8 @@ def main() -> int:
         "1_3_ground_truth_re_read": all(g.get("params") for g in gt.values()),
         "2_all_params_at_baseline": not drift,
         "4_6_teardown_succeeded": args.skip_teardown or td_rc == 0,
-        "6_hub_five_management_peers":
-            len(hub.get("vehicles", [])) == 5
-            and all(p.startswith("10.31.100.") for p in peers),
-        "7_mavproxy_pid_and_argv_unchanged":
-            (before is not None) and after.get("mavproxy") == before.get("mavproxy"),
+        "6_hub_five_management_peers": ready["ready"],
+        "7_mavproxy_pid_and_argv_unchanged": continuity["verdict"] == "PASS",
         "8_tlog_inode_unchanged":
             (before is not None) and tlog_after.get("inode") == tlog_before.get("inode"),
         "8_tlog_grew":

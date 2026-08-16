@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
-from honeydrone.evaluator import research_log as rl          # noqa: E402
+from honeydrone.groundtruth import research_log as rl          # noqa: E402
 
 
 def _record(**over):

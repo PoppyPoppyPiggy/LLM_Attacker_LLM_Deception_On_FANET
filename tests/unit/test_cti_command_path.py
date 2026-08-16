@@ -211,6 +211,8 @@ def test_the_runner_carries_an_action_id_through_execution_and_parsing():
 
 
 def test_the_episode_runner_records_the_corpus_hash_it_ran_with():
-    """C0..C3 must be comparable, which means provably the same prior knowledge."""
-    src = (ROOT / "scripts/test_attacker.py").read_text()
-    assert "cti_corpus_sha256" in src and "dispatch.corpus_sha256" in src
+    """C0..C3 must be comparable, which means provably the same prior knowledge.
+
+    Checked on the canonical attacker; the Stack A runner that used to carry this is retired."""
+    src = (ROOT / "scripts/a1_attacker.py").read_text()
+    assert "action_catalog_sha256" in src and "corpus_sha" in src

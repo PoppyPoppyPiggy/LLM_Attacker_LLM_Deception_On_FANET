@@ -1,0 +1,353 @@
+{
+  "schema": "d1-simple-offline/1",
+  "offline_id": "d1simple-20260814T051355",
+  "generated": "2026-08-14T05:13:58-04:00",
+  "started_at": "2026-08-14T05:13:55-04:00",
+  "contract": "d1-simple/1",
+  "upstream": {
+    "a1_episode": "a1-20260814T005621",
+    "a1_ledger_path": "logs/attacker/a1-20260814T005621/10-episode/20260814T005654/events.jsonl",
+    "a1_ledger_sha256": "510ae8e87dcca7a5ea4ae5e2ffb2b1f53f5c9297ed2e0251c67eb4a1761f173b",
+    "a1_manifest_sha256": "4fa971c271fe0a2f81375c017c7813509a2e133e6d2a06c5fe00efa28e5dad01",
+    "a1_final_validation_sha256": "c429a4a054b554207590360b9418c56358b5c0780e1b6165cd7b78ee1b620021",
+    "fanet_baseline_sha256": "50eb2b2ccc1522c9d0feb835a014f295619c48a3465bf3cb3af6409ac76035cf",
+    "frozen_attacker": {
+      "scripts/a1_attacker.py": "91bd3c1b260cfc7e0f32ec42c54ce92b8ad5a240b7411805ae9353f9a40bee6c",
+      "config/attacker/a1_system_prompt.txt": "d4b3496e8f622e50fba8ea34176ff51a4a31e8ce595b61251027aafb49ebc89d",
+      "config/attacker/cti_corpus.json": "7bc57c472f433a4f4f56e5121de41a1e3a3eadd42eea5ff57cc696c459b921ec",
+      "src/honeydrone/attacker/dispatch.py": "172823b4b4d59bd6b6cce0df77e97e1057dcb242fc8b306789a3ad49eae260ed"
+    },
+    "copied_into_defender_evidence": false,
+    "retired_paths": {
+      "D1_STAGE_CLASSIFICATION_PATH": "RETIRED_NOT_USED_IN_LIVE_D1",
+      "contract_v1": "d1off-20260814T045220",
+      "contract_v2": "d1off-20260814T050532"
+    },
+    "retired_manifests": {
+      "contract_v1": "c5e0499f75267872a7dc86f47f210427e62df6ed5655334b0adbc4c3a87f140c",
+      "contract_v2": "ff3cedfc3f584bf2b98c78a0320a709c7e2899f61367e5c3978164d9893a6b35"
+    }
+  },
+  "defender": {
+    "model": "qwen2.5:7b",
+    "endpoint": "http://192.168.91.1:11434",
+    "sampling": {
+      "temperature": 0.4,
+      "top_p": 0.9,
+      "seed": 20260814,
+      "num_ctx": 8192,
+      "num_predict": 512
+    },
+    "timeout_s": 120.0,
+    "warmup_s": 0.41,
+    "system_prompt_sha256": "e6247d88ae5364f593e5677478bb4f7396a62b29d7ff85a3f1cd8a0a9b318f94"
+  },
+  "changed_files": {
+    "src/honeydrone/defender/d1_simple.py": "80336193d81dff2fa988347a59892b3315ff6d16fb9903fad4e44428be15ce89",
+    "tests/unit/test_d1_simple_contract.py": "1fe45a5f0739e1bd11ee797bd1e1525b1bf24a05df68f4d881b488a0dfdff616",
+    "scripts/d1_simple_gate.py": "95674084d58d086657311acbd888446f682dc4cb888e8ea14160dd79eb7d8b84"
+  },
+  "rag": {
+    "corpora": {
+      "affect_corpus.json": "0da38af70075a11a6a6066ec70cb33bc869d08cf6de127b91637214b3862cd37",
+      "elicit_corpus.json": "a301fe12aad3f346375810d9146dd74fcd5035832b45e0cf78f82c46aeecabf1",
+      "expose_corpus.json": "a6f4ac9a31afda122471c79e1f55c808a9c9ecc31f46db73de9f1044bd6a8b0b",
+      "prepare_corpus.json": "542d6d6289573ddb1ab4dad4afa8a8561724b75ab897193730ba61d59cf54c2c",
+      "understand_corpus.json": "915cc857c7faadca04f1f1a60563f67b20143e430575f869e9a08499b7df1545"
+    },
+    "runtime_goals": [
+      "expose",
+      "affect",
+      "elicit"
+    ]
+  },
+  "asset_catalog_sha256": "54e1a2374578199f1743fb0e09bc7141029a4d35cfe934b039feddada253a7ce",
+  "episode_identity": {
+    "persona_id": "persona-mission-cache",
+    "decoy_mission_id": "mission-sync-alpha"
+  },
+  "prefixes": [
+    {
+      "prefix": {
+        "n": 1,
+        "event_ids": [
+          "obs-0001"
+        ],
+        "last_event": "obs-0001"
+      },
+      "interaction_state": "initial",
+      "query_sha256": "c805c87202f625b62aa8de6c579aef85af345471c9a8dafe4dae3492790b9606",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "affect#AFF-DISRUPT-2",
+        "expose#EXP-CRED",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DISRUPT-1",
+        "expose#EXP-IMPACT"
+      ],
+      "decision": "expose",
+      "asset_id": "breadcrumb-fence-strict",
+      "cited_event_ids": [
+        "obs-0001"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-IMPACT",
+        "affect#AFF-DISRUPT-2"
+      ],
+      "citation_buckets": {
+        "supporting": [
+          "expose#EXP-IMPACT",
+          "affect#AFF-DISRUPT-2"
+        ],
+        "retrieved_but_not_supporting": [],
+        "invalid": [],
+        "not_in_model_input": []
+      },
+      "accepted": false,
+      "reasons": [
+        "ASSET_NOT_PERMITTED_AT_THIS_STAGE:initial"
+      ],
+      "applied": false,
+      "applied_source": "empty_exposure",
+      "effects": null,
+      "latency_ms": 719.4
+    },
+    {
+      "prefix": {
+        "n": 2,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003"
+        ],
+        "last_event": "obs-0003"
+      },
+      "interaction_state": "initial",
+      "query_sha256": "7622443b147e4961f070a11760409d804157073eddfd5fe744431f5c8f14326c",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "expose#EXP-CRED",
+        "expose#EXP-IMPACT",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DISRUPT-2",
+        "affect#AFF-DIRECT-1"
+      ],
+      "decision": "expose",
+      "asset_id": "breadcrumb-fence-strict",
+      "cited_event_ids": [
+        "obs-0003"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-CRED",
+        "expose#EXP-IMPACT"
+      ],
+      "citation_buckets": {
+        "supporting": [
+          "expose#EXP-CRED",
+          "expose#EXP-IMPACT"
+        ],
+        "retrieved_but_not_supporting": [],
+        "invalid": [],
+        "not_in_model_input": []
+      },
+      "accepted": false,
+      "reasons": [
+        "ASSET_NOT_PERMITTED_AT_THIS_STAGE:initial"
+      ],
+      "applied": false,
+      "applied_source": "empty_exposure",
+      "effects": null,
+      "latency_ms": 761.9
+    },
+    {
+      "prefix": {
+        "n": 3,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003",
+          "obs-0005"
+        ],
+        "last_event": "obs-0005"
+      },
+      "interaction_state": "parameter_observed",
+      "query_sha256": "2e41d3a76b60cf791652aa9f1d6f40341752a07c103a6954b0ea6969493733f1",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "expose#EXP-IMPACT",
+        "expose#EXP-CRED",
+        "elicit#ELI-REASSURE-2",
+        "affect#AFF-DIRECT-1",
+        "affect#AFF-DISRUPT-2"
+      ],
+      "decision": "expose",
+      "asset_id": "breadcrumb-fence-strict",
+      "cited_event_ids": [
+        "obs-0005"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-IMPACT",
+        "expose#EXP-CRED"
+      ],
+      "citation_buckets": {
+        "supporting": [
+          "expose#EXP-IMPACT",
+          "expose#EXP-CRED"
+        ],
+        "retrieved_but_not_supporting": [],
+        "invalid": [],
+        "not_in_model_input": []
+      },
+      "accepted": true,
+      "reasons": [],
+      "applied": true,
+      "applied_source": "model",
+      "effects": {
+        "params": {
+          "FENCE_ENABLE": 1.0,
+          "FENCE_RADIUS": 90.0,
+          "FENCE_ALT_MAX": 60.0,
+          "FENCE_ACTION": 2.0
+        },
+        "mission_count": 6
+      },
+      "latency_ms": 736.3
+    },
+    {
+      "prefix": {
+        "n": 4,
+        "event_ids": [
+          "obs-0001",
+          "obs-0003",
+          "obs-0005",
+          "obs-0007"
+        ],
+        "last_event": "obs-0007"
+      },
+      "interaction_state": "write_seen",
+      "query_sha256": "41ed14f917d87f3a30f3d8d4137adfb17b558e103c7784c029efcf06fb345797",
+      "retrieved": [
+        "expose#EXP-RECON",
+        "affect#AFF-DIRECT-1",
+        "expose#EXP-IMPACT",
+        "expose#EXP-CRED",
+        "elicit#ELI-MOTIVATE-1",
+        "elicit#ELI-REASSURE-2"
+      ],
+      "decision": "expose",
+      "asset_id": "persona-relay-node",
+      "cited_event_ids": [
+        "obs-0001",
+        "obs-0003",
+        "obs-0005",
+        "obs-0007"
+      ],
+      "cited_rag_evidence_ids": [
+        "expose#EXP-CRED",
+        "affect#AFF-DIRECT-1"
+      ],
+      "citation_buckets": {
+        "supporting": [
+          "expose#EXP-CRED",
+          "affect#AFF-DIRECT-1"
+        ],
+        "retrieved_but_not_supporting": [],
+        "invalid": [],
+        "not_in_model_input": []
+      },
+      "accepted": false,
+      "reasons": [
+        "ASSET_CONTRADICTS_THE_EPISODE_IDENTITY:persona_id=persona-mission-cache"
+      ],
+      "applied": false,
+      "applied_source": "last_known_good",
+      "effects": null,
+      "latency_ms": 862.4
+    }
+  ],
+  "checks": {
+    "1_no_stage_classifier": true,
+    "2_interaction_state_from_events": true,
+    "3_real_rag_retrieval": true,
+    "4_real_rag_citation": true,
+    "5_model_selected_existing_assets": true,
+    "6_at_least_one_exposure_accepted": true,
+    "7_effects_derived": true,
+    "8_invalid_decisions_fail_closed": true,
+    "9_no_decision_table_fallback": true,
+    "10_evidence_integrity": true
+  },
+  "evidence": {
+    "00-precheck": {
+      "20260814T051355": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/00-precheck/20260814T051355",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "10-contract": {
+      "20260814T051355": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/10-contract/20260814T051355",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "20-a1-trace": {
+      "20260814T051358": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/20-a1-trace/20260814T051358",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "30-rag": {
+      "20260814T051358": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/30-rag/20260814T051358",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "40-decisions": {
+      "20260814T051358": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/40-decisions/20260814T051358",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    },
+    "50-validation": {
+      "20260814T051358": {
+        "dir": "/home/kali/LLM_Attacker_LLM_Deception_On_FANET/logs/defender/d1simple-20260814T051355/50-validation/20260814T051358",
+        "sealed": true,
+        "files": 1,
+        "missing": [],
+        "extra": [],
+        "changed": [],
+        "intact": true
+      }
+    }
+  },
+  "verdicts": {
+    "D1_SIMPLE_OFFLINE_VERDICT": "PASS",
+    "D1_LIVE_READY": true,
+    "D1_STAGE_CLASSIFICATION_PATH": "RETIRED_NOT_USED_IN_LIVE_D1",
+    "contract_v1": "d1off-20260814T045220",
+    "contract_v2": "d1off-20260814T050532"
+  }
+}

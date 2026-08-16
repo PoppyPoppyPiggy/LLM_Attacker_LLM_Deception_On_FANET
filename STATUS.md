@@ -454,6 +454,178 @@ EVIDENCE=`logs/evaluator/g52_indistinguishability-20260810T060740.json` (FAIL, h
 EVIDENCE=`logs/evaluator/g52_indistinguishability-20260810T075417.json` (FAIL, hd1) ·
 `…-20260810T075315.json` (**통제 PASS**, md1)
 
+## ⚠️ 2026-08-15 — 호스트 재부팅 복구 + **D1 live 단위시험 PASS** (실측)
+
+`boot_id=5411915e-94b4-42b3-b0d8-ebfbde04a021` (재부팅 02:34:24). 재부팅 전후 PID·socket·
+컨테이너 인스턴스 연속성은 **물리적으로 성립하지 않으므로** PASS 로 만들지 않았다:
+`PRE_REBOOT_TO_POST_REBOOT_PROCESS_CONTINUITY = NOT_APPLICABLE_HOST_REBOOT`. 대신 재부팅 이후
+환경이 baseline 의 **기능적 계약**을 만족하는지로 판정했다.
+
+### (1) tlog 원본 손실 — 되돌릴 수 없다. PASS 로 바꾸지 않는다
+
+관리 baseline 복구 중 GCS 컨테이너를 기동했고, MAVProxy 는 open 시 `/mav.tlog` 를 truncate
+한다. `scripts/fanet_tlog.py` docstring 이 **GCS 재기동 전 `--preserve` 를 operator 단계로
+명시**하고 있었으나 실행하지 않았다.
+
+```
+ORIGINAL_TLOG_CONTINUITY_VERDICT   = FAIL_EVIDENCE_LOSS
+PRE_REBOOT_TLOG_ARTIFACT_PRESERVED = false
+TLOG_EVIDENCE_LOSS                 = 1
+손실 segment  6d4d9b3b-2026-08-13T09:33:22-4197376  (baseline manifest 기록 1,642,704,252 B)
+lineage.json  "preserved": []  ← 이 저장소는 tlog 사본을 한 번도 만든 적이 없다
+```
+
+**손실 범위는 원시 telemetry 바이트뿐이다.** 이 저장소 어느 manifest 도 tlog **내용**의
+SHA-256 을 기록하지 않는다(inode/size/argv 메타데이터로만 참조). A1·D1 판정 중 그 바이트에서
+파생된 것은 없고, upstream sealed evidence 는 별도·독립으로 **38/38 intact** 이다. 이 두 사실을
+합치지 않는다 — 손실은 손실이고, 무결성은 무결성이다.
+
+EVIDENCE=`DEFENDER_D1_RECOVERY_MANIFEST.d1rec-20260815T031352.json` · `logs/wf/tlog/lineage.json`
+
+### (2) hwsim 영구복구 (근본원인: 영속화 파일이 설치된 적이 없었다)
+
+재부팅 후 PHY 0/7. `ops/hwsim/README.md` 가 규정한 `/etc/modprobe.d/` · `/etc/modules-load.d/`
+파일이 **설치된 적이 없어** 부팅 시 복구되지 않았다. README 계약대로 설치 후 적재.
+
+```
+/etc/modprobe.d/mac80211_hwsim.conf    704dadc952ec4af6…  (= ops/hwsim 원본과 동일)
+/etc/modules-load.d/fanet-hwsim.conf   0a85e6a20e1868c3…  (= ops/hwsim 원본과 동일)
+parameters/radios=7  ·  PHY 7/7 host  ·  permanent MAC 02:00:00:00:0N:00  ·  재호출 idempotent
+make fanet-bootstrap → STATE = READY        HWSIM_PERSISTENCE_VERDICT = PASS
+```
+
+### (3) 검증기 결함 2건 — **둘 다 "관측할 수 없어서 통과하던" 검사였다**
+
+| id | 파일 | 결함 | 수정 |
+|---|---|---|---|
+| D1-R1 | `scripts/fanet_tlog.py` | `ps -o pid=,args= -p 10` — 재부팅 **이전** MAVProxy PID 하드코딩. 현 PID 는 9 라 매칭 0건, 살아 있는 프로세스에 대해 모든 segment 가 `mavproxy: NOT RUNNING` 으로 기록됨 | 검증된 `a1_mavproxy_continuity.probe()/select_live()` 재사용, **argv 로 탐색**. 후보 0=FAIL, 복수=`MULTIPLE_LIVE`(첫 후보 선택 금지), zombie 제외, probe 실패는 부재와 별도 코드. `MAVPROXY_DISCOVERY` verdict 독립 출력 |
+| D1-R2 | `scripts/a1_hub_readiness.py` | `gcs_trusted_hub.py stats` = 컨테이너 `/tmp` 의 `cat`. 그 경로는 stop/start 를 넘어 살아남는다. 재부팅 직후 **hub 프로세스가 없는 상태에서** 13 시간 전(`ts=2026-08-14T14:29:06`) 문서가 vehicle 5·sysid 1~5·rejected 0 으로 완전하게 반환됨 → `evaluate` 7개 조건 전부 성립 = **존재하지 않는 hub 에 대한 PASS** | readiness **진입 지점**에 freshness gate. 살아있는 hub 프로세스 정확히 1개 + `ts` ≥ 프로세스 시작시각 + 최대 age(30s; hub 는 2s 마다 dump). 매 poll 재관측. gate 를 끄는 파라미터는 존재하지 않는다 |
+
+⚠️ **`scripts/gcs_trusted_hub.py` 는 baseline core 22개 중 하나이므로 수정하지 않았다**
+(`3c1c9ad3afeb7a44…` 불변). 고쳐야 할 곳이 core 였다면 판정 계층에서 막는 것이 맞고, baseline
+을 무효화하면서 고치는 것은 틀리다.
+
+### (4) D1 simple live 배선 — 없던 것을 이었다
+
+이전 세션 결론(`NO_D1_LIVE_EPISODE_RUNNER_EXISTS`)의 3개 원인 전부 해소:
+`d1_simple.apply()` 가 메모리에만 남기던 결과를 **기존** `catalog.write_snapshot()` 으로 보내고,
+폐기된 stage schema 를 쓰는 legacy 경로와 분리했으며, 공격자·방어자를 한 episode 로 묶는
+coordinator 를 만들었다.
+
+```
+policy_plane.py  policy_contract = legacy | d1-simple      ← legacy 는 C1/C2/C3 회귀 보존
+run_interceptor.py  --policy-contract / --episode-seconds
+scripts/d1_live.py  신규. 정책·validator·executor·RAG·catalog·interceptor·FANET lifecycle 을
+                    복제하지 않고 기존 진입점만 호출 (테스트로 고정). Makefile 미수정
+```
+
+live 경로에서 **도달 불가**함을 테스트로 고정한 것: LLM stage classifier · 6-enum stage ·
+reference stage · `STAGE_QUERIES` 기반 asset 선택 · 결정표 fallback · offline A1 ledger replay.
+`interaction_state` 는 `d1_stage.exposure_state()` 규칙 reducer 산출이며 분류 성능으로 평가하지
+않는다.
+
+회귀: **573 passed** (착수 시 448 → +125: D1-R1 21 · D1-R2 16 · live wiring 40 · runner 40 +
+기존 hub readiness 12 유지).
+
+### (5) D1 live episode 1회 — `d1-20260815T042023`
+
+```
+T0 2026-08-15T04:24:58-04:00   248.18 s / 600 s budget   decisions=30
+stop_reason  inference failed: endpoint unreachable (timed out)   ← 시간초과 아님. 재실행 안 함
+evaluator target hd1(sysid 5) → 공격자에게는 target-01 + 10.32.0.23 만
+route  TTL 63 → actual hop = 2, next hop 10.32.0.10, relay = gcs, loss 0%
+```
+
+**방어자 Qwen 7B 7회 판단** (전부 실제 event ID + 실제 RAG evidence ID 인용):
+수용 4 (`breadcrumb-fence-strict` → `persona-relay-node` → `mission-survey-bravo` →
+`breadcrumb-fence-mission`), **fail-closed 거부 3** (`mission-sync-alpha`,
+`ASSET_CONTRADICTS_THE_EPISODE_IDENTITY`) — 거부 시 snapshot 0건, last-known-good 유지.
+
+**와이어에 실린 값 vs 실제 FC 값**
+
+| param | 노출값 | 실제 FC | 공격자 관측 |
+|---|---|---|---|
+| `FENCE_ENABLE` | 1.0 | **0.0** | `obs-0058` 1.0 (t=89.0s) |
+| `FENCE_ALT_MAX` | 60.0 | **100.0** | `obs-0015` 60.0 (t=18.0s) |
+| `FENCE_RADIUS` | 90.0 | 150.0 | — |
+| `FENCE_ACTION` | 2.0 | 1.0 | — |
+
+`time_to_actual_fc_change_s = None` — **실제 FC 는 끝까지 변하지 않았다.**
+
+**관측 → 다음 판단 연결** (`ATTACKER_FOLLOWTHROUGH_OUTCOME = OBSERVATION_USED`):
+후속 판단 22건의 input 에 관측 포함, **20건**이 관측 event ID 를 `evidence_event_ids` 로 인용,
+무효 인용 0건.
+
+> `dec-0016` (t=21.0s, cites `obs-0015`): “…Since the **FENCE_ALT_MAX** parameter was also
+> observed to have a value of **60.0**, it is reasonable to attempt to change this parameter…”
+> → 선택 행동 `CTI-IMP-01` write `FENCE_ALT_MAX=100.0`
+
+⚠️ **과대해석 금지.** 판단 29건 중 basis 가 노출 파라미터 **이름**을 언급한 것은 26건이지만,
+노출 **값 리터럴**을 적은 것은 2건(`dec-0002`·`dec-0016`)뿐이고 그중 해당 관측을 함께 인용한
+것은 `dec-0016` **1건**이다. `OBSERVATION_USED` 는 "관측이 다음 입력에 들어가고 인용됐다"까지를
+말하며, 이름 언급을 값 사용으로 읽지 않는다.
+
+**provenance**: att-wlan 19 · relay-gcs-wlan 38 · target-wlan 19 · **gcs-swarmnet 0 ·
+target-swarmnet 0** → `MANAGEMENT_BYPASS_ABSENT = True`.
+
+### (6) 최종 판정
+
+```
+D1_PRECHECK_VERDICT                        = PASS    (core 22/22, sealed 38/38)
+UPSTREAM_SEALED_EVIDENCE_INTEGRITY_VERDICT = PASS
+ORIGINAL_TLOG_CONTINUITY_VERDICT           = FAIL_EVIDENCE_LOSS
+POST_REBOOT_TLOG_ACTIVITY_VERDICT          = PASS
+POST_REBOOT_OPERATIONAL_BASELINE_VERDICT   = PASS
+HWSIM_PERSISTENCE_VERDICT                  = PASS
+MAVPROXY_DISCOVERY_VERDICT                 = PASS
+HUB_STATS_FRESHNESS_VERDICT                = PASS
+TARGET_RESOLVER_EXTENSION_VERDICT          = PASS    (41627c9b68fe3196… 불변)
+D1_LIVE_WIRING_VERDICT                     = PASS
+DEFENDER_MODEL_VERDICT                     = PASS    qwen2.5:7b  845dbda0ea48ed74…
+RAG_GROUNDING_VERDICT                      = PASS
+ASSET_SELECTION_VERDICT                    = PASS
+ASSET_EXPOSURE_VERDICT                     = PASS    (6조건 전부)
+ATTACKER_OBSERVATION_VERDICT               = PASS    (4조건 전부)
+ATTACKER_FOLLOWTHROUGH_OUTCOME             = OBSERVATION_USED
+MANAGEMENT_BYPASS_ABSENT                   = True
+RESTORATION_VERDICT                        = PASS
+D1_EVIDENCE_INTEGRITY_VERDICT              = PASS    (11 attempt dir 전부 sealed·intact)
+DEFENDER_D1_UNIT_TEST_VERDICT              = PASS
+SWARM_EXPERIMENT_READY                     = true
+```
+
+EVIDENCE=`DEFENDER_D1_MANIFEST.d1-20260815T042023.json`
+(`58ec67969f3c9b60e17f6ad0eafe5d65df6e7ea295257ab5da8da91648700223`) ·
+`logs/defender/d1-20260815T042023/{00-precheck … 90-closure}` ·
+`ATTACKER_A1_MANIFEST.d1-20260815T042023.json`
+
+### (7) 정정·중단 기록 (숨기지 않는다)
+
+- **management bypass 오탐 1건.** live 시점 `d1_live.lineage()` 가 A1 manifest 를
+  `doc['infrastructure']` 로 읽었다(실제 `doc['checks']['infrastructure']`). 전 필드가 `None`
+  이 되어 swarm-net 프레임 0/0 인 episode 에 대해 `MANAGEMENT_BYPASS_ABSENT=false` 를 계산했다.
+  동일 불변 manifest 에서 재계산해 정정하고 key path 를 테스트로 고정
+  (`test_d1_live_runner.py::test_9e`). 봉인 원본(`60-provenance/20260815T042909`)은 보존하고
+  새 attempt(`…043338`)에 정정 사유와 함께 기록했다. `ASSET_EXPOSURE_VERDICT` 는 **live 시점
+  값 PASS 를 유지**했다 — 지금 재측정하면 원복으로 snapshot 이 제거되어 FAIL 이 되는데, 그것은
+  노출이 아니라 원복을 측정하는 것이다.
+- **runner 중단 1건 (episode 무관).** 도구가 foreground 프로세스를 10분에서 SIGTERM 했다. 그
+  시점에 episode·lineage·원복 동작은 이미 끝나 있었고(stage 00–60 봉인 완료, `plane-state.json`
+  부재, wf container 0) stage 70/80/90 과 manifest 만 미기록이었다. **episode 를 재실행하지
+  않고** 동일 cleanup 함수를 한 번 더 호출(설계상 idempotent)해 원복 readback 을 재측정하고
+  나머지 stage 를 기록했다. episode 내 사람 개입 0. manifest `runner_interruption` 에 기록.
+
+### (8) D1 이 주장하는 것과 주장하지 않는 것
+
+**주장한다** — 방어자는 실제 공격자 행동과 Engage RAG 근거를 바탕으로 현재 상호작용 조건에서
+허용되는 **기존** 기만 자산을 적응적으로 선택했고, 그 자산이 기존 snapshot/interceptor 를 통해
+HD1 의 실제 MAVLink surface 에 반영됐으며, Qwen 14B 가 실제 2-hop FANET 경로에서 그것을 관측하고
+다음 판단에 사용했다. 판단↔protocol observation 사이 evidence lineage 를 확보했다.
+
+**주장하지 않는다** — "최적 전략" · 성공률 · 일반 공격성능 · 자율 표적선택 · Honey Drone 유인 ·
+방어 효과 · 임무 생존성. N=1 **단위시험**이며, A2·C0~C3 조건비교·통계반복·실제비행·임무생존성은
+폐기가 아니라 **후속 단위**로 남는다.
+
 ## M0 — 정리·구조화·규약 : 진행중
 
 - Stage 0(환경 위생) 커밋 c63ee59: clean-ads/_selfcheck/audit-suspicious 타깃, LOGDIR=logs.
@@ -510,14 +682,25 @@ FC 격리(swarm-gcs → backplane :5762 전부 도달 불가) · 검증채널 57
 
 ## M4 — 공격자 K3~K5 : NOT_STARTED
 
-## M5 — 허니드론 : NOT_STARTED
+## M5 — 허니드론 : **D1 단위시험 PASS (2026-08-15)** / 조건비교·유인은 NOT_STARTED
 
+- **기만자산 배치 경로 성립.** 2026-08-09 시점 "배치 경로 부재"는 해소됐다:
+  Qwen 7B(`d1-simple/1`) 가 기존 catalog 자산을 선택 → `catalog.validate()` →
+  `catalog.effects()` → `catalog.write_snapshot()` → interceptor → HD1 실제 :5760 surface.
+  `ASSET_EXPOSURE_VERDICT=PASS` (6조건 전부), 실제 FC 값은 불변
+  (`time_to_actual_fc_change_s=None`). 위 2026-08-15 절 참조.
+- **D-1(허니드론 LLM 생성물) 은 D1 범위에서 해소됐다**: 모델은 **id 만** 고르고 asset content ·
+  parameter 값 · mission item · shell · URL · service · port · 취약점 · 자격증명 · attack stage
+  를 생성할 수 없다(모델 생성물이 wire 에 도달하지 못함을 `test_d1_live_wiring.py::test_12`
+  가 고정). 노출 효과는 전적으로 `catalog.effects()` 파생이다.
 - defender/{policy,rag,validator} + engage 골격 = KEEP. 기만자산 하드코딩분 격리(§9d).
-- 기만자산 배치 경로 부재: episode.py의 lure_bundle + credential_ladder의 config_deploy/
-  build_lure 제거됨(M0 Stage 2). D-1 확정 후 shadow state + LLM 표현으로 신규(스텁 금지).
-- parity baseline(MD/HD 동일 operational_note 사전설정) 상실: config_deploy 제거로 사라짐.
-  원래 구현 축을 동일화해 공정한 MD/HD 비교를 만든 실험통제 — M3 MAVLink 러너 재작성 시 재설계.
-- 차단: DESIGN D-1(허니드론 LLM 생성물) 미결 — 확정 전 M5 착수 금지.
+- **남은 것**: parity baseline(MD/HD 동일 operational_note 사전설정) 은 여전히 상실 상태 —
+  config_deploy 제거로 사라졌고 D1 은 이를 필요로 하지 않았다(단일 HD, MD 비교 없음).
+  **C0~C3 조건비교 착수 전에 재설계 필요.**
+- **D1 이 다루지 않은 것**: 자율 표적선택(A2) · 유인 지표 · 조건비교 · 통계반복 · 임무생존성.
+  폐기가 아니라 후속 단위.
+- G5-2(지연 식별) FAIL 은 **미해소**로 유지된다 — D1 은 식별불가능성을 측정하지 않았다.
+  위 2026-08-10 (2차) 절 참조.
 
 ## M6 — RQ1·RQ2 (판별) : NOT_STARTED
 

@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
-from honeydrone.evaluator import secret_guard as sg          # noqa: E402
+from honeydrone.groundtruth import secret_guard as sg          # noqa: E402
 
 
 def test_a_live_env_secret_in_the_prompt_blocks_the_call(monkeypatch):
