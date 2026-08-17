@@ -154,7 +154,32 @@ while read -r POD SYSID LAT LON ALT HDG ROLE; do
   # FORCE=1 rebuilds the data path even when it already has the right shape. Needed whenever
   # the data plane's own code changes: the shape is identical, the binary is not, and evidence
   # collected against a process older than the tree it is attributed to is worthless.
-  if [ "${FORCE:-0}" != "1" ] && $DOCKER exec "$COMP" sh -c \
+  # STALENESS IS MEASURED, NOT REMEMBERED (2026-08-17).
+  #
+  # The FORCE=1 note above was right and useless: it made "the binary is older than the code"
+  # something an operator has to notice. Nobody did. md2/md3/md4 ran data planes started
+  # 2026-08-15 07:15 for 1 d 21 h, across a C3 episode and an S-02 parity run, while
+  # `roles.answers_enumeration` — the rule that makes a mission drone refuse to enumerate its
+  # own mission — landed on disk on 2026-08-16 11:37. Those three nodes therefore handed the
+  # attacker their REAL mission counts (6, 5, 7) on the attack port while md1, freshly booted,
+  # refused. "Mission drone behaviour" was three different behaviours, and the parity axes that
+  # depend on it (A08, A09) came back VERIFIER_INVALID with no way to see why.
+  #
+  # /proc/<pid> carries the process start time as its mtime, so `find -newer /proc/<pid>`
+  # answers "is any data-plane source newer than the process serving this port" directly. The
+  # pid is taken from whoever HOLDS the port, for the same reason the shape check is.
+  STALE=""
+  if [ "${FORCE:-0}" != "1" ]; then
+    STALE=$($DOCKER exec "$COMP" sh -c \
+      "pid=\$(ss -lntpH 2>/dev/null | grep ':$ROUTER_TCP ' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2); \
+       [ -n \"\$pid\" ] && [ -d /proc/\$pid ] || exit 0; \
+       find /repo/scripts/run_interceptor.py /repo/src/honeydrone/conditions.py \
+            /repo/src/honeydrone/defender -name '*.py' -newer /proc/\$pid -print 2>/dev/null \
+         | head -3" 2>/dev/null)
+    [ -n "$STALE" ] && echo "  $POD data plane is STALE — newer than the process holding :$ROUTER_TCP:" \
+      && echo "$STALE" | sed 's|^|      |'
+  fi
+  if [ "${FORCE:-0}" != "1" ] && [ -z "$STALE" ] && $DOCKER exec "$COMP" sh -c \
        "pgrep -ax mavlink-routerd | grep -q -- '-p 127.0.0.1:$PRIVATE_TCP' \
         && pgrep -ax mavlink-routerd | grep -q -- '-p $GCS_IP:$GCS_CONTROL_TCP' \
         && ss -lntp | grep ':$ROUTER_TCP ' | grep -q python3" \
