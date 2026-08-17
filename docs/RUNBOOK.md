@@ -19,28 +19,40 @@ sudo modprobe mac80211_hwsim radios=7
 확인: `make fanet-bootstrap RUN_ID=<id>` → `STATE = READY`.
 저장소에 파일이 있다는 것과 `/etc` 에 설치됐다는 것은 다른 사실이다.
 
-## 1. 스웜 기동
-
-```bash
-make status                     # 지금 무엇이 떠 있나
-make swarm-up                   # 17 컨테이너 (compose; recreate 아님)
-make swarm-boot                 # SITL ×5 + mavlink-routerd ×5, in place
-make swarm-health               # 5/5 heartbeat·sysid·endpoint
-```
-
-⚠️ FC 컨테이너를 `docker restart` 하지 마라. SITL 이 죽고 socat 만 살아난다.
-
-## 2. FANET
+## 1. 기동 — 한 줄
 
 ```bash
 RUN=fanet-$(date +%Y%m%dT%H%M%S)
-make fanet-bootstrap RUN_ID=$RUN
-make fanet-up        RUN_ID=$RUN        # 평면 up, OLSR 수렴 75s, endpoint 전환
-make fanet-check     RUN_ID=$RUN        # 인벤토리 + 토폴로지 + 정적 계약 (읽기전용)
-make fanet-down      RUN_ID=$RUN        # endpoint rollback → hub → plane down
+make up RUN_ID=$RUN
 ```
 
-`make flight-check RUN_ID=$RUN` 은 **실제로 기체를 무장시키고 비행한다.** 별도로 판단해 실행한다.
+이 하나가 순서대로 한다: 라디오 상태 분류 → compose 생성 → **recreate 거부 가드** →
+컨테이너 up → SITL ×5 + mavlink-routerd ×5 (in place) → 무선평면 + OLSR 수렴 →
+F1 + F2 + 토폴로지 읽기전용 검사. `SKIP_CHECK=1` 로 마지막 단계를 뺄 수 있다.
+
+⚠️ FC 컨테이너를 `docker restart` 하지 마라. SITL 이 죽고 socat 만 살아난다.
+`make up` 은 compose 가 컨테이너를 **recreate 하려 하면 비zero 로 멈춘다** — 예전에는
+`docker compose up -d --dry-run` 을 손으로 쳐서 확인하라고만 적혀 있었다.
+
+낱개로 필요하면:
+```bash
+make status          # 지금 무엇이 떠 있나
+make swarm-boot      # SITL + 라우터만 다시
+make swarm-health    # 5/5 heartbeat·sysid·endpoint
+make fanet-status RUN_ID=$RUN
+make fanet-down   RUN_ID=$RUN        # endpoint rollback → hub → plane down
+```
+
+## 2. FANET 단위시험
+
+```bash
+make fanet-check RUN_ID=$RUN    # 읽기전용: F1(GCS 통제) + F2(MAVLink 경로) + 토폴로지
+make fanet-test  RUN_ID=$RUN    # F1 → F2 → F3. 첫 실패에서 정지. **기체를 날린다**
+make flight-check RUN_ID=$RUN [PHASE=single|sequential|concurrent|all]   # F3 단독
+```
+
+`fanet-check` 는 게이트다 — 실험 전에 돌린다. `fanet-test` 와 `flight-check` 는
+**실제로 무장하고 비행한다.** 별도로 판단해 실행한다.
 
 ## 3. 단위시험
 
@@ -87,7 +99,27 @@ docker compose -p kali-swarm -f dvd/compose/kali-swarm.generated.yaml up -d --dr
 
 ```bash
 make test              # unit + offline contract
-make _selfcheck        # 도달 불가 스크립트
+make _selfcheck        # 도달 불가 스크립트 (테스트 참조는 도달로 치지 않는다)
 make _guard-danger     # FC-restart / force-disarm 금지 확인
-make hygiene
+make hygiene           # 컨테이너·SITL·routerd·armed 상태
 ```
+
+## 7. 보조 측정
+
+```bash
+make parity-check   COND=C3 [R=40] [CONTROLS=1]   # S-02 HD/MD 구별가능성 14축.
+                                                  #   현재 FAIL 이 정상 — 알려진 tell 이 남아있다
+make fanet-failover RUN_ID=$RUN                   # LE-1: OLSR 이 쓰는 relay 를 내리고 재수렴 측정
+make tlog-sample    [SECS=20] [LABEL=x]           # sysid 별 텔레메트리 rate, 오프셋 표본화
+make fanet-contract RUN_ID=$RUN                   # 정적 환경 계약
+make llm-check      MODE=layers|concurrency|warmup|evidence
+```
+
+## 8. 알려진 문서 불일치
+
+`wf_plane.py` · `wf_scientific.py` · `wf_gate.py` · `wf_failover.py` · `wf_lifecycle.sh` ·
+`gcs_trusted_hub.py` · `fanet_contract.py` 의 모듈 docstring 은 `make wf-up`, `wf-sci`,
+`wf-gate`, `wf-fail`, `wf-lifecycle`, `gcs-hub`, `net-snapshot` 같은 **존재하지 않는 타깃**을
+가리킨다. 일곱 파일 모두 `FANET_BASELINE_MANIFEST.json` 이 해시하는 core file 이라
+주석 한 줄만 고쳐도 매 에피소드가 재검증하는 베이스라인이 깨진다. 실제 진입점은
+`make help` 다. 다음 베이스라인을 뜰 때 함께 고친다.

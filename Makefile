@@ -21,17 +21,18 @@ V := $(PY) scripts/env_verify.py
 SUBMAKE := $(MAKE)
 
 
-.PHONY: _fanet-profile _fanet-run-id _guard-danger _logdir _selfcheck _swarm-compose-up \
+.PHONY: _fanet-profile _fanet-run-id _guard-danger _guard-recreate _logdir _selfcheck \
+        _swarm-compose-up \
         a1 a1-closure attacker-unit audit-suspicious build capture-image \
         capture-start capture-status capture-stop compile fanet-baseline fanet-bootstrap \
         fanet-check fanet-cleanup fanet-contract fanet-down fanet-evidence-verify fanet-f1 \
         fanet-f2 fanet-f3 fanet-failover fanet-preflight fanet-radio-map fanet-recover \
-        fanet-report \
+        fanet-report fanet-test \
         fanet-status fanet-tlog fanet-up fanet-verdicts flight-check guard-pod \
         help honeydrone-unit hygiene llm-check metrics parity-attest parity-check \
         restore \
         status swarm-all swarm-boot swarm-down swarm-health swarm-up \
-        test tlog-sample venv verify-build wireless-image
+        test tlog-sample up venv verify-build wireless-image
 
 help:
 	@echo ""
@@ -40,10 +41,14 @@ help:
 	@echo "  make status                          environment snapshot"
 	@echo "  make test                            unit + offline contract tests"
 	@echo ""
+	@echo "  make up              RUN_ID=<id>     ONE bring-up: radios, compose, SITL, plane, check"
+	@echo "  make restore         RUN_ID=<id>     ...and the way back"
+	@echo ""
 	@echo "  make fanet-bootstrap RUN_ID=<id>     classify the radio state (read-only)"
 	@echo "  make fanet-up        RUN_ID=<id>     bring the wireless plane up and leave it up"
-	@echo "  make fanet-check     RUN_ID=<id>     inventory + topology + static contract"
-	@echo "  make flight-check    RUN_ID=<id>     REAL FLIGHT. arms aircraft. run deliberately"
+	@echo "  make fanet-check     RUN_ID=<id>     F1 + F2 + topology (read-only)"
+	@echo "  make fanet-test      RUN_ID=<id>     F1 -> F2 -> F3. FLIES THE AIRCRAFT"
+	@echo "  make flight-check    RUN_ID=<id>     F3 alone. REAL FLIGHT. run deliberately"
 	@echo "  make fanet-down      RUN_ID=<id>     endpoints back, hub back, plane down"
 	@echo ""
 	@echo "  make attacker-unit   EPISODE_ID=<id> A1: Qwen 14B against one aircraft (live)"
@@ -51,8 +56,6 @@ help:
 	@echo "                       [DRY_RUN=1]     ...gates only, no episode, no state change"
 	@echo "  make metrics         RUN=<episode>   offline reduction of a recorded episode -> JSON"
 	@echo "  make parity-check    COND=C3        S-02: is HD distinguishable from an MD? (expected FAIL)"
-	@echo ""
-	@echo "  make restore         RUN_ID=<id>     put the testbed back (endpoints, hub, plane)"
 	@echo ""
 	@echo "  CONDITION: C0 pass-through | C1 fixed policy | C2 7B no-RAG | C3 7B+Engage RAG"
 	@echo "  Internal helpers are _-prefixed and are not listed here."
@@ -164,8 +167,12 @@ swarm-all: swarm-up swarm-boot verify-build
 #   make fanet-f1        ground station + 5 aircraft: containers, identities, GCS reception
 #   make fanet-f2        every MAVLink path that exists, with pcap; relay reported as-is
 #   make fanet-f3        real flight, gated single -> sequential -> concurrent
-#   make fanet-omnet     what the OMNeT++ model defines, and whether it is coupled to DVD
-#   make fanet-all       all four, in order
+#   make fanet-test      F1 -> F2 -> F3 in order, stopping at the first failure
+#
+# `fanet-omnet` and `fanet-all` were listed here and never existed. The OMNeT++ model under
+# simulators/ is not coupled to the live plane at all — it is AODV over a unit-disk radio while
+# the runtime is OLSR over log-distance path loss — so there is nothing for a target to check
+# that would mean anything about this testbed. Removed 2026-08-16 rather than stubbed.
 #
 # F3 ARMS AND FLIES THE AIRCRAFT. It uploads a mission and leaves the vehicle where the
 # mission ended, so it changes testbed state — unlike F1/F2, which are read-only. Run it
@@ -212,6 +219,12 @@ wireless-image:
 #   fanet-status           observed topology vs the scenario's expectation
 #   fanet-f1/-f2/-f3       inventory+GCS control / data path / flight
 #   fanet-test             F1 -> F2 -> F3 in order, stopping at the first failure
+#
+# SEVEN MODULE DOCSTRINGS STILL NAME RETIRED TARGETS (`make wf-up`, `wf-sci`, `wf-gate`,
+# `wf-fail`, `wf-lifecycle`, `gcs-hub`, `net-snapshot`). They are wrong and they stay wrong:
+# all seven files are hashed by FANET_BASELINE_MANIFEST.json, and editing a comment in one
+# would break the baseline `d1_live.precheck` re-verifies before every episode. The real
+# entrypoints are in this file and in `make help`. They get fixed with the next baseline.
 #   fanet-down             endpoints back to management -> hub back -> plane down -> cleanup
 #   fanet-recover          bootstrap check -> up -> status  (recovery, NOT the test suite)
 #   fanet-baseline         re-verify, seal, and emit a NEW baseline manifest under a new run id
@@ -359,7 +372,7 @@ _logdir:
 	@mkdir -p $(LOGDIR)
 
 guard-pod:
-	@test -n "$(POD)" || { echo "ERROR: POD is required (e.g. make boot POD=md1)"; exit 2; }
+	@test -n "$(POD)" || { echo "ERROR: POD is required (e.g. make swarm-boot POD=md1)"; exit 2; }
 
 # Fail if either banned primitive is ever wired into the env-control surface.
 _guard-danger:
@@ -496,12 +509,33 @@ capture-stop: venv | _logdir
 # that already existed and was already tested; none of them adds lifecycle logic of its own.
 # ============================================================================================
 
-# FANET unit test, read-only: what exists, what the topology actually is, and the static
-# environment contract. F3 is deliberately NOT here — it arms aircraft.
+# FANET unit test, READ-ONLY: what exists, whether MAVLink actually traverses the paths this
+# testbed claims, and what the topology really is. F3 is deliberately NOT here — it arms
+# aircraft, and a gate that flies the fleet is not a gate anyone will run before an experiment.
+#
+# F2 WAS MISSING FROM THIS AGGREGATE UNTIL 2026-08-16. `fanet-check` was F1 + topology, so the
+# one unit that decides its verdicts on DECODED MAVLINK FRAMES rather than on container state
+# had to be remembered separately — and "the containers are up and the radio graph matches"
+# says nothing about whether a router forwards MAVLink or an autopilot answers. That is the
+# whole distinction F2 exists to draw (a ping is not a path; see scripts/fanet_paths.py).
 fanet-check: _fanet-run-id
 	@set -e; \
 	 $(SUBMAKE) --no-print-directory fanet-f1 RUN_ID=$(RUN_ID); \
+	 $(SUBMAKE) --no-print-directory fanet-f2 RUN_ID=$(RUN_ID); \
 	 $(SUBMAKE) --no-print-directory fanet-status RUN_ID=$(RUN_ID)
+
+# The full substrate suite, in order, stopping at the first failure — `set -e` and nothing
+# else, so a later unit can never report on a substrate an earlier one already found broken.
+#
+# THIS ONE FLIES. F3 arms the aircraft, uploads a mission and leaves the vehicle where the
+# mission ended. `fanet-check` stays the read-only gate; this is the deliberate act.
+fanet-test: _fanet-run-id
+	@echo "  fanet-test runs F1 -> F2 -> F3. F3 ARMS AND FLIES THE AIRCRAFT."
+	@set -e; \
+	 $(SUBMAKE) --no-print-directory fanet-f1 RUN_ID=$(RUN_ID); \
+	 $(SUBMAKE) --no-print-directory fanet-f2 RUN_ID=$(RUN_ID); \
+	 $(SUBMAKE) --no-print-directory fanet-status RUN_ID=$(RUN_ID); \
+	 $(SUBMAKE) --no-print-directory fanet-f3 RUN_ID=$(RUN_ID) $(if $(PHASE),PHASE=$(PHASE),)
 
 # REAL FLIGHT. Arms the aircraft, uploads a mission and leaves the vehicle where the mission
 # ended. A separate name from `fanet-check` because it is a different kind of act.
@@ -536,6 +570,52 @@ metrics: venv
 	  --attacker-manifest results/manifests/attacker/ATTACKER_A1_MANIFEST.$(RUN).json \
 	  --attacker-ledger "$$(ls -1 logs/attacker/$(RUN)/10-episode/*/events.jsonl | tail -1)" \
 	  $(if $(OUT),--out $(OUT),)
+
+# ============================================================================================
+# ONE BRING-UP. Until 2026-08-16 entering a working state meant remembering four commands in
+# order (swarm-up, swarm-boot, fanet-bootstrap, fanet-up), and getting the order wrong is how
+# the hd1 stack ended up half-configured more than once. The sequence is written down here.
+#
+# IT REFUSES TO RECREATE CONTAINERS. docs/RUNBOOK.md §5 told the operator to run
+# `compose up -d --dry-run` by hand and stop if `Recreate` appeared — a recreate kills SITL,
+# because init.sh only runs socat and ArduCopter is launched by the boot script. A safety step
+# that depends on somebody remembering to type it is not a safety step, so `_guard-recreate`
+# does it and exits non-zero.
+#
+# Everything here delegates. No lifecycle logic of its own.
+#
+#   make up RUN_ID=<id>              radios -> compose -> SITL+routers -> plane -> read-only check
+#   make up RUN_ID=<id> SKIP_CHECK=1 ...without the F1/F2/topology pass at the end
+# ============================================================================================
+_guard-recreate: | _logdir
+	@out=$$($(DOCKER) compose -p $(SWARM_PROJECT) -f $(SWARM_COMPOSE) up -d --dry-run 2>&1); \
+	 echo "$$out" | grep -E "Recreate" > /dev/null && { \
+	   echo "GUARD=FAIL compose would RECREATE containers — that kills SITL (CLAUDE.md 1-5)."; \
+	   echo "$$out" | grep -E "Recreate" | sed "s/^/    /"; \
+	   echo "  The generated compose no longer matches what is running. Decide deliberately:"; \
+	   echo "  keep the running swarm, or take it down with 'make swarm-down' and start clean."; \
+	   exit 3; } || true; \
+	 echo "GUARD=PASS compose would start/leave containers, not recreate them"
+
+up: venv _fanet-run-id _fanet-profile | _logdir
+	@set -e; \
+	 echo ""; echo "  [1/5] radio state (read-only; never loads a module itself)"; \
+	 $(SUBMAKE) --no-print-directory fanet-bootstrap RUN_ID=$(RUN_ID); \
+	 echo ""; echo "  [2/5] compose"; \
+	 $(SUBMAKE) --no-print-directory build; \
+	 $(SUBMAKE) --no-print-directory _guard-recreate; \
+	 $(SUBMAKE) --no-print-directory _swarm-compose-up; \
+	 echo ""; echo "  [3/5] SITL + mavlink-routerd, in place (never restarts a container)"; \
+	 $(SUBMAKE) --no-print-directory swarm-boot; \
+	 echo ""; echo "  [4/5] wireless plane (OLSR convergence is waited for, then checked)"; \
+	 $(SUBMAKE) --no-print-directory fanet-up RUN_ID=$(RUN_ID) PROFILE=$(PROFILE); \
+	 if [ -z "$(SKIP_CHECK)" ]; then \
+	   echo ""; echo "  [5/5] read-only check (F1 + F2 + topology)"; \
+	   $(SUBMAKE) --no-print-directory fanet-check RUN_ID=$(RUN_ID); \
+	 else echo ""; echo "  [5/5] skipped (SKIP_CHECK=1)"; fi; \
+	 echo ""; echo "VERIFY target=up run_id=$(RUN_ID) ts=$$(date -Iseconds)"; \
+	 echo "EVIDENCE=logs/wf/$(RUN_ID)/ + the VERIFY block of every step above"; \
+	 echo "RESULT=PASS"
 
 # Put the testbed back: endpoints to management, hub back on its allowlist, plane down.
 # Idempotent — `fanet-down` is, and this adds nothing to it.

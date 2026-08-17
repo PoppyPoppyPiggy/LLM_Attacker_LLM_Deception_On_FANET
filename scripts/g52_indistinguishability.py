@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """G5-2 parity run: collect the attacker's observation surface, then judge it. `parity-check`
 
-    make parity-check COND=C3 R=40              # hd-stack COND=C3 must already be up
-    make parity-check COND=C3 R=40 MDONLY=all   # controls only: the verifier judging itself
-    make g52-check COND=C3 R=40                 # compatibility alias for the same run
+    make parity-check COND=C3 R=40               # the data plane must already be running
+    make parity-check COND=C3 R=40 CONTROLS=1    # controls only: the verifier judging itself
 
 WHAT IS BEING ASKED
 Not "is the honeydrone perfect", which nothing could answer, but "is it more different from a
