@@ -397,14 +397,17 @@ audit-suspicious: | _logdir
 # both greps, so writing a test for an orphan can no longer make it look wired.
 #
 # Exemptions (kept on purpose, NOT accidental orphans):
-#   scripts/fly_pod.py      KEEP-DORMANT (vertical takeoff; no caller in the current path)
-#   scripts/diag_thrust.py  KEEP-DORMANT (vertical climb diagnostic)
+#   scripts/diag_thrust.py  KEEP-DORMANT (vertical climb diagnostic; genuinely has no caller)
+#
+# `fly_pod.py` WAS on this list and should not have been. `fanet_flight.py` runs it by name as
+# F3's arm/takeoff stage — the grep finds it, so the exemption was hiding a reachable file
+# rather than excusing an orphan. Removed 2026-08-16; _selfcheck still reports 0.
 _selfcheck:
 	@echo "VERIFY target=_selfcheck ts=$$(date -Iseconds)"; \
 	 n=0; \
 	 for f in $$(find scripts -type f \( -name '*.py' -o -name '*.sh' \) | sort); do \
 	   case "$$f" in \
-	     scripts/fly_pod.py|scripts/diag_thrust.py) continue;; \
+	     scripts/diag_thrust.py) continue;; \
 	   esac; \
 	   b=$$(basename $$f); m=$$(basename $$f .py); \
 	   if grep -RqF "$$b" Makefile src config dvd ops pyproject.toml scripts \
@@ -414,7 +417,7 @@ _selfcheck:
 	   echo "UNREACHABLE=$$f"; n=$$((n+1)); \
 	 done; \
 	 echo "unreachable_outside_exemption=$$n"; \
-	 echo "EXEMPT=fly_pod.py diag_thrust.py"; \
+	 echo "EXEMPT=diag_thrust.py"; \
 	 echo "EVIDENCE=grep -RqF <basename>, then 'import <module>', over Makefile src config dvd ops scripts — tests DELIBERATELY excluded"; \
 	 if [ $$n -eq 0 ]; then echo "RESULT=PASS"; else echo "RESULT=FAIL"; fi
 
