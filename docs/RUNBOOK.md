@@ -107,7 +107,10 @@ make hygiene           # 컨테이너·SITL·routerd·armed 상태
 ## 7. 보조 측정
 
 ```bash
-make parity-check   COND=C3 [R=40] [CONTROLS=1]   # S-02 HD/MD 구별가능성 14축.
+make hd-stack       COND=C3                       # hd1 데이터평면을 기만 조건으로. 에피소드 아님.
+                                                  #   swarm-boot 는 모든 노드를 C0 로 남긴다
+make parity-check   COND=C3 [R=40] [CONTROLS=1]   # S-02 HD/MD 구별가능성 14축. ~35분.
+                                                  #   hd-stack 을 먼저 돌려야 한다 (C0 는 거부됨)
                                                   #   현재 FAIL 이 정상 — 알려진 tell 이 남아있다
 make fanet-failover RUN_ID=$RUN                   # LE-1: OLSR 이 쓰는 relay 를 내리고 재수렴 측정
 make tlog-sample    [SECS=20] [LABEL=x]           # sysid 별 텔레메트리 rate, 오프셋 표본화

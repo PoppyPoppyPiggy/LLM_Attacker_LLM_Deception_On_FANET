@@ -29,7 +29,8 @@ SUBMAKE := $(MAKE)
         fanet-f2 fanet-f3 fanet-failover fanet-preflight fanet-radio-map fanet-recover \
         fanet-report fanet-test \
         fanet-status fanet-tlog fanet-up fanet-verdicts flight-check guard-pod \
-        help honeydrone-unit hygiene llm-check metrics parity-attest parity-check \
+        hd-stack help honeydrone-unit hygiene llm-check metrics parity-attest \
+        parity-check \
         restore \
         status swarm-all swarm-boot swarm-down swarm-health swarm-up \
         test tlog-sample up venv verify-build wireless-image
@@ -455,6 +456,21 @@ tlog-sample: venv | _logdir
 	@$(PYV) scripts/tlog_segment.py $(if $(SECS),--seconds $(SECS),) \
 	  $(if $(LABEL),--label $(LABEL),) 2>&1 \
 	  | tee $(LOGDIR)/tlog-sample-$(TS).log; exit $${PIPESTATUS[0]}
+
+# Put hd1's data plane into a deception condition and leave it there. NOT an episode: nothing
+# is recorded, no manifest is written, no clock starts.
+#
+# It exists because `parity-check` needs a honeydrone that is actually deceiving, and
+# `swarm-boot` leaves every node on C0 — so the only way to get one was a hand-typed
+# `docker exec`, which CLAUDE.md 4 forbids and which would have skipped the six fail-closed
+# gates `defender_up` applies (right contract, right condition, exactly one listener on 5760,
+# C0 proven to have started nothing, and the plane's own readiness announcement).
+# `run_interceptor.py` advertised this as `make hd-stack COND=` and the rule never existed.
+#
+#   make hd-stack COND=C3     C1 fixed | C2 7B no-RAG | C3 7B+Engage RAG
+hd-stack: venv | _logdir
+	@$(PYV) scripts/d1_live.py --defender-up-only --condition $(or $(COND),C3) 2>&1 \
+	  | tee $(LOGDIR)/hd-stack-$(or $(COND),C3)-$(TS).log; exit $${PIPESTATUS[0]}
 
 # S-02 — is the honeydrone distinguishable from a mission drone on the attacker's own surface?
 #

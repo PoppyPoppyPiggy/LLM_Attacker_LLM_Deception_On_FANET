@@ -490,6 +490,41 @@ def defender_up(episode_seconds: float, condition: str) -> dict:
                             sorted((REPO / "config/defender/engage").glob("*.json"))}}
 
 
+def set_defender_condition(condition: str) -> int:
+    """Put hd1's data plane into `condition` and stop. `make hd-stack COND=`
+
+    NOT AN EPISODE. Nothing is recorded under logs/defender/, no manifest is written and no
+    clock starts — this only puts the node into the state a separate measurement needs, which
+    today is S-02 parity: `swarm-boot` leaves every node on C0, and G5-2 refuses C0 outright
+    because a pass-through honeydrone has no deception surface to be judged against.
+
+    It lives in this file so the launch is `defender_up` UNCHANGED, with all six of its
+    fail-closed gates. A hand-typed `docker exec` would skip every one of them and is what
+    CLAUDE.md 4 forbids.
+
+    `episode_seconds=0`: the plane runs until it is replaced or the node reboots. There is no
+    episode clock to belong to.
+    """
+    if condition == "C0":
+        print("C0 builds no policy plane; `make swarm-boot` already leaves every node there. "
+              "Nothing to do.")
+        print("RESULT=D1-DEFENDER-UP:NOOP")
+        return 0
+    try:
+        d = defender_up(0.0, condition)
+    except Blocked as e:
+        print(f"BLOCKED: {e.code} {e.detail}")
+        print("RESULT=D1-DEFENDER-UP:BLOCKED")
+        return 1
+    print(f"\nVERIFY target=d1-defender-up condition={condition} ts={now()}")
+    for k in ("condition", "policy_plane", "policy_contract", "listeners_5760", "argv"):
+        if k in d:
+            print(f"  {k} = {d[k]}")
+    print(f"EVIDENCE={ITC_EVENTS} inside {hd_container()}")
+    print("RESULT=D1-DEFENDER-UP:PASS")
+    return 0
+
+
 def read_itc_events(hd: str) -> list[dict]:
     raw = dk("exec", hd, "sh", "-c", f"cat {ITC_EVENTS} 2>/dev/null", t=120).stdout
     out = []
@@ -1283,7 +1318,17 @@ def main() -> int:
                     help="C0 pass-through / C1 fixed policy / C2 model, no retrieval / "
                          "C3 model + Engage retrieval. All four share the same FANET, "
                          "attacker, catalogue, ground truth, clock and restoration.")
+    ap.add_argument("--defender-up-only", action="store_true",
+                    help="start hd1's data plane at --condition and stop. No episode, no "
+                         "attacker, no evidence stage. Exists so a measurement that needs a "
+                         "honeydrone in a deception condition (S-02 parity) can have one "
+                         "without a hand-typed docker exec — CLAUDE.md 4. The launch is "
+                         "`defender_up`, unchanged, with all six of its fail-closed gates.")
     a = ap.parse_args()
+
+    if a.defender_up_only:
+        return set_defender_condition(a.condition)
+
     eid = a.episode_id or f"d1-{datetime.datetime.now().strftime('%Y%m%dT%H%M%S')}"
     run = Run(eid)
     verdicts: dict = {}
